@@ -1,0 +1,359 @@
+"use client";
+
+import React, { useState } from "react";
+import { Check, ChevronDown, Filter, Zap } from "lucide-react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+// --- Types & Data ---
+interface ColorOption { name: string; hex: string; border?: boolean; }
+
+const filterOptions = {
+  colors: [
+    { name: "Beige", hex: "#F5F5DC", border: true },
+    { name: "Ivory", hex: "#FFFFF0", border: true },
+    { name: "Cream", hex: "#FFFDD0", border: true },
+    { name: "White", hex: "#FFFFFF", border: true },
+    { name: "Grey", hex: "#808080" },
+    { name: "Charcoal", hex: "#36454F" },
+    { name: "Silver", hex: "#C0C0C0" },
+    { name: "Black", hex: "#000000" },
+    { name: "Taupe", hex: "#483C32" },
+    { name: "Brown", hex: "#8B4513" },
+    { name: "Tan", hex: "#D2B48C" },
+    { name: "Red", hex: "#EF4444" },
+    { name: "Rust", hex: "#B7410E" },
+    { name: "Burgundy", hex: "#800020" },
+    { name: "Pink", hex: "#FFC0CB", border: true },
+    { name: "Blush", hex: "#FFE4E1", border: true },
+    { name: "Orange", hex: "#FFA500" },
+    { name: "Terracotta", hex: "#E2725B" },
+    { name: "Gold", hex: "#FFD700" },
+    { name: "Yellow", hex: "#FACC15" },
+    { name: "Mustard", hex: "#FFDB58" },
+    { name: "Blue", hex: "#3B82F6" },
+    { name: "Navy", hex: "#000080" },
+    { name: "Teal", hex: "#008080" },
+    { name: "Aqua", hex: "#00FFFF" },
+    { name: "Green", hex: "#10B981" },
+    { name: "Olive", hex: "#808000" },
+    { name: "Sage", hex: "#9DC183" },
+    { name: "Purple", hex: "#800080" },
+    { name: "Lavender", hex: "#E6E6FA", border: true },
+    { name: "Multi", hex: "linear-gradient(135deg, #ff0000, #00ff00, #0000ff)" }, 
+  ],
+  shapeSizes: [
+    { shape: "Rectangular", sizes: ["2x3 ft", "3x5 ft", "4x6 ft", "5x8 ft", "8x10 ft", "9x12 ft"] },
+    { shape: "Round", sizes: ["6' Round", "8' Round"] },
+  ],
+  construction: [
+    "Hand Knotted", "Hand Tufted", "Hand Woven", "Hand Loomed", 
+    "Hooked", "Power Loomed", "Braided", "Hand Stitched"
+  ],
+  styles: [
+    "Contemporary", "Traditional", "Transitional", "Modern", 
+    "Bohemian", "Vintage", "Shag", "Indoor/Outdoor", "Machine Washable"
+  ],
+  materials: [
+    "Wool", "Wool Blend", "Wool / Cotton",
+    "Jute", "Jute Blend", "Jute / Cotton",
+    "Cotton", "Cotton Blend",
+    "Viscose", "Viscose Blend",
+    "Polyester", "Polyester Blend", "Polyester Pile",
+    "Polypropylene", "Polypropylene Blend", "Polypropylene / Polyester",
+    "Rayon", "Rayon Blend",
+    "Acrylic Blend"
+  ]
+};
+
+const statusFilters = [
+    { id: "inStock", label: "In Stock" },
+    { id: "isNew", label: "New Arrivals" },
+    { id: "isFeatured", label: "Featured" },
+];
+
+export default function FilterSidebar({ className }: { className?: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    status: true, colors: true, dimensions: true, materials: false, construction: false, 
+    styles: false        
+  });
+
+  const toggleSection = (section: string) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const handleFilterChange = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const currentValues = params.get(key)?.split(",") || [];
+
+    if (currentValues.includes(value)) {
+      const newValues = currentValues.filter((v) => v !== value);
+      if (newValues.length > 0) params.set(key, newValues.join(","));
+      else params.delete(key);
+    } else {
+      currentValues.push(value);
+      params.set(key, currentValues.join(","));
+    }
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const isSelected = (key: string, value: string) => {
+    const params = searchParams.get(key)?.split(",") || [];
+    return params.includes(value);
+  };
+
+  const handleBooleanChange = (key: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (params.get(key) === "true") {
+        params.delete(key);
+    } else {
+        params.set(key, "true");
+    }
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const isBooleanSelected = (key: string) => {
+      return searchParams.get(key) === "true";
+  };
+
+  const clearAllFilters = () => {
+    router.replace(pathname, { scroll: false });
+  };
+
+  return (
+    // ✨ Changed: 'w-full' added to ensure it takes full available width of parent
+    <aside className={cn("w-full bg-white border-r border-stone-200 h-full flex flex-col", className)}>
+      
+      {/* ✨ Scrollbar Hiding Logic:
+         1. scrollbar-width: none (Firefox)
+         2. -ms-overflow-style: none (IE/Edge)
+         3. &::-webkit-scrollbar: hidden (Chrome/Safari)
+      */}
+      <div className="flex-1 overflow-y-auto pb-32 px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6 sticky top-0 bg-white z-10 py-4 border-b border-stone-100">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-stone-900" />
+            <h2 className="text-lg font-serif font-bold text-stone-900">Filters</h2>
+          </div>
+          <button onClick={clearAllFilters} className="text-[10px] font-bold uppercase text-stone-400 hover:text-stone-900 transition-colors">
+            Clear All
+          </button>
+        </div>
+
+        <div className="space-y-6">
+          
+          {/* 1. PRODUCT STATUS */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("status")} className="flex items-center justify-between w-full font-semibold text-sm">
+               <span>Show Only</span>
+               <ChevronDown className={`w-4 h-4 transition-transform ${openSections.status ? "rotate-180" : ""}`} />
+            </button>
+            
+            {openSections.status && (
+              <div className="space-y-3 mt-4 animate-in slide-in-from-top-1">
+                {statusFilters.map((item) => {
+                  const active = isBooleanSelected(item.id);
+                  return (
+                    <label 
+                        key={item.id} 
+                        className={cn(
+                            "flex items-center justify-between cursor-pointer group p-3 rounded-lg -mx-2 transition-all duration-200", // Increased padding slightly
+                            active ? "bg-stone-50 shadow-sm" : "hover:bg-stone-50"
+                        )}
+                    >
+                      <div className="flex items-center gap-3">
+                         <div className={cn(
+                            "w-5 h-5 border rounded flex items-center justify-center transition-all",
+                            active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400"
+                         )}>
+                            {active && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                         </div>
+                         
+                         <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>
+                            {item.label}
+                         </span>
+                      </div>
+                      
+                      {item.id === 'isFeatured' && (
+                          <Zap className={cn("w-4 h-4", active ? "text-amber-500 fill-current" : "text-stone-300")} />
+                      )}
+                      
+                      <input 
+                         type="checkbox" 
+                         className="hidden" 
+                         checked={active}
+                         onChange={() => handleBooleanChange(item.id)}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 2. COLORS */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("colors")} className="flex items-center justify-between w-full font-semibold text-sm">
+              Colors <ChevronDown className={`w-4 h-4 transition-transform ${openSections.colors ? "rotate-180" : ""}`} />
+            </button>
+            
+            {openSections.colors && (
+              <div className="grid grid-cols-2 gap-2.5 mt-4"> {/* Increased gap slightly */}
+                {filterOptions.colors.map((color) => {
+                  const active = isSelected("color", color.name);
+                  return (
+                    <label 
+                      key={color.name} 
+                      className={cn(
+                        "cursor-pointer flex items-center gap-2 p-2.5 rounded-lg border transition-all duration-200 group w-full", // w-full ensured
+                        active 
+                          ? "border-stone-900 bg-stone-100 ring-1 ring-stone-900 shadow-sm" 
+                          : "border-stone-200 bg-white hover:border-stone-400 hover:bg-stone-50"
+                      )}
+                    >
+                      <input 
+                        type="checkbox" 
+                        className="sr-only" 
+                        checked={active}
+                        onChange={() => handleFilterChange("color", color.name)}
+                      />
+                      
+                      <div 
+                        className={cn(
+                          "w-5 h-5 rounded-full shadow-sm shrink-0",
+                          color.border ? "border border-stone-300" : ""
+                        )}
+                        style={{ background: color.hex }}
+                      />
+                      
+                      <span className={cn(
+                        "text-xs font-medium truncate",
+                        active ? "text-stone-900" : "text-stone-600 group-hover:text-stone-900"
+                      )}>
+                        {color.name}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 3. SHAPE & SIZE */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("dimensions")} className="flex items-center justify-between w-full font-semibold text-sm">
+              Shape & Size <ChevronDown className={`w-4 h-4 transition-transform ${openSections.dimensions ? "rotate-180" : ""}`} />
+            </button>
+            {openSections.dimensions && (
+              <div className="space-y-5 mt-4">
+                {filterOptions.shapeSizes.map((group) => (
+                  <div key={group.shape}>
+                    <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2.5">{group.shape}</h4>
+                    {group.sizes.map((size) => {
+                      const active = isSelected("size", size);
+                      return (
+                        <label key={size} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+                          <div className={cn(
+                            "w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0",
+                            active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400"
+                          )}>
+                            {active && <Check className="w-3.5 h-3.5 text-white" />}
+                          </div>
+                          <input 
+                             type="checkbox" 
+                             className="hidden" 
+                             checked={active}
+                             onChange={() => handleFilterChange("size", size)}
+                          />
+                          <span className={cn("text-sm transition-colors", active ? "text-stone-900 font-medium" : "text-stone-600")}>
+                            {size}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 4. MATERIAL */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("materials")} className="flex items-center justify-between w-full font-semibold text-sm">
+              Material <ChevronDown className={`w-4 h-4 transition-transform ${openSections.materials ? "rotate-180" : ""}`} />
+            </button>
+            {openSections.materials && (
+              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
+                {filterOptions.materials.map((item) => {
+                  const active = isSelected("material", item);
+                  return (
+                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
+                          {active && <Check className="w-3.5 h-3.5 text-white" />}
+                       </div>
+                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("material", item)}/>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 5. CONSTRUCTION */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("construction")} className="flex items-center justify-between w-full font-semibold text-sm">
+              Construction <ChevronDown className={`w-4 h-4 transition-transform ${openSections.construction ? "rotate-180" : ""}`} />
+            </button>
+            {openSections.construction && (
+              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
+                {filterOptions.construction.map((item) => {
+                  const active = isSelected("construction", item);
+                  return (
+                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
+                          {active && <Check className="w-3.5 h-3.5 text-white" />}
+                       </div>
+                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("construction", item)}/>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 6. STYLE */}
+          <div className="border-b border-stone-100 pb-6">
+            <button onClick={() => toggleSection("styles")} className="flex items-center justify-between w-full font-semibold text-sm">
+              Style <ChevronDown className={`w-4 h-4 transition-transform ${openSections.styles ? "rotate-180" : ""}`} />
+            </button>
+            {openSections.styles && (
+              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
+                {filterOptions.styles.map((item) => {
+                  const active = isSelected("style", item);
+                  return (
+                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
+                          {active && <Check className="w-3.5 h-3.5 text-white" />}
+                       </div>
+                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("style", item)}/>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,141 @@
+"use strict";
+import Hero from "@/components/home/Hero";
+import TrustIndicators from "@/components/home/TrustIndicators";
+import CategoryGrid from "@/components/home/CategoryGrid";
+import FeaturedProducts from "@/components/home/FeaturedProducts";
+import ArtisanStory from "@/components/home/ArtisanStory";
+import ShopByRoom from "@/components/home/ShopByRoom";
+import Footer from "@/components/layout/Footer";
+import NewArrivals from "@/components/home/NewArrival";
+import CollectionsShowcase from "@/components/home/CollectionsShowcase";
+import { db } from "@/lib/db";
+import { getAllCollections } from "@/lib/data";
+import Projects from "@/components/home/Projects";
+import { getCollections } from "@/actions/collection";
+import Header from "@/components/layout/Header";
+import { getGlobalSettings, isPriceVisible } from "@/actions/global-settings";
+import { unstable_cache } from "next/cache";
+
+export default async function Home() {
+
+  const settings = await getGlobalSettings();
+  const isPriceVisible = settings?.isPriceVisible ?? true;
+
+  // 👇 Cached collections query
+  const collections = await getCollections();
+
+  // 👇 Cached categories query (1 hour revalidation)
+  const dbCategories = await unstable_cache(
+    async () => db.category.findMany({
+      select: {
+        id: true,
+        name: true,
+        imageUrl: true,
+        slug: true,
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+    }),
+    ['homepage-categories'],
+    { revalidate: 3600, tags: ['categories'] }
+  )();
+
+  // Filter out categories without images and map to required format
+  const categories = dbCategories
+    .filter((cat) => cat.imageUrl !== null)
+    .map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      imageUrl: cat.imageUrl as string, // Safe because we filtered nulls
+      slug: cat.slug,
+    }));
+
+  // 👇 Cached new arrivals query (5 minutes for fresh content)
+  const dbProducts = await unstable_cache(
+    async () => db.product.findMany({
+      take: 8,
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        images: {
+          select: {
+            url: true,
+          },
+          take: 2, // Get first 2 images for hover effect
+        },
+      },
+    }),
+    ['homepage-new-arrivals'],
+    { revalidate: 300, tags: ['products', 'new-arrivals'] }
+  )();
+
+  // Transform database products to match ArrivalItem interface
+  const newArrivals = dbProducts.map((product) => {
+    // Truncate description to 10-15 words
+    const words = product.description.split(" ");
+    const truncatedDesc = words.slice(0, 12).join(" ") + (words.length > 12 ? "..." : "");
+
+    return {
+      id: product.id,
+      title: product.name,
+      description: truncatedDesc,
+      link: `/product/${product.slug}`,
+      image: product.images[0]?.url || "/placeholder.jpg",
+      hoverImage: product.images[1]?.url || product.images[0]?.url || "/placeholder.jpg",
+    };
+  });
+
+  // Fetch collections from mock data
+  // const collections = getAllCollections();
+
+  // 👇 Cached featured products query (15 minutes revalidation)
+  const rawFeatured = await unstable_cache(
+    async () => db.product.findMany({
+      where: {
+        isFeatured: true,
+        isArchived: false
+      },
+      take: 8,
+      include: {
+        images: true,
+        category: true
+      },
+      orderBy: { createdAt: 'desc' }
+    }),
+    ['homepage-featured-products'],
+    { revalidate: 900, tags: ['products', 'featured'] }
+  )();
+
+  // 6. Serialize Data (Decimal to Number)
+  const serializedFeatured = rawFeatured.map(p => ({
+    ...p,
+    basePrice: Number(p.basePrice),
+    // Dates ko string me convert kar rahe hain taaki client component me warning na aaye
+    createdAt: new Date(p.createdAt).toISOString(),
+    updatedAt: new Date(p.updatedAt).toISOString(),
+  }));
+
+  return (
+    <main className="bg-white">
+
+      <Hero />
+      <TrustIndicators />
+      <CategoryGrid categories={categories} />
+      <NewArrivals items={newArrivals} />
+      <CollectionsShowcase collections={collections} />
+      <Projects />
+      <FeaturedProducts
+        products={serializedFeatured}
+        isPriceVisible={isPriceVisible}
+      />
+      <ArtisanStory />
+      <ShopByRoom />
+    </main>
+  );
+}

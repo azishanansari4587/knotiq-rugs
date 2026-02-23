@@ -1,0 +1,52 @@
+import * as z from "zod";
+
+const optionSchema = z.object({
+    name: z.string().min(1, "Option name is required"),
+    values: z.array(z.string()).min(1, "At least one value is required"),
+});
+
+const variantSchema = z.object({
+    size: z.string().min(1, "Size is required"),
+    color: z.string().min(1, "Color is required"),
+    price: z.coerce.number().min(0, "Price must be positive"),
+    stock: z.coerce.number().min(0, "Stock must be positive"),
+    sku: z.string().optional(),
+    colorCode: z.string().optional(),
+});
+
+export const productFormSchema = z.object({
+    name: z.string().min(1, "Name is required"),
+    description: z.string().min(1, "Description is required"),
+    // Flattened images for submission, but UI uses groups
+    images: z.array(z.object({
+        url: z.string(),
+        color: z.string().optional().nullable()
+    })).optional(),
+    basePrice: z.coerce.number().min(1, "Base Price must be at least 1"),
+    categoryId: z.string().min(1, "Category is required"),
+    collectionId: z.string().optional().nullable(),
+    isFeatured: z.boolean().default(false).optional(),
+    isArchived: z.boolean().default(false).optional(),
+
+    // UI Grouped Structure
+    variantGroups: z.array(z.object({
+        color: z.string().min(1, "Color Name Required"),
+        images: z.array(z.string()).optional(), // URLs for this color
+        variants: z.array(z.object({
+            size: z.string().min(1, "Size Required"),
+            price: z.coerce.number().min(0, "Price must be positive"),
+            stock: z.coerce.number().min(0, "Stock must be positive"),
+            sku: z.string().optional(),
+        }))
+    })).min(1, "At least one color group is required"),
+
+    // Submittable flat lists (optional, if we transform before submit)
+    // But better to validate the Groups directly.
+
+    specs: z.array(z.object({
+        name: z.string().min(1),
+        value: z.string().min(1),
+    })).optional(),
+});
+
+export type ProductFormValues = z.infer<typeof productFormSchema>;

@@ -1,0 +1,470 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import { Search, Menu } from "lucide-react";
+import { navLinks } from "../data/mock";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import Image from "next/image";
+import { Separator } from "@/components/ui/separator";
+import UserNav from "./UserNav";
+import { useClickOutside } from "@/hooks/use-click-outside";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetClose,
+  SheetTitle
+} from "@/components/ui/sheet";
+// import SignInModal from "./SignInModal";
+// import SignUpModal from "./SignUpModal";
+// import ForgotPasswordModal from "./ForgotPasswordModal";
+
+import dynamic from "next/dynamic";
+
+// SSR false karne se ye component server pe load hi nahi hoga
+// Seedha client pe load hoga, to 'mounted' check ki zaroorat nahi padegi
+const SignInModal = dynamic(() => import("./SignInModal"), {
+  ssr: false,
+});
+
+const SignUpModal = dynamic(() => import("./SignUpModal"), {
+  ssr: false,
+});
+
+const ForgotPasswordModal = dynamic(() => import("./ForgotPasswordModal"), {
+  ssr: false,
+});
+
+// Define the shape of a single navigation link
+interface NavLink {
+  text: string;
+  href: string;
+}
+
+// Assuming your mock data structure looks like this
+interface NavLinksData {
+  primary: NavLink[];
+  secondary: NavLink[];
+}
+
+// 👇 1. Define Settings Interface
+interface HeaderProps {
+  settings: {
+    announcementText: string | null;
+    announcementEnabled: boolean;
+    isPriceVisible?: boolean;
+    // Add other setting fields if needed
+  } | null;
+}
+
+const Header: React.FC<HeaderProps> = ({ settings }) => {
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [isSignInOpen, setIsSignInOpen] = useState<boolean>(false);
+  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const [lastScrollY, setLastScrollY] = useState<number>(0);
+
+  // Search States
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [redirectUrl, setRedirectUrl] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const router = useRouter();
+
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // Close search on outside click
+  // @ts-ignore
+  useClickOutside(searchRef, () => {
+    if (isSearchOpen) setIsSearchOpen(false);
+  });
+
+  // Debounce Logic
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(async () => {
+      if (searchQuery.trim().length > 0) {
+        setIsSearching(true);
+        // Dynamically import the action to avoid build issues if it's not available at build time
+        const { searchProducts } = await import("@/actions/product");
+        const res = await searchProducts(searchQuery);
+        if (res.success) {
+          setSearchResults(res.data || []);
+          setRedirectUrl(res.redirectUrl || null);
+        }
+        setIsSearching(false);
+      } else {
+        setSearchResults([]);
+        setRedirectUrl(null);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
+
+
+  const openSignUp = () => {
+    setIsSignInOpen(false);
+    setTimeout(() => {
+      setIsSignUpOpen(true);
+    }, 300);
+  };
+
+  const openSignIn = () => {
+    setIsSignUpOpen(false);
+    setIsForgotOpen(false);
+    setTimeout(() => {
+      setIsSignInOpen(true);
+    }, 300);
+  };
+
+  const openForgot = () => {
+    setIsSignInOpen(false);
+    setIsForgotOpen(true);
+  };
+
+  const pathname = usePathname();
+  const isHomePage = pathname === "/";
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+      setIsScrolled(currentScrollY > 100);
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
+  const headerBg =
+    isHomePage && !isScrolled ? "bg-transparent" : "bg-white shadow-sm";
+  const textColor = isHomePage && !isScrolled ? "text-white" : "text-stone-900";
+  const borderColor =
+    isHomePage && !isScrolled ? "border-white" : "border-stone-900";
+  const buttonHoverBg =
+    isHomePage && !isScrolled
+      ? "hover:bg-white hover:text-stone-900"
+      : "hover:bg-stone-900 hover:text-white";
+
+  const links = navLinks as NavLinksData;
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
+        } ${headerBg}`}
+    >
+      {/* Secondary Navigation */}
+      <nav className=" bg-transparent">
+        <div className="max-w-480 mx-auto px-6 lg:px-12">
+          <div className="flex justify-between items-center py-1">
+            {/* Left - Secondary Links */}
+            <div className="hidden md:flex items-center space-x-6">
+              {links.secondary.map((link: NavLink, index: number) => {
+                const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                return (
+                  <Link
+                    key={index}
+                    href={link.href}
+                    prefetch={true}
+                    className={`${textColor} text-xs tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current' : ''}`}
+                  >
+                    {link.text}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Center - Announcement */}
+            <div className="flex-1 flex justify-center text-center">
+              {settings?.announcementEnabled && settings?.announcementText ? (
+                <span className={`${textColor} text-xs font-medium tracking-[0.15em] uppercase animate-in fade-in zoom-in duration-500`}>
+                  {settings?.announcementText}
+                </span>
+              ) : (
+                <span className="hidden md:block" />
+              )}
+            </div>
+
+            {/* Right - User Navigation */}
+            <UserNav
+              onSignInClick={() => setIsSignInOpen(!isSignInOpen)}
+              textColor={textColor}
+              borderColor={borderColor}
+              buttonHoverBg={buttonHoverBg}
+            />
+          </div>
+        </div>
+      </nav>
+      <Separator className="border-b border-gray-200" />
+
+      {/* Primary Navigation */}
+      <nav className="bg-transparent">
+        <div className="max-w-480 mx-auto px-6 lg:px-12">
+          <div className="flex items-center justify-between">
+            {/* Mobile Menu Trigger (Hamburger) */}
+            <div className="lg:hidden flex items-center mr-4">
+              <Sheet>
+                <SheetTrigger asChild>
+                  <button className={`${textColor} p-2 -ml-2 hover:bg-stone-100/10 rounded-full transition-colors`}>
+                    <Menu className="w-6 h-6" />
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[85vw] sm:w-87.5 p-0 border-r-0 bg-white">
+                  <div className="flex flex-col h-full">
+                    {/* Mobile Menu Header */}
+                    <div className="p-6 border-b border-stone-100 flex justify-between items-center bg-stone-50">
+                      {/* 👇 2. Span ki jagah SheetTitle use kiya */}
+                      <SheetTitle className="font-serif text-xl text-stone-900">
+                        Menu
+                      </SheetTitle>
+                    </div>
+
+                    {/* Mobile Menu Links */}
+                    <div className="flex-1 overflow-y-auto py-6 px-6">
+                      <nav className="flex flex-col space-y-6">
+                        <div className="flex flex-col space-y-4">
+                          {links.primary.map((link, idx) => (
+                            <SheetClose key={idx} asChild>
+                              <Link
+                                href={link.href}
+                                className="text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors"
+                              >
+                                {link.text}
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                        <Separator className="bg-stone-100" />
+                        <div className="flex flex-col space-y-3">
+                          {links.secondary.map((link, idx) => (
+                            <SheetClose key={idx} asChild>
+                              <Link
+                                href={link.href}
+                                className="text-base text-stone-500 hover:text-stone-900 transition-colors font-light"
+                              >
+                                {link.text}
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                      </nav>
+                    </div>
+
+                    {/* Mobile Menu Footer */}
+                    <div className="p-6 bg-stone-50 border-t border-stone-100">
+                      <div className="flex flex-col space-y-4">
+                        {!isSignInOpen ? (
+                          <button
+                            onClick={() => setIsSignInOpen(true)}
+                            className="w-full py-3 bg-stone-900 text-white text-sm font-medium uppercase tracking-wider rounded-full"
+                          >
+                            Sign In
+                          </button>
+                        ) : null}
+                        <p className="text-xs text-center text-stone-400">
+                          © {new Date().getFullYear()} Splendid Carpet Emporium
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
+
+            {/* Logo */}
+            <Link href="/" className="shrink-0 relative z-10">
+              <Image
+                src="/logo.png"
+                width={70}
+                height={70}
+                className="w-12.5 h-12.5 md:w-17.5 md:h-17.5 object-contain"
+                alt="Mahira Carpet Emporium"
+              />
+            </Link>
+
+            {/* Center - Primary Links (Desktop) */}
+            <div className="hidden lg:flex items-center space-x-10">
+              {links.primary.map((link: NavLink, index: number) => {
+                const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                return (
+                  <Link
+                    key={index}
+                    href={link.href}
+                    prefetch={true}
+                    className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current' : ''}`}
+                  >
+                    {link.text}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Right - Search & Icons */}
+            <div className="flex items-center gap-2 md:gap-4">
+              <button
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                className={`flex items-center ${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light`}
+              >
+                <Search className="w-5 h-5 md:w-4 md:h-4 md:mr-2" />
+                <span className="hidden md:inline">Search</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Search Overlay */}
+      {isSearchOpen && (
+        <div
+          ref={searchRef}
+          className="absolute top-full left-0 right-0 bg-white shadow-xl animate-in slide-in-from-top-2 duration-200 border-t border-stone-100 max-h-[80vh] overflow-y-auto"
+        >
+          <div className="max-w-480 mx-auto px-6 lg:px-12 py-6 md:py-8">
+            <div className="relative max-w-2xl mx-auto">
+              <div className="relative">
+                <Search className="absolute left-0 top-3 w-5 h-5 text-stone-400" />
+                <input
+                  type="text"
+                  placeholder="Search for rugs..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full border-b border-stone-300 pb-3 pl-8 text-lg focus:outline-none focus:border-stone-900 font-light placeholder:text-stone-300"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const targetUrl = redirectUrl || `/rugs?q=${searchQuery}`;
+                      router.push(targetUrl);
+                      setIsSearchOpen(false);
+                    }
+                  }}
+                />
+                {isSearching && (
+                  <div className="absolute right-12 top-0">
+                    <div className="w-5 h-5 border-2 border-stone-300 border-t-stone-900 rounded-full animate-spin"></div>
+                  </div>
+                )}
+                <button
+                  onClick={() => setIsSearchOpen(false)}
+                  className="absolute right-0 top-0 text-stone-500 hover:text-stone-900 transition-colors"
+                >
+                  <span className="text-sm uppercase tracking-wider font-medium">Close</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8 max-w-2xl mx-auto min-h-15">
+              {/* Results */}
+              {searchQuery.length > 0 ? (
+                <div>
+                  {searchResults.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-4">
+                      <p className="text-xs text-stone-500 tracking-wide mb-2 uppercase">
+                        Products ({searchResults.length})
+                      </p>
+                      {searchResults.map((product) => (
+                        <Link
+                          key={product.id}
+                          href={`/product/${product.slug}`}
+                          onClick={() => setIsSearchOpen(false)}
+                          className="flex items-center gap-4 p-2 hover:bg-stone-50 rounded-lg transition-colors group"
+                        >
+                          <div className="relative w-16 h-16 bg-stone-100 rounded-md overflow-hidden shrink-0">
+                            <Image
+                              src={product.image}
+                              alt={product.name}
+                              fill
+                              className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-serif text-stone-900 group-hover:text-[#b8860b] transition-colors">
+                              {product.name}
+                            </h4>
+                            <p className="text-xs text-stone-500">{product.category}</p>
+                          </div>
+                          {settings?.isPriceVisible && (
+                            <div className="text-sm font-medium text-stone-900">
+                              ${product.price.toFixed(2)}
+                            </div>
+                          )}
+                        </Link>
+                      ))}
+                      <div className="text-center mt-4">
+                        <Link href={redirectUrl || `/rugs?q=${searchQuery}`} onClick={() => setIsSearchOpen(false)} className="text-xs text-stone-500 hover:text-stone-900 underline underline-offset-4">
+                          View all results
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    !isSearching && (
+                      <div className="text-center py-10 text-stone-400">
+                        <p>No products found for &quot;{searchQuery}&quot;</p>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                /* Default Suggestions */
+                <div>
+                  <p className="text-xs text-stone-500 tracking-wide mb-3 uppercase">
+                    Popular Collections
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      href="/category/rugs"
+                      className="text-sm px-4 py-2 bg-stone-100 text-stone-700 hover:bg-stone-900 hover:text-white transition-colors rounded-full"
+                    >
+                      All Rugs
+                    </Link>
+                    <Link
+                      href="/category/wall-arts"
+                      className="text-sm px-4 py-2 bg-stone-100 text-stone-700 hover:bg-stone-900 hover:text-white transition-colors rounded-full"
+                    >
+                      Wall Arts
+                    </Link>
+                    <Link
+                      href="/category/pillows"
+                      className="text-sm px-4 py-2 bg-stone-100 text-stone-700 hover:bg-stone-900 hover:text-white transition-colors rounded-full"
+                    >
+                      Pillows
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <SignInModal
+        isOpen={isSignInOpen}
+        onClose={() => setIsSignInOpen(false)}
+        onSwitchToSignUp={openSignUp}
+        onSwitchToForgot={openForgot}
+      />
+
+      <SignUpModal
+        isOpen={isSignUpOpen}
+        onClose={() => setIsSignUpOpen(false)}
+        onSwitchToSignIn={openSignIn}
+      />
+
+      <ForgotPasswordModal
+        isOpen={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+        onBackToSignIn={openSignIn}
+      />
+    </header>
+  );
+};
+
+export default Header;

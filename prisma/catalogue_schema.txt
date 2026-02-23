@@ -1,0 +1,43 @@
+// Append to end of schema.prisma
+
+// --------------------------------------------------------
+// 11. CATALOGUES & LEAD GENERATION
+// --------------------------------------------------------
+
+enum CatalogueStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Catalogue {
+  id          String          @id @default(uuid())
+  title       String
+  description String          @db.Text
+  coverImage  String          // URL of the thumbnail
+  pdfUrl      String          // URL of the actual PDF file
+  status      CatalogueStatus @default(DRAFT)
+  
+  requests    CatalogueRequest[]
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model CatalogueRequest {
+  id          String   @id @default(uuid())
+  
+  // User Details
+  name        String
+  email       String
+  phone       String
+  
+  // Relation
+  catalogueId String
+  catalogue   Catalogue @relation(fields: [catalogueId], references: [id], onDelete: Cascade)
+  
+  status      String    @default("PENDING") // PENDING, SENT
+  createdAt   DateTime  @default(now())
+  
+  @@index([catalogueId])
+}

@@ -1,0 +1,51 @@
+name,slug,description,basePrice,category,size,color,stock,sku
+Abstract Wool Area Rug,abstract-wool-area-rug,Hand-tufted modern wool rug with abstract pattern,12999,Rugs,8x10 ft,Grey,12,RUG-ABS-001
+Vintage Persian Red Rug,vintage-persian-red-rug,Classic distressed Persian style rug for living room,15499,Rugs,9x12 ft,Red,5,RUG-VINT-002
+Boho Jute Braided Rug,boho-jute-braided-rug,Natural jute fiber rug eco-friendly and durable,4999,Rugs,6x9 ft,Beige,20,RUG-JUT-003
+Geometric Blue Runner,geometric-blue-runner,Modern geometric pattern hallway runner,2499,Rugs,2x8 ft,Blue,15,RUG-GEO-004
+Moroccan Shag Rug,moroccan-shag-rug,Plush high-pile Moroccan style rug soft texture,8999,Rugs,5x8 ft,Cream,8,RUG-SHG-005
+Traditional Floral Carpet,traditional-floral-carpet,Elegant floral design carpet with silk blend,18999,Rugs,10x14 ft,Multi,3,RUG-TRD-006
+Minimalist Stripe Rug,minimalist-stripe-rug,Simple striped cotton flatweave rug,3499,Rugs,4x6 ft,Black/White,25,RUG-MIN-007
+Luxury Silk Blend Rug,luxury-silk-blend-rug,Premium bamboo silk rug with sheen finish,22000,Rugs,8x10 ft,Silver,4,RUG-SILK-008
+Round Mandala Jute Rug,round-mandala-jute-rug,Intricate mandala design round jute rug,3999,Rugs,6 ft Round,Natural,18,RUG-RND-009
+Distressed Grey Area Rug,distressed-grey-area-rug,Contemporary distressed look perfect for high traffic,7500,Rugs,8x10 ft,Grey,10,RUG-DIS-010
+Abstract Canvas Art,abstract-canvas-art,Large modern abstract painting on canvas,4500,Wall Arts,24x36 in,Blue,12,ART-ABS-011
+Minimalist Line Drawing,minimalist-line-drawing,Framed black and white line art print,2200,Wall Arts,18x24 in,Black,30,ART-LIN-012
+Gold Metal Wall Decor,gold-metal-wall-decor,Geometric brass wall sculpture for luxury accent,6500,Wall Arts,30x30 in,Gold,8,ART-MET-013
+Boho Macrame Hanging,boho-macrame-hanging,Handmade cotton macrame wall tapestry,1800,Wall Arts,16x24 in,Off-White,25,ART-MAC-014
+Set of 3 Botanical Prints,botanical-prints-set,Green leaf botanical illustrations framed set,3200,Wall Arts,12x16 in,Green,15,ART-BOT-015
+Textured Woven Tapestry,textured-woven-tapestry,Wool blend woven wall hanging with fringe,2800,Wall Arts,20x30 in,Terracotta,10,ART-TEX-016
+Large Oil Painting,large-oil-painting,Hand-painted scenery oil painting for living room,12000,Wall Arts,40x60 in,Multi,2,ART-OIL-017
+Wooden Carved Panel,wooden-carved-panel,Intricate carved mango wood wall panel,5500,Wall Arts,24x24 in,Brown,7,ART-WD-018
+Modern Geometric Print,modern-geometric-print,Bold colorful geometric shapes art print,1500,Wall Arts,18x24 in,Yellow,40,ART-GEO-019
+Vintage Map Frame,vintage-map-frame,Antique world map print in rustic frame,2900,Wall Arts,24x36 in,Sepia,12,ART-MAP-020
+Velvet Luxe Pillow,velvet-luxe-pillow,Soft velvet cushion cover with hidden zipper,899,Pillows,18x18 in,Emerald,50,PLW-VEL-021
+Linen Textured Cushion,linen-textured-cushion,Organic washed linen pillow case,1200,Pillows,20x20 in,Sand,35,PLW-LIN-022
+Embroidered Boho Pillow,embroidered-boho-pillow,Cotton pillow with heavy embroidery details,1500,Pillows,18x18 in,Navy,20,PLW-EMB-023
+Faux Fur Throw Pillow,faux-fur-throw-pillow,Ultra soft faux fur decorative cushion,950,Pillows,16x16 in,Grey,25,PLW-FUR-024
+Lumbar Support Cushion,lumbar-support-cushion,Rectangular support pillow for sofa styling,1100,Pillows,12x20 in,Rust,30,PLW-LUM-025
+Block Print Pillow,block-print-pillow,Hand-block printed floral pattern cushion,750,Pillows,18x18 in,Indigo,40,PLW-BLK-026
+Silk Accent Pillow,silk-accent-pillow,Luxury silk front pillow with piping,2200,Pillows,18x18 in,Champagne,10,PLW-SLK-027
+Tassel Trim Cushion,tassel-trim-cushion,Solid color pillow with corner tassels,850,Pillows,18x18 in,Mustard,45,PLW-TAS-028
+Geometric Knit Pillow,geometric-knit-pillow,Knitted texture pillow cover,1300,Pillows,20x20 in,Teal,15,PLW-KNT-029
+Leather Lumbar Pillow,leather-lumbar-pillow,Faux leather cognac lumbar cushion,1800,Pillows,12x20 in,Brown,12,PLW-LTR-030
+Chunky Knit Throw,chunky-knit-throw,Hand-knitted chunky chenille throw blanket,4500,Throws,50x60 in,Ivory,18,THW-CHK-031
+Cashmere Blend Throw,cashmere-blend-throw,Super soft lightweight cashmere feel throw,6500,Throws,50x70 in,Camel,8,THW-CSH-032
+Waffle Cotton Blanket,waffle-cotton-blanket,Breathable cotton waffle weave throw,2200,Throws,60x80 in,Sage,25,THW-WAF-033
+Fleece Sherpa Throw,fleece-sherpa-throw,Cozy fleece with sherpa lining blanket,1800,Throws,50x60 in,Red,40,THW-FLC-034
+Herringbone Wool Throw,herringbone-wool-throw,Classic wool blend throw with fringe,3800,Throws,55x70 in,Grey,15,THW-HER-035
+Boho Tassel Throw,boho-tassel-throw,Lightweight throw with decorative tassels,1500,Throws,50x60 in,Mustard,30,THW-BOH-036
+Faux Mohair Throw,faux-mohair-throw,Brushed texture soft throw blanket,2800,Throws,50x60 in,Pink,20,THW-MOH-037
+Cable Knit Blanket,cable-knit-blanket,Traditional cable knit design acrylic throw,2500,Throws,50x60 in,Navy,22,THW-CAB-038
+Printed Cotton Throw,printed-cotton-throw,Block printed design lightweight throw,1900,Throws,50x60 in,Blue/White,28,THW-PRT-039
+Velvet Plush Throw,velvet-plush-throw,Silky smooth velvet throw for sofa,2100,Throws,50x60 in,Teal,35,THW-VEL-040
+Moroccan Leather Pouf,moroccan-leather-pouf,Genuine leather handmade round pouf,8500,Poufs & Floor Pillows,20x20x12 in,Tan,10,POF-LTR-041
+Braided Jute Pouf,braided-jute-pouf,Natural fiber sturdy floor seat,4200,Poufs & Floor Pillows,18x18x18 in,Natural,15,POF-JUT-042
+Knitted Floor Pouf,knitted-floor-pouf,Round cable knit structured pouf,3500,Poufs & Floor Pillows,20x20x14 in,Grey,20,POF-KNT-043
+Velvet Floor Cushion,velvet-floor-cushion,Large tufted velvet floor pillow,2800,Poufs & Floor Pillows,24x24x5 in,Burgundy,18,POF-VEL-044
+Kilim Box Pouf,kilim-box-pouf,Vintage kilim wool square pouf,6500,Poufs & Floor Pillows,24x24x10 in,Multi,5,POF-KIL-045
+Outdoor Striped Pouf,outdoor-striped-pouf,Water resistant fabric pouf for patio,3200,Poufs & Floor Pillows,18x18x18 in,Blue/White,25,POF-OUT-046
+Boho Mandala Floor Pillow,boho-mandala-floor-pillow,Large round printed floor cushion,1800,Poufs & Floor Pillows,30 in Round,Purple,30,POF-BOH-047
+Cube Fabric Ottoman,cube-fabric-ottoman,Structured cube seat linen fabric,2500,Poufs & Floor Pillows,16x16x16 in,Charcoal,12,POF-CUB-048
+Woven texture Pouf,woven-texture-pouf,Mixed texture wool and cotton pouf,3800,Poufs & Floor Pillows,18x18x18 in,Cream/Black,14,POF-WOV-049
+Giant Bean Bag,giant-bean-bag,Oversized soft floor seating lounger,5500,Poufs & Floor Pillows,40x40 in,Navy,8,POF-BEA-050

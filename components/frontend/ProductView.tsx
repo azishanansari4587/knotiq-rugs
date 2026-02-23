@@ -1,0 +1,752 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import {
+    Minus,
+    Plus,
+    ShoppingCart,
+    Heart,
+    Loader2,
+    Check
+} from "lucide-react";
+import { toast } from "sonner";
+
+// UI Components
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { ClientSafePrice } from "@/components/ui/SafePrice";
+
+// LightGallery Imports
+import LightGallery from 'lightgallery/react';
+import lgThumbnail from 'lightgallery/plugins/thumbnail';
+import lgZoom from 'lightgallery/plugins/zoom';
+import lgPager from 'lightgallery/plugins/pager';
+import 'lightgallery/css/lightgallery.css';
+import 'lightgallery/css/lg-thumbnail.css';
+import 'lightgallery/css/lg-zoom.css';
+import 'lightgallery/css/lg-pager.css';
+
+// Custom Components
+import CustomSizeModal from "../admin/product/CustomSizeModal";
+
+// Server Actions
+import { addToCartAction } from "@/actions/cart";
+import { toggleWishlistAction } from "@/actions/wishlist";
+
+// Types - Custom serialized types for Client Component
+import { Product, ProductImage, ProductVariant, ProductSpecification, Category, Collection } from "@prisma/client";
+
+
+// Serialized variant with number price instead of Decimal
+type SerializedProductVariant = Omit<ProductVariant, 'price'> & {
+    price: number;
+};
+
+// Serialized product with number basePrice instead of Decimal
+type SerializedProduct = Omit<Product, 'basePrice'> & {
+    basePrice: number;
+};
+
+interface ProductWithRelations extends SerializedProduct {
+    images: ProductImage[];
+    variants: SerializedProductVariant[];
+    specs: ProductSpecification[];
+    category: Category;
+    collection: Collection | null;
+}
+
+interface SimpleProduct extends SerializedProduct {
+    images: ProductImage[];
+    variants: SerializedProductVariant[];
+}
+
+interface ProductViewProps {
+    product: ProductWithRelations;
+    otherColors?: SimpleProduct[];
+    similarProducts?: SimpleProduct[];
+    isInWishlist?: boolean; // Initial wishlist state from server
+    isPriceVisible: boolean; // Global price visibility setting
+}
+
+interface ColorOption {
+    name: string;
+    inStock: boolean;
+    colorCode?: string;
+}
+
+interface SizeOption {
+    value: string;
+    inStock: boolean;
+    stock: number;
+}
+
+export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible }: ProductViewProps) {
+
+    // Get URL search params
+    const searchParams = useSearchParams();
+    const urlSelectedColor = searchParams.get('selectedColor');
+
+    const lightGalleryRef = useRef<any>(null);
+
+    // --- STATE MANAGEMENT ---
+
+    // Loading states
+    const [isAddingToCart, setIsAddingToCart] = useState(false);
+    const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
+    const [inWishlist, setInWishlist] = useState(isInWishlist);
+
+    // 1. Color Logic - Extract unique colors from variants
+    const uniqueColors: ColorOption[] = Array.from(
+        new Map(
+            product.variants.map((v) => [
+                v.color,
+                {
+                    name: v.color,
+                    inStock: v.stock > 0,
+                    colorCode: v.colorCode || undefined
+                }
+            ])
+        ).values()
+    ).filter(c => c.name);
+
+    // Initialize selectedColor with URL param if valid, otherwise use first color
+    const getInitialColor = (): string | null => {
+        if (uniqueColors.length === 0) return null;
+
+        // Check if URL param exists and is valid
+        if (urlSelectedColor && uniqueColors.some(c => c.name === urlSelectedColor)) {
+            return urlSelectedColor;
+        }
+
+        // Fallback to first color
+        return uniqueColors[0].name;
+    };
+
+    const [selectedColor, setSelectedColor] = useState<string | null>(getInitialColor());
+
+    // 2. Size Logic - Get sizes based on selected color
+    const getSizesForColor = (color: string | null): SizeOption[] => {
+        if (!color) return [];
+        return product.variants
+            .filter((v) => v.color === color)
+            .map((v) => ({ value: v.size, inStock: v.stock > 0, stock: v.stock }));
+    };
+
+    const availableSizes = getSizesForColor(selectedColor);
+    // ✅ NAYA CODE (Placeholder dikhane ke liye)
+    const [selectedSize, setSelectedSize] = useState<string | null>(null);
+    // const [selectedSize, setSelectedSize] = useState<string | null>(
+    //     availableSizes.length > 0 ? availableSizes[0].value : null
+    // );
+
+    // 3. Image Logic - Get images specific to the selected color
+    const getColorImages = (colorName: string | null): string[] => {
+        const validImages = product.images.filter(img => img.url && img.url.trim() !== "");
+
+        if (!colorName) {
+            return validImages.length > 0
+                ? validImages.map(i => i.url)
+                : ['/placeholder-product.jpg'];
+        }
+
+        const specificImages = validImages
+            .filter(img => img.color === colorName)
+            .map(i => i.url);
+
+        if (specificImages.length === 0) {
+            const generalImages = validImages
+                .filter(img => !img.color)
+                .map(i => i.url);
+
+            return generalImages.length > 0
+                ? generalImages
+                : validImages.length > 0
+                    ? validImages.map(i => i.url)
+                    : ['/placeholder-product.jpg'];
+        }
+
+        return specificImages;
+    };
+
+    const currentImages = getColorImages(selectedColor);
+    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+    // 4. Quantity & Price
+    const [quantity, setQuantity] = useState(1);
+
+    const currentVariant = product.variants.find(
+        (v) => v.color === selectedColor && v.size === selectedSize
+    );
+
+    const price = currentVariant ? currentVariant.price : product.basePrice;
+    const isOutOfStock = currentVariant ? currentVariant.stock <= 0 : false;
+
+    // --- EFFECTS ---
+
+    // Reset size and image when color changes
+    // useEffect(() => {
+    //     const newSizes = getSizesForColor(selectedColor);
+    //     if (newSizes.length > 0 && (!selectedSize || !newSizes.find(s => s.value === selectedSize))) {
+    //         setSelectedSize(newSizes[0].value);
+    //     }
+    //     setSelectedImageIndex(0);
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [selectedColor]);
+    // Reset size and image when color changes
+    useEffect(() => {
+        const newSizes = getSizesForColor(selectedColor);
+
+        // Check karo ki jo size abhi selected hai, wo naye color mein available hai ya nahi
+        const isCurrentSizeValid = newSizes.some(s => s.value === selectedSize);
+
+        // Agar purana size available nahi hai, toh NULL kar do (Placeholder dikhega)
+        // Hum yahan [0] index select nahi kar rahe ab
+        if (!isCurrentSizeValid) {
+            setSelectedSize(null);
+        }
+
+        setSelectedImageIndex(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedColor]); // selectedSize ko dependency se hata diya taaki loop na bane
+
+    // --- HANDLERS ---
+
+    const handleOpenGallery = (index: number) => {
+        if (lightGalleryRef.current) {
+            lightGalleryRef.current.instance.openGallery(index);
+        }
+    };
+
+    const handleAddToCart = async () => {
+        // Validation
+        if (!selectedSize) {
+            toast.error("Please select a size");
+            return;
+        }
+
+        if (!selectedColor) {
+            toast.error("Please select a color");
+            return;
+        }
+
+        setIsAddingToCart(true);
+
+        try {
+            const result = await addToCartAction({
+                productId: product.id,
+                color: selectedColor,
+                size: selectedSize,
+                quantity: quantity,
+            });
+
+            if (result.success) {
+                toast.success(result.message || "Added to cart successfully!");
+                // Reset quantity after successful add
+                setQuantity(1);
+            } else {
+                if (result.requiresAuth) {
+                    toast.error(result.error || "Please login to add items to cart", {
+                        action: {
+                            label: "Login",
+                            onClick: () => window.location.href = "/login",
+                        },
+                    });
+                } else {
+                    toast.error(result.error || "Failed to add to cart");
+                }
+            }
+        } catch (error) {
+            console.error("Add to cart error:", error);
+            toast.error("Something went wrong. Please try again.");
+        } finally {
+            setIsAddingToCart(false);
+        }
+    };
+
+    const handleAddToWishlist = async () => {
+        setIsTogglingWishlist(true);
+
+        // Optimistic UI update
+        const previousState = inWishlist;
+        setInWishlist(!inWishlist);
+
+        try {
+            const result = await toggleWishlistAction(product.id);
+
+            if (result.success) {
+                toast.success(result.message || "Wishlist updated");
+                setInWishlist(result.isAdded || false);
+            } else {
+                // Revert optimistic update
+                setInWishlist(previousState);
+
+                if (result.requiresAuth) {
+                    toast.error(result.error || "Please login to manage wishlist", {
+                        action: {
+                            label: "Login",
+                            onClick: () => window.location.href = "/login",
+                        },
+                    });
+                } else {
+                    toast.error(result.error || "Failed to update wishlist");
+                }
+            }
+        } catch (error) {
+            // Revert optimistic update
+            setInWishlist(previousState);
+            console.error("Wishlist error:", error);
+            toast.error("Something went wrong. Please try again.");
+        } finally {
+            setIsTogglingWishlist(false);
+        }
+    }
+
+    return (
+        <div className=" bg-white">
+            {/* Breadcrumb */}
+            <div className="container mx-auto px-4 pt-36 border-b mb-8">
+                <div className="text-sm text-stone-500">
+                    <Link href={product.category.slug} className="hover:text-stone-900 transition-colors">{product.category.name}</Link>{" "}
+                    / <span className='text-stone-900 font-medium uppercase'>{product.name}</span>
+                </div>
+            </div>
+            {/* <Separator /> */}
+
+            <div className="container mx-auto px-4 lg:px-8">
+
+                {/* =========================================================
+                    SECTION 1: MAIN PRODUCT VIEW (2-Column Grid)
+                   ========================================================= */}
+                {/* Parent Grid ko 5 columns mein divide kiya */}
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 xl:gap-16 mb-20">
+
+                    {/* --- LEFT: GALLERY (60% Area -> col-span-3) --- */}
+                    <div className="flex flex-col-reverse lg:flex-row gap-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
+                        {/* Thumbnails */}
+                        <div className="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto lg:max-h-175 scrollbar-hide py-2 lg:py-0">
+                            {currentImages.map((img, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => setSelectedImageIndex(idx)}
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    className={cn(
+                                        "relative shrink-0 w-20 h-20 lg:w-24 lg:h-24 border rounded-md overflow-hidden transition-all",
+                                        selectedImageIndex === idx ? "border-stone-900 ring-1 ring-stone-900" : "border-transparent hover:border-stone-300"
+                                    )}
+                                >
+                                    <Image src={img} alt="thumbnail" fill className="object-cover select-none" draggable={false} />
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Main Image */}
+                        <div className="flex-1 relative aspect-4/4 bg-stone-50 rounded-lg overflow-hidden cursor-zoom-in group"
+                            onClick={() => handleOpenGallery(selectedImageIndex)}
+                            onContextMenu={(e) => e.preventDefault()}>
+                            <Image
+                                src={currentImages[selectedImageIndex] || '/placeholder-product.jpg'}
+                                alt="Main Product"
+                                fill
+                                className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"
+                                priority
+                                draggable={false}
+                            />
+
+                            {/* Zoom Hint */}
+                            <div className="absolute bottom-4 right-4 bg-white/80 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /><path d="M11 8v6" /><path d="M8 11h6" /></svg>
+                            </div>
+                        </div>
+
+                        {/* LightGallery Instance */}
+                        <LightGallery
+                            onInit={(ref) => (lightGalleryRef.current = ref)}
+                            dynamic
+                            dynamicEl={currentImages.map((img) => ({
+                                src: img,
+                                thumb: img,
+                            }))}
+                            plugins={[lgThumbnail, lgZoom, lgPager]}
+                            elementClassNames="hidden"
+                            download={false}
+                            enableDrag={false}
+                            enableSwipe={true}
+                        />
+                    </div>
+
+                    {/* --- RIGHT: PRODUCT INFO (40% Area -> col-span-2) --- */}
+                    <div className="flex flex-col space-y-6 lg:col-span-2">
+                        {/* Collection Name (Conditional) */}
+                        {product.collection && (
+                            <div className="text-xs uppercase tracking-widest text-stone-500 font-medium">
+                                {product.collection.name}
+                            </div>
+                        )}
+
+                        {/* Title */}
+                        <div>
+                            <h1 className="text-4xl lg:text-5xl font-serif font-medium text-stone-900 leading-tight">
+                                {product.name}
+                            </h1>
+                        </div>
+
+                        {/* Price */}
+                        <div className="text-3xl font-bold text-stone-900 mb-6">
+                            <ClientSafePrice
+                                amount={price}
+                                isPriceVisible={isPriceVisible}
+                                className="text-xl font-medium text-stone-900"
+                                contactText="Contact for Price"
+                            />
+                        </div>
+
+                        <Separator className="bg-stone-200" />
+
+                        {/* Product Overview */}
+                        <div className="text-stone-600 leading-relaxed">
+                            {product.shortDesc || product.description.substring(0, 200) + "..."}
+                        </div>
+
+                        {/* Selectors Row: Color + Size/Shape Dropdown + Quantity */}
+                        <div className="flex flex-col gap-6">
+                            <div className="flex gap-4 items-end">
+                                {/* Size & Shape Dropdown */}
+                                <div className="flex-1">
+                                    <label className="text-sm font-medium text-stone-900 block mb-2">
+                                        Size & Shape
+                                    </label>
+                                    <Select
+                                        value={selectedSize || ""} // 👈 Agar null hai to empty string bhejo
+                                        onValueChange={setSelectedSize}
+                                    >
+                                        <SelectTrigger className="w-full h-12 border-stone-300">
+                                            {/* 👇 Ab ye dikhega kyunki value empty string hai */}
+                                            <SelectValue placeholder="Select Size" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {availableSizes.map((s) => (
+                                                <SelectItem
+                                                    key={s.value}
+                                                    value={s.value}
+                                                    disabled={!s.inStock}
+                                                >
+                                                    {s.value} - {s.inStock ? `(${s.stock} Left)` : "Out of Stock"}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/* Quantity Selector */}
+                                <div>
+
+                                    <label className="text-sm font-medium text-stone-900 block mb-2">
+
+                                        Quantity
+
+                                    </label>
+
+                                    <div className="flex items-center h-12 border border-stone-300 rounded-md">
+
+                                        <button
+
+                                            className="w-10 h-full flex items-center justify-center hover:bg-stone-50 transition-colors"
+
+                                            onClick={() => setQuantity(q => Math.max(1, q - 1))}
+
+                                        >
+
+                                            <Minus className="w-4 h-4 text-stone-600" />
+
+                                        </button>
+
+                                        <div className="flex-1 text-center font-medium text-stone-900 min-w-12">{quantity}</div>
+
+                                        <button
+
+                                            className="w-10 h-full flex items-center justify-center hover:bg-stone-50 transition-colors"
+
+                                            onClick={() => setQuantity(q => q + 1)}
+
+                                        >
+
+                                            <Plus className="w-4 h-4 text-stone-600" />
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Custom Size Modal */}
+                        <CustomSizeModal productId={product.id} productName={product.name} />
+
+                        {/* Action Buttons Row */}
+                        <div className="grid grid-cols-4 gap-3">
+
+                            {/* Add to Cart (Takes 3/4 space) */}
+                            <Button
+                                size="lg"
+                                className="col-span-3 w-full h-14 text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2"
+                                onClick={handleAddToCart}
+                                disabled={isOutOfStock || isAddingToCart}
+                            >
+                                {isAddingToCart ? (
+                                    <>
+                                        <Loader2 className="h-5 w-5 animate-spin" />
+                                        ADDING...
+                                    </>
+                                ) : (
+                                    <>
+                                        <ShoppingCart className="h-5 w-5" />
+                                        {isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"}
+                                    </>
+                                )}
+                            </Button>
+
+                            {/* Wishlist (Takes 1/4 space) */}
+                            <Button
+                                size="lg"
+                                variant="outline"
+                                className={cn(
+                                    "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center",
+                                    inWishlist
+                                        ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                        : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
+                                )}
+                                onClick={handleAddToWishlist}
+                                disabled={isTogglingWishlist}
+                                title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                            >
+                                {isTogglingWishlist ? (
+                                    <Loader2 className="h-6 w-6 animate-spin" />
+                                ) : (
+                                    <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
+                                )}
+                            </Button>
+
+                        </div>
+
+                        <Separator className="bg-stone-200" />
+
+                        {/* Accordions */}
+                        <Accordion type="single" collapsible className="w-full" defaultValue="specs">
+
+                            {/* Description */}
+                            <AccordionItem value="description" className="border-stone-200">
+                                <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
+                                    <span className="font-semibold text-stone-900">DESCRIPTION</span>
+
+                                    {/* 👇 PLUS ICON */}
+                                    <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />
+
+                                    {/* 👇 MINUS ICON */}
+                                    <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
+                                </AccordionTrigger>
+
+                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                    <p>{product.description}</p>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            {/* Specifications */}
+                            {product.specs.length > 0 && (
+                                <AccordionItem value="specs" className="border-stone-200" >
+                                    <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
+                                        <span className="font-semibold text-stone-900">DETAILS</span>
+
+                                        {/* 👇 PLUS ICON (Closed hone par dikhega) */}
+                                        <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />
+
+                                        {/* 👇 MINUS ICON (Open hone par dikhega) */}
+                                        <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
+                                    </AccordionTrigger>
+
+                                    <AccordionContent>
+                                        {/* Grid hata kar simple Stack (List) bana diya */}
+                                        <div className="flex flex-col gap-3 text-sm pt-3">
+                                            {product.specs.map((spec) => (
+                                                <div
+                                                    key={spec.id}
+                                                    className="flex items-center justify-between border-b border-stone-100 pb-2 last:border-0"
+                                                >
+                                                    {/* Name Left Side */}
+                                                    <span className="font-semibold text-stone-700">
+                                                        {spec.name}
+                                                    </span>
+
+                                                    {/* Value Right Side */}
+                                                    <span className="text-stone-600 font-medium text-right">
+                                                        {spec.value}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            )}
+
+                            {/* Care Instructions */}
+                            <AccordionItem value="care" className="border-stone-200">
+                                <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
+                                    <span className="font-semibold text-stone-900">CARE & MAINTENANCE</span>
+
+                                    {/* 👇 PLUS ICON */}
+                                    <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />
+
+                                    {/* 👇 MINUS ICON */}
+                                    <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
+                                </AccordionTrigger>
+
+                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                    <p>• Professional cleaning recommended for deep stains</p>
+                                    <p>• Vacuum regularly without beater bar to maintain texture</p>
+                                    <p>• Blot spills immediately with a clean, dry cloth</p>
+                                    <p>• Rotate rug periodically to ensure even wear</p>
+                                    <p>• Keep away from direct sunlight to prevent fading</p>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+
+                    </div>
+                </div>
+
+                {/* =========================================================
+                        UPDATED SECTION: COLOR SELECTOR (Grid Style)
+                    ========================================================= */}
+                {uniqueColors.length > 1 && (
+                    <div className="mb-6">
+                        <h2 className="text-2xl font-serif text-stone-900 mb-8">
+                            Available in Other Colors
+                        </h2>
+
+                        {/* Grid Layout (Sidebar ke liye cols-3 ya cols-4 best rahega) */}
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                            {uniqueColors.map((color) => {
+                                // 1. Color ki Image dhundo
+                                const colorImage = product.images.find(img => img.color === color.name)?.url
+                                    || product.images.find(img => img.isMain)?.url
+                                    || '/placeholder-product.jpg';
+
+                                const isSelected = selectedColor === color.name;
+
+                                return (
+                                    <button
+                                        key={color.name}
+                                        onClick={() => color.inStock && setSelectedColor(color.name)}
+                                        disabled={!color.inStock}
+                                        className={cn(
+                                            "group text-left relative flex flex-col gap-2",
+                                            !color.inStock && "opacity-50 cursor-not-allowed"
+                                        )}
+                                    >
+                                        {/* Image Container */}
+                                        <div className={cn(
+                                            "aspect-square relative overflow-hidden rounded-lg w-full transition-all duration-300",
+                                            isSelected
+                                                ? "ring-2 ring-stone-900 ring-offset-2 scale-95" // Thoda sa andar shrink hoga (scale-95) attractive look ke liye
+                                                : "ring-1 ring-transparent hover:ring-stone-300 hover:scale-100"
+                                        )}>
+                                            <Image
+                                                src={colorImage}
+                                                alt={color.name}
+                                                fill
+                                                className="object-cover"
+                                            />
+
+                                            {/* 👇 SELECTED OVERLAY + CHECK ICON */}
+                                            {isSelected && (
+                                                <div className="absolute inset-0 bg-black/10 flex items-center justify-center z-10 animate-in fade-in duration-200">
+                                                    <div className="bg-white rounded-full p-1 shadow-sm">
+                                                        <Check className="w-4 h-4 text-stone-900" strokeWidth={3} />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Out of Stock Overlay */}
+                                            {!color.inStock && (
+                                                <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10">
+                                                    <div className="w-full h-px bg-stone-400 rotate-45 transform" />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
+                {/* =========================================================
+                    SECTION 3: SIMILAR PRODUCTS
+                   ========================================================= */}
+                {similarProducts.length > 0 && (
+                    <div className="py-16 border-t border-stone-200">
+                        <h2 className="text-2xl font-serif text-stone-900 mb-8">
+                            You May Also Like
+                        </h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {similarProducts.map((similarProduct) => {
+                                // 1. Safe Image Logic: Pehle check karo images array exist karta hai ya nahi
+                                const images = similarProduct.images || [];
+
+                                // 2. Main image dhundo, nahi to pehli, nahi to null
+                                const mainImageObj = images.find(img => img.isMain) || images[0];
+                                const imageUrl = mainImageObj ? mainImageObj.url : null;
+
+                                const firstVariant = similarProduct.variants?.[0]; // Optional chaining safety ke liye
+                                const displayPrice = firstVariant ? firstVariant.price : similarProduct.basePrice;
+
+                                return (
+                                    <Link
+                                        key={similarProduct.id}
+                                        href={`/product/${similarProduct.slug}`}
+                                        className="group block" // block zaroori hai layout ke liye
+                                    >
+                                        {/* 3. CSS Fix: 'aspect-[3/4]' use kiya (bracket notation safe hai) aur bg-color dark kiya taaki pata chale box hai ya nahi */}
+                                        <div className="aspect-3/4 bg-stone-200 relative overflow-hidden rounded-lg mb-3 w-full">
+                                            {imageUrl ? (
+                                                <Image
+                                                    src={imageUrl}
+                                                    alt={similarProduct.name || "Product Image"}
+                                                    fill
+                                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                                                />
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center text-stone-400 text-xs font-medium">
+                                                    No Image Available
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <h3 className="font-medium text-stone-900 mb-1 line-clamp-2">
+                                            {similarProduct.name}
+                                        </h3>
+
+                                        <ClientSafePrice
+                                            amount={displayPrice}
+                                            isPriceVisible={isPriceVisible}
+                                            className="text-sm text-stone-600"
+                                            contactText="Price on Request"
+                                        />
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

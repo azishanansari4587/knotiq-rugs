@@ -1,0 +1,139 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getCollectionBySlug } from "@/actions/collection";
+import ProductCard from "@/components/ProductCard";
+import { getGlobalSettings } from "@/actions/global-settings";
+
+interface PageProps {
+  params: Promise<{ slug: string }>; // Next.js 15 recommendation
+}
+
+export default async function CollectionPage({ params }: PageProps) {
+  const { slug } = await params;
+
+  if (!slug) return notFound();
+
+  const collection = await getCollectionBySlug(slug);
+  if (!collection) return notFound();
+
+  // Fetch global settings for price visibility
+  const settings = await getGlobalSettings();
+  const isPriceVisible = settings.isPriceVisible;
+
+  // 👇 YE FIX HAI: Decimal ko Number/String mein convert karne ke liye
+  const serializedCollection = JSON.parse(JSON.stringify(collection));
+
+  // Logic: Extracting unique sizes
+  const allSizes = new Set<string>();
+  collection.products.forEach((product) => {
+    product.variants.forEach((variant: any) => {
+      if (variant.size) allSizes.add(variant.size);
+    });
+  });
+  const availableSizes = Array.from(allSizes).sort();
+
+  return (
+    <div className="min-h-screen bg-[#faf9f6] pt-42"> {/* Soft White / Bone color */}
+
+      {/* --- SECTION 1: ELEGANT HERO --- */}
+      <section className="relative pb-12 md:pb-16 overflow-hidden">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col lg:flex-row items-center gap-12">
+
+            {/* Left side: Text Content */}
+            <div className="w-full lg:w-1/2 z-10 order-2 lg:order-1">
+              <div className="space-y-6 max-w-2xl">
+                <div className="flex items-center gap-4">
+                  <span className="h-px w-12 bg-stone-400"></span>
+                  <span className="text-xs font-bold tracking-[0.3em] text-stone-500 uppercase">
+                    Exquisite Curation
+                  </span>
+                </div>
+
+                <h1 className="font-serif text-5xl md:text-7xl text-stone-900 leading-[1.1] tracking-tight">
+                  {serializedCollection.name}
+                  <span className="text-stone-400 block text-2xl md:text-3xl mt-2 font-light italic">
+                    Series 2024
+                  </span>
+                </h1>
+
+                <p className="text-stone-600 text-lg md:text-xl leading-relaxed font-light">
+                  {serializedCollection.description || "Every piece tells a story of heritage, hand-knotted to perfection for the modern home."}
+                </p>
+              </div>
+            </div>
+
+            {/* Right side: Image with Frame Effect */}
+            <div className="w-full lg:w-1/2 order-1 lg:order-2">
+              <div className="relative group">
+                <div className="absolute -inset-4 border border-stone-200 rounded-2xl translate-x-4 translate-y-4 -z-10 group-hover:translate-x-2 group-hover:translate-y-2 transition-transform duration-500"></div>
+                <div className="relative aspect-4/5 md:aspect-16/10 rounded-xl overflow-hidden shadow-2xl">
+                  {serializedCollection.imageUrl ? (
+                    <Image
+                      src={serializedCollection.imageUrl}
+                      alt={serializedCollection.name}
+                      fill
+                      className="object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
+                      priority
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-stone-200 flex items-center justify-center text-stone-400">No Image</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- SECTION 2: FLOATING SIZE FILTER BAR --- */}
+      {availableSizes.length > 0 && (
+        <section className="sticky top-0 z-40 backdrop-blur-md bg-white/70 border-y border-stone-200/60 shadow-sm">
+          <div className="container mx-auto px-6 py-4">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <span className="text-[10px] font-black uppercase tracking-widest text-stone-400">
+                Dimensions Available:
+              </span>
+              <div className="flex flex-wrap justify-center gap-2">
+                {availableSizes.map((size) => (
+                  <button
+                    key={size}
+                    className="px-5 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-stone-900 hover:text-white transition-all duration-300 text-xs font-medium text-stone-700 shadow-sm"
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* --- SECTION 3: PRODUCT GRID --- */}
+      <section className="py-12">
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between mb-16">
+            <h2 className="font-serif text-3xl text-stone-900">{serializedCollection.name}</h2>
+            <p className="text-stone-500 text-sm font-light">{serializedCollection.products.length} Masterpieces</p>
+          </div>
+
+          {serializedCollection.products.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+              {serializedCollection.products.map((product: any) => (
+                <div key={product.id} className="group transition-transform duration-500 hover:-translate-y-2">
+                  <ProductCard data={product} isPriceVisible={isPriceVisible} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-40 border-2 border-dashed border-stone-200 rounded-3xl">
+              <p className="text-stone-400 italic">This collection is currently being curated.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+// --------------------------------------------------------
+// CONFIGURATION
+// --------------------------------------------------------
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ... (existing models remain unchanged)
+
+// --------------------------------------------------------
+// 8. CUSTOM INQUIRIES
+// --------------------------------------------------------
+
+enum InquiryStatus {
+  PENDING
+  CONTACTED
+  QUOTED
+  APPROVED
+  IN_PRODUCTION
+  COMPLETED
+  CANCELLED
+}
+
+model CustomInquiry {
+  id        String        @id @default(uuid())
+  
+  // Personal Details
+  name       String
+  email      String
+  phone      String
+  clientType String // interior-designer, architect, private-client
+  
+  // Dimensions
+  dimensionType String // standard or custom
+  standardSize  String? // e.g., "8x10"
+  customWidth   Float?
+  customLength  Float?
+  
+  // Aesthetics
+  colors        String
+  patternVision String @db.Text
+  
+  // Timeline
+  timeline String // standard or expedited
+  
+  // Inspiration Images
+  inspirationImages Json? // Array of image URLs
+  
+  // Status
+  status InquiryStatus @default(PENDING)
+  
+  // Admin Notes
+  adminNotes String? @db.Text
+  quotedPrice Decimal? @db.Decimal(10, 2)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

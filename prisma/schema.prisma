@@ -1,0 +1,469 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  firstName          String
+  lastName           String?
+  email              String              @unique
+  password           String
+  phone              String?
+  image              String?
+  role               Role                @default(CUSTOMER)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  emailVerified      DateTime?
+  addresses          Address[]
+  cart               Cart?
+  orders             Order[]
+  reviews            Review[]
+  wishlist           Wishlist[]
+  wholesaleInquiries WholesaleInquiry[]  // B2B quote requests
+}
+
+model VerificationToken {
+  id         String   @id @default(uuid())
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  type      String   @default("HOME")
+  street    String
+  city      String
+  state     String
+  zipCode   String
+  country   String   @default("India")
+  phone     String
+  isDefault Boolean  @default(false)
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  imageUrl    String?
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Collection {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  imageUrl    String?
+  description String?   @db.Text
+  isActive    Boolean   @default(true)
+  isFeatured  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id                String                 @id @default(uuid())
+  name              String
+  slug              String                 @unique
+  description       String                 @db.Text
+  shortDesc         String?                @db.Text
+  basePrice         Decimal
+  isFeatured        Boolean                @default(false)
+  isArchived        Boolean                @default(false)
+  options           Json?
+  metaTitle         String?
+  metaDesc          String?
+  categoryId        String
+  collectionId      String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  cartItems         CartItem[]
+  customRugRequests CustomRugRequest[]
+  orderItems        OrderItem[]
+  category          Category               @relation(fields: [categoryId], references: [id])
+  collection        Collection?            @relation(fields: [collectionId], references: [id])
+  images            ProductImage[]
+  specs             ProductSpecification[]
+  variants          ProductVariant[]
+  reviews           Review[]
+  wishlist          Wishlist[]
+
+  @@index([categoryId])
+  @@index([collectionId])
+  @@index([categoryId, isArchived, isFeatured])
+  @@index([collectionId, isArchived])
+  @@index([createdAt])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  url       String
+  altText   String?
+  isMain    Boolean  @default(false)
+  color     String?
+  productId String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model ProductSpecification {
+  id        String  @id @default(uuid())
+  name      String
+  value     String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, name, value])
+}
+
+model ProductVariant {
+  id         String      @id @default(uuid())
+  sku        String      @unique
+  size       String
+  color      String
+  colorCode  String?
+  price      Decimal
+  stock      Int         @default(0)
+  productId  String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, color])
+  @@index([productId, size])
+  @@index([productId, stock])
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String          @id @default(uuid())
+  cartId    String
+  productId String
+  variantId String?
+  quantity  Int
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product         @relation(fields: [productId], references: [id])
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+
+  @@index([cartId], map: "CartItem_cartId_fkey")
+  @@index([productId], map: "CartItem_productId_fkey")
+  @@index([variantId], map: "CartItem_variantId_fkey")
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderNumber       Int         @unique @default(autoincrement())
+  userId            String
+  shippingAddress   String      @db.Text
+  phone             String
+  totalAmount       Decimal
+  status            OrderStatus @default(PENDING)
+  isPaid            Boolean     @default(false)
+  paymentId         String?
+  trackingNumber    String?     // Courier tracking number
+  estimatedDelivery DateTime?   // Expected delivery date
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  user              User        @relation(fields: [userId], references: [id])
+  items             OrderItem[]
+
+  @@index([userId])
+  @@index([trackingNumber])
+}
+
+model OrderItem {
+  id        String          @id @default(uuid())
+  orderId   String
+  productId String?
+  variantId String?
+  name      String
+  sku       String?
+  size      String?
+  color     String?
+  price     Decimal
+  quantity  Int
+  image     String?
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product?        @relation(fields: [productId], references: [id])
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+
+  @@index([orderId], map: "OrderItem_orderId_fkey")
+  @@index([productId], map: "OrderItem_productId_fkey")
+  @@index([variantId], map: "OrderItem_variantId_fkey")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?  @db.Text
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId], map: "Review_productId_fkey")
+}
+
+model Wishlist {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId], map: "Wishlist_productId_fkey")
+}
+
+model Banner {
+  id        String   @id @default(uuid())
+  title     String
+  imageUrl  String
+  link      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+  colorTheme  String   @default("bg-[#1c1917] text-stone-100")
+  coverImage  String
+  gallery     Json
+  location    String
+  slug        String   @unique
+  subtitle    String
+  year        String
+}
+
+model Subscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model CustomInquiry {
+  id                String        @id @default(uuid())
+  name              String
+  email             String
+  phone             String
+  clientType        String
+  dimensionType     String
+  standardSize      String?
+  customWidth       Float?
+  customLength      Float?
+  colors            String
+  patternVision     String        @db.Text
+  timeline          String
+  inspirationImages Json?
+  status            InquiryStatus @default(PENDING)
+  adminNotes        String?       @db.Text
+  quotedPrice       Decimal?      @db.Decimal(10, 2)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model ContactInquiry {
+  id          String        @id @default(uuid())
+  firstName   String
+  lastName    String
+  email       String
+  companyName String?
+  phone       String?
+  inquiryType String
+  city        String
+  state       String
+  message     String        @db.Text
+  hearAboutUs String?
+  status      ContactStatus @default(UNREAD)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model WholesaleInquiry {
+  id         String                 @id @default(uuid())
+  userId     String
+  status     WholesaleInquiryStatus @default(PENDING)
+  items      Json                   // Cart items with product details
+  userInfo   Json                   // User contact information
+  notes      String?                @db.Text
+  adminNotes String?                @db.Text
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Settings {
+  id                    String   @id @default("settings")
+  storeName             String   @default("Mahira Rugs")
+  supportEmail          String   @default("support@mahirarugs.com")
+  supportPhone          String   @default("972-585-5703")
+  isPriceVisible        Boolean  @default(true)
+  socialLinks           Json?    // Isme hum { facebook: "link", instagram: "link" } save karenge
+  shippingCost          Decimal  @default(0.00) @db.Decimal(10, 2)
+  taxRate               Decimal  @default(0.00) @db.Decimal(5, 2)
+  freeShippingThreshold Decimal  @default(0.00) @db.Decimal(10, 2)
+  announcementText      String?
+  announcementEnabled   Boolean  @default(false)
+  heroImageUrl          String?
+  // 👇 YE WALI LINE ADD KARO
+  heroImages            String?  // Naya field (JSON String for Multiple Images)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  heroButtonEnabled     Boolean  @default(true)
+  heroButtonText        String?  @default("Shop Now")
+  heroButtonUrl         String?
+  heroDescription       String?  @db.Text
+  heroTitle             String?
+}
+
+model Visitor {
+  id             String   @id @default(uuid())
+  cookieId       String   @unique
+  ipAddress      String?
+  device         String?
+  browser        String?
+  os             String?
+  country        String?
+  city           String?
+  visits         Int      @default(1)
+  lastVisit      DateTime @default(now())
+  viewedProducts Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model CustomRugRequest {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  productId String
+  width     String
+  length    String
+  unit      String   @default("ft")
+  message   String?
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@index([productId], map: "CustomRugRequest_productId_fkey")
+}
+
+model Catalogue {
+  id          String             @id @default(uuid())
+  title       String
+  description String             @db.Text
+  coverImage  String
+  pdfUrl      String
+  status      CatalogueStatus    @default(DRAFT)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  requests    CatalogueRequest[]
+}
+
+model CatalogueRequest {
+  id          String    @id @default(uuid())
+  name        String
+  email       String
+  phone       String
+  catalogueId String
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  catalogue   Catalogue @relation(fields: [catalogueId], references: [id], onDelete: Cascade)
+
+  @@index([catalogueId])
+}
+
+model PaymentMethod {
+  id          String   @id @default(uuid())
+  provider    String   @unique // 'stripe', 'razorpay', 'cod'
+  isEnabled   Boolean  @default(false)
+  isTestMode  Boolean  @default(true)
+  credentials Json?    // Flexible storage for API Keys/Secrets
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING     // Order created, payment pending
+  PROCESSING  // Payment received, preparing order
+  SHIPPED     // Order shipped, in transit
+  DELIVERED   // Order delivered to customer
+  CANCELLED   // Order cancelled
+}
+
+enum InquiryStatus {
+  PENDING
+  CONTACTED
+  QUOTED
+  APPROVED
+  IN_PRODUCTION
+  COMPLETED
+  CANCELLED
+}
+
+enum ContactStatus {
+  UNREAD
+  READ
+  REPLIED
+}
+
+enum CatalogueStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WholesaleInquiryStatus {
+  PENDING
+  REVIEWED
+  QUOTED
+  ACCEPTED
+  REJECTED
+}
