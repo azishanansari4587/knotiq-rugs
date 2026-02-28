@@ -40,6 +40,7 @@ import CustomSizeModal from "../admin/product/CustomSizeModal";
 // Server Actions
 import { addToCartAction } from "@/actions/cart";
 import { toggleWishlistAction } from "@/actions/wishlist";
+import { useCartStore } from "@/store/cart-store";
 
 // Types - Custom serialized types for Client Component
 import { Product, ProductImage, ProductVariant, ProductSpecification, Category, Collection } from "@prisma/client";
@@ -249,6 +250,8 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
             if (result.success) {
                 toast.success(result.message || "Added to cart successfully!");
+                // Sync global cart count
+                useCartStore.getState().syncCartCount();
                 // Reset quantity after successful add
                 setQuantity(1);
             } else {
@@ -331,14 +334,18 @@ export default function ProductView({ product, otherColors = [], similarProducts
                     {/* --- LEFT: GALLERY (60% Area -> col-span-3) --- */}
                     <div className="flex flex-col-reverse lg:flex-row gap-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
                         {/* Thumbnails */}
-                        <div className="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto lg:max-h-175 scrollbar-hide py-2 lg:py-0">
+                        <div className={cn(
+                            "flex gap-3 scrollbar-hide py-2 lg:py-0 snap-x lg:snap-y snap-mandatory lg:w-24 shrink-0",
+                            currentImages.length > 3 ? "overflow-x-auto w-full justify-start" : "overflow-x-hidden justify-center lg:justify-start",
+                            currentImages.length > 5 ? "lg:overflow-y-auto lg:max-h-[500px] lg:flex-col lg:overflow-x-hidden" : "lg:overflow-y-hidden lg:flex-col lg:overflow-x-hidden"
+                        )}>
                             {currentImages.map((img, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => setSelectedImageIndex(idx)}
                                     onContextMenu={(e) => e.preventDefault()}
                                     className={cn(
-                                        "relative shrink-0 w-20 h-20 lg:w-24 lg:h-24 border rounded-md overflow-hidden transition-all",
+                                        "snap-start snap-always relative shrink-0 w-20 h-20 lg:w-24 lg:h-24 border rounded-md overflow-hidden transition-all",
                                         selectedImageIndex === idx ? "border-stone-900 ring-1 ring-stone-900" : "border-transparent hover:border-stone-300"
                                     )}
                                 >
@@ -695,7 +702,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         <h2 className="text-2xl font-serif text-stone-900 mb-8">
                             You May Also Like
                         </h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                             {similarProducts.map((similarProduct) => {
                                 // 1. Safe Image Logic: Pehle check karo images array exist karta hai ya nahi
                                 const images = similarProduct.images || [];

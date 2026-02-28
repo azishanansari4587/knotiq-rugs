@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import FilterSidebar from "@/components/FilterSidebar";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Filter } from "lucide-react";
 import ProductGrid from "@/components/frontend/ProductGrid";
 
@@ -93,7 +93,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                     </div>
 
                     {/* MOBILE FILTER */}
-                    <div className="md:hidden mb-6 flex justify-between items-center sticky top-24 bg-[#faf9f6]/90 backdrop-blur-md z-30 py-4 border-b">
+                    <div className="md:hidden mb-6 flex justify-between items-center py-4 border-b">
                         <span className="font-serif text-lg">{category.products.length} Products</span>
                         <Sheet>
                             <SheetTrigger asChild>
@@ -102,6 +102,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                                 </button>
                             </SheetTrigger>
                             <SheetContent side="left" className="p-0 w-[80vw]">
+                                <SheetTitle className="sr-only">Filters</SheetTitle>
                                 <FilterSidebar className="border-none" />
                             </SheetContent>
                         </Sheet>

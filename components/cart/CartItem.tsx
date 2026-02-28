@@ -14,6 +14,7 @@ import {
     decrementCartItemQuantity,
     removeFromCartAction,
 } from "@/actions/cart";
+import { useCartStore } from "@/store/cart-store";
 
 interface CartItemProps {
     item: {
@@ -35,6 +36,7 @@ interface CartItemProps {
             color: string;
             price: number;
             stock: number;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } | null;
     };
     isPriceVisible: boolean;
@@ -43,6 +45,8 @@ interface CartItemProps {
 export default function CartItem({ item, isPriceVisible }: CartItemProps) {
     const [isUpdating, setIsUpdating] = useState(false);
     const [isRemoving, setIsRemoving] = useState(false);
+
+    const syncCartCount = useCartStore((state) => state.syncCartCount);
 
     const price = item.variant ? Number(item.variant.price) : Number(item.product.basePrice);
     const itemTotal = price * item.quantity;
@@ -54,6 +58,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
             const result = await incrementCartItemQuantity(item.id);
             if (!result.success) {
                 toast.error(result.error || "Failed to update quantity");
+            } else {
+                syncCartCount();
             }
         } catch (error) {
             toast.error("Something went wrong");
@@ -68,6 +74,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
             const result = await decrementCartItemQuantity(item.id);
             if (!result.success) {
                 toast.error(result.error || "Failed to update quantity");
+            } else {
+                syncCartCount();
             }
         } catch (error) {
             toast.error("Something went wrong");
@@ -82,6 +90,7 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
             const result = await removeFromCartAction(item.id);
             if (result.success) {
                 toast.success("Item removed from cart");
+                syncCartCount();
             } else {
                 toast.error(result.error || "Failed to remove item");
                 setIsRemoving(false);

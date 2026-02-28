@@ -52,7 +52,7 @@ export default function ProductGrid({ products, isPriceVisible, clearFilterUrl }
             </div>
 
             {/* Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10">
                 {products.length > 0 ? (
                     visibleProducts.map((product) => (
                         <div key={product.id} className="group transition-transform duration-500 hover:-translate-y-2 animate-in fade-in zoom-in-95 duration-500">

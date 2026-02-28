@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { getUserProfile, logoutUser } from "@/actions/user";
-import { getCartCount } from "@/actions/cart";
 import { toast } from "sonner";
+import { useCartStore } from "@/store/cart-store";
 
 interface UserNavProps {
     onSignInClick: () => void;
@@ -38,7 +38,11 @@ export default function UserNav({
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [userRole, setUserRole] = useState<string | null>(null);
     const [userName, setUserName] = useState<string>("");
-    const [cartCount, setCartCount] = useState(0);
+
+    // Use Cart Store instead of local state
+    const cartCount = useCartStore((state) => state.cartCount);
+    const syncCartCount = useCartStore((state) => state.syncCartCount);
+
     const [isLoading, setIsLoading] = useState(true);
 
     // Helper function to check if a link is active
@@ -50,9 +54,9 @@ export default function UserNav({
     useEffect(() => {
         checkAuthStatus();
         if (isAuthenticated) {
-            fetchCartCount();
+            syncCartCount();
         }
-    }, [isAuthenticated]);
+    }, [isAuthenticated, syncCartCount]);
 
     const checkAuthStatus = async () => {
         try {
@@ -69,11 +73,6 @@ export default function UserNav({
         } finally {
             setIsLoading(false);
         }
-    };
-
-    const fetchCartCount = async () => {
-        const count = await getCartCount();
-        setCartCount(count);
     };
 
     const handleLogout = async () => {
