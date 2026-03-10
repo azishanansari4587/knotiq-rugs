@@ -16,7 +16,7 @@ export default function AdminLayout({
         <div className="min-h-screen bg-gray-100">
             <Sidebar />
             <main className="md:pl-64 min-h-screen transition-all duration-200">
-                <div className="p-8 md:p-12 mt-10 md:mt-0">{children}</div>
+                <div className="p-4 md:p-8 lg:p-12 mt-10 md:mt-0">{children}</div>
             </main>
         </div>
     );

@@ -11,7 +11,7 @@ interface VariantsClientProps {
 export const VariantsClient: React.FC<VariantsClientProps> = ({ data }) => {
     return (
         <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-3xl font-bold tracking-tight">Product Variants ({data.length})</h2>
                     <p className="text-sm text-muted-foreground">

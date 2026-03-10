@@ -142,8 +142,8 @@ export default function CataloguesClient({ data }: CataloguesClientProps) {
                     {Math.min(startIndex + pageSize, data.length)} of{" "}
                     {data.length} catalogues
                 </div>
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
+                    <div className="flex flex-wrap justify-center items-center gap-2">
                         <span className="text-sm text-stone-500 whitespace-nowrap">Rows per page</span>
                         <Select
                             value={String(pageSize)}
@@ -162,7 +162,7 @@ export default function CataloguesClient({ data }: CataloguesClientProps) {
                             </SelectContent>
                         </Select>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap justify-center items-center gap-2 mt-2 sm:mt-0">
                         <Button
                             variant="outline"
                             size="sm"
@@ -171,7 +171,7 @@ export default function CataloguesClient({ data }: CataloguesClientProps) {
                             className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
                         >
                             <ChevronLeft className="h-4 w-4 mr-1" />
-                            Previous
+                            <span className="hidden sm:inline">Previous</span>
                         </Button>
                         <div className="text-sm text-stone-600 font-medium min-w-[80px] text-center">
                             Page {currentPage} of {totalPages || 1}
@@ -183,7 +183,7 @@ export default function CataloguesClient({ data }: CataloguesClientProps) {
                             disabled={currentPage >= totalPages}
                             className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
                         >
-                            Next
+                            <span className="hidden sm:inline">Next</span>
                             <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
                     </div>

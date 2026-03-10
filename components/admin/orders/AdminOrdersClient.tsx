@@ -207,8 +207,8 @@ export default function AdminOrdersClient({
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span
                                                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${order.isPaid
-                                                        ? "bg-green-100 text-green-800"
-                                                        : "bg-amber-100 text-amber-800"
+                                                    ? "bg-green-100 text-green-800"
+                                                    : "bg-amber-100 text-amber-800"
                                                     }`}
                                             >
                                                 {order.isPaid ? "Paid" : "Pending"}
@@ -239,13 +239,13 @@ export default function AdminOrdersClient({
 
                 {/* Pagination */}
                 {pagination && pagination.totalPages > 1 && (
-                    <div className="px-6 py-4 border-t border-stone-200 flex items-center justify-between">
+                    <div className="px-6 py-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
                         <div className="text-sm text-stone-600">
                             Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
                             {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
                             {pagination.total} orders
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap justify-center gap-2 w-full sm:w-auto mt-4 sm:mt-0">
                             <Button
                                 variant="outline"
                                 size="sm"

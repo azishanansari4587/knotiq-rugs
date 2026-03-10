@@ -55,7 +55,7 @@ export default function RequestsClient({ requests }: RequestsClientProps) {
         <div className="flex-col">
             <div className="flex-1 space-y-4 p-8 pt-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-3xl font-serif font-medium text-stone-900">Catalogue Requests</h2>
                         <p className="text-stone-500 mt-1">Manage customer catalogue requests and leads.</p>
@@ -116,8 +116,8 @@ export default function RequestsClient({ requests }: RequestsClientProps) {
                                             <Badge
                                                 variant="outline"
                                                 className={`text-xs font-medium ${request.status === "SENT"
-                                                        ? "bg-green-100 text-green-700 border-green-200"
-                                                        : "bg-yellow-100 text-yellow-700 border-yellow-200"
+                                                    ? "bg-green-100 text-green-700 border-green-200"
+                                                    : "bg-yellow-100 text-yellow-700 border-yellow-200"
                                                     }`}
                                             >
                                                 {request.status}

@@ -116,28 +116,28 @@ export default function ProductForm({
 
   const defaultValues: ProductFormValues = initialData
     ? {
-        ...initialData,
-        basePrice: parseFloat(String(initialData.basePrice)),
-        collectionId: initialData.collectionId || "none",
-        variantGroups: getInitialGroups(),
-        specs: initialData.specs || [],
-        // Clear legacy fields to satisfy type but we won't use them in form inputs directly
-        images: [],
-        variants: [],
-      }
+      ...initialData,
+      basePrice: parseFloat(String(initialData.basePrice)),
+      collectionId: initialData.collectionId || "none",
+      variantGroups: getInitialGroups(),
+      specs: initialData.specs || [],
+      // Clear legacy fields to satisfy type but we won't use them in form inputs directly
+      images: [],
+      variants: [],
+    }
     : {
-        name: "",
-        description: "",
-        basePrice: 0,
-        categoryId: "",
-        collectionId: "none",
-        isFeatured: false,
-        isArchived: false,
-        variantGroups: [],
-        specs: [],
-        images: [],
-        variants: [],
-      };
+      name: "",
+      description: "",
+      basePrice: 0,
+      categoryId: "",
+      collectionId: "none",
+      isFeatured: false,
+      isArchived: false,
+      variantGroups: [],
+      specs: [],
+      images: [],
+      variants: [],
+    };
 
   const form = useForm<ProductFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -201,7 +201,7 @@ export default function ProductForm({
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -222,8 +222,8 @@ export default function ProductForm({
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {/* 1. Basic Info */}
-          <div className="grid grid-cols-3 gap-8">
-            <div className="col-span-2 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="col-span-1 lg:col-span-2 space-y-4">
               <FormField
                 control={form.control}
                 name="name"
@@ -273,7 +273,7 @@ export default function ProductForm({
                   </FormItem>
                 )}
               />
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <FormField
                   control={form.control}
                   name="categoryId"
@@ -337,7 +337,7 @@ export default function ProductForm({
                   )}
                 />
               </div>
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <FormField
                   control={form.control}
                   name="isFeatured"
@@ -380,7 +380,7 @@ export default function ProductForm({
 
           {/* 2. Grouped Variants (The New Logic) */}
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
               <h3 className="text-xl font-semibold">
                 Product Options & Variants
               </h3>
@@ -417,7 +417,7 @@ export default function ProductForm({
 
           {/* 3. Specs */}
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
               <h3 className="text-lg font-medium">Specifications</h3>
               <Button
                 type="button"
@@ -430,12 +430,12 @@ export default function ProductForm({
             </div>
             <div className="space-y-2">
               {specFields.map((field, index) => (
-                <div key={field.id} className="flex gap-4 items-center">
+                <div key={field.id} className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full">
                   <FormField
                     control={form.control}
                     name={`specs.${index}.name`}
                     render={({ field }) => (
-                      <div className="flex-1">
+                      <div className="flex-1 w-full">
                         <Input placeholder="Name (e.g. Material)" {...field} />
                       </div>
                     )}
@@ -569,8 +569,8 @@ function VariantGroupCard({
                           ),
                         );
                       }}
-                      // onChange={(url) => field.onChange([...(field.value || []), url])}
-                      // onRemove={(url) => field.onChange((field.value || []).filter((current: string) => current !== url))}
+                    // onChange={(url) => field.onChange([...(field.value || []), url])}
+                    // onRemove={(url) => field.onChange((field.value || []).filter((current: string) => current !== url))}
                     />
                   </FormControl>
                   <FormMessage />
@@ -581,7 +581,7 @@ function VariantGroupCard({
 
           {/* Right: Sizes Matrix */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2">
               <FormLabel>Sizes & Stock</FormLabel>
               <Button
                 type="button"
@@ -592,7 +592,7 @@ function VariantGroupCard({
                 <Plus className="mr-2 h-3 w-3" /> Add Size
               </Button>
             </div>
-            <div className="border rounded-md overflow-hidden">
+            <div className="border rounded-md overflow-hidden overflow-x-auto w-full">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/50">

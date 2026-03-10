@@ -208,7 +208,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
 
             {/* Tabs */}
             <Tabs defaultValue="general" className="w-full">
-                <TabsList className="grid w-full grid-cols-4 bg-stone-100">
+                <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-stone-100 h-auto md:h-10 mb-8 md:mb-0 gap-1 md:gap-0 p-1">
                     <TabsTrigger value="general" className="data-[state=active]:bg-white">
                         <Store className="h-4 w-4 mr-2" />
                         General

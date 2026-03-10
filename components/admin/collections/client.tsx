@@ -15,7 +15,7 @@ export const CollectionClient: React.FC<CollectionClientProps> = ({ data }) => {
 
     return (
         <>
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">
                         Collections ({data.length})
