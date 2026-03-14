@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 import { Playfair_Display } from "next/font/google";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
+import AiChatbot from "@/components/AiChatbot";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -39,7 +40,7 @@ export default function RootLayout({
         <AnalyticsTracker /> {/* 👈 Ye line add kar de */}
         <Analytics />
         {children}
-
+        <AiChatbot />
       </body>
     </html>
   );

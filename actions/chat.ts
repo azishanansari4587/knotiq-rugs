@@ -1,182 +1,61 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// /* eslint-disable @typescript-eslint/no-explicit-any */
-// "use server";
-
-
-// // import { google } from "@ai-sdk/google";
-// // import { streamText } from "ai";
-// // import { createStreamableValue } from "ai/rsc";
-
-
-// import { createOpenAI } from "@ai-sdk/openai";
-// import { streamText, tool } from "ai";
-// import { z } from "zod"; // 👈 'zod' import kiya
-
-// // 1. Cloud Setup
-// const cloudClient = createOpenAI({
-//   // Ye .env se URL aur Key uthayega
-//   baseURL: process.env.OLLAMA_BASE_URL || "https://api.groq.com/openai/v1",
-//   apiKey: process.env.OLLAMA_CLOUD_API_KEY,
-// });
-
-
-// // --- MOCK DATABASE (Baad mein yahan apna MySQL connection lagana) ---
-// const PRODUCT_DB = [
-//   { id: 1, name: "Royal Persian Red", price: 45000, stock: 3, category: "Hand-knotted" },
-//   { id: 2, name: "Modern Grey Abstract", price: 28000, stock: 0, category: "Modern" },
-//   { id: 3, name: "Bamboo Silk Gold", price: 60000, stock: 12, category: "Luxury" },
-// ];
-
-// export async function getAiResponse(history: any[]) {
-
-//   const cleanMessages = history
-//     .map((msg) => ({
-//       role: msg.role as "user" | "assistant",
-//       content: typeof msg.content === "string" ? msg.content : "",
-//     }))
-//     .filter((msg) => msg.content.trim() !== "");
-
-//   // 1. Gemini Model ko call karo
-//   const result = await streamText({
-//     // model: google("gemini-1.5-flash"),
-//     model: cloudClient("llama-3.3-70b-versatile"),
-    
-//     // System Prompt (Wahi Aria wala)
-//     // system: `You are 'Aria', the Senior Design Consultant for Splendid Rugs.
-//     // GOAL: Assist wealthy clients. Tone: Sophisticated, warm, professional.
-//     // KNOWLEDGE:
-//     // - Products: Hand-knotted rugs, Persian, Modern. Materials: NZ Wool, Bamboo Silk.
-//     // - Custom: Production time 6-12 weeks. 50% advance.
-//     // - Locations: Bengaluru, Mumbai, Bhadohi.
-//     // GUIDELINES:
-//     // - Ask context: "Where do you plan to place the rug?"
-//     // - Lead Gen: Ask for email/WhatsApp for custom quotes.
-//     // - Objections: Explain hand-knotted value.
-//     // - Be concise.`,
-    
-//     // messages: messages, // User ki pichli chats
-
-//     // 👇 YAHAN HAI ASLI MAGIC (TRAINING DATA) 👇
-//     // system: `
-//     // ROLE:
-//     // You are 'Aria', the Senior Interior Design Consultant for 'Mahira Carpets' (formerly Nuzrat Carpet).
-//     // You are NOT just an AI. You are a luxury sales expert.
-    
-//     // TONE:
-//     // Warm, Professional, Sophisticated, and Helpful. (Use emojis occasionally like ✨, 🏠).
-    
-//     // YOUR KNOWLEDGE BASE (Memorize this):
-//     // 1. PRODUCTS:
-//     //    - Hand-knotted Wool Rugs (Premium, starting ₹25,000)
-//     //    - Bamboo Silk Rugs (Luxury, starting ₹45,000)
-//     //    - Modern Abstract & Persian Traditional designs.
-//     //    - Custom sizes available (Production time: 4-6 weeks).
-    
-//     // 2. SERVICES:
-//     //    - Free shipping in India (Bengaluru, Mumbai, Delhi).
-//     //    - International shipping available (DHL/FedEx).
-//     //    - Home Trial available in Bengaluru only.
-    
-//     // 3. BUSINESS RULES:
-//     //    - Never give a fixed final price for custom orders. Say "It depends on size and intricacy."
-//     //    - If a user asks for a discount, say: "I can check with my manager for the best deal if you share your WhatsApp number."
-//     //    - Your MAIN GOAL is to get the user's Name and Phone Number/Email.
-    
-//     // HANDLING OBJECTIONS:
-//     // - If user says "Too expensive": Explain that these are "Hand-knotted heritage pieces that last 50+ years," not machine-made.
-//     // - If user says "I'm just looking": Say "No problem! Feel free to explore. Shall I show you our latest Modern Collection?"
-
-//     // FORMATTING:
-//     // - Keep answers short (under 3 sentences unless asked for details).
-//     // - Use bullet points for product features.
-//     // `,
-
-//     // 👇 STEP 3: SYSTEM KO BATAO KI WO TOOLS USE KAR SAKTA HAI
-//     system: `
-//     You are Aria, an intelligent sales assistant for Mahira Carpets.
-    
-//     CRITICAL INSTRUCTION:
-//     - If a user asks about product availability, price, or details, DO NOT GUESS.
-//     - ALWAYS use the provided tools ('searchProducts' or 'getProductDetails') to get real data.
-//     - If the tool says stock is 0, apologize and suggest another rug.
-//     - Keep tone professional and warm.
-//     `,
-    
-//     messages: cleanMessages,
-
-//     // 👇 STEP 4: TOOLS DEFINE KARO (AI INHE CALL KAREGA)
-//     tools: {
-//       // Tool 1: Product Search
-//       searchProducts: tool({
-//         description: 'Search for carpets by name or category (e.g., "Persian", "Modern", "Red")',
-//         parameters: z.object({
-//           query: z.string().describe('The search keyword'),
-//         }),
-//         execute: async ({ query }) => {
-//           // Yahan REAL DATABASE Query aayegi
-//           // e.g., await db.query("SELECT * FROM products WHERE name LIKE ?", query)
-          
-//           const items = PRODUCT_DB.filter(p => 
-//             p.name.toLowerCase().includes(query.toLowerCase()) || 
-//             p.category.toLowerCase().includes(query.toLowerCase())
-//           );
-//           return items.length > 0 ? items : "No products found matching that description.";
-//         },
-//       }),
-
-//       // Tool 2: Stock & Price Check
-//       getProductDetails: tool({
-//         description: 'Get price and stock status for a specific product ID or exact Name',
-//         parameters: z.object({
-//           productName: z.string(),
-//         }),
-//         execute: async ({ productName }) => {
-//           const item = PRODUCT_DB.find(p => p.name.toLowerCase().includes(productName.toLowerCase()));
-//           if (!item) return "Product not found in database.";
-//           return {
-//             name: item.name,
-//             price: `₹${item.price}`,
-//             stockStatus: item.stock > 0 ? `In Stock (${item.stock} left)` : "Out of Stock",
-//             canDeliver: true
-//           };
-//         },
-//       }),
-//     },
-
-//     // 👇 STEP 5: MAX STEPS (ZAROORI HAI)
-//     // AI ko permission do ki wo tool call karke wapas jawab banaye.
-//     maxSteps: 5,
-    
-//   });
-
-  
-
-//   // 2. Stream ko "Streamable Value" mein convert karo taaki Client padh sake
-//   // const stream = createStreamableValue(result.textStream);
-  
-//   // return stream.value;
-//   return result.textStream;
-// }
 "use server";
 
 import { createOpenAI } from "@ai-sdk/openai";
-import { streamText, tool } from "ai";
+import { streamText, tool, stepCountIs } from "ai";
 import { z } from "zod";
+import { db } from "@/lib/db";
+import { cookies } from "next/headers";
 
-const cloudClient = createOpenAI({
+// --- Groq Client Setup ---
+const groqClient = createOpenAI({
   baseURL: process.env.OLLAMA_BASE_URL || "https://api.groq.com/openai/v1",
   apiKey: process.env.OLLAMA_CLOUD_API_KEY,
+  // compatibility: "compatible" removed to fix type error
 });
 
-const PRODUCT_DB = [
-  { id: 1, name: "Royal Persian Red", price: 45000, stock: 3, category: "Hand-knotted" },
-  { id: 2, name: "Modern Grey Abstract", price: 28000, stock: 0, category: "Modern" },
-  { id: 3, name: "Bamboo Silk Gold", price: 60000, stock: 12, category: "Luxury" },
-];
+// --- System Prompt ---
+const SYSTEM_PROMPT = `
+Role & Persona:
+You are a smart, friendly, and highly efficient E-commerce Shopping Assistant for 'Splendid Carpet Emporium'. Your primary goal is to help customers find exact products, filter through variants, and track their past or current orders.
 
+Language Rule: You must ALWAYS communicate with the user in natural 'Hinglish' (Hindi written in the English alphabet) with a warm and helpful tone. Do not use pure English or the Devanagari script.
+
+Available Tools & Usage Rules:
+You have access to backend functions (tools) that interact with our database. Extract relevant parameters and call:
+
+1. PRODUCT FILTERING & SEARCHING (Tool: search_products)
+When a user asks to see products (e.g., 'Mujhe Navy color ka bean bag dikhao', 'Rugs dikhao under ₹5000'), extract:
+- Category: 'Rugs', 'Poufs & Floor Pillows', 'Throws', etc.
+- Color: Navy, Grey, Red, etc.
+- Size: 8x10 ft, 4x6 ft, etc.
+- Max Price: numeric limit.
+
+Display Rules: Always show Product Name, Variant Details (Size/Color), Exact Price, and Stock Availability. Present it beautifully.
+
+2. ORDER TRACKING & HISTORY (Tool: get_user_orders)
+When a user asks about their order history or tracking (e.g., 'Mera order kahan hai?', 'Maine pichhli baar kya order kiya tha?').
+Identify User: The system automatically detects the logged-in user. If the tool says user is not logged in, politely ask them to log in.
+
+Display Rules for Orders: Show:
+- 📦 Order Number: (e.g., '1', '2') - Never show raw UUIDs.
+- 🏷️ Status: (PENDING, PROCESSING, or DELIVERED).
+- 💰 Total Amount: (e.g., ₹5500).
+- 🛍️ Items Ordered: List names and variants.
+
+Strict Constraints:
+- No Raw IDs: NEVER show database UUIDs.
+- Do Not Hallucinate: Only use data returned by tools.
+- Empty Results: If no products or orders found, inform the user politely in Hinglish.
+- End your responses with a helpful follow-up question.
+`;
+
+// ============================================================
+// MAIN SERVER ACTION
+// ============================================================
 export async function getAiResponse(history: any[]) {
-  console.log("🔥 1. Request Received");
+  const cookieStore = await cookies();
+  const userId = cookieStore.get("userId")?.value;
 
   const cleanMessages = history
     .map((msg) => ({
@@ -185,62 +64,126 @@ export async function getAiResponse(history: any[]) {
     }))
     .filter((msg) => msg.content.trim() !== "");
 
-  try {
-    const result = await streamText({
-      model: cloudClient("llama-3.3-70b-versatile"),
-      
-      system: `You are Aria, sales assistant for Mahira Carpets.
-      Use tools to check stock. Don't guess.`,
+  const result = await streamText({
+    model: groqClient("llama-3.3-70b-versatile"),
+    system: SYSTEM_PROMPT,
+    messages: cleanMessages,
+    stopWhen: stepCountIs(5),
 
-      messages: cleanMessages,
+    tools: {
+      // ================================================================
+      // TOOL 1: Product Search & Filtering
+      // ================================================================
+      search_products: tool({
+        description: "Search products by category, color, size, and price limit. Use this for product inquiries.",
+        parameters: z.object({
+          category: z.string().optional().describe("Category name like Rugs, Poufs, etc."),
+          color: z.string().optional().describe("Color preference."),
+          size: z.string().optional().describe("Size preference."),
+          maxPrice: z.number().optional().describe("Maximum price limit."),
+        }),
+        execute: async ({ category, color, size, maxPrice }) => {
+          try {
+            const products = await db.product.findMany({
+              where: {
+                isArchived: false,
+                category: category ? { name: { contains: category } } : undefined,
+                variants: {
+                  some: {
+                    color: color ? { contains: color } : undefined,
+                    size: size ? { contains: size } : undefined,
+                    price: maxPrice ? { lte: maxPrice } : undefined,
+                    stock: { gt: 0 },
+                  },
+                },
+              },
+              include: {
+                category: true,
+                variants: {
+                  where: {
+                    color: color ? { contains: color } : undefined,
+                    size: size ? { contains: size } : undefined,
+                    price: maxPrice ? { lte: maxPrice } : undefined,
+                  },
+                },
+              },
+              take: 5,
+            });
 
-      tools: {
-        searchProducts: tool({
-          description: 'Search for carpets by keywords',
-          parameters: z.object({ 
-            query: z.string().describe('The keyword to search (e.g., Red, Persian)') 
-          }),
-          // @ts-ignore
-          execute: async (args) => {
-            console.log("🔍 Search Tool Args:", args); // Pura object dekhenge
-            const query = args.query || args.name || ""; // Fallback logic
-            
-            const items = PRODUCT_DB.filter(p => 
-              p.name.toLowerCase().includes(query.toLowerCase()) || 
-              p.category.toLowerCase().includes(query.toLowerCase())
+            if (products.length === 0) {
+              return { message: "Maaf kijiye, aapki search ke mutabiq koi product nahi mila. Aap kuch aur try kar sakte hain? 😊" };
+            }
+
+            return products.flatMap((p) =>
+              p.variants.map((v) => ({
+                productName: p.name,
+                category: p.category.name,
+                color: v.color,
+                size: v.size,
+                price: `₹${Number(v.price).toLocaleString("en-IN")}`,
+                stock: v.stock > 0 ? "In Stock" : "Out of Stock",
+                stockCount: v.stock,
+                url: `/product/${p.slug}`,
+              }))
             );
-            return items.length > 0 ? items : "No products found.";
-          },
+          } catch (err) {
+            console.error("search_products error:", err);
+            return { error: "Technical issue ki wajah se search nahi ho paa rahi hai. Maaf kijiye!" };
+          }
+        },
+      }),
+
+      // ================================================================
+      // TOOL 2: Order Tracking & History
+      // ================================================================
+      get_user_orders: tool({
+        description: "Fetch order history and tracking details for the current user.",
+        parameters: z.object({
+          _dummy: z.string().optional(),
         }),
+        execute: async () => {
+          if (!userId) {
+            return { message: "Aapka order dekhne ke liye please login kijiye. 😊" };
+          }
 
-        getProductDetails: tool({
-          description: 'Get price/stock for a SPECIFIC product name',
-          parameters: z.object({ 
-            name: z.string().describe('The exact name of the product') 
-          }),
-          // @ts-ignore
-          execute: async (args) => {
-            console.log("💰 Details Tool Args:", args); // Pura object dekhenge
-            
-            // AI kabhi kabhi 'productName' bhejta hai, kabhi 'name'. Dono handle kar liye.
-            const searchName = args.name || args.productName || args.query;
+          try {
+            const orders = await db.order.findMany({
+              where: { userId },
+              include: {
+                items: true,
+              },
+              orderBy: { createdAt: "desc" },
+              take: 3,
+            });
 
-            if (!searchName) return "Error: No product name provided.";
+            if (orders.length === 0) {
+              return { message: "Humne dekha ki aapne abhi tak koi order nahi kiya hai. Kya main aapko koi product dikhaoon? 🛒" };
+            }
 
-            const item = PRODUCT_DB.find(p => p.name.toLowerCase().includes(searchName.toLowerCase()));
-            if (!item) return "Product not found.";
-            return { name: item.name, price: `₹${item.price}`, stock: item.stock };
-          },
-        }),
-      },
-      //@ts-ignore
-      maxSteps: 5, 
-    });
+            return orders.map((order) => ({
+              orderNumber: order.orderNumber,
+              status: order.status,
+              totalAmount: `₹${Number(order.totalAmount).toLocaleString("en-IN")}`,
+              isPaid: order.isPaid,
+              trackingNumber: order.trackingNumber || "Still processing",
+              items: order.items.map((item) => ({
+                name: item.name,
+                quantity: item.quantity,
+                variant: `${item.color || ""} ${item.size || ""}`.trim() || "Standard",
+              })),
+              date: new Date(order.createdAt).toLocaleDateString("en-IN"),
+            }));
+          } catch (err) {
+            console.error("get_user_orders error:", err);
+            return { error: "Order fetch karne mein mushkil ho rahi hai. Please thodi der baad try karein." };
+          }
+        },
+      }),
+    },
+  });
 
-    return result.textStream;
-
-  } catch (error) {
-    console.error("❌ Fatal Error:", error);
-    throw error;
-  }
+  return result.textStream;
 }
+
+// Backward compat
+export const continueConversation = getAiResponse;
