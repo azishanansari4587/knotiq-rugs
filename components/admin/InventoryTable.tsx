@@ -34,6 +34,8 @@ export interface InventoryItem {
     colorCode: string | null;
     price: string;
     stock: number;
+    fulfillmentType?: string;
+    deliveryProcess?: string | null;
 }
 
 interface InventoryTableProps {
@@ -182,13 +184,15 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ data }) => {
                             <TableHead className="text-stone-500 font-medium">SKU</TableHead>
                             <TableHead className="text-stone-500 font-medium">Price</TableHead>
                             <TableHead className="text-stone-500 font-medium">Stock Level</TableHead>
+                            <TableHead className="text-stone-500 font-medium">When to Make</TableHead>
+                            <TableHead className="text-stone-500 font-medium">Delivery Process</TableHead>
                             <TableHead className="text-stone-500 font-medium">Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {paginatedData.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={6} className="h-24 text-center text-stone-500">
+                                <TableCell colSpan={8} className="h-24 text-center text-stone-500">
                                     No results found.
                                 </TableCell>
                             </TableRow>
@@ -253,6 +257,21 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ data }) => {
                                                     <Check className="h-4 w-4 text-emerald-600" />
                                                 )}
                                             </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge
+                                                variant="outline"
+                                                className={`text-xs font-medium ${
+                                                    item.fulfillmentType === "Make to order"
+                                                        ? "border-amber-400 bg-amber-50 text-amber-800"
+                                                        : "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                                }`}
+                                            >
+                                                {item.fulfillmentType || "Ready to ship"}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-xs text-stone-600 max-w-[160px] truncate">
+                                            {item.deliveryProcess || "Standard Shipping"}
                                         </TableCell>
                                         <TableCell>
                                             <Badge variant={status.variant} className={`text-xs font-normal ${status.color}`}>

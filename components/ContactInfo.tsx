@@ -33,10 +33,10 @@ export default function ContactInfo() {
         </div>
         <div className="pl-8">
           <a 
-            href="mailto:support@splendidrugs.com" 
+            href="mailto:support@knotiqrugs.com" 
             className="text-lg font-medium text-stone-900 hover:text-stone-600 transition-colors border-b border-transparent hover:border-stone-600 inline-block"
           >
-            support@splendidrugs.com
+            support@knotiqrugs.com
           </a>
           <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
             We reply within 24 hours.

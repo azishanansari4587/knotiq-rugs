@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎨 Splendid Carpet - Premium E-Commerce Platform
+# 🎨 Knotiq Rugs - Premium E-Commerce Platform
 
 ### *Enterprise-Grade Carpet & Rug Marketplace Built with Next.js 16*
 
@@ -18,7 +18,7 @@
 
 ## 🌟 Overview
 
-**Splendid Carpet** is a cutting-edge, full-stack e-commerce platform designed specifically for the luxury carpet and rug industry. Built with modern web technologies, it delivers a seamless shopping experience for both B2C customers and B2B wholesale clients.
+**Knotiq Rugs** is a cutting-edge, full-stack e-commerce platform designed specifically for the luxury carpet and rug industry. Built with modern web technologies, it delivers a seamless shopping experience for both B2C customers and B2B wholesale clients.
 
 ### 💎 What Makes This Special?
 

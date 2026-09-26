@@ -27,9 +27,10 @@ async function getCurrentUser() {
  */
 export async function addToCartAction(data: {
     productId: string;
-    color: string;
-    size: string;
+    color?: string;
+    size?: string;
     quantity: number;
+    customizationId?: string;
 }) {
     try {
         // 1. Check authentication
@@ -42,31 +43,23 @@ export async function addToCartAction(data: {
             };
         }
 
-        // 2. Find the specific variant
-        const variant = await db.productVariant.findFirst({
-            where: {
-                productId: data.productId,
-                color: data.color,
-                size: data.size,
-            },
-        });
-
-        if (!variant) {
-            return {
-                success: false,
-                error: "Selected variant not found",
-            };
+        // 2. Find variant (optional if color & size not strictly provided)
+        let variant = null;
+        if (data.color && data.size) {
+            variant = await db.productVariant.findFirst({
+                where: {
+                    productId: data.productId,
+                    color: data.color,
+                    size: data.size,
+                },
+            });
+        } else {
+            variant = await db.productVariant.findFirst({
+                where: { productId: data.productId },
+            });
         }
 
-        // 3. Stock validation
-        if (variant.stock < data.quantity) {
-            return {
-                success: false,
-                error: `Only ${variant.stock} items available in stock`,
-            };
-        }
-
-        // 4. Find or create cart
+        // 3. Find or create cart
         let cart = await db.cart.findUnique({
             where: { userId: user.id },
             include: { items: true },
@@ -81,37 +74,29 @@ export async function addToCartAction(data: {
             });
         }
 
-        // 5. Check if item already exists in cart
+        // 4. Check if exact item exists in cart
         const existingItem = await db.cartItem.findFirst({
             where: {
                 cartId: cart.id,
                 productId: data.productId,
-                variantId: variant.id,
+                variantId: variant?.id || null,
+                customizationId: data.customizationId || null,
             },
         });
 
         if (existingItem) {
-            // Check if adding more would exceed stock
-            const newQuantity = existingItem.quantity + data.quantity;
-            if (newQuantity > variant.stock) {
-                return {
-                    success: false,
-                    error: `Cannot add more. Only ${variant.stock} items available (${existingItem.quantity} already in cart)`,
-                };
-            }
-
-            // Update quantity
             await db.cartItem.update({
                 where: { id: existingItem.id },
-                data: { quantity: newQuantity },
+                data: { quantity: existingItem.quantity + data.quantity },
             });
         } else {
             // Create new cart item
-            await db.cartItem.create({
+            await (db.cartItem as any).create({
                 data: {
                     cartId: cart.id,
                     productId: data.productId,
-                    variantId: variant.id,
+                    variantId: variant?.id || null,
+                    customizationId: data.customizationId || null,
                     quantity: data.quantity,
                 },
             });

@@ -12,7 +12,8 @@ import {
     ShoppingCart,
     Heart,
     Loader2,
-    Check
+    Check,
+    Sparkles
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -36,6 +37,9 @@ import 'lightgallery/css/lg-pager.css';
 
 // Custom Components
 import CustomSizeModal from "../admin/product/CustomSizeModal";
+import RugCustomizer from "@/components/customizer/RugCustomizer";
+import ArtisanCard from "@/components/frontend/ArtisanCard";
+import SeeInRoomCard from "@/components/frontend/SeeInRoomCard";
 
 // Server Actions
 import { addToCartAction } from "@/actions/cart";
@@ -75,6 +79,8 @@ interface ProductViewProps {
     similarProducts?: SimpleProduct[];
     isInWishlist?: boolean; // Initial wishlist state from server
     isPriceVisible: boolean; // Global price visibility setting
+    artisan?: any;
+    supportPhone?: string;
 }
 
 interface ColorOption {
@@ -89,7 +95,7 @@ interface SizeOption {
     stock: number;
 }
 
-export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible }: ProductViewProps) {
+export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone }: ProductViewProps) {
 
     // Get URL search params
     const searchParams = useSearchParams();
@@ -103,6 +109,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const [isAddingToCart, setIsAddingToCart] = useState(false);
     const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
     const [inWishlist, setInWishlist] = useState(isInWishlist);
+    const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
 
     // 1. Color Logic - Extract unique colors from variants
     const uniqueColors: ColorOption[] = Array.from(
@@ -498,6 +505,31 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         {/* Custom Size Modal */}
                         <CustomSizeModal productId={product.id} productName={product.name} />
 
+                        {/* AI Rug Color Customizer Button */}
+                        <Button
+                            size="lg"
+                            variant="outline"
+                            className="w-full h-12 border-amber-500/60 bg-amber-50/50 hover:bg-amber-100/80 text-stone-900 font-semibold tracking-wide rounded-md transition-all flex items-center justify-center gap-2 shadow-2xs"
+                            onClick={() => setIsCustomizerOpen(true)}
+                        >
+                            <Sparkles className="h-4 w-4 text-amber-600 animate-pulse" />
+                            Customize Weave Colors
+                        </Button>
+
+                        {/* Rug Color Customizer Modal */}
+                        <RugCustomizer
+                            isOpen={isCustomizerOpen}
+                            onClose={() => setIsCustomizerOpen(false)}
+                            product={{
+                                id: product.id,
+                                name: product.name,
+                                basePrice: Number(product.basePrice),
+                                images: product.images,
+                                dominantColors: (product as any).dominantColors,
+                            }}
+                            isPriceVisible={isPriceVisible}
+                        />
+
                         {/* Action Buttons Row */}
                         <div className="grid grid-cols-4 gap-3">
 
@@ -543,6 +575,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </Button>
 
                         </div>
+
+                        {/* See This Rug In Your Room WhatsApp Feature */}
+                        <SeeInRoomCard
+                            productName={product.name}
+                            productImage={currentImages[0] || product.images[0]?.url}
+                            selectedSize={selectedSize || undefined}
+                            phone={supportPhone}
+                        />
 
                         <Separator className="bg-stone-200" />
 
@@ -624,6 +664,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
+
+                        {/* Artisan Profile Card */}
+                        {artisan && (
+                            <div className="mt-6">
+                                <ArtisanCard artisan={artisan} />
+                            </div>
+                        )}
 
                     </div>
                 </div>
@@ -753,6 +800,34 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         </div>
                     </div>
                 )}
+            </div>
+
+            {/* Sticky Mobile Add to Cart Bar */}
+            <div className="fixed bottom-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:hidden">
+                <div className="flex flex-col min-w-0 flex-1">
+                    <span className="text-xs font-serif font-medium text-stone-900 truncate">
+                        {product.name}
+                    </span>
+                    <ClientSafePrice
+                        amount={price}
+                        isPriceVisible={isPriceVisible}
+                        className="text-xs font-bold text-stone-900"
+                        contactText="Price on Request"
+                    />
+                </div>
+
+                <Button
+                    size="sm"
+                    className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2 px-4 rounded-full shrink-0 shadow-sm"
+                    onClick={handleAddToCart}
+                    disabled={isOutOfStock || isAddingToCart}
+                >
+                    {isAddingToCart ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                        isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
+                    )}
+                </Button>
             </div>
         </div>
     );

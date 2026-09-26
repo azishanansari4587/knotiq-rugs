@@ -90,10 +90,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
       specs: true,
       category: true,
       collection: true,
+      artisan: true,
     },
   });
 
   if (!product) return notFound();
+
+  // If no specific artisan assigned to product, fetch default master artisan (e.g. Mohammed Arif)
+  let productArtisan = product.artisan;
+  if (!productArtisan) {
+    productArtisan = await db.artisan.findFirst({
+      where: { isActive: true },
+      orderBy: { createdAt: "asc" },
+    });
+  }
 
   // Fetch other color variants (same product, different color options)
   // Group variants by color and create "virtual" color products
@@ -171,6 +181,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       similarProducts={serializedSimilarProducts}
       isInWishlist={productInWishlist}
       isPriceVisible={isPriceVisible}
+      artisan={productArtisan}
+      supportPhone={settings.supportPhone}
     />
   );
 }

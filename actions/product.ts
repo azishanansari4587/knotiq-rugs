@@ -15,6 +15,9 @@ type ProductData = {
   isFeatured: boolean;
   isArchived: boolean;
 
+  fulfillmentType?: string;
+  deliveryProcess?: string | null;
+
   // Grouped Data Structure
   variantGroups: {
     color: string;
@@ -23,6 +26,8 @@ type ProductData = {
       size: string;
       price: number;
       stock: number;
+      fulfillmentType?: string;
+      deliveryProcess?: string | null;
       sku?: string;
     }[];
   }[];
@@ -83,6 +88,8 @@ export async function createProduct(data: ProductData) {
         color: group.color,
         price: v.price,
         stock: v.stock,
+        fulfillmentType: v.fulfillmentType || data.fulfillmentType || "Ready to ship",
+        deliveryProcess: v.deliveryProcess || data.deliveryProcess || null,
         sku: v.sku || `${slug}-${group.color}-${v.size}`.toUpperCase(),
       });
     });
@@ -103,6 +110,8 @@ export async function createProduct(data: ProductData) {
         basePrice: data.basePrice,
         isFeatured: data.isFeatured,
         isArchived: data.isArchived,
+        fulfillmentType: data.fulfillmentType || "Ready to ship",
+        deliveryProcess: data.deliveryProcess || null,
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
 
@@ -168,6 +177,8 @@ export async function updateProduct(id: string, data: ProductData) {
         color: group.color,
         price: v.price,
         stock: v.stock,
+        fulfillmentType: v.fulfillmentType || data.fulfillmentType || "Ready to ship",
+        deliveryProcess: v.deliveryProcess || data.deliveryProcess || null,
         sku: v.sku || `${data.name.substring(0, 3)}-${group.color}-${v.size}`.toUpperCase(),
       });
     });
@@ -189,6 +200,8 @@ export async function updateProduct(id: string, data: ProductData) {
         collectionId: data.collectionId || null,
         isFeatured: data.isFeatured,
         isArchived: data.isArchived,
+        fulfillmentType: data.fulfillmentType || "Ready to ship",
+        deliveryProcess: data.deliveryProcess || null,
         options: optionsJson as any,
 
         // Nuke and pave strategy

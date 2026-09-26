@@ -120,7 +120,7 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                     {/* Header */}
                     <div className="mb-6">
                         <p className="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">
-                            Splendid Rugs
+                            Knotiq Rugs
                         </p>
                         <h2 className="font-serif text-2xl md:text-3xl text-stone-900 leading-tight mb-3">
                             {product.name}

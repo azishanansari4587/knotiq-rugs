@@ -33,7 +33,7 @@ const SignInModal: React.FC<SignInModalProps> = ({
     setLoading(false);
 
     if (res.success) {
-      toast.success("Welcome back to Splendid Rugs!");
+      toast.success("Welcome back to Knotiq Rugs!");
       onClose();
       // ✅ 3. REDIRECT LOGIC YAHAN HAI
       if (res.role === "ADMIN") {
@@ -139,7 +139,7 @@ const SignInModal: React.FC<SignInModalProps> = ({
                 </form>
 
                 <div className="text-center mt-10 pt-6 border-t border-stone-100">
-                  <p className="text-xs text-stone-500 mb-2">New to Splendid Rugs?</p>
+                  <p className="text-xs text-stone-500 mb-2">New to Knotiq Rugs?</p>
                   <button
                     onClick={onSwitchToSignUp}
                     className="text-xs font-bold tracking-widest uppercase text-stone-900 border-b border-stone-900 hover:text-stone-600 hover:border-stone-600 transition-colors pb-0.5"

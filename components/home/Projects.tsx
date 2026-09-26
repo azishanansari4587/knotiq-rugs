@@ -28,10 +28,10 @@ const Projects = async () => {
         {/* Header Section */}
         <div className="mb-16">
           <h2 className="text-3xl md:text-5xl font-serif text-stone-900 mb-6">
-            Splendid Carpet Projects
+            Knotiq Rugs Projects
           </h2>
           <p className="text-stone-600 font-light text-lg max-w-2xl leading-relaxed">
-            Explore how top interior designers use Splendid Rugs for their most meaningful projects.
+            Explore how top interior designers use Knotiq Rugs for their most meaningful projects.
           </p>
         </div>
 

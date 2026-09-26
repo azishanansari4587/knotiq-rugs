@@ -81,8 +81,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
               <Link
                 key={collection.id}
                 href={`/collections/${collection.slug}`}
-                // Width same as Category Grid for consistency
-                className="group relative shrink-0 snap-start w-[85vw] sm:w-[45vw] md:w-[350px] lg:w-[400px]"
+                className="group relative shrink-0 snap-start w-[65vw] sm:w-[45vw] md:w-[350px] lg:w-[400px]"
               >
                 {/* Image Container - Aspect [3/4] (Portrait) */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-stone-200">
@@ -91,7 +90,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
                       src={collection.imageUrl}
                       alt={collection.name}
                       fill
-                      sizes="(max-width: 768px) 85vw, (max-width: 1200px) 40vw, 33vw"
+                      sizes="(max-width: 768px) 65vw, (max-width: 1200px) 40vw, 33vw"
                       className="object-cover transition-transform duration-1000 group-hover:scale-110"
                     />
                   ) : (
@@ -102,23 +101,20 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
                   
                   {/* Gradients & Overlays */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
-                  
-                  {/* Inner Border (Luxury Touch) */}
                   <div className="absolute inset-4 border border-white/20 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700 scale-95 group-hover:scale-100" />
                 </div>
 
                 {/* Text Content Overlay */}
-                <div className="absolute bottom-0 left-0 right-0 p-8 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
-                  <h3 className="text-3xl font-serif font-medium mb-2 tracking-wide">
+                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white translate-y-0 group-hover:translate-y-0 transition-transform duration-500">
+                  <h3 className="text-xl md:text-3xl font-serif font-medium mb-1 md:mb-2 tracking-wide">
                     {collection.name}
                   </h3>
                   
-                  {/* Reveal Explore Button */}
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
-                    <span className="text-xs font-bold tracking-[0.2em] uppercase text-amber-200">
+                  <div className="flex items-center gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-amber-200">
                       View Collection
                     </span>
-                    <ArrowIcon className="w-4 h-4 text-amber-200" />
+                    <ArrowIcon className="w-3.5 h-3.5 text-amber-200" />
                   </div>
                 </div>
               </Link>

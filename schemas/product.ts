@@ -28,6 +28,9 @@ export const productFormSchema = z.object({
     isFeatured: z.boolean().default(false).optional(),
     isArchived: z.boolean().default(false).optional(),
 
+    fulfillmentType: z.string().default("Ready to ship").optional(),
+    deliveryProcess: z.string().optional().nullable(),
+
     // UI Grouped Structure
     variantGroups: z.array(z.object({
         color: z.string().min(1, "Color Name Required"),
@@ -36,6 +39,8 @@ export const productFormSchema = z.object({
             size: z.string().min(1, "Size Required"),
             price: z.coerce.number().min(0, "Price must be positive"),
             stock: z.coerce.number().min(0, "Stock must be positive"),
+            fulfillmentType: z.string().default("Ready to ship"),
+            deliveryProcess: z.string().optional().nullable(),
             sku: z.string().optional(),
         }))
     })).min(1, "At least one color group is required"),

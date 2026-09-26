@@ -180,7 +180,7 @@ export default function CheckoutClient({
             key: keyId,
             amount: total * 100,
             currency: "INR",
-            name: "Splendid Carpets",
+            name: "Knotiq Rugs",
             description: "Order Payment",
             order_id: orderId,
             handler: async function (response: any) {

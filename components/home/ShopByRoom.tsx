@@ -22,7 +22,7 @@ const exploreItems = [
         icon: MapPin
     },
     {
-        title: "Journey of Splendid",
+        title: "Journey of Knotiq",
         description: "From the looms of Bhadohi to your home. Discover our heritage.",
         image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800&auto=format&fit=crop", // Artisan/Weaving vibe
         link: "/about",

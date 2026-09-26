@@ -183,7 +183,7 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
                           {loading ? (
                             <Loader2 className="animate-spin w-4 h-4" />
                           ) : (
-                            "Join Splendid"
+                            "Join Knotiq"
                           )}
                         </button>
                       </form>

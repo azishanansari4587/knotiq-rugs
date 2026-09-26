@@ -105,7 +105,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                 // 👇 FIX 2: Main Wrapper ab DIV hai, Link nahi.
                                 <div
                                     key={product.id}
-                                    className="group relative shrink-0 snap-start w-[85vw] sm:w-[45vw] md:w-87.5 lg:w-100 cursor-pointer"
+                                    className="group relative shrink-0 snap-start w-[70vw] sm:w-[45vw] md:w-87.5 lg:w-100 cursor-pointer"
                                 >
                                     {/* 1. Image Area (Link works here) */}
                                     <Link href={`/product/${product.slug}`} className="block relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200">
@@ -113,52 +113,51 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             src={mainImage}
                                             alt={product.name}
                                             fill
-                                            sizes="(max-width: 768px) 85vw, (max-width: 1200px) 40vw, 33vw"
+                                            sizes="(max-width: 768px) 70vw, (max-width: 1200px) 40vw, 33vw"
                                             className="object-cover transition-transform duration-1000 group-hover:scale-110"
                                         />
 
-                                        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
+                                        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent opacity-70 group-hover:opacity-85 transition-opacity duration-500" />
                                         <div className="absolute inset-4 border border-white/20 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700 scale-95 group-hover:scale-100 pointer-events-none" />
                                         
                                         {product.category && (
-                                            <div className="absolute top-4 left-4 bg-white/90 backdrop-blur text-stone-900 text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest shadow-sm">
+                                            <div className="absolute top-3 left-3 md:top-4 md:left-4 bg-white/90 backdrop-blur text-stone-900 text-[9px] md:text-[10px] font-bold px-2.5 py-1 rounded-sm uppercase tracking-widest shadow-xs">
                                                 {product.category.name}
                                             </div>
                                         )}
                                     </Link>
 
                                     {/* 2. Text Content & Actions */}
-                                    <div className="absolute bottom-0 left-0 right-0 p-8 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-500 pointer-events-none">
-                                        {/* Title Link (Pointer events enabled for text) */}
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white translate-y-0 transition-transform duration-500 pointer-events-none">
+                                        {/* Title Link */}
                                         <Link href={`/product/${product.slug}`} className="pointer-events-auto block">
-                                            <h3 className="text-2xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-amber-200 transition-colors">
+                                            <h3 className="text-lg md:text-2xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-amber-200 transition-colors">
                                                 {product.name}
                                             </h3>
                                         </Link>
                                         
-                                        <p className="text-stone-300 text-sm line-clamp-1 mb-2 opacity-90 font-light">
+                                        <p className="text-stone-300 text-xs md:text-sm line-clamp-1 mb-2 opacity-90 font-light">
                                             {product.shortDesc || "Hand-knotted luxury rug."}
                                         </p>
 
-                                        {/* ACTION BAR */}
-                                        <div className="flex items-center justify-between border-t border-white/20 pt-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0 pointer-events-auto">
+                                        {/* ACTION BAR (Always visible on mobile, hover-animated on desktop) */}
+                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:pt-4 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 transform md:translate-y-4 md:group-hover:translate-y-0 pointer-events-auto">
                                             
-                                            {/* 👇 FIX 3: BUTTON IS OUTSIDE LINK TAG */}
                                             <button 
                                                 onClick={(e) => handleQuickView(e, product)} 
-                                                className="flex items-center gap-2 text-white hover:text-amber-200 transition-colors group/btn"
+                                                className="flex items-center gap-1.5 text-white hover:text-amber-200 transition-colors group/btn"
                                             >
-                                                <Eye className="w-4 h-4" />
-                                                <span className="text-[10px] font-bold uppercase tracking-widest border-b border-transparent group-hover/btn:border-amber-200 pb-0.5">
+                                                <Eye className="w-3.5 h-3.5" />
+                                                <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest border-b border-transparent group-hover/btn:border-amber-200 pb-0.5">
                                                     Quick View
                                                 </span>
                                             </button>
 
-                                            <Link href={`/product/${product.slug}`} className="flex items-center gap-2">
-                                                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-amber-200">
+                                            <Link href={`/product/${product.slug}`} className="flex items-center gap-1.5">
+                                                <span className="text-[9px] md:text-[10px] font-bold tracking-[0.2em] uppercase text-amber-200">
                                                     Shop Now
                                                 </span>
-                                                <ArrowRight className="w-4 h-4 text-amber-200" />
+                                                <ArrowRight className="w-3.5 h-3.5 text-amber-200" />
                                             </Link>
                                         </div>
                                     </div>

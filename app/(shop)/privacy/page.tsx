@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         {/* Intro Note */}
         <div className="p-8 md:p-12 border-b border-stone-100 bg-stone-50/50">
           <p className="text-stone-700 leading-relaxed text-lg font-serif italic">
-            &quot;Your trust is the foundation of our business. At Splendid Rugs, we ensure that your personal details are used strictly for order fulfillment and improving your experience—never for selling to third parties.&quot;
+            &quot;Your trust is the foundation of our business. At Knotiq Rugs, we ensure that your personal details are used strictly for order fulfillment and improving your experience—never for selling to third parties.&quot;
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
       
       {/* Footer Disclaimer */}
       <div className="max-w-4xl mx-auto text-center mt-12 text-stone-400 text-sm">
-        &copy; {new Date().getFullYear()} Splendid Rugs. All rights reserved.
+        &copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.
       </div>
     </div>
   );

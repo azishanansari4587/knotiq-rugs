@@ -19,6 +19,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Newsletter from "@/components/layout/Newsletter";
 import CookieConsent from "@/components/CookieConsent";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import AiChatbot from "@/components/AiChatbot";
 import { getCachedSettings } from "@/lib/cache-helpers";
 
@@ -30,8 +31,8 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com'),
   title: {
-    default: 'Splendid Carpet Emporium - Luxury Handmade Rugs & Carpets',
-    template: '%s | Splendid Carpet Emporium'
+    default: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
+    template: '%s | Knotiq Rugs'
   },
   description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor. Free shipping on orders over ₹50,000.',
   keywords: [
@@ -46,9 +47,9 @@ export const metadata: Metadata = {
     'carpet emporium',
     'handwoven rugs'
   ],
-  authors: [{ name: 'Splendid Carpet Emporium' }],
-  creator: 'Splendid Carpet Emporium',
-  publisher: 'Splendid Carpet Emporium',
+  authors: [{ name: 'Knotiq Rugs' }],
+  creator: 'Knotiq Rugs',
+  publisher: 'Knotiq Rugs',
   formatDetection: {
     email: false,
     address: false,
@@ -58,21 +59,21 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: '/',
-    siteName: 'Splendid Carpet Emporium',
-    title: 'Splendid Carpet Emporium - Luxury Handmade Rugs & Carpets',
+    siteName: 'Knotiq Rugs',
+    title: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
     description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor.',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Splendid Carpet Emporium'
+        alt: 'Knotiq Rugs'
       }
     ]
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Splendid Carpet Emporium - Luxury Handmade Rugs',
+    title: 'Knotiq Rugs - Luxury Handmade Rugs',
     description: 'Premium handmade rugs, carpets, and custom designs for luxury homes.',
     images: ['/twitter-image.jpg'],
   },
@@ -111,10 +112,11 @@ export default async function RootLayout({
         <ToastProvider />
         <Toaster position="top-center" richColors />
         <Header settings={settings} />
-        <main className="min-h-screen">{children}</main>
-        {/* <AiChatbot /> */}
+        <main className="min-h-screen pb-16 md:pb-0">{children}</main>
+        <AiChatbot />
         {/*<Newsletter />*/}
         <Footer settings={settings} />
+        <MobileBottomNav />
         <CookieConsent />
       </body>
     </html>

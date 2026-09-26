@@ -39,6 +39,8 @@ const InventoryPage = async () => {
                 currency: "USD",
             }).format(Number(variant.price)),
             stock: variant.stock,
+            fulfillmentType: variant.fulfillmentType || (variant.product as any).fulfillmentType || "Ready to ship",
+            deliveryProcess: variant.deliveryProcess || (variant.product as any).deliveryProcess || "",
         };
     });
 

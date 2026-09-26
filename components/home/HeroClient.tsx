@@ -168,7 +168,7 @@ export default function HeroClient({ data }: HeroClientProps) {
     if (displayImages.length === 0) return null;
 
     return (
-        <section className="relative h-screen w-full overflow-hidden bg-stone-900 group">
+        <section className="relative h-[55vh] min-h-[380px] sm:h-[70vh] md:h-screen w-full overflow-hidden bg-stone-900 group">
             
             {/* ==========================
                 BACKGROUND LAYER
@@ -228,7 +228,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                         <span className="text-amber-400 text-xs tracking-[0.3em] mb-6 font-bold uppercase animate-in fade-in slide-in-from-bottom-4 duration-1000">
                             {data.label || "New Collection"}
                         </span>
-                        <h1 className="text-white text-5xl md:text-7xl lg:text-8xl font-serif mb-6 tracking-tight animate-in fade-in slide-in-from-bottom-5 duration-1000 delay-100 drop-shadow-lg">
+                        <h1 className="text-white text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-serif mb-4 md:mb-6 tracking-tight animate-in fade-in slide-in-from-bottom-5 duration-1000 delay-100 drop-shadow-lg">
                             {data.title}
                         </h1>
                         <p className="text-stone-200 text-base md:text-xl max-w-2xl mb-10 font-light leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200 drop-shadow-md mx-auto">

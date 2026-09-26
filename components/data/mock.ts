@@ -244,14 +244,14 @@ export const exploreMore: ExploreItem[] = [
       "https://images.unsplash.com/photo-1616046229478-9901c5536a45?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxob21lJTIwZGVjb3J8ZW58MHx8fHwxNzY1MTk2MDM3fDA&ixlib=rb-4.1.0&q=85",
     link: "/catalog",
   },
-  {
-    id: 2,
-    title: "Visit a Showroom",
-    description:
-      "See the breadth of our assortment in one of our seven showrooms.",
-    image: "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg",
-    link: "/showrooms",
-  },
+  // {
+  //   id: 2,
+  //   title: "Visit a Showroom",
+  //   description:
+  //     "See the breadth of our assortment in one of our seven showrooms.",
+  //   image: "https://images.pexels.com/photos/1090638/pexels-photo-1090638.jpeg",
+  //   link: "/showrooms",
+  // },
   {
     id: 3,
     title: "Find a Retailer",
@@ -265,7 +265,7 @@ export const exploreMore: ExploreItem[] = [
 
 export const heroData: HeroData = {
   label: "NEW SEASON",
-  title: "Splendid Carpet Emporium",
+  title: "Knotiq Rugs",
   description:
     "Bold, soulful designs with a playful edge. Explore new rugs and pillows from the illustrious interior designer.",
   backgroundImage:
@@ -292,11 +292,12 @@ export const navLinks: NavLinks = {
     { text: "Contact", href: "/contact" },
     { text: "About Us", href: "/about" },
     { text: "FAQ", href: "/faq" },
-    { text: "Showrooms", href: "/showrooms" },
-    
+    // { text: "Showrooms", href: "/showrooms" },
+
   ],
   primary: [
     { text: "Rugs", href: "/category/rugs" },
+    { text: "Artisans", href: "/artisans" },
     { text: "Pillows", href: "/category/pillows" },
     { text: "Throws", href: "/category/throws" },
     { text: "Wall Arts", href: "/category/wall-arts" },
@@ -348,11 +349,11 @@ export const footerData: FooterData = {
     },
   ],
   social: [
-    { name: "Instagram", href: "https://instagram.com/mahira_carpet_emporium" },
-    { name: "Pinterest", href: "https://pinterest.com/mahira_carpet_emporium" },
-    { name: "Facebook", href: "https://facebook.com/mahira_carpet_emporium" },
+    { name: "Instagram", href: "https://instagram.com/knotiqrugs" },
+    { name: "Pinterest", href: "https://pinterest.com/knotiqrugs" },
+    { name: "Facebook", href: "https://facebook.com/knotiqrugs" },
   ],
-  copyright: "© 2025 Mahira Carpet Emporium. All rights reserved.",
+  copyright: "© 2026 Knotiq Rugs. All rights reserved.",
 };
 
 
@@ -399,44 +400,44 @@ export const revenueChartData = [
 
 // --- RECENT ORDERS DATA ---
 export const recentOrdersData = [
-    {
-      id: "ORD-001",
-      customer: "Olivia Martin",
-      email: "olivia.martin@email.com",
-      amount: "$1,999.00",
-      status: "Processing",
-      date: "Today",
-    },
-    {
-      id: "ORD-002",
-      customer: "Jackson Lee",
-      email: "jackson.lee@email.com",
-      amount: "$3,500.00",
-      status: "Shipped",
-      date: "Today",
-    },
-    {
-      id: "ORD-003",
-      customer: "Isabella Nguyen",
-      email: "isabella.nguyen@email.com",
-      amount: "$450.00",
-      status: "Delivered",
-      date: "Yesterday",
-    },
-    {
-      id: "ORD-004",
-      customer: "William Kim",
-      email: "will.kim@email.com",
-      amount: "$1,200.00",
-      status: "Processing",
-      date: "Yesterday",
-    },
-    {
-      id: "ORD-005",
-      customer: "Sofia Davis",
-      email: "sofia.davis@email.com",
-      amount: "$899.00",
-      status: "Cancelled",
-      date: "Oct 23",
-    },
-  ];
+  {
+    id: "ORD-001",
+    customer: "Olivia Martin",
+    email: "olivia.martin@email.com",
+    amount: "$1,999.00",
+    status: "Processing",
+    date: "Today",
+  },
+  {
+    id: "ORD-002",
+    customer: "Jackson Lee",
+    email: "jackson.lee@email.com",
+    amount: "$3,500.00",
+    status: "Shipped",
+    date: "Today",
+  },
+  {
+    id: "ORD-003",
+    customer: "Isabella Nguyen",
+    email: "isabella.nguyen@email.com",
+    amount: "$450.00",
+    status: "Delivered",
+    date: "Yesterday",
+  },
+  {
+    id: "ORD-004",
+    customer: "William Kim",
+    email: "will.kim@email.com",
+    amount: "$1,200.00",
+    status: "Processing",
+    date: "Yesterday",
+  },
+  {
+    id: "ORD-005",
+    customer: "Sofia Davis",
+    email: "sofia.davis@email.com",
+    amount: "$899.00",
+    status: "Cancelled",
+    date: "Oct 23",
+  },
+];

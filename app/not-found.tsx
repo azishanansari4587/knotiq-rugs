@@ -103,12 +103,12 @@ export default function NotFound() {
                             {/* 👇 NAYA TEXT OVERLAY YAHAN HAI 👇 */}
                             <div className="relative z-10 text-center p-8 bg-white/70 backdrop-blur-sm border border-stone-200/50 rounded shadow-sm max-w-[80%]">
                                 <h2 className="text-3xl md:text-4xl font-serif text-stone-800 tracking-wide">
-                                    Splendid Carpet
+                                    Knotiq
                                 </h2>
                                 <div className="flex items-center justify-center gap-4 mt-3">
                                     <div className="h-px bg-stone-400 w-8"></div>
                                     <p className="text-sm uppercase tracking-[0.3em] text-stone-600 font-medium">
-                                        Emporium
+                                        Rugs
                                     </p>
                                     <div className="h-px bg-stone-400 w-8"></div>
                                 </div>

@@ -13,7 +13,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="text-lg text-stone-500 max-w-2xl mx-auto">
-          Please read these terms carefully before using our services. They outline the rules and regulations for the use of Splendid Rugs&apos; Website.
+          Please read these terms carefully before using our services. They outline the rules and regulations for the use of Knotiq Rugs&apos; Website.
         </p>
         <div className="mt-6 inline-block bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide">
           Last Updated: January 24, 2026
@@ -26,7 +26,7 @@ export default function TermsPage() {
         {/* Intro Note */}
         <div className="p-8 md:p-12 border-b border-stone-100 bg-stone-50/50">
           <p className="text-stone-700 leading-relaxed text-lg font-serif italic">
-            &quot;By accessing this website we assume you accept these terms and conditions. Do not continue to use Splendid Rugs if you do not agree to take all of the terms and conditions stated on this page.&quot;
+            &quot;By accessing this website we assume you accept these terms and conditions. Do not continue to use Knotiq Rugs if you do not agree to take all of the terms and conditions stated on this page.&quot;
           </p>
         </div>
 
@@ -163,7 +163,7 @@ export default function TermsPage() {
       
       {/* Disclaimer Footer */}
       <div className="max-w-4xl mx-auto text-center mt-12 text-stone-400 text-sm">
-        &copy; {new Date().getFullYear()} Splendid Rugs. All rights reserved.
+        &copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.
       </div>
     </div>
   );

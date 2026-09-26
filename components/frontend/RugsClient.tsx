@@ -2,10 +2,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, SlidersHorizontal, Loader2 } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Loader2, X } from "lucide-react";
 import FilterSidebar from "@/components/FilterSidebar";
-import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import {
+    Sheet,
+    SheetContent,
+    SheetTrigger,
+    SheetTitle,
+    SheetHeader,
+    SheetClose,
+} from "@/components/ui/sheet";
+import Link from "next/link";
 
 interface RugsClientProps {
     initialProducts: any[];
@@ -13,103 +21,144 @@ interface RugsClientProps {
     isPriceVisible: boolean;
 }
 
+const quickCategories = [
+    { label: "All Rugs", href: "/rugs" },
+    { label: "Hand Knotted", href: "/rugs?construction=Hand+Knotted" },
+    { label: "Modern", href: "/rugs?style=Modern" },
+    { label: "Traditional", href: "/rugs?style=Traditional" },
+    { label: "Vintage", href: "/rugs?style=Vintage" },
+    { label: "Wool", href: "/rugs?material=Wool" },
+    { label: "Jute", href: "/rugs?material=Jute" },
+];
+
 export default function RugsClient({ initialProducts, initialTotal, isPriceVisible }: RugsClientProps) {
-    // ✅ STATE: Pagination / Load More Logic
-    // Start with whatever server sent
-    const [products, setProducts] = useState(initialProducts);
+    const [products] = useState(initialProducts);
     const [visibleCount, setVisibleCount] = useState(initialProducts.length);
-    const [totalProducts, setTotalProducts] = useState(initialTotal);
+    const [totalProducts] = useState(initialTotal);
     const [loading, setLoading] = useState(false);
-
-    // Load More Handler - In a real app, this would fetch more from an API
-    // For now, if we fetched all at once on server, we might just show more
-    // But since we want server-side filtering, better to just show what we have for now
-    // or implement a server action for loading more.
-    // simpler approach for now: just use what we have, or if we want client-side pagination of fetched data:
-
-    // Actually, usually we fetch a subset on server (e.g. 12).
-    // Here I'll assume we fetched a reasonable amount or all for this specific category query.
-    // If the user wants a "Load More" that fetches from DB, we'd need a server action.
-    // For simplicity given the request, I will assume we might have fetched enough or just show what's there.
-    // If we want to simulate the previous "Load More" behavior with creating a client side slice:
-    // But wait, the previous code had DUMMY data array and sliced it.
-    // Now we have REAL data.
-
-    // Let's implement a simple "Load More" that effectively currently just pretends to load if we have all data,
-    // OR if we want to support true pagination, we should probably fetch ALL 'Rugs' (if count is low)
-    // or fetch page 1.
-
-    // Given the prompt "displays products whose category name is rugs", I will assume we pass all matching products
-    // to this client component for now, and handle pagination client-side for immediate filtered feel,
-    // OR we just render all if the catalogue isn't huge.
-    // Let's stick to the user's existing "Load More" UX pattern but applied to the passed real data.
+    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
     const handleLoadMore = () => {
         setLoading(true);
-        // Fake delay to show loading animation like before
         setTimeout(() => {
             setVisibleCount((prev) => prev + 6);
             setLoading(false);
-        }, 800);
+        }, 600);
     };
 
     const visibleProducts = products.slice(0, visibleCount);
 
     return (
-        <div className="bg-white min-h-screen pt-32">
+        <div className="bg-white min-h-screen pt-24 md:pt-28">
 
             {/* ✅ 1. HERO SECTION */}
-            <section className="relative bg-stone-900 py-20 md:py-20 px-6 text-center">
+            <section className="relative bg-stone-900 py-12 md:py-16 px-6 text-center">
                 <div className="absolute inset-0 overflow-hidden">
-                    {/* Background Image (Optional) */}
                     <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-40" />
                     <div className="absolute inset-0 bg-linear-to-t from-stone-900 via-stone-900/60 to-transparent" />
                 </div>
 
                 <div className="relative z-10 max-w-2xl mx-auto">
-                    <h1 className="text-4xl md:text-5xl font-serif font-medium text-white mb-4">
+                    <h1 className="text-3xl md:text-5xl font-serif font-medium text-white mb-2 md:mb-4">
                         Shop Rugs
                     </h1>
-                    <p className="text-stone-200 text-sm md:text-base font-light tracking-wide">
+                    <p className="text-stone-200 text-xs md:text-base font-light tracking-wide">
                         Discover our curated collection of timeless hand-knotted masterpieces.
                     </p>
                 </div>
             </section>
 
-            {/* ✅ MAIN LAYOUT */}
-            <div className="flex flex-col md:flex-row container mx-auto  py-12 gap-6 lg:gap-8">
+            {/* ✅ Etsy-style Mobile Horizontal Category Pills Ribbon */}
+            <div className="border-b border-stone-200 bg-stone-50/80 sticky top-16 md:top-20 z-30 backdrop-blur-md">
+                <div className="container mx-auto px-4 py-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex items-center gap-2">
+                    {quickCategories.map((cat) => (
+                        <Link
+                            key={cat.label}
+                            href={cat.href}
+                            className="whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-stone-700 hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-all shadow-2xs shrink-0"
+                        >
+                            {cat.label}
+                        </Link>
+                    ))}
+                </div>
+            </div>
 
-                {/* ✅ 2. SIDEBAR (1/4 WIDTH) */}
-                {/* Mobile me hidden rahega, Desktop pe dikhega */}
+            {/* ✅ MAIN LAYOUT */}
+            <div className="flex flex-col md:flex-row container mx-auto px-4 sm:px-6 py-6 md:py-12 gap-6 lg:gap-8">
+
+                {/* ✅ 2. SIDEBAR (Desktop) */}
                 <div className="hidden md:block md:w-1/4 lg:w-1/5 shrink-0">
-                    <div className="sticky top-24 h-[calc(100vh-5rem)] overflow-hidden">
+                    <div className="sticky top-32 h-[calc(100vh-9rem)] overflow-hidden">
                         <FilterSidebar />
                     </div>
                 </div>
 
-                {/* ✅ CONTENT AREA (3/4 WIDTH) */}
+                {/* ✅ CONTENT AREA */}
                 <div className="w-full md:w-3/4 lg:w-4/5">
 
-                    {/* ✅ 3. TOP BAR (Results & Sort) */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 pb-4 border-b border-stone-200 gap-4">
+                    {/* ✅ 3. TOP BAR (Results, Mobile Filter Trigger & Sort) */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between mb-6 pb-4 border-b border-stone-200 gap-3">
 
-                        {/* Total Results */}
-                        <p className="text-stone-500 text-sm font-medium">
-                            Showing <span className="text-stone-900 font-bold">{Math.min(visibleCount, totalProducts)}</span> of <span className="text-stone-900 font-bold">{totalProducts}</span> results
-                        </p>
+                        <div className="flex items-center justify-between">
+                            <p className="text-stone-500 text-xs sm:text-sm font-medium">
+                                Showing <span className="text-stone-900 font-bold">{Math.min(visibleCount, totalProducts)}</span> of <span className="text-stone-900 font-bold">{totalProducts}</span>
+                            </p>
 
-                        {/* Mobile Filter Toggle (Visible only on small screens) */}
-                        <button className="md:hidden flex items-center gap-2 text-sm font-bold text-stone-900 border border-stone-300 px-4 py-2 rounded-lg w-full sm:w-auto justify-center">
-                            <SlidersHorizontal className="w-4 h-4" /> Filters
-                        </button>
+                            {/* Sort Dropdown Mobile View */}
+                            <div className="relative sm:hidden">
+                                <select
+                                    id="sort-mobile"
+                                    className="appearance-none bg-stone-100 border border-stone-200 text-stone-900 text-xs rounded-full px-3 py-1.5 pr-7 font-medium focus:outline-none cursor-pointer"
+                                >
+                                    <option>Newest</option>
+                                    <option>Price: Low to High</option>
+                                    <option>Price: High to Low</option>
+                                    <option>Popularity</option>
+                                </select>
+                                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-500 pointer-events-none" />
+                            </div>
+                        </div>
 
-                        {/* Sort Dropdown */}
-                        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-                            <label htmlFor="sort" className="text-sm text-stone-500 hidden sm:block">Sort by:</label>
+                        {/* Mobile Filter Sheet Trigger Button */}
+                        <div className="flex items-center gap-2 md:hidden">
+                            <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
+                                <SheetTrigger asChild>
+                                    <button className="flex-1 flex items-center justify-center gap-2 text-xs font-bold text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-300 py-2.5 rounded-full transition-colors active:scale-98">
+                                        <SlidersHorizontal className="w-4 h-4" /> Filters & Specs
+                                    </button>
+                                </SheetTrigger>
+                                <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-2xl bg-white border-t-0">
+                                    <SheetHeader className="p-4 border-b border-stone-200 flex flex-row items-center justify-between">
+                                        <SheetTitle className="font-serif text-lg text-stone-900">
+                                            Filter Products
+                                        </SheetTitle>
+                                        <SheetClose asChild>
+                                            <button className="p-1 rounded-full text-stone-500 hover:bg-stone-100">
+                                                <X className="w-5 h-5" />
+                                            </button>
+                                        </SheetClose>
+                                    </SheetHeader>
+                                    <div className="overflow-y-auto h-[calc(85vh-7rem)] p-4">
+                                        <FilterSidebar />
+                                    </div>
+                                    <div className="p-4 border-t border-stone-200 bg-white sticky bottom-0 flex gap-3">
+                                        <SheetClose asChild>
+                                            <button className="w-full py-3 bg-stone-900 text-white font-bold uppercase text-xs tracking-wider rounded-full shadow-md">
+                                                Apply Filters ({totalProducts})
+                                            </button>
+                                        </SheetClose>
+                                    </div>
+                                </SheetContent>
+                            </Sheet>
+                        </div>
+
+                        {/* Sort Dropdown Desktop */}
+                        <div className="hidden sm:flex items-center gap-3">
+                            <label htmlFor="sort" className="text-xs text-stone-500 uppercase font-medium">Sort by:</label>
                             <div className="relative">
                                 <select
                                     id="sort"
-                                    className="appearance-none bg-white border border-stone-200 text-stone-900 text-sm rounded-lg px-4 py-2.5 pr-10 focus:outline-none focus:ring-1 focus:ring-stone-900 cursor-pointer min-w-[160px]"
+                                    className="appearance-none bg-white border border-stone-200 text-stone-900 text-xs font-medium rounded-full px-4 py-2 pr-9 focus:outline-none focus:ring-1 focus:ring-stone-900 cursor-pointer min-w-[150px]"
                                 >
                                     <option>Newest Arrivals</option>
                                     <option>Price: Low to High</option>
@@ -121,9 +170,9 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
                         </div>
                     </div>
 
-                    {/* ✅ PRODUCT GRID */}
+                    {/* ✅ PRODUCT GRID (2-column on mobile like Etsy!) */}
                     {visibleProducts.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
                             {visibleProducts.map((product) => (
                                 <ProductCard
                                     key={product.id}
@@ -135,19 +184,18 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
                     ) : (
                         <div className="text-center py-20 text-stone-500">
                             <h3 className="text-xl font-medium mb-2">No rugs found</h3>
-                            <p>Check back later for our new collection.</p>
+                            <p className="text-xs text-stone-400">Try broadening your search or clear filters.</p>
                         </div>
                     )}
 
                     {/* ✅ 4. LOAD MORE BUTTON */}
                     {visibleCount < totalProducts && (
-                        <div className="mt-16 text-center border-t border-stone-200 pt-12">
-                            <p className="text-stone-400 text-xs mb-4">
-                                You&apos;ve viewed {visibleCount} of {totalProducts} products
+                        <div className="mt-12 text-center border-t border-stone-200 pt-8">
+                            <p className="text-stone-400 text-xs mb-3">
+                                Showing {visibleCount} of {totalProducts} products
                             </p>
 
-                            {/* Progress Bar visual */}
-                            <div className="w-48 h-1 bg-stone-200 mx-auto rounded-full mb-8 overflow-hidden">
+                            <div className="w-36 h-1 bg-stone-200 mx-auto rounded-full mb-6 overflow-hidden">
                                 <div
                                     className="h-full bg-stone-900 transition-all duration-500"
                                     style={{ width: `${(visibleCount / totalProducts) * 100}%` }}
@@ -157,7 +205,7 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
                             <button
                                 onClick={handleLoadMore}
                                 disabled={loading}
-                                className="inline-flex items-center justify-center px-8 py-3 bg-transparent border border-stone-900 text-stone-900 font-bold uppercase text-xs tracking-widest hover:bg-stone-900 hover:text-white transition-all duration-300 rounded-full disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
+                                className="inline-flex items-center justify-center px-8 py-2.5 bg-stone-900 text-white font-bold uppercase text-xs tracking-widest hover:bg-stone-800 transition-all duration-300 rounded-full disabled:opacity-50 min-w-[150px] shadow-sm"
                             >
                                 {loading ? (
                                     <span className="flex items-center gap-2">
@@ -176,3 +224,4 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
         </div>
     );
 }
+

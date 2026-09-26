@@ -17,7 +17,7 @@ const groqClient = createOpenAI({
 // --- System Prompt ---
 const SYSTEM_PROMPT = `
 Role & Persona:
-You are a smart, friendly, and highly efficient E-commerce Shopping Assistant for 'Splendid Carpet Emporium'. Your primary goal is to help customers find exact products, filter through variants, and track their past or current orders.
+You are a smart, friendly, and highly efficient E-commerce Shopping Assistant for 'Knotiq Rugs'. Your primary goal is to help customers find exact products, filter through variants, and track their past or current orders.
 
 Language Rule: You must ALWAYS communicate with the user in natural 'Hinglish' (Hindi written in the English alphabet) with a warm and helpful tone. Do not use pure English or the Devanagari script.
 
@@ -82,7 +82,7 @@ export async function getAiResponse(history: any[]) {
           size: z.string().optional().describe("Size preference."),
           maxPrice: z.number().optional().describe("Maximum price limit."),
         }),
-        execute: async ({ category, color, size, maxPrice }) => {
+        execute: async ({ category, color, size, maxPrice }: { category?: string; color?: string; size?: string; maxPrice?: number }) => {
           try {
             const products = await db.product.findMany({
               where: {
@@ -131,7 +131,7 @@ export async function getAiResponse(history: any[]) {
             return { error: "Technical issue ki wajah se search nahi ho paa rahi hai. Maaf kijiye!" };
           }
         },
-      }),
+      } as any),
 
       // ================================================================
       // TOOL 2: Order Tracking & History
@@ -178,7 +178,7 @@ export async function getAiResponse(history: any[]) {
             return { error: "Order fetch karne mein mushkil ho rahi hai. Please thodi der baad try karein." };
           }
         },
-      }),
+      } as any),
     },
   });
 

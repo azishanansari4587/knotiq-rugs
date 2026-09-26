@@ -102,6 +102,8 @@ export default function ProductForm({
             size: cv.size,
             price: parseFloat(cv.price),
             stock: cv.stock,
+            fulfillmentType: cv.fulfillmentType || "Ready to ship",
+            deliveryProcess: cv.deliveryProcess || "",
             sku: cv.sku,
           })),
         });
@@ -133,6 +135,8 @@ export default function ProductForm({
       collectionId: "none",
       isFeatured: false,
       isArchived: false,
+      fulfillmentType: "Ready to ship",
+      deliveryProcess: "",
       variantGroups: [],
       specs: [],
       images: [],
@@ -332,6 +336,52 @@ export default function ProductForm({
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <FormField
+                  control={form.control}
+                  name="fulfillmentType"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>When to Make (Default)</FormLabel>
+                      <Select
+                        disabled={loading}
+                        onValueChange={field.onChange}
+                        value={field.value || "Ready to ship"}
+                        defaultValue={field.value || "Ready to ship"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Order Type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Ready to ship">Ready to ship</SelectItem>
+                          <SelectItem value="Make to order">Make to order</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="deliveryProcess"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>Delivery Process / Timeline</FormLabel>
+                      <FormControl>
+                        <Input
+                          disabled={loading}
+                          placeholder="e.g. Ships in 2-3 days / 4 weeks production"
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -587,7 +637,15 @@ function VariantGroupCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => appendVariant({ size: "", price: 0, stock: 0 })}
+                onClick={() =>
+                  appendVariant({
+                    size: "",
+                    price: 0,
+                    stock: 0,
+                    fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
+                    deliveryProcess: form.getValues("deliveryProcess") || "",
+                  })
+                }
               >
                 <Plus className="mr-2 h-3 w-3" /> Add Size
               </Button>
@@ -599,6 +657,8 @@ function VariantGroupCard({
                     <TableHead>Size</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead>Stock</TableHead>
+                    <TableHead className="min-w-[150px]">When to Make</TableHead>
+                    <TableHead className="min-w-[180px]">Delivery Process</TableHead>
                     <TableHead className="w-[40px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -642,6 +702,43 @@ function VariantGroupCard({
                               type="number"
                               placeholder="Stock"
                               className="h-8"
+                            />
+                          )}
+                        />
+                      </TableCell>
+                      <TableCell className="p-2 min-w-[150px]">
+                        <FormField
+                          control={control}
+                          name={`variantGroups.${index}.variants.${vIndex}.fulfillmentType`}
+                          render={({ field }) => (
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value || "Ready to ship"}
+                              defaultValue={field.value || "Ready to ship"}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="h-8 text-xs">
+                                  <SelectValue placeholder="When to Make" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Ready to ship">Ready to ship</SelectItem>
+                                <SelectItem value="Make to order">Make to order</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </TableCell>
+                      <TableCell className="p-2 min-w-[180px]">
+                        <FormField
+                          control={control}
+                          name={`variantGroups.${index}.variants.${vIndex}.deliveryProcess`}
+                          render={({ field }) => (
+                            <Input
+                              {...field}
+                              placeholder="Delivery Process (e.g. 2-3 Days)"
+                              className="h-8 text-xs"
+                              value={field.value || ""}
                             />
                           )}
                         />

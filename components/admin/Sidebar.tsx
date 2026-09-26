@@ -9,6 +9,7 @@ import {
     Palette,
     ShoppingCart,
     Users,
+    UserCheck,
     Settings,
     Menu,
     X,
@@ -90,6 +91,12 @@ const routes = [
         color: "text-indigo-700",
     },
     {
+        label: "Artisans",
+        icon: UserCheck,
+        href: "/admin/artisans",
+        color: "text-amber-400",
+    },
+    {
         label: "Projects",
         icon: Briefcase,
         href: "/admin/projects",
@@ -168,7 +175,7 @@ export default function Sidebar() {
             >
                 <div className="flex flex-col h-full">
                     <div className="px-6 py-8 flex items-center justify-center">
-                        <h1 className="text-2xl font-bold tracking-wider">SPLENDID</h1>
+                        <h1 className="text-2xl font-bold tracking-wider">KNOTIQ</h1>
                     </div>
 
                     <div className="flex-1 flex flex-col px-4 space-y-2 overflow-y-auto">
@@ -192,7 +199,7 @@ export default function Sidebar() {
 
                     <div className="p-4 border-t border-gray-800">
                         <div className="px-4 py-3 text-xs text-gray-500 text-center">
-                            &copy; 2026 Splendid Admin
+                            &copy; 2026 Knotiq Admin
                         </div>
                     </div>
                 </div>

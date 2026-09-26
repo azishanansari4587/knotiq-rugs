@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
 import UserNav from "./UserNav";
+import CurrencySwitcher from "./CurrencySwitcher";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import {
   Sheet,
@@ -22,6 +23,8 @@ import {
 // import ForgotPasswordModal from "./ForgotPasswordModal";
 
 import dynamic from "next/dynamic";
+
+import ArtisanNavDropdown from "./ArtisanNavDropdown";
 
 // SSR false karne se ye component server pe load hi nahi hoga
 // Seedha client pe load hoga, to 'mounted' check ki zaroorat nahi padegi
@@ -64,6 +67,7 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
   const [isSignInOpen, setIsSignInOpen] = useState<boolean>(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const [isArtisanHovered, setIsArtisanHovered] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [lastScrollY, setLastScrollY] = useState<number>(0);
@@ -194,13 +198,16 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
               )}
             </div>
 
-            {/* Right - User Navigation */}
-            <UserNav
-              onSignInClick={() => setIsSignInOpen(!isSignInOpen)}
-              textColor={textColor}
-              borderColor={borderColor}
-              buttonHoverBg={buttonHoverBg}
-            />
+            {/* Right - User Navigation & Currency Switcher */}
+            <div className="flex items-center space-x-3">
+              <CurrencySwitcher textColor={textColor} />
+              <UserNav
+                onSignInClick={() => setIsSignInOpen(!isSignInOpen)}
+                textColor={textColor}
+                borderColor={borderColor}
+                buttonHoverBg={buttonHoverBg}
+              />
+            </div>
           </div>
         </div>
       </nav>
@@ -222,10 +229,10 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                   <div className="flex flex-col h-full">
                     {/* Mobile Menu Header */}
                     <div className="p-6 border-b border-stone-100 flex justify-between items-center bg-stone-50">
-                      {/* 👇 2. Span ki jagah SheetTitle use kiya */}
                       <SheetTitle className="font-serif text-xl text-stone-900">
                         Menu
                       </SheetTitle>
+                      <CurrencySwitcher />
                     </div>
 
                     {/* Mobile Menu Links */}
@@ -236,9 +243,16 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                             <SheetClose key={idx} asChild>
                               <Link
                                 href={link.href}
-                                className="text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors"
+                                className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${
+                                  link.href === "/artisans" ? "font-bold text-amber-800" : ""
+                                }`}
                               >
-                                {link.text}
+                                <span>{link.text}</span>
+                                {link.href === "/artisans" && (
+                                  <span className="text-xs bg-amber-100 border border-amber-300 text-amber-900 font-sans font-semibold px-2.5 py-0.5 rounded-full">
+                                    Craftspeople
+                                  </span>
+                                )}
                               </Link>
                             </SheetClose>
                           ))}
@@ -271,7 +285,7 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                           </button>
                         ) : null}
                         <p className="text-xs text-center text-stone-400">
-                          © {new Date().getFullYear()} Splendid Carpet Emporium
+                          © {new Date().getFullYear()} Knotiq Rugs
                         </p>
                       </div>
                     </div>
@@ -287,20 +301,50 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                 width={70}
                 height={70}
                 className="w-12.5 h-12.5 md:w-17.5 md:h-17.5 object-contain"
-                alt="Mahira Carpet Emporium"
+                alt="Knotiq Rugs"
               />
             </Link>
 
             {/* Center - Primary Links (Desktop) */}
-            <div className="hidden lg:flex items-center space-x-10">
+            <div className="hidden lg:flex items-center space-x-8">
               {links.primary.map((link: NavLink, index: number) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                const isArtisansLink = link.href === '/artisans';
+
+                if (isArtisansLink) {
+                  return (
+                    <div
+                      key={index}
+                      className="relative py-4"
+                      onMouseEnter={() => setIsArtisanHovered(true)}
+                      onMouseLeave={() => setIsArtisanHovered(false)}
+                    >
+                      <Link
+                        href={link.href}
+                        prefetch={true}
+                        className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light flex items-center gap-1.5 ${isActive ? 'border-b border-current font-medium' : ''}`}
+                      >
+                        {link.text}
+                        <span className="text-[10px] bg-amber-500/15 text-amber-500 font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/30">
+                          Story
+                        </span>
+                      </Link>
+
+                      {isArtisanHovered && (
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
+                          <ArtisanNavDropdown onClose={() => setIsArtisanHovered(false)} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={index}
                     href={link.href}
                     prefetch={true}
-                    className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current' : ''}`}
+                    className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current font-medium' : ''}`}
                   >
                     {link.text}
                   </Link>

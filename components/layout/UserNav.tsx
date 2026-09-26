@@ -99,7 +99,7 @@ export default function UserNav({
 
     if (!isAuthenticated) {
         return (
-            <div className="flex items-center space-x-4">
+            <div className="hidden sm:flex items-center space-x-4">
                 <button
                     onClick={onSignInClick}
                     className={`flex border ${borderColor} ${textColor} px-4 py-1.5 text-xs tracking-wide ${buttonHoverBg} transition-all font-light`}

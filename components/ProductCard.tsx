@@ -1,81 +1,106 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { QuickViewModal } from "@/components/shop/QuickViewModal";
+import { toggleWishlistAction } from "@/actions/wishlist";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
-// 👇 Ye Interface ab Prisma ke structure se match karega
 interface ProductCardProps {
     data: {
         id: string;
         name: string;
         slug: string;
-        basePrice: any; // Prisma Decimal return karta hai
-        images: { url: string; color?: string | null }[]; // Images ab array hain
-        variants?: { color?: string | null }[]; // Colors variants ke andar ho sakte hain
+        basePrice: any;
+        images: { url: string; color?: string | null }[];
+        variants?: { color?: string | null }[];
         specs?: { name: string; value: string }[];
     };
-    isPriceVisible: boolean; // Required prop for price visibility
+    isPriceVisible: boolean;
 }
 
 export default function ProductCard({ data, isPriceVisible }: ProductCardProps) {
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
+    const [isWishlisted, setIsWishlisted] = useState(false);
+    const [isWishlistLoading, setIsWishlistLoading] = useState(false);
 
-    // 🧠 LOGIC: Database data ko UI ke liye tayar karna
-
-    // 1. Price Fix: Decimal ko Number mein convert karo
     const price = Number(data.basePrice);
-
-    // 2. Image Logic:
-    // Pehli image = Main Image
-    // Dusri image = Hover Image (Agar exist karti hai)
     const mainImage = data.images?.[0]?.url || "/placeholder.jpg";
     const hoverImage = data.images?.[1]?.url || null;
 
-    // 3. Colors Logic (Optional):
-    // Agar variants mein colors hain to unhe nikal lo, duplicate hata ke
     const colors = data.variants
         ? Array.from(new Set(data.variants.map(v => v.color).filter(Boolean)))
         : [];
 
     const handleQuickView = (e: React.MouseEvent) => {
-        e.preventDefault(); // Prevent Link navigation
-        e.stopPropagation(); // Stop bubbling
+        e.preventDefault();
+        e.stopPropagation();
         setIsQuickViewOpen(true);
     };
 
+    const handleWishlistToggle = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsWishlistLoading(true);
+        try {
+            const res = await toggleWishlistAction(data.id);
+            if (res.success) {
+                setIsWishlisted(res.isAdded ?? false);
+                toast.success(res.message);
+            } else if (res.requiresAuth) {
+                toast.error(res.error || "Please sign in to save items to wishlist");
+            } else {
+                toast.error(res.error || "Could not update wishlist");
+            }
+        } catch {
+            toast.error("Something went wrong");
+        } finally {
+            setIsWishlistLoading(false);
+        }
+    };
+
     return (
-        <div className="group">
+        <div className="group relative flex flex-col h-full bg-white rounded-xl overflow-hidden border border-stone-100 shadow-2xs hover:shadow-md transition-all duration-300">
+            {/* Wishlist Floating Button */}
+            <button
+                onClick={handleWishlistToggle}
+                disabled={isWishlistLoading}
+                className="absolute top-2.5 right-2.5 z-20 p-2 rounded-full bg-white/85 backdrop-blur-xs text-stone-700 hover:text-red-500 hover:bg-white transition-all shadow-xs group-hover:scale-105 active:scale-95 cursor-pointer"
+                title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
+                aria-label="Wishlist"
+            >
+                <Heart className={cn("w-4 h-4 transition-colors", isWishlisted ? "fill-red-500 text-red-500" : "text-stone-600 hover:text-red-500")} />
+            </button>
+
             {/* Image Container */}
-            <Link href={`/product/${data.slug}`} className="block relative">
-                <div className="relative aspect-3/4 bg-stone-100 overflow-hidden mb-6 rounded-lg">
-                    {/* Default Image */}
+            <Link href={`/product/${data.slug}`} className="block relative overflow-hidden">
+                <div className="relative aspect-3/4 bg-stone-100 overflow-hidden">
                     <Image
                         src={mainImage}
                         alt={data.name}
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-opacity duration-500 group-hover:opacity-0"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover transition-all duration-500 group-hover:scale-105"
                     />
 
-                    {/* Hover Image (Sirf tab dikhao agar database me 2nd image ho) */}
                     {hoverImage && (
                         <Image
                             src={hoverImage}
-                            alt={`${data.name} closeup`}
+                            alt={`${data.name} detail`}
                             fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className="object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                            className="object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:scale-105"
                         />
                     )}
 
-                    {/* Quick View Button */}
+                    {/* Quick View Overlay (Desktop & Mobile) */}
                     <div
                         onClick={handleQuickView}
-                        className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm text-center py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-stone-900 hover:text-white z-10"
+                        className="hidden md:block absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
                     >
                         <span className="text-[10px] font-bold uppercase tracking-widest">
                             Quick View
@@ -93,33 +118,40 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
             />
 
             {/* Details */}
-            <div className="text-center space-y-2 px-2">
-                <Link href={`/product/${data.slug}`} className="block">
-                    <h3 className="font-serif text-lg font-medium tracking-wide text-stone-900 hover:text-stone-600 transition-colors line-clamp-1">
-                        {data.name}
-                    </h3>
-                </Link>
+            <div className="flex flex-col flex-1 p-3 sm:p-4 text-center justify-between">
+                <div>
+                    <Link href={`/product/${data.slug}`} className="block">
+                        <h3 className="font-serif text-xs sm:text-sm md:text-base font-medium tracking-wide text-stone-900 hover:text-stone-600 transition-colors line-clamp-2 md:line-clamp-1 leading-snug">
+                            {data.name}
+                        </h3>
+                    </Link>
+                </div>
 
-                {/* Price Display with Global Visibility Control */}
-                <ClientSafePrice
-                    amount={price}
-                    isPriceVisible={isPriceVisible}
-                    className="text-sm font-medium text-stone-900"
-                    contactText="Price on Request"
-                />
+                <div className="mt-2 space-y-1">
+                    {/* Price Display */}
+                    <ClientSafePrice
+                        amount={price}
+                        isPriceVisible={isPriceVisible}
+                        className="text-xs sm:text-sm font-semibold text-stone-900"
+                        contactText="Price on Request"
+                    />
 
-                {/* Color Swatches (Sirf tab dikhenge agar variants me colors hain) */}
-                {colors.length > 0 && (
-                    <div className="flex justify-center gap-2 pt-1">
-                        {colors.map((color: any, i) => (
-                            <div
-                                key={i}
-                                className="w-3 h-3 rounded-full border border-stone-300 shadow-sm"
-                                style={{ backgroundColor: color || "#ccc" }}
-                            />
-                        ))}
-                    </div>
-                )}
+                    {/* Color Swatches */}
+                    {colors.length > 0 && (
+                        <div className="flex justify-center gap-1.5 pt-1">
+                            {colors.slice(0, 5).map((color: any, i) => (
+                                <div
+                                    key={i}
+                                    className="w-2.5 h-2.5 rounded-full border border-stone-300 shadow-2xs shrink-0"
+                                    style={{ backgroundColor: color || "#ccc" }}
+                                />
+                            ))}
+                            {colors.length > 5 && (
+                                <span className="text-[10px] text-stone-400 font-mono">+{colors.length - 5}</span>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

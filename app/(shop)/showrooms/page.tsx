@@ -9,7 +9,7 @@ const showrooms = [
   {
     id: 1,
     city: "Bengaluru",
-    name: "Splendid Flagship Store",
+    name: "Knotiq Flagship Store",
     address: "12, Indiranagar 100ft Road, Near Domlur Flyover, Bengaluru, Karnataka 560008",
     phone: "+91 98765 43210",
     hours: "10:30 AM - 08:30 PM (Mon-Sun)",

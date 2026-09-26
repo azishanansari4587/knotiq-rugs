@@ -127,27 +127,26 @@ export default function AiChatbot() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Close chat" : "Open chat"}
-        className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-stone-400 ${
+        className={`fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 p-3.5 md:p-4 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-stone-400 ${
           isOpen
             ? "bg-stone-700 rotate-90 scale-100"
             : "bg-stone-900 hover:bg-stone-800"
         }`}
       >
         {isOpen ? (
-          <X className="h-6 w-6 text-white" />
+          <X className="h-5 w-5 md:h-6 md:w-6 text-white" />
         ) : (
-          <MessageSquare className="h-6 w-6 text-white" />
+          <MessageSquare className="h-5 w-5 md:h-6 md:w-6 text-white" />
         )}
       </button>
 
       {/* ====== CHAT WINDOW ====== */}
       <div
-        className={`fixed bottom-24 right-6 z-50 w-[350px] md:w-[400px] bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col transition-all duration-300 origin-bottom-right ${
+        className={`fixed bottom-20 right-3 left-3 sm:left-auto sm:right-6 z-50 sm:w-[380px] md:w-[400px] h-[calc(100vh-140px)] sm:h-[520px] max-h-[560px] bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col transition-all duration-300 origin-bottom-right ${
           isOpen
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-95 translate-y-10 pointer-events-none"
         }`}
-        style={{ height: "520px" }}
       >
         {/* ---- HEADER ---- */}
         <div className="bg-stone-900 p-4 flex items-center gap-3 shrink-0">
@@ -158,7 +157,7 @@ export default function AiChatbot() {
             <h3 className="text-white font-semibold text-sm">Aria</h3>
             <p className="text-stone-400 text-xs flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 bg-emerald-400 rounded-full animate-pulse shrink-0" />
-              Online · Splendid Carpet Emporium
+              Online · Knotiq Rugs
             </p>
           </div>
           <button
@@ -177,7 +176,7 @@ export default function AiChatbot() {
             <div className="bg-white border border-stone-200 text-stone-800 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm max-w-[88%] text-sm leading-relaxed">
               <p>
                 Hello! I&apos;m <strong>Aria</strong> ✨ Your personal assistant at{" "}
-                <strong>Splendid Carpet Emporium</strong>. How can I help you today?
+                <strong>Knotiq Rugs</strong>. How can I help you today?
               </p>
             </div>
           </div>
