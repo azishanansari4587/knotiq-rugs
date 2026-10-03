@@ -407,27 +407,29 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                         {/* Title */}
                         <div>
-                            <h1 className="text-4xl lg:text-5xl font-serif font-medium text-stone-900 leading-tight">
+                            <h2 className="text-3xl lg:text-4xl font-serif font-medium text-stone-900 leading-tight">
                                 {product.name}
-                            </h1>
+                            </h2>
                         </div>
 
                         {/* Price */}
-                        <div className="text-3xl font-bold text-stone-900 mb-6">
+
+                        {/* <div className="text-3xl font-bold text-stone-900 mb-6">
                             <ClientSafePrice
                                 amount={price}
                                 isPriceVisible={isPriceVisible}
                                 className="text-xl font-medium text-stone-900"
                                 contactText="Contact for Price"
                             />
-                        </div>
+                        </div> */}
 
                         <Separator className="bg-stone-200" />
 
                         {/* Product Overview */}
-                        <div className="text-stone-600 leading-relaxed">
+
+                        {/* <div className="text-stone-600 leading-relaxed">
                             {product.shortDesc || product.description.substring(0, 200) + "..."}
-                        </div>
+                        </div> */}
 
                         {/* Selectors Row: Color + Size/Shape Dropdown + Quantity */}
                         <div className="flex flex-col gap-6">
@@ -506,7 +508,8 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         <CustomSizeModal productId={product.id} productName={product.name} />
 
                         {/* AI Rug Color Customizer Button */}
-                        <Button
+
+                        {/* <Button
                             size="lg"
                             variant="outline"
                             className="w-full h-12 border-amber-500/60 bg-amber-50/50 hover:bg-amber-100/80 text-stone-900 font-semibold tracking-wide rounded-md transition-all flex items-center justify-center gap-2 shadow-2xs"
@@ -514,7 +517,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         >
                             <Sparkles className="h-4 w-4 text-amber-600 animate-pulse" />
                             Customize Weave Colors
-                        </Button>
+                        </Button> */}
 
                         {/* Rug Color Customizer Modal */}
                         <RugCustomizer
@@ -577,12 +580,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         </div>
 
                         {/* See This Rug In Your Room WhatsApp Feature */}
-                        <SeeInRoomCard
+
+                        {/* <SeeInRoomCard
                             productName={product.name}
                             productImage={currentImages[0] || product.images[0]?.url}
                             selectedSize={selectedSize || undefined}
                             phone={supportPhone}
-                        />
+                        /> */}
 
                         <Separator className="bg-stone-200" />
 
@@ -788,12 +792,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             {similarProduct.name}
                                         </h3>
 
-                                        <ClientSafePrice
+                                        {/* <ClientSafePrice
                                             amount={displayPrice}
                                             isPriceVisible={isPriceVisible}
                                             className="text-sm text-stone-600"
                                             contactText="Price on Request"
-                                        />
+                                        /> */}
+                                        
                                     </Link>
                                 );
                             })}

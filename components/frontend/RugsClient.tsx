@@ -14,6 +14,7 @@ import {
     SheetClose,
 } from "@/components/ui/sheet";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 interface RugsClientProps {
     initialProducts: any[];
@@ -21,18 +22,18 @@ interface RugsClientProps {
     isPriceVisible: boolean;
 }
 
-const quickCategories = [
-    { label: "All Rugs", href: "/rugs" },
-    { label: "Hand Knotted", href: "/rugs?construction=Hand+Knotted" },
-    { label: "Modern", href: "/rugs?style=Modern" },
-    { label: "Traditional", href: "/rugs?style=Traditional" },
-    { label: "Vintage", href: "/rugs?style=Vintage" },
-    { label: "Wool", href: "/rugs?material=Wool" },
-    { label: "Jute", href: "/rugs?material=Jute" },
+const rugTabs = [
+    { label: "Area Rugs", slug: "area-rugs" },
+    { label: "Runners", slug: "runners" },
+    { label: "Accent Rugs", slug: "accent-rugs" },
+    { label: "Bathroom Rugs", slug: "bathroom-rugs" },
+    { label: "Door Mats", slug: "door-mats" },
+    { label: "All Rugs", slug: "all-rugs" },
 ];
 
 export default function RugsClient({ initialProducts, initialTotal, isPriceVisible }: RugsClientProps) {
     const [products] = useState(initialProducts);
+    const [activeTab, setActiveTab] = useState("Area Rugs");
     const [visibleCount, setVisibleCount] = useState(initialProducts.length);
     const [totalProducts] = useState(initialTotal);
     const [loading, setLoading] = useState(false);
@@ -46,7 +47,46 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
         }, 600);
     };
 
-    const visibleProducts = products.slice(0, visibleCount);
+    const filteredProducts = products.filter((product) => {
+        if (activeTab === "All Rugs" || activeTab === "Area Rugs") return true;
+        const nameLower = (product.name || "").toLowerCase();
+        const descLower = (product.description || "").toLowerCase();
+        const catLower = (product.category?.name || "").toLowerCase();
+
+        if (activeTab === "Runners") {
+            return (
+                nameLower.includes("runner") ||
+                descLower.includes("runner") ||
+                catLower.includes("runner") ||
+                product.variants?.some((v: any) =>
+                    v.size?.toLowerCase().includes("runner") ||
+                    v.size?.includes("2'-6\"") ||
+                    v.size?.includes("2'6\"")
+                )
+            );
+        }
+        if (activeTab === "Accent Rugs") {
+            return (
+                nameLower.includes("accent") ||
+                descLower.includes("accent") ||
+                product.variants?.some((v: any) =>
+                    v.size?.includes("2'x3'") ||
+                    v.size?.includes("3'x5'")
+                )
+            );
+        }
+        if (activeTab === "Bathroom Rugs") {
+            return nameLower.includes("bath") || descLower.includes("bath");
+        }
+        if (activeTab === "Door Mats") {
+            return nameLower.includes("door") || descLower.includes("mat");
+        }
+        return true;
+    });
+
+    const displayProducts = filteredProducts.length > 0 ? filteredProducts : products;
+    const currentTotal = filteredProducts.length > 0 ? filteredProducts.length : totalProducts;
+    const visibleProducts = displayProducts.slice(0, visibleCount);
 
     return (
         <div className="bg-white min-h-screen pt-24 md:pt-28">
@@ -68,23 +108,37 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
                 </div>
             </section>
 
-            {/* ✅ Etsy-style Mobile Horizontal Category Pills Ribbon */}
-            <div className="border-b border-stone-200 bg-stone-50/80 sticky top-16 md:top-20 z-30 backdrop-blur-md">
-                <div className="container mx-auto px-4 py-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex items-center gap-2">
-                    {quickCategories.map((cat) => (
-                        <Link
-                            key={cat.label}
-                            href={cat.href}
-                            className="whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-stone-700 hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-all shadow-2xs shrink-0"
-                        >
-                            {cat.label}
-                        </Link>
-                    ))}
+            {/* ✅ Category Tabs Navigation Ribbon (Matching screenshot) */}
+            <div className="border-b border-stone-200 bg-white relative z-10">
+                <div className="w-full px-4 sm:px-6 lg:px-12">
+                    <nav className="flex items-center justify-start md:justify-center gap-7 sm:gap-9 md:gap-11 lg:gap-14 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3.5 md:py-4">
+                        {rugTabs.map((tab) => {
+                            const isActive = activeTab === tab.label;
+                            return (
+                                <button
+                                    key={tab.label}
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveTab(tab.label);
+                                        setVisibleCount(12);
+                                    }}
+                                    className={cn(
+                                        "text-sm sm:text-base tracking-wide whitespace-nowrap transition-all duration-200 pb-1.5 border-b-2 cursor-pointer font-normal",
+                                        isActive
+                                            ? "text-stone-950 font-medium border-stone-950"
+                                            : "text-stone-500 hover:text-stone-900 border-transparent hover:border-stone-300"
+                                    )}
+                                >
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
+                    </nav>
                 </div>
             </div>
 
             {/* ✅ MAIN LAYOUT */}
-            <div className="flex flex-col md:flex-row container mx-auto px-4 sm:px-6 py-6 md:py-12 gap-6 lg:gap-8">
+            <div className="flex flex-col md:flex-row w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 md:py-10 gap-6 lg:gap-8">
 
                 {/* ✅ 2. SIDEBAR (Desktop) */}
                 <div className="hidden md:block md:w-1/4 lg:w-1/5 shrink-0">
@@ -101,7 +155,7 @@ export default function RugsClient({ initialProducts, initialTotal, isPriceVisib
 
                         <div className="flex items-center justify-between">
                             <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                                Showing <span className="text-stone-900 font-bold">{Math.min(visibleCount, totalProducts)}</span> of <span className="text-stone-900 font-bold">{totalProducts}</span>
+                                Showing <span className="text-stone-900 font-bold">{Math.min(visibleCount, currentTotal)}</span> of <span className="text-stone-900 font-bold">{currentTotal}</span>
                             </p>
 
                             {/* Sort Dropdown Mobile View */}

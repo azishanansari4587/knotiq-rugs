@@ -140,7 +140,8 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                     <div className="w-full h-px bg-stone-100 mb-6" />
 
                     {/* Colors */}
-                    {colors.length > 0 && (
+                    
+                    {/* {colors.length > 0 && (
                         <div className="mb-8">
                             <span className="text-xs font-bold uppercase tracking-widest text-stone-900 block mb-3">
                                 Select Color
@@ -165,7 +166,7 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                                 })}
                             </div>
                         </div>
-                    )}
+                    )} */}
 
                     {/* Short Specs (Compact View) */}
                     <div className="bg-stone-50 p-4 rounded-lg mb-8">

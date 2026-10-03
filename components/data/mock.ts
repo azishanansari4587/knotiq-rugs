@@ -297,7 +297,7 @@ export const navLinks: NavLinks = {
   ],
   primary: [
     { text: "Rugs", href: "/category/rugs" },
-    { text: "Artisans", href: "/artisans" },
+    // { text: "Artisans", href: "/artisans" },
     { text: "Pillows", href: "/category/pillows" },
     { text: "Throws", href: "/category/throws" },
     { text: "Wall Arts", href: "/category/wall-arts" },

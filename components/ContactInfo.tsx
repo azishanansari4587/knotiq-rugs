@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Phone, MapPin, Mail, Instagram, Facebook, Linkedin } from "lucide-react";
+import { IconBrandWhatsapp as WhatsApp, IconBrandTiktok as Tiktok, IconBrandSnapchat as Snapchat, IconBrandEtsy as Etsy, IconBrandPinterest as Pinterest } from "@tabler/icons-react";
 import Link from "next/link";
 
 export default function ContactInfo() {
@@ -16,7 +17,7 @@ export default function ContactInfo() {
             href="tel:972-585-5703" 
             className="text-lg font-medium text-stone-900 hover:text-stone-600 transition-colors border-b border-transparent hover:border-stone-600 inline-block"
           >
-            972-585-5703
+            + 971-585-5703
           </a>
           <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
             Monday — Friday<br/>
@@ -33,10 +34,10 @@ export default function ContactInfo() {
         </div>
         <div className="pl-8">
           <a 
-            href="mailto:support@knotiqrugs.com" 
+            href="mailto:info@knotiqrugs.com" 
             className="text-lg font-medium text-stone-900 hover:text-stone-600 transition-colors border-b border-transparent hover:border-stone-600 inline-block"
           >
-            support@knotiqrugs.com
+            info@knotiqrugs.com
           </a>
           <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
             We reply within 24 hours.
@@ -51,18 +52,24 @@ export default function ContactInfo() {
           <h3 className="font-serif text-xl text-stone-900">Office Address</h3>
         </div>
         <address className="pl-8 not-italic text-stone-600 leading-relaxed font-light">
-          4501 Spring Valley Rd.<br />
-          Dallas, TX 75244
+          C1 Building Business district, Ajman Fee Zone, Ajman UAE
+          <br />
+          Bhaodhi-Mirzapur, Uttar Pradesh, INDIA
         </address>
       </div>
 
       {/* Social Links */}
       <div className="pt-8 border-t border-stone-200">
         <h3 className="font-serif text-xl text-stone-900 mb-6">Follow Us</h3>
-        <div className="flex gap-4">
-            <SocialLink href="#" icon={Instagram} />
-            <SocialLink href="#" icon={Facebook} />
-            <SocialLink href="#" icon={Linkedin} />
+        <div className="grid grid-cols-4 gap-4 w-fit">
+          <SocialLink href="#" icon={Instagram} />
+          <SocialLink href="#" icon={Facebook} />
+          <SocialLink href="#" icon={Linkedin} />
+          <SocialLink href="#" icon={WhatsApp} />
+          <SocialLink href="#" icon={Tiktok} />
+          <SocialLink href="#" icon={Etsy} />
+          <SocialLink href="#" icon={Pinterest} />
+          <SocialLink href="#" icon={Snapchat} />
         </div>
       </div>
     </div>

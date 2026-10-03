@@ -100,7 +100,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                     {/* Quick View Overlay (Desktop & Mobile) */}
                     <div
                         onClick={handleQuickView}
-                        className="hidden md:block absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
+                        className="hidden md:block absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black-300 z-10"
                     >
                         <span className="text-[10px] font-bold uppercase tracking-widest">
                             Quick View
@@ -129,15 +129,17 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
 
                 <div className="mt-2 space-y-1">
                     {/* Price Display */}
-                    <ClientSafePrice
+
+                    {/* <ClientSafePrice
                         amount={price}
                         isPriceVisible={isPriceVisible}
                         className="text-xs sm:text-sm font-semibold text-stone-900"
                         contactText="Price on Request"
-                    />
+                    /> */}
 
                     {/* Color Swatches */}
-                    {colors.length > 0 && (
+
+                    {/* {colors.length > 0 && (
                         <div className="flex justify-center gap-1.5 pt-1">
                             {colors.slice(0, 5).map((color: any, i) => (
                                 <div
@@ -150,7 +152,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                                 <span className="text-[10px] text-stone-400 font-mono">+{colors.length - 5}</span>
                             )}
                         </div>
-                    )}
+                    )} */}
                 </div>
             </div>
         </div>

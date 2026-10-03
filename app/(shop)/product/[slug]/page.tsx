@@ -181,7 +181,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       similarProducts={serializedSimilarProducts}
       isInWishlist={productInWishlist}
       isPriceVisible={isPriceVisible}
-      artisan={productArtisan}
+      // artisan={productArtisan}
       supportPhone={settings.supportPhone}
     />
   );

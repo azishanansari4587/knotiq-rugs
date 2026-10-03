@@ -2,10 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
-import FilterSidebar from "@/components/FilterSidebar";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { Filter } from "lucide-react";
-import ProductGrid from "@/components/frontend/ProductGrid";
+import CategoryClientView from "@/components/frontend/CategoryClientView";
 
 interface CategoryPageProps {
     params: Promise<{ slug: string }>;
@@ -47,6 +44,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
     const clearFilterUrl = `/category/${slug}`;
 
+    const isRugCategory =
+        slug.toLowerCase().includes("rug") ||
+        slug.toLowerCase() === "rugs" ||
+        slug.toLowerCase() === "all-rugs" ||
+        slug.toLowerCase() === "carpet" ||
+        slug.toLowerCase() === "carpets" ||
+        category.name.toLowerCase().includes("rug") ||
+        category.name.toLowerCase().includes("carpet");
+
     return (
         <div className="bg-[#faf9f6] min-h-screen pt-24">
 
@@ -83,40 +89,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 </div>
             </section>
 
-            {/* --- MAIN CONTENT --- */}
-            <div className="container mx-auto px-6 py-12">
-                <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
+            {/* --- MAIN CONTENT & RUG CATEGORY TABS --- */}
+            <CategoryClientView
+                products={category.products}
+                isPriceVisible={isPriceVisible}
+                clearFilterUrl={clearFilterUrl}
+                isRugCategory={isRugCategory}
+            />
 
-                    {/* LEFT SIDEBAR (Desktop) */}
-                    <div className="hidden md:block w-64 lg:w-72 shrink-0 sticky top-32 h-[calc(100vh-8rem)]">
-                        <FilterSidebar />
-                    </div>
-
-                    {/* MOBILE FILTER */}
-                    <div className="md:hidden mb-6 flex justify-between items-center py-4 border-b">
-                        <span className="font-serif text-lg">{category.products.length} Products</span>
-                        <Sheet>
-                            <SheetTrigger asChild>
-                                <button className="flex items-center gap-2 bg-stone-900 text-white px-4 py-2 rounded-full text-sm font-medium">
-                                    <Filter className="w-4 h-4" /> Filters
-                                </button>
-                            </SheetTrigger>
-                            <SheetContent side="left" className="p-0 w-[80vw]">
-                                <SheetTitle className="sr-only">Filters</SheetTitle>
-                                <FilterSidebar className="border-none" />
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-
-                    {/* RIGHT PRODUCT GRID (CLIENT COMPONENT) */}
-                    <ProductGrid
-                        products={category.products}
-                        isPriceVisible={isPriceVisible}
-                        clearFilterUrl={clearFilterUrl}
-                    />
-
-                </div>
-            </div>
         </div>
     );
 }

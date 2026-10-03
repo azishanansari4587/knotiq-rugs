@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/accordion";
 
 export const metadata = {
-  title: "FAQ's | Mahira Rugs",
+  title: "FAQ's | Knotiq Rugs",
   description: "Get in touch with our team for bespoke rugs and trade inquiries.",
 };
 
@@ -20,37 +20,58 @@ const faqCategories = [
     items: [
       {
         question: "How do I place an order?",
-        answer: "You can place an order through any of our authorized retailers. Contact us to find a retailer near you, or reach out to our sales team directly for assistance with custom requirements."
+        answer: "You can order directly from Knotiq Rugs. Send us your requirements through our contact page or WhatsApp, and our team will share designs, pricing and a confirmation within 24-48 hours."
       },
       {
-        question: "How long does shipping take?",
-        answer: "Shipping times vary depending on product availability. In-stock items typically ship within 3-5 business days. Made-to-order or custom rugs may take 8-12 weeks due to the artisanal nature of our production."
+        question: "Do you offer custom sizes, colours and designs?",
+        answer: "Yes. We manufacture hand-knotted, hand-tufted, handloom and power loom rugs, and all of them can be made in custom sizes, colours and designs. Share your reference image or sketch and we will send a quote and a sample for approval."
+      },
+      {
+        question: "How long does production and shipping take?",
+        answer: "In-stock items ship within 3-5 business days. For made-to-order rugs, production time depends on the construction: power loom and hand-tufted rugs are the quickest, handloom takes a little longer, and hand-knotted rugs take the longest. We confirm the exact timeline when you place your order."
+      },
+      {
+        question: "What types of rugs do you manufacture?",
+        answer: "We are a manufacturer of hand-knotted, hand-tufted, handloom and power loom rugs. Each type differs in look, durability and price, so tell us your budget and use and we will help you pick the right one."
+      },
+      
+      {
+        question: "Do you ship internationally?",
+        answer: "Yes, we ship worldwide. Shipping cost and delivery time depend on destination and order size. We provide full export documentation and tracking for every shipment."
       },
       {
         question: "What is your return policy?",
-        answer: "Our return policy varies by retailer. However, for direct trade orders, we typically offer a 14-day inspection period. Please contact the specific store where you made your purchase for their guidelines."
+        answer: "Custom and made-to-order rugs are made specifically for you and cannot be returned. If your rug arrives damaged or differs from the approved sample, contact us within 7 days of delivery with photos and we will resolve it."
       },
     ]
   },
   {
-    title: "Product Care",
+    title: "Product & Care",
     items: [
+      {
+        question: "What materials do you use?",
+        answer: "We work with premium New Zealand wool, along with other materials such as cotton, jute and viscose depending on the rug type and design. Tell us your requirement and we will suggest the best material."
+      },
       {
         question: "How do I care for my rug?",
-        answer: "Regular vacuuming (without a beater bar) and prompt attention to spills will help maintain your rug's beauty. For specific care instructions based on material (Wool, Silk, Jute), please refer to the care guide included with your purchase."
+        answer: "Vacuum regularly without a beater bar, rotate the rug every few months for even wear, and blot spills immediately with a clean cloth. Do not rub. Light shedding in the first few weeks is normal for wool rugs. For deep stains, use a professional rug cleaner."
       },
       {
-        question: "Can I see samples before ordering?",
-        answer: "Absolutely. We believe touch and feel are essential. Many of our retail partners offer swatches, and trade members can request samples of our most popular designs directly."
+        question: "Can I get a sample before ordering?",
+        answer: "Absolutely. We believe touch and feel matter. You can request swatches of our wool and designs before placing your order."
       },
     ]
   },
   {
-    title: "Trade & Professionals",
+    title: "Trade & Bulk Orders",
     items: [
       {
-        question: "Do you offer trade discounts?",
-        answer: "Yes, we offer exclusive pricing and services for qualified trade professionals, interior designers, and architects. You can apply for a trade account directly through our website."
+        question: "Do you offer trade and wholesale pricing?",
+        answer: "Yes, we offer special pricing for interior designers, architects, retailers and bulk buyers. Contact us with your requirements and quantity to get a wholesale quote."
+      },
+      {
+        question: "What is your minimum order quantity?",
+        answer: "There is no minimum for retail orders. For wholesale and trade pricing, please contact us and we will share the MOQ for your design."
       },
     ]
   }
@@ -92,7 +113,11 @@ const FAQ = () => {
               </p>
               
               <div className="space-y-4 relative z-10">
-                  <Link href="/contact" className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
+                  <Link
+                  href="https://wa.me/916387972245?text=Hi%2C%20I%20want%20to%20know%20more%20about%20your%20rugs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
                     <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-900">
                         <MessageCircle size={18} />
                     </div>
@@ -102,7 +127,7 @@ const FAQ = () => {
                     </div>
                   </Link>
 
-                  <Link href="mailto:support@mahirarugs.com" className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
+                  <Link href="mailto:info@knotiqrugs.com" className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
                     <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-900">
                         <Mail size={18} />
                     </div>
@@ -112,7 +137,7 @@ const FAQ = () => {
                     </div>
                   </Link>
 
-                  <Link href="tel:+1234567890" className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
+                  <Link href="tel:+971 582549695" className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">
                     <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-900">
                         <Phone size={18} />
                     </div>

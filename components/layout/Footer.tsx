@@ -3,7 +3,14 @@
 "use client";
 
 import Link from "next/link";
-import { Facebook, Instagram, Twitter, Youtube, Linkedin, Loader2, ChevronDown } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Loader2, ChevronDown } from "lucide-react";
+import { 
+    IconBrandWhatsapp as WhatsApp, 
+    IconBrandTiktok as Tiktok, 
+    IconBrandSnapchat as Snapchat, 
+    IconBrandEtsy as Etsy, 
+    IconBrandPinterest as Pinterest 
+} from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { subscribeToNewsletter } from "@/actions/newsletter";
 import { useState } from "react";
@@ -33,17 +40,6 @@ export default function Footer({ settings }: { settings?: any }) {
         }
     };
 
-    const getSocialIcon = (platform: string) => {
-        switch (platform.toLowerCase()) {
-            case 'facebook': return <Facebook className="w-5 h-5" />;
-            case 'instagram': return <Instagram className="w-5 h-5" />;
-            case 'twitter': return <Twitter className="w-5 h-5" />;
-            case 'youtube': return <Youtube className="w-5 h-5" />;
-            case 'linkedin': return <Linkedin className="w-5 h-5" />;
-            default: return null;
-        }
-    };
-
     return (
         <footer className="bg-[#1a1a1a] text-white pt-12 md:pt-20 pb-20 md:pb-10">
             <div className="container mx-auto px-4 sm:px-8">
@@ -55,25 +51,15 @@ export default function Footer({ settings }: { settings?: any }) {
                         <p className="text-gray-400 text-xs md:text-sm leading-relaxed max-w-xs">
                             Handcrafted luxury rugs for the modern home. Woven with passion in Bhadohi, India.
                         </p>
-                        <div className="flex items-center gap-5 text-gray-400">
-                            {Object.entries(socialLinks).map(([platform, config]: [string, any]) => {
-                                if (config?.enabled && config?.url) {
-                                    const Icon = getSocialIcon(platform);
-                                    if (!Icon) return null;
-                                    return (
-                                        <Link
-                                            key={platform}
-                                            href={config.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="hover:text-white transition-colors"
-                                        >
-                                            {Icon}
-                                        </Link>
-                                    );
-                                }
-                                return null;
-                            })}
+                        <div className="grid grid-cols-4 gap-3 w-fit pt-2">
+                            <FooterSocialLink href={socialLinks?.instagram?.url || "#"} icon={Instagram} />
+                            <FooterSocialLink href={socialLinks?.facebook?.url || "#"} icon={Facebook} />
+                            <FooterSocialLink href={socialLinks?.linkedin?.url || "#"} icon={Linkedin} />
+                            <FooterSocialLink href={socialLinks?.whatsapp?.url || "#"} icon={WhatsApp} />
+                            <FooterSocialLink href={socialLinks?.tiktok?.url || "#"} icon={Tiktok} />
+                            <FooterSocialLink href={socialLinks?.etsy?.url || "#"} icon={Etsy} />
+                            <FooterSocialLink href={socialLinks?.pinterest?.url || "#"} icon={Pinterest} />
+                            <FooterSocialLink href={socialLinks?.snapchat?.url || "#"} icon={Snapchat} />
                         </div>
                     </div>
 
@@ -157,3 +143,15 @@ export default function Footer({ settings }: { settings?: any }) {
     );
 }
 
+function FooterSocialLink({ href, icon: Icon }: { href: string; icon: any }) {
+    return (
+        <Link 
+            href={href}
+            target={href !== "#" ? "_blank" : undefined}
+            rel={href !== "#" ? "noopener noreferrer" : undefined}
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-stone-800 text-stone-400 hover:text-white hover:bg-stone-800 hover:border-stone-700 transition-all duration-300"
+        >
+            <Icon className="w-4 h-4" />
+        </Link>
+    );
+}

@@ -41,8 +41,8 @@ export default function RootLayout({
         <AnalyticsTracker /> {/* 👈 Ye line add kar de */}
         <Analytics />
         {children}
-        <AiChatbot />
-        <WorkshopLiveFeed />
+        {/* <AiChatbot /> */}
+        {/* <WorkshopLiveFeed /> */}
       </body>
     </html>
   );

@@ -8,8 +8,8 @@ const exploreItems = [
     {
         title: "Request a Catalog",
         description: "Bring the showroom home. Browse our latest collections in print.",
-        image: "https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=800&auto=format&fit=crop", // Book/Catalog vibe
-        link: "/catalogues",
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790774187/Catalog_Image_d5pvbh.png?q=80&w=800&auto=format&fit=crop", // Book/Catalog vibe
+        link: "https://canva.link/tn8lubbsqlsczp3",
         cta: "Order Yours",
         icon: BookOpen
     },
@@ -55,6 +55,7 @@ export default function MoreWaysToExplore() {
                         <Link 
                             key={i} 
                             href={item.link} 
+                            target="_blank"
                             className="group relative block w-full h-125 overflow-hidden rounded-xl shadow-sm hover:shadow-2xl transition-all duration-500"
                         >
                             {/* Background Image */}

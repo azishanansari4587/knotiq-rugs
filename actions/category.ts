@@ -202,6 +202,7 @@ export async function getCategoryBySlug(
                         id: true,
                         name: true,
                         slug: true,
+                        description: true,
                         basePrice: true,
                         isFeatured: true,
                         createdAt: true,

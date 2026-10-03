@@ -122,6 +122,12 @@
   }
 }
 
+/* Ensure all pages & containers span the full width of the device */
+.container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 
 /* globals.css */
 

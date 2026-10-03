@@ -8,6 +8,7 @@ import ShopByRoom from "@/components/home/ShopByRoom";
 import Footer from "@/components/layout/Footer";
 import NewArrivals from "@/components/home/NewArrival";
 import CollectionsShowcase from "@/components/home/CollectionsShowcase";
+import CraftVideoShowcase from "@/components/home/CraftVideoShowcase";
 import { db } from "@/lib/db";
 import { getAllCollections } from "@/lib/data";
 import Projects from "@/components/home/Projects";
@@ -129,12 +130,13 @@ export default async function Home() {
       <CategoryGrid categories={categories} />
       <NewArrivals items={newArrivals} />
       <CollectionsShowcase collections={collections} />
-      <Projects />
+      <CraftVideoShowcase />
+      {/* <Projects /> */}
       <FeaturedProducts
         products={serializedFeatured}
         isPriceVisible={isPriceVisible}
       />
-      <ArtisanStory />
+      {/* <ArtisanStory /> */}
       <ShopByRoom />
     </main>
   );
