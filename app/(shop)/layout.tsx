@@ -35,6 +35,15 @@ export const metadata: Metadata = {
     template: '%s | Knotiq Rugs'
   },
   description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor. Free shipping on orders over ₹50,000.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icon.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   keywords: [
     'luxury rugs',
     'handmade carpets',
