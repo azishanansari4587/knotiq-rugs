@@ -311,13 +311,14 @@ export const navLinks: NavLinks = {
 export const footerData: FooterData = {
   columns: [
     {
-      title: "Shop",
+      title: "Shop Rugs",
       links: [
-        { text: "All Rugs", href: "/collections/rugs" },
-        { text: "Pillows", href: "/collections/pillows" },
-        { text: "Throws", href: "/collections/throws" },
-        { text: "Wall Art", href: "/collections/wall-art" },
-        { text: "Poufs", href: "/collections/poufs" },
+        { text: "All Rugs", href: "/category/rugs" },
+        { text: "Hand-Knotted Rugs", href: "/category/hand-knotted-rugs" },
+        { text: "Hand-Tufted Rugs", href: "/category/hand-tufted-rugs" },
+        { text: "Hand-Loom Rugs", href: "/category/hand-loom-rugs" },
+        { text: "Flat-Weave Rugs", href: "/category/flat-weave-rugs" },
+        { text: "Hand-Hooked Rugs", href: "/category/hand-hooked-rugs" },
       ],
     },
     {

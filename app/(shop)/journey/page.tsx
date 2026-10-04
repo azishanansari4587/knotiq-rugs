@@ -151,7 +151,7 @@ export default function JourneyPage() {
           display: grid;
           gap: 52px;
           padding-left: 36px;
-        }
+        }      
         .journey-story::before {
           content: "";
           position: absolute;

@@ -25,6 +25,7 @@ import {
 import dynamic from "next/dynamic";
 
 import ArtisanNavDropdown from "./ArtisanNavDropdown";
+import RugsNavDropdown from "./RugsNavDropdown";
 
 // SSR false karne se ye component server pe load hi nahi hoga
 // Seedha client pe load hoga, to 'mounted' check ki zaroorat nahi padegi
@@ -68,6 +69,21 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [isArtisanHovered, setIsArtisanHovered] = useState<boolean>(false);
+  const [isRugsHovered, setIsRugsHovered] = useState<boolean>(false);
+  const rugsHoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleRugsMouseEnter = () => {
+    if (rugsHoverTimeoutRef.current) {
+      clearTimeout(rugsHoverTimeoutRef.current);
+    }
+    setIsRugsHovered(true);
+  };
+
+  const handleRugsMouseLeave = () => {
+    rugsHoverTimeoutRef.current = setTimeout(() => {
+      setIsRugsHovered(false);
+    }, 180);
+  };
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [lastScrollY, setLastScrollY] = useState<number>(0);
@@ -239,22 +255,50 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                     <div className="flex-1 overflow-y-auto py-6 px-6">
                       <nav className="flex flex-col space-y-6">
                         <div className="flex flex-col space-y-4">
-                          {links.primary.map((link, idx) => (
-                            <SheetClose key={idx} asChild>
-                              <Link
-                                href={link.href}
-                                className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${link.href === "/artisans" ? "font-bold text-amber-800" : ""
-                                  }`}
-                              >
-                                <span>{link.text}</span>
-                                {link.href === "/artisans" && (
-                                  <span className="text-xs bg-amber-100 border border-amber-300 text-amber-900 font-sans font-semibold px-2.5 py-0.5 rounded-full">
-                                    Craftspeople
-                                  </span>
+                          {links.primary.map((link, idx) => {
+                            const isRugs = link.text === "Rugs" || link.href === "/category/rugs";
+                            return (
+                              <div key={idx} className="flex flex-col space-y-2">
+                                <SheetClose asChild>
+                                  <Link
+                                    href={link.href}
+                                    className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${
+                                      link.href === "/artisans" ? "font-bold text-amber-800" : ""
+                                    }`}
+                                  >
+                                    <span>{link.text}</span>
+                                    {link.href === "/artisans" && (
+                                      <span className="text-xs bg-amber-100 border border-amber-300 text-amber-900 font-sans font-semibold px-2.5 py-0.5 rounded-full">
+                                        Craftspeople
+                                      </span>
+                                    )}
+                                  </Link>
+                                </SheetClose>
+
+                                {isRugs && (
+                                  <div className="pl-4 flex flex-col space-y-2 border-l-2 border-stone-200 my-1">
+                                    {[
+                                      { name: "All Rugs", slug: "rugs" },
+                                      { name: "Hand-Knotted Rugs", slug: "hand-knotted-rugs" },
+                                      { name: "Hand-Tufted Rugs", slug: "hand-tufted-rugs" },
+                                      { name: "Hand-Loom Rugs", slug: "hand-loom-rugs" },
+                                      { name: "Flat-Weave Rugs", slug: "flat-weave-rugs" },
+                                      { name: "Hand-Hooked Rugs", slug: "hand-hooked-rugs" },
+                                    ].map((cat) => (
+                                      <SheetClose key={cat.slug} asChild>
+                                        <Link
+                                          href={`/category/${cat.slug}`}
+                                          className="text-sm font-sans text-stone-600 hover:text-stone-950 transition-colors py-0.5"
+                                        >
+                                          {cat.name}
+                                        </Link>
+                                      </SheetClose>
+                                    ))}
+                                  </div>
                                 )}
-                              </Link>
-                            </SheetClose>
-                          ))}
+                              </div>
+                            );
+                          })}
                         </div>
                         <Separator className="bg-stone-100" />
                         <div className="flex flex-col space-y-3">
@@ -309,6 +353,38 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
               {links.primary.map((link: NavLink, index: number) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
                 const isArtisansLink = link.href === '/artisans';
+                const isRugsLink = link.text === "Rugs" || link.href === "/category/rugs";
+
+                if (isRugsLink) {
+                  return (
+                    <div
+                      key={index}
+                      className="relative py-4"
+                      onMouseEnter={handleRugsMouseEnter}
+                      onMouseLeave={handleRugsMouseLeave}
+                    >
+                      <Link
+                        href={link.href}
+                        prefetch={true}
+                        className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light flex items-center gap-1.5 ${
+                          isActive ? 'border-b border-current font-medium' : ''
+                        }`}
+                      >
+                        {link.text}
+                        <svg
+                          className={`w-3 h-3 transition-transform duration-200 opacity-60 ${
+                            isRugsHovered ? 'rotate-180' : ''
+                          }`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </Link>
+                    </div>
+                  );
+                }
 
                 if (isArtisansLink) {
                   return (
@@ -321,7 +397,9 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                       <Link
                         href={link.href}
                         prefetch={true}
-                        className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light flex items-center gap-1.5 ${isActive ? 'border-b border-current font-medium' : ''}`}
+                        className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light flex items-center gap-1.5 ${
+                          isActive ? 'border-b border-current font-medium' : ''
+                        }`}
                       >
                         {link.text}
                         <span className="text-[10px] bg-amber-500/15 text-amber-500 font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/30">
@@ -343,7 +421,9 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                     key={index}
                     href={link.href}
                     prefetch={true}
-                    className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current font-medium' : ''}`}
+                    className={`${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light ${
+                      isActive ? 'border-b border-current font-medium' : ''
+                    }`}
                   >
                     {link.text}
                   </Link>
@@ -364,6 +444,17 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
           </div>
         </div>
       </nav>
+
+      {/* Loloi Rugs-Style Full-Width E-commerce Mega Menu */}
+      {isRugsHovered && (
+        <div
+          className="absolute top-full left-0 right-0 w-full z-50 animate-in fade-in-0 duration-200"
+          onMouseEnter={handleRugsMouseEnter}
+          onMouseLeave={handleRugsMouseLeave}
+        >
+          <RugsNavDropdown onClose={() => setIsRugsHovered(false)} />
+        </div>
+      )}
 
       {/* Search Overlay */}
       {isSearchOpen && (

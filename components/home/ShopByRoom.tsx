@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, BookOpen, ScrollText } from "lucide-react"; // Icons for extra visual cue
+import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react"; // Icons for extra visual cue
 
 const exploreItems = [
     {
@@ -14,12 +14,12 @@ const exploreItems = [
         icon: BookOpen
     },
     {
-        title: "Visit a Showroom",
-        description: "Experience the texture and colors of our masterpieces in person.",
-        image: "https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=800&auto=format&fit=crop", // Showroom vibe
-        link: "/showrooms",
-        cta: "Find Near You",
-        icon: MapPin
+        title: "Company Profile",
+        description: "Explore our manufacturing legacy, 5 crafts, and global export reach.",
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791113418/Knotiq_Rugs_ugn0v9.png?q=80&w=800&auto=format&fit=crop", // Profile vibe
+        link: "/company-profile",
+        cta: "View Profile",
+        icon: Building2
     },
     {
         title: "Journey of Knotiq",
@@ -55,7 +55,7 @@ export default function MoreWaysToExplore() {
                         <Link
                             key={i}
                             href={item.link}
-                            target="_blank"
+                            target={item.link.startsWith("http") ? "_blank" : undefined}
                             className="group relative block w-full h-125 overflow-hidden rounded-xl shadow-sm hover:shadow-2xl transition-all duration-500"
                         >
                             {/* Background Image */}

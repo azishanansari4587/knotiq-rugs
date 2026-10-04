@@ -17,9 +17,11 @@ export default async function ShopPage() {
   const rugs = await db.product.findMany({
     where: {
       category: {
-        name: {
-          equals: "Rugs",
-        },
+        OR: [
+          { name: { contains: "Rug" } },
+          { slug: { contains: "rug" } },
+          { name: { equals: "Rugs" } },
+        ],
       },
       isArchived: false,
     },

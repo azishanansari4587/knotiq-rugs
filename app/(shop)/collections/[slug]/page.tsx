@@ -1,9 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCollectionBySlug } from "@/actions/collection";
 import ProductCard from "@/components/ProductCard";
 import { getGlobalSettings } from "@/actions/global-settings";
+
+const COMING_SOON_COLLECTIONS = new Set([
+  "pillows",
+  "pillow",
+  "pillows-new",
+  "wall-arts",
+  "wall-art",
+  "throws",
+  "throw",
+  "poufs",
+  "pouf",
+  "home-accessories",
+]);
 
 interface PageProps {
   params: Promise<{ slug: string }>; // Next.js 15 recommendation
@@ -15,7 +28,12 @@ export default async function CollectionPage({ params }: PageProps) {
   if (!slug) return notFound();
 
   const collection = await getCollectionBySlug(slug);
-  if (!collection) return notFound();
+  if (!collection) {
+    if (COMING_SOON_COLLECTIONS.has(slug.toLowerCase())) {
+      redirect(`/category/${slug.replace("-new", "")}`);
+    }
+    return notFound();
+  }
 
   // Fetch global settings for price visibility
   const settings = await getGlobalSettings();

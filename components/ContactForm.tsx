@@ -1,21 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/actions/contact";
 import PhoneNumber from "./PhoneNumber";
-
-const US_STATES = [
-    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
-    "Delaware", "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois",
-    "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts",
-    "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
-    "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota",
-    "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
-    "West Virginia", "Wisconsin", "Wyoming"
-];
+import { Country, State, City } from "country-state-city";
 
 const INQUIRY_TYPES = [
     "Customer Service Inquiry",
@@ -26,20 +16,21 @@ const INQUIRY_TYPES = [
 ];
 
 const HEAR_ABOUT_OPTIONS = [
-    "Instagram - from Loloi",
+    "Instagram - from Knotiq Rugs",
     "Instagram - from someone I follow",
-    "Material Bank",
     "Pinterest",
     "TikTok",
     "Sales Rep",
     "Social Media / Online",
-    "Trade Show",
     "Word of Mouth",
     "Other"
 ];
 
 const ContactForm = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedCountryIso, setSelectedCountryIso] = useState("");
+    const [selectedStateIso, setSelectedStateIso] = useState("");
+
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -47,15 +38,66 @@ const ContactForm = () => {
         companyName: "",
         phone: "",
         inquiryType: "",
+        country: "",
         city: "",
         state: "",
         message: "",
         hearAboutUs: ""
     });
 
+    // 1. Fetch all countries (memoized)
+    const allCountries = useMemo(() => Country.getAllCountries(), []);
+
+    // 2. Fetch states based on selected country
+    const availableStates = useMemo(() => {
+        if (!selectedCountryIso) return [];
+        return State.getStatesOfCountry(selectedCountryIso) || [];
+    }, [selectedCountryIso]);
+
+    // 3. Fetch cities based on selected state (or country if state has no cities)
+    const availableCities = useMemo(() => {
+        if (!selectedCountryIso) return [];
+        if (selectedStateIso) {
+            return City.getCitiesOfState(selectedCountryIso, selectedStateIso) || [];
+        }
+        return City.getCitiesOfCountry(selectedCountryIso) || [];
+    }, [selectedCountryIso, selectedStateIso]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const countryIso = e.target.value;
+        const countryObj = allCountries.find(c => c.isoCode === countryIso);
+        setSelectedCountryIso(countryIso);
+        setSelectedStateIso("");
+        setFormData(prev => ({
+            ...prev,
+            country: countryObj ? countryObj.name : "",
+            state: "",
+            city: ""
+        }));
+    };
+
+    const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const stateCode = e.target.value;
+        const stateObj = availableStates.find(s => s.isoCode === stateCode);
+        setSelectedStateIso(stateCode);
+        setFormData(prev => ({
+            ...prev,
+            state: stateObj ? stateObj.name : stateCode,
+            city: ""
+        }));
+    };
+
+    const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const cityName = e.target.value;
+        setFormData(prev => ({
+            ...prev,
+            city: cityName
+        }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -69,6 +111,8 @@ const ContactForm = () => {
             if (result.success) {
                 toast.success(result.message);
                 // Reset form on success
+                setSelectedCountryIso("");
+                setSelectedStateIso("");
                 setFormData({
                     firstName: "",
                     lastName: "",
@@ -76,6 +120,7 @@ const ContactForm = () => {
                     companyName: "",
                     phone: "",
                     inquiryType: "",
+                    country: "",
                     city: "",
                     state: "",
                     message: "",
@@ -273,48 +318,128 @@ const ContactForm = () => {
                 </div>
             </div>
 
-            {/* City & State Row */}
+            {/* Country Selector */}
+            <div>
+                <label htmlFor="country" className={labelStyle}>
+                    Country <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                    <select
+                        id="country"
+                        name="country"
+                        value={selectedCountryIso}
+                        onChange={handleCountryChange}
+                        className={`${inputStyle} appearance-none cursor-pointer`}
+                        disabled={isSubmitting}
+                        required
+                    >
+                        <option value="" disabled>Select Country</option>
+                        {allCountries.map(country => (
+                            <option key={country.isoCode} value={country.isoCode}>
+                                {country.flag} {country.name}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg className="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            {/* State & City Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* State/Province */}
+                <div>
+                    <label htmlFor="state" className={labelStyle}>
+                        State / Province <span className="text-red-400">*</span>
+                    </label>
+                    {availableStates.length > 0 ? (
+                        <div className="relative">
+                            <select
+                                id="state"
+                                name="state"
+                                value={selectedStateIso}
+                                onChange={handleStateChange}
+                                className={`${inputStyle} appearance-none cursor-pointer`}
+                                disabled={isSubmitting || !selectedCountryIso}
+                                required
+                            >
+                                <option value="" disabled>
+                                    {!selectedCountryIso ? "Select Country First" : "Select State / Province"}
+                                </option>
+                                {availableStates.map(st => (
+                                    <option key={st.isoCode} value={st.isoCode}>
+                                        {st.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <svg className="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                    ) : (
+                        <input
+                            type="text"
+                            id="state"
+                            name="state"
+                            placeholder={!selectedCountryIso ? "Select Country First" : "State / Region / Province"}
+                            value={formData.state}
+                            onChange={handleChange}
+                            className={inputStyle}
+                            disabled={isSubmitting || !selectedCountryIso}
+                            required
+                        />
+                    )}
+                </div>
+
+                {/* City */}
                 <div>
                     <label htmlFor="city" className={labelStyle}>
                         City <span className="text-red-400">*</span>
                     </label>
-                    <input
-                        type="text"
-                        id="city"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleChange}
-                        className={inputStyle}
-                        disabled={isSubmitting}
-                        required
-                    />
-                </div>
-                <div>
-                    <label htmlFor="state" className={labelStyle}>
-                        State/Province <span className="text-red-400">*</span>
-                    </label>
-                    <div className="relative">
-                        <select
-                            id="state"
-                            name="state"
-                            value={formData.state}
-                            onChange={handleChange}
-                            className={`${inputStyle} appearance-none cursor-pointer`}
-                            disabled={isSubmitting}
-                            required
-                        >
-                            <option value="" disabled>Select State</option>
-                            {US_STATES.map(state => (
-                                <option key={state} value={state}>{state}</option>
-                            ))}
-                        </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                            <svg className="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
+                    {availableCities.length > 0 ? (
+                        <div className="relative">
+                            <select
+                                id="city"
+                                name="city"
+                                value={formData.city}
+                                onChange={handleCityChange}
+                                className={`${inputStyle} appearance-none cursor-pointer`}
+                                disabled={isSubmitting || !selectedCountryIso}
+                                required
+                            >
+                                <option value="" disabled>
+                                    {!selectedCountryIso ? "Select Country First" : "Select City"}
+                                </option>
+                                {availableCities.map((ct, idx) => (
+                                    <option key={`${ct.name}-${idx}`} value={ct.name}>
+                                        {ct.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <svg className="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder={!selectedCountryIso ? "Select Country First" : "Enter City"}
+                            value={formData.city}
+                            onChange={handleChange}
+                            className={inputStyle}
+                            disabled={isSubmitting || !selectedCountryIso}
+                            required
+                        />
+                    )}
                 </div>
             </div>
 

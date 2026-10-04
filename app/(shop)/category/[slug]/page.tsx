@@ -1,17 +1,132 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import CategoryClientView from "@/components/frontend/CategoryClientView";
+import { ArrowRight, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
 
 interface CategoryPageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
+const COMING_SOON_CATEGORIES: Record<string, { title: string; subtitle: string }> = {
+    pillows: {
+        title: "Pillows",
+        subtitle: "Luxury accent cushions & embroidered pillows crafted to complement our handcrafted rugs.",
+    },
+    pillow: {
+        title: "Pillows",
+        subtitle: "Luxury accent cushions & embroidered pillows crafted to complement our handcrafted rugs.",
+    },
+    "wall-arts": {
+        title: "Wall Arts",
+        subtitle: "Textile tapestries and woven wall hangings designed to bring texture to your vertical spaces.",
+    },
+    "wall-art": {
+        title: "Wall Arts",
+        subtitle: "Textile tapestries and woven wall hangings designed to bring texture to your vertical spaces.",
+    },
+    throws: {
+        title: "Throws",
+        subtitle: "Artisanal hand-spun throws, pure wool blankets, and tactile layers for your home.",
+    },
+    throw: {
+        title: "Throws",
+        subtitle: "Artisanal hand-spun throws, pure wool blankets, and tactile layers for your home.",
+    },
+    poufs: {
+        title: "Poufs",
+        subtitle: "Handwoven ottoman poufs and floor seating crafted from natural fibres and wool.",
+    },
+    pouf: {
+        title: "Poufs",
+        subtitle: "Handwoven ottoman poufs and floor seating crafted from natural fibres and wool.",
+    },
+    "home-accessories": {
+        title: "Home Accessories",
+        subtitle: "Curated objects, artisanal decor, and finishing touches for elevated interiors.",
+    },
+};
+
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const normalized = slug.toLowerCase();
+
+    if (COMING_SOON_CATEGORIES[normalized]) {
+        const item = COMING_SOON_CATEGORIES[normalized];
+        return {
+            title: `${item.title} - Coming Soon | Knotiq Rugs`,
+            description: item.subtitle,
+        };
+    }
+
+    return {
+        title: `${slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} | Knotiq Rugs`,
+    };
+}
+
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
     const { slug } = await params;
+    const normalizedSlug = slug.toLowerCase();
     const resolvedSearchParams = await searchParams;
+
+    // Check if this category is marked as Coming Soon
+    const comingSoonInfo = COMING_SOON_CATEGORIES[normalizedSlug];
+
+    if (comingSoonInfo) {
+        return (
+            <div className="bg-[#FAF9F5] min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-5xl mx-auto flex flex-col items-center">
+                    {/* Header badge & title */}
+                    <div className="text-center mb-6">
+                        <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.25em] text-[#B57F0C] font-semibold bg-[#B57F0C]/10 px-3 py-1 rounded-full border border-[#B57F0C]/20 mb-3">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Knotiq Rugs &middot; New Collection
+                        </span>
+                        <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-stone-900 tracking-tight leading-tight">
+                            {comingSoonInfo.title}
+                        </h1>
+                        <p className="text-stone-500 font-light text-base sm:text-lg max-w-xl mx-auto mt-2 leading-relaxed">
+                            {comingSoonInfo.subtitle}
+                        </p>
+                    </div>
+
+                    {/* Official Coming Soon Graphic Showcase */}
+                    <div className="relative w-full overflow-hidden rounded-2xl md:rounded-3xl shadow-2xl border border-stone-200/90 bg-white group">
+                        <Image
+                            src="/coming-soon.jpg"
+                            alt={`Knotiq Rugs - Coming Soon: ${comingSoonInfo.title}`}
+                            width={1920}
+                            height={1280}
+                            priority
+                            sizes="(max-width: 1280px) 100vw, 1280px"
+                            className="w-full h-auto object-contain block transition-transform duration-700 group-hover:scale-[1.01]"
+                        />
+                    </div>
+
+                    {/* CTAs */}
+                    <div className="mt-10 flex flex-wrap gap-4 items-center justify-center">
+                        <Link
+                            href="/category/rugs"
+                            className="inline-flex items-center gap-2 bg-[#2a835f] text-white font-medium px-8 py-3.5 rounded-full hover:bg-[#226c4e] transition-all shadow-md hover:shadow-lg"
+                        >
+                            <span>Explore Handcrafted Rugs</span>
+                            <ArrowRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                            href="/customize-inquiry"
+                            className="inline-flex items-center gap-2 bg-white text-stone-800 border border-stone-300 font-medium px-8 py-3.5 rounded-full hover:bg-stone-50 transition-colors shadow-xs"
+                        >
+                            <span>Inquire for Custom Home Decor</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     // Parse filters from URL search params
     const filters = {
@@ -83,9 +198,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                     <h1 className="text-5xl md:text-7xl font-serif font-medium text-white leading-tight animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100 drop-shadow-md">
                         {category.name}
                     </h1>
-                    <p className="text-stone-200 text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
-                        {category.description || `Explore our hand-knotted ${category.name} crafted with timeless artistry.`}
-                    </p>
                 </div>
             </section>
 

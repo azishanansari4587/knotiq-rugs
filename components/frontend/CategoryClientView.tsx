@@ -16,12 +16,13 @@ interface CategoryClientViewProps {
 }
 
 const rugTabs = [
-    { label: "Area Rugs", slug: "area-rugs" },
-    { label: "Runners", slug: "runners" },
-    { label: "Accent Rugs", slug: "accent-rugs" },
-    { label: "Bathroom Rugs", slug: "bathroom-rugs" },
-    { label: "Door Mats", slug: "door-mats" },
     { label: "All Rugs", slug: "all-rugs" },
+    { label: "Hand-Knotted", slug: "hand-knotted" },
+    { label: "Hand-Tufted", slug: "hand-tufted" },
+    { label: "Hand-Loom", slug: "hand-loom" },
+    { label: "Flat-Weave", slug: "flat-weave" },
+    { label: "Hand-Hooked", slug: "hand-hooked" },
+    { label: "Runners", slug: "runners" },
 ];
 
 export default function CategoryClientView({
@@ -34,18 +35,33 @@ export default function CategoryClientView({
 
     const filteredProducts = useMemo(() => {
         if (!isRugCategory) return products;
-        if (activeTab === "All Rugs" || activeTab === "Area Rugs") return products;
+        if (activeTab === "All Rugs") return products;
 
         return products.filter((product) => {
             const nameLower = (product.name || "").toLowerCase();
             const descLower = (product.description || "").toLowerCase();
             const catLower = (product.category?.name || "").toLowerCase();
+            const catSlug = (product.category?.slug || "").toLowerCase();
+            const allText = `${nameLower} ${descLower} ${catLower} ${catSlug}`;
 
+            if (activeTab === "Hand-Knotted") {
+                return allText.includes("knot");
+            }
+            if (activeTab === "Hand-Tufted") {
+                return allText.includes("tuft");
+            }
+            if (activeTab === "Hand-Loom") {
+                return allText.includes("loom");
+            }
+            if (activeTab === "Flat-Weave") {
+                return allText.includes("flat") || allText.includes("weave");
+            }
+            if (activeTab === "Hand-Hooked") {
+                return allText.includes("hook");
+            }
             if (activeTab === "Runners") {
                 return (
-                    nameLower.includes("runner") ||
-                    descLower.includes("runner") ||
-                    catLower.includes("runner") ||
+                    allText.includes("runner") ||
                     product.variants?.some((v: any) =>
                         v.size?.toLowerCase().includes("runner") ||
                         v.size?.includes("2'-6\"") ||
@@ -54,24 +70,6 @@ export default function CategoryClientView({
                         v.size?.includes("2'x")
                     )
                 );
-            }
-            if (activeTab === "Accent Rugs") {
-                return (
-                    nameLower.includes("accent") ||
-                    descLower.includes("accent") ||
-                    product.variants?.some((v: any) =>
-                        v.size?.includes("2'x3'") ||
-                        v.size?.includes("3'x5'") ||
-                        v.size?.includes("2x3") ||
-                        v.size?.includes("3x5")
-                    )
-                );
-            }
-            if (activeTab === "Bathroom Rugs") {
-                return nameLower.includes("bath") || descLower.includes("bath");
-            }
-            if (activeTab === "Door Mats") {
-                return nameLower.includes("door") || descLower.includes("mat");
             }
             return true;
         });

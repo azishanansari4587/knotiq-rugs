@@ -188,16 +188,88 @@ export async function getCategoryBySlug(
             };
         }
 
-        const category = await db.category.findUnique({
-            where: { slug },
-            select: {
-                id: true,
-                name: true,
-                slug: true,
-                description: true,
-                imageUrl: true,
-                products: {
-                    where: productWhere,
+        const isAllRugsSlug = slug.toLowerCase() === "rugs" || slug.toLowerCase() === "all-rugs";
+        let category: any = null;
+
+        if (isAllRugsSlug) {
+            // First check if a dedicated category with slug "rugs" exists
+            category = await db.category.findUnique({
+                where: { slug },
+                select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                    description: true,
+                    imageUrl: true,
+                    products: {
+                        where: productWhere,
+                        select: {
+                            id: true,
+                            name: true,
+                            slug: true,
+                            description: true,
+                            basePrice: true,
+                            isFeatured: true,
+                            createdAt: true,
+                            category: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    slug: true,
+                                },
+                            },
+                            images: {
+                                where: { isMain: true },
+                                select: {
+                                    url: true,
+                                    altText: true,
+                                },
+                                take: 1,
+                            },
+                            variants: {
+                                select: {
+                                    color: true,
+                                    size: true,
+                                    stock: true,
+                                    price: true,
+                                },
+                            },
+                            specs: {
+                                select: {
+                                    name: true,
+                                    value: true,
+                                },
+                            },
+                            collection: {
+                                select: {
+                                    name: true,
+                                    slug: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+
+            // If no single "rugs" category exists, fetch all products from all rug categories
+            if (!category) {
+                const rugCategories = await db.category.findMany({
+                    where: {
+                        OR: [
+                            { name: { contains: "Rug" } },
+                            { slug: { contains: "rug" } },
+                        ],
+                    },
+                    select: { id: true, name: true, slug: true, imageUrl: true }
+                });
+
+                const rugCategoryIds = rugCategories.map((c) => c.id);
+
+                const products = await db.product.findMany({
+                    where: {
+                        ...productWhere,
+                        ...(rugCategoryIds.length > 0 ? { categoryId: { in: rugCategoryIds } } : {}),
+                    },
                     select: {
                         id: true,
                         name: true,
@@ -206,7 +278,13 @@ export async function getCategoryBySlug(
                         basePrice: true,
                         isFeatured: true,
                         createdAt: true,
-                        // Only fetch main image for performance
+                        category: {
+                            select: {
+                                id: true,
+                                name: true,
+                                slug: true,
+                            },
+                        },
                         images: {
                             where: { isMain: true },
                             select: {
@@ -215,8 +293,6 @@ export async function getCategoryBySlug(
                             },
                             take: 1,
                         },
-                        // Fetch all images for hover effect (limited to 2)
-                        // We'll use a workaround since Prisma doesn't support multiple conditions easily
                         variants: {
                             select: {
                                 color: true,
@@ -238,15 +314,86 @@ export async function getCategoryBySlug(
                             },
                         },
                     },
+                    orderBy: { createdAt: "desc" },
+                });
+
+                const bannerImg = rugCategories.find((c) => c.imageUrl)?.imageUrl ||
+                    "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791046156/jumrpl3fhzl1xsbluedh.png";
+
+                category = {
+                    id: "all-rugs",
+                    name: "All Rugs",
+                    slug: "rugs",
+                    description: "Explore our complete collection of handmade luxury rugs: Hand-Knotted, Hand-Tufted, Handloom, Flat-Weave and Hand-Hooked.",
+                    imageUrl: bannerImg,
+                    products,
+                };
+            }
+        } else {
+            category = await db.category.findUnique({
+                where: { slug },
+                select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                    description: true,
+                    imageUrl: true,
+                    products: {
+                        where: productWhere,
+                        select: {
+                            id: true,
+                            name: true,
+                            slug: true,
+                            description: true,
+                            basePrice: true,
+                            isFeatured: true,
+                            createdAt: true,
+                            category: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    slug: true,
+                                },
+                            },
+                            images: {
+                                where: { isMain: true },
+                                select: {
+                                    url: true,
+                                    altText: true,
+                                },
+                                take: 1,
+                            },
+                            variants: {
+                                select: {
+                                    color: true,
+                                    size: true,
+                                    stock: true,
+                                    price: true,
+                                },
+                            },
+                            specs: {
+                                select: {
+                                    name: true,
+                                    value: true,
+                                },
+                            },
+                            collection: {
+                                select: {
+                                    name: true,
+                                    slug: true,
+                                },
+                            },
+                        },
+                    },
                 },
-            },
-        });
+            });
+        }
 
         if (!category) return null;
 
         // Fetch all images separately for products (for hover effect)
         const productsWithAllImages = await Promise.all(
-            category.products.map(async (product) => {
+            category.products.map(async (product: any) => {
                 const allImages = await db.productImage.findMany({
                     where: { productId: product.id },
                     select: { url: true, altText: true },
@@ -258,7 +405,7 @@ export async function getCategoryBySlug(
                     ...product,
                     images: allImages,
                     basePrice: Number(product.basePrice),
-                    variants: product.variants.map((v) => ({
+                    variants: product.variants.map((v: any) => ({
                         ...v,
                         price: Number(v.price),
                     })),

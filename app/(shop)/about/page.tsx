@@ -325,7 +325,7 @@ const FAMILY = {
     "What began as a small family workshop is today a full manufacturing house. We still work the way a family does: we know our weavers by name, we check every rug ourselves, and we treat every order as our own name going out to your home.",
     "Today, Knotiq Rugs makes hand-knotted, hand-tufted, handloom and power loom rugs for homeowners, designers and retailers across the world.",
   ],
-  image: "/about/family.jpg", // TODO: family / workshop ki real photo
+  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791098173/IMG-20260806-WA0115.jpg_ecggfg.jpg", // TODO: family / workshop ki real photo
   imageAlt: "The Knotiq Rugs family at the workshop in Bhadohi",
 };
 // =================================================================
@@ -439,13 +439,13 @@ const About = () => {
                 <p key={i}>{p}</p>
               ))}
             </div>
-            <Link
+            {/* <Link
               href="/collections"
               className="group inline-flex items-center gap-2 text-stone-900 border-b border-stone-900 pb-1 hover:text-stone-600 hover:border-stone-600 transition-colors"
             >
               Explore Collections
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            </Link> */}
           </div>
         </div>
       </section>
@@ -540,7 +540,7 @@ const About = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-24 px-6 bg-stone-900 text-center">
+      <section className="py-24 px-6 bg-[#2a835f] text-center">
         <h2 className="font-serif text-3xl md:text-5xl text-white mb-6">Let&apos;s make your rug together.</h2>
         <p className="text-stone-300 font-light max-w-xl mx-auto mb-10">
           Tell us your size, colours and design. We will send a quote and a sample.

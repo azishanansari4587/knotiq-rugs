@@ -1,12 +1,15 @@
 import ContactForm from "@/components/ContactForm"; // Make sure path is correct
 import ContactInfo from "@/components/ContactInfo"; // Make sure path is correct
+import { getCachedSettings } from "@/lib/cache-helpers";
 
 export const metadata = {
-  title: "Contact Us | Mahira Rugs",
+  title: "Contact Us | Knotiq Rugs",
   description: "Get in touch with our team for bespoke rugs and trade inquiries.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getCachedSettings();
+
   return (
     <div className="min-h-screen w-full bg-stone-50 text-stone-900 selection:bg-stone-200">
       <div className="pt-32 lg:pt-48">
@@ -33,7 +36,7 @@ export default function ContactPage() {
               
               {/* Left Sidebar - Contact Info */}
               <aside className="lg:col-span-4 lg:border-r border-stone-100 lg:pr-12">
-                <ContactInfo />
+                <ContactInfo settings={settings} />
               </aside>
     
               {/* Right Content - Form */}

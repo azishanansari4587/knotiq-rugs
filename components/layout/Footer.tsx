@@ -14,11 +14,32 @@ import {
 import toast from "react-hot-toast";
 import { subscribeToNewsletter } from "@/actions/newsletter";
 import { useState } from "react";
+import { getSocialUrl } from "@/lib/social-helpers";
 
 export default function Footer({ settings }: { settings?: any }) {
     const [loading, setLoading] = useState(false);
     const [openSection, setOpenSection] = useState<string | null>(null);
-    const socialLinks = settings?.socialLinks || {};
+    const rawSocial = settings?.socialLinks;
+
+    const ALL_FOOTER_SOCIALS = [
+        { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: "https://instagram.com/knotiqrugs" },
+        { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: "https://facebook.com/knotiqrugs" },
+        { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: "https://wa.me/9715855703" },
+        { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiqrugs" },
+        { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: "https://pinterest.com/knotiqrugs" },
+        { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: "" },
+        { key: "etsy", label: "Etsy", icon: Etsy, defaultUrl: "" },
+        { key: "snapchat", label: "Snapchat", icon: Snapchat, defaultUrl: "" },
+    ];
+
+    const displaySocials = ALL_FOOTER_SOCIALS.map(item => {
+        const configuredUrl = getSocialUrl(rawSocial, item.key);
+        // If configured, use it (or if explicitly disabled, configuredUrl is null)
+        const isExplicitlyDisabled = rawSocial && typeof rawSocial === 'object' && rawSocial[item.key]?.enabled === false;
+        if (isExplicitlyDisabled) return null;
+        const finalUrl = configuredUrl || item.defaultUrl;
+        return finalUrl ? { ...item, url: finalUrl } : null;
+    }).filter(Boolean) as { key: string; label: string; icon: any; url: string }[];
 
     const toggleSection = (section: string) => {
         setOpenSection(openSection === section ? null : section);
@@ -52,14 +73,14 @@ export default function Footer({ settings }: { settings?: any }) {
                             Handcrafted luxury rugs for the modern home. Woven with passion in Bhadohi, India.
                         </p>
                         <div className="grid grid-cols-4 gap-3 w-fit pt-2">
-                            <FooterSocialLink href={socialLinks?.instagram?.url || "#"} icon={Instagram} />
-                            <FooterSocialLink href={socialLinks?.facebook?.url || "#"} icon={Facebook} />
-                            <FooterSocialLink href={socialLinks?.linkedin?.url || "#"} icon={Linkedin} />
-                            <FooterSocialLink href={socialLinks?.whatsapp?.url || "#"} icon={WhatsApp} />
-                            <FooterSocialLink href={socialLinks?.tiktok?.url || "#"} icon={Tiktok} />
-                            <FooterSocialLink href={socialLinks?.etsy?.url || "#"} icon={Etsy} />
-                            <FooterSocialLink href={socialLinks?.pinterest?.url || "#"} icon={Pinterest} />
-                            <FooterSocialLink href={socialLinks?.snapchat?.url || "#"} icon={Snapchat} />
+                            {displaySocials.map((item) => (
+                                <FooterSocialLink
+                                    key={item.key}
+                                    href={item.url}
+                                    icon={item.icon}
+                                    label={item.label}
+                                />
+                            ))}
                         </div>
                     </div>
 
@@ -143,15 +164,16 @@ export default function Footer({ settings }: { settings?: any }) {
     );
 }
 
-function FooterSocialLink({ href, icon: Icon }: { href: string; icon: any }) {
+function FooterSocialLink({ href, icon: Icon, label }: { href: string; icon: any; label?: string }) {
     return (
-        <Link
+        <a
             href={href}
-            target={href !== "#" ? "_blank" : undefined}
-            rel={href !== "#" ? "noopener noreferrer" : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={label || "Social link"}
             className="w-10 h-10 flex items-center justify-center rounded-full border border-stone-800 text-stone-400 hover:text-white hover:bg-stone-800 hover:border-stone-700 transition-all duration-300"
         >
             <Icon className="w-4 h-4" />
-        </Link>
+        </a>
     );
 }

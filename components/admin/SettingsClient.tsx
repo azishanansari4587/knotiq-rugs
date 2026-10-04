@@ -1,11 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Settings as SettingsIcon, Store, Truck, Megaphone, Shield, Loader2, DollarSign, Share2, X } from "lucide-react";
+import { Settings as SettingsIcon, Store, Truck, Megaphone, Shield, Loader2, DollarSign, Share2, X, Globe, Linkedin } from "lucide-react";
 import { Facebook, Instagram, Twitter, Youtube, MessageCircle } from "lucide-react";
+import {
+    IconBrandWhatsapp as WhatsApp,
+    IconBrandTiktok as Tiktok,
+    IconBrandSnapchat as Snapchat,
+    IconBrandEtsy as Etsy,
+    IconBrandPinterest as Pinterest,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
-
-
+import { normalizeSocialLinksForAdmin, SocialItemConfig } from "@/lib/social-helpers";
 
 import {
     updateGeneralSettings,
@@ -22,31 +28,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Textarea } from "@/components/ui/textarea";
 import ImageUpload from "@/components/ui/image-upload";
 
-interface SocialLink {
-    enabled: boolean;
-    url: string;
-}
-
-interface SocialLinks {
-    facebook?: SocialLink;
-    instagram?: SocialLink;
-    whatsapp?: SocialLink;
-    twitter?: SocialLink;
-    youtube?: SocialLink;
-    amazon?: SocialLink;
-    etsy?: SocialLink;
-    pinterest?: SocialLink;
-    tiktok?: SocialLink;
-    linkedin?: SocialLink;
-    other?: SocialLink;
-}
-
 interface SettingsData {
     storeName: string;
     supportEmail: string;
     supportPhone: string;
     isPriceVisible: boolean;
-    socialLinks: SocialLinks | null;
+    socialLinks: Record<string, SocialItemConfig | string | any> | null;
     shippingCost: number;
     taxRate: number;
     freeShippingThreshold: number;
@@ -66,17 +53,18 @@ interface SettingsClientProps {
 }
 
 const SOCIAL_PLATFORMS = [
-    { key: 'facebook', label: 'Facebook', icon: Facebook, placeholder: 'https://facebook.com/yourpage' },
-    { key: 'instagram', label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/yourpage' },
-    { key: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, placeholder: 'https://wa.me/1234567890' },
-    { key: 'twitter', label: 'X', icon: X, placeholder: 'https://twitter.com/yourpage' },
-    { key: 'youtube', label: 'YouTube', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
-    { key: 'amazon', label: 'Amazon', icon: Store, placeholder: 'https://amazon.com/yourstore' },
-    { key: 'etsy', label: 'Etsy', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
-    { key: 'pinterest', label: 'Pinterest', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
-    { key: 'tiktok', label: 'TikTok', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
-    { key: 'linkedin', label: 'LinkedIn', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
-    { key: 'other', label: 'Other', icon: Youtube, placeholder: 'https://youtube.com/@yourchannel' },
+    { key: 'instagram', label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/knotiqrugs' },
+    { key: 'facebook', label: 'Facebook', icon: Facebook, placeholder: 'https://facebook.com/knotiqrugs' },
+    { key: 'whatsapp', label: 'WhatsApp', icon: WhatsApp, placeholder: 'https://wa.me/9715855703' },
+    { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, placeholder: 'https://linkedin.com/company/knotiqrugs' },
+    { key: 'pinterest', label: 'Pinterest', icon: Pinterest, placeholder: 'https://pinterest.com/knotiqrugs' },
+    { key: 'tiktok', label: 'TikTok', icon: Tiktok, placeholder: 'https://tiktok.com/@knotiqrugs' },
+    { key: 'etsy', label: 'Etsy Shop', icon: Etsy, placeholder: 'https://etsy.com/shop/knotiqrugs' },
+    { key: 'snapchat', label: 'Snapchat', icon: Snapchat, placeholder: 'https://snapchat.com/add/knotiqrugs' },
+    { key: 'twitter', label: 'X (Twitter)', icon: X, placeholder: 'https://x.com/knotiqrugs' },
+    { key: 'youtube', label: 'YouTube', icon: Youtube, placeholder: 'https://youtube.com/@knotiqrugs' },
+    { key: 'amazon', label: 'Amazon Store', icon: Store, placeholder: 'https://amazon.com/shops/knotiqrugs' },
+    { key: 'other', label: 'Other External Shop / Site', icon: Globe, placeholder: 'https://yourwebsite.com' },
 ] as const;
 
 export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) => {
@@ -88,13 +76,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
         supportEmail: initialData.supportEmail,
         supportPhone: initialData.supportPhone,
         isPriceVisible: initialData.isPriceVisible,
-        socialLinks: initialData.socialLinks || {
-            facebook: { enabled: false, url: '' },
-            instagram: { enabled: false, url: '' },
-            whatsapp: { enabled: false, url: '' },
-            twitter: { enabled: false, url: '' },
-            youtube: { enabled: false, url: '' },
-        },
+        socialLinks: normalizeSocialLinksForAdmin(initialData.socialLinks),
     });
 
     // Shipping Settings State
@@ -126,7 +108,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
             socialLinks: {
                 ...prev.socialLinks,
                 [platform]: {
-                    ...prev.socialLinks[platform as keyof SocialLinks],
+                    ...(prev.socialLinks[platform] || { url: '' }),
                     enabled,
                 },
             },
@@ -135,16 +117,21 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
 
     // Handle Social Link URL Change
     const handleSocialUrlChange = (platform: string, url: string) => {
-        setGeneralData(prev => ({
-            ...prev,
-            socialLinks: {
-                ...prev.socialLinks,
-                [platform]: {
-                    ...prev.socialLinks[platform as keyof SocialLinks],
-                    url,
+        setGeneralData(prev => {
+            const currentItem = prev.socialLinks[platform] || { enabled: false, url: '' };
+            return {
+                ...prev,
+                socialLinks: {
+                    ...prev.socialLinks,
+                    [platform]: {
+                        ...currentItem,
+                        url,
+                        // Automatically enable if a valid URL is typed and it was disabled
+                        enabled: url.trim().length > 0 ? (currentItem.enabled || true) : false,
+                    },
                 },
-            },
-        }));
+            };
+        });
     };
 
     // Handle General Settings Save
@@ -315,7 +302,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {SOCIAL_PLATFORMS.map(({ key, label, icon: Icon, placeholder }) => {
-                                const socialData = generalData.socialLinks[key as keyof SocialLinks];
+                                const socialData = generalData.socialLinks?.[key];
                                 const isEnabled = socialData?.enabled || false;
                                 const url = socialData?.url || '';
 

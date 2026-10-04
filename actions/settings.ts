@@ -52,13 +52,7 @@ export async function updateGeneralSettings(formData: {
     supportEmail: string;
     supportPhone: string;
     isPriceVisible?: boolean;
-    socialLinks?: {
-        facebook?: { enabled: boolean; url: string };
-        instagram?: { enabled: boolean; url: string };
-        whatsapp?: { enabled: boolean; url: string };
-        twitter?: { enabled: boolean; url: string };
-        youtube?: { enabled: boolean; url: string };
-    };
+    socialLinks?: any;
 }) {
     try {
         await db.settings.upsert({
@@ -82,6 +76,7 @@ export async function updateGeneralSettings(formData: {
 
         // Revalidate entire site layout and settings cache
         revalidatePath("/", "layout");
+        revalidatePath("/contact");
         revalidateTag("settings", "default");
 
         return {

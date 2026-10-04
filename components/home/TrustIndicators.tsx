@@ -1,31 +1,36 @@
 "use strict";
 "use client";
 
-import { Star, Truck, ShieldCheck } from "lucide-react";
+import { Star, Truck, ShieldCheck, Palette } from "lucide-react";
 
 export default function TrustIndicators() {
     const features = [
         {
             icon: Star,
             title: "Authentic Handmade",
-            desc: "Woven by master artisans in India",
+            desc: "Woven by master artisans in Bhadohi, India's rug-weaving capital",
+        },
+        {
+            icon: ShieldCheck,
+            title: "Direct from Manufacturer",
+            desc: "Factory-direct pricing with no middlemen",
         },
         {
             icon: Truck,
             title: "Ships Worldwide",
-            desc: "Free shipping on orders over ₹50,000",
+            desc: "Reliable export shipping to your door, bulk and wholesale orders welcome",
         },
         {
-            icon: ShieldCheck,
-            title: "Easy Returns",
-            desc: "Hassle-free return policy",
+            icon: Palette,
+            title: "Custom Sizes & Designs",
+            desc: "Made to order in your size, colour and pattern",
         },
     ];
 
     return (
         <section className="py-20 bg-white border-b border-gray-50">
             <div className="container mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
                     {features.map((f, i) => (
                         <div key={i} className="flex flex-col items-center space-y-4">
                             <div className="p-4 rounded-full bg-gray-50 text-black">

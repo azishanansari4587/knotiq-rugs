@@ -14,6 +14,7 @@ export const getCachedSettings = unstable_cache(
                 storeName: true,
                 supportEmail: true,
                 supportPhone: true,
+                socialLinks: true,
                 heroTitle: true,
                 heroDescription: true,
                 heroImages: true,

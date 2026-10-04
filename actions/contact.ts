@@ -10,6 +10,7 @@ export interface ContactFormData {
     companyName?: string;
     phone?: string;
     inquiryType: string;
+    country?: string;
     city: string;
     state: string;
     message: string;
@@ -36,6 +37,10 @@ export async function submitContactForm(data: ContactFormData) {
         }
 
         // Save inquiry to database
+        const formattedState = data.country && !data.state.includes(data.country)
+            ? `${data.state}, ${data.country}`
+            : data.state;
+
         const inquiry = await db.contactInquiry.create({
             data: {
                 firstName: data.firstName,
@@ -45,7 +50,7 @@ export async function submitContactForm(data: ContactFormData) {
                 phone: data.phone || null,
                 inquiryType: data.inquiryType,
                 city: data.city,
-                state: data.state,
+                state: formattedState,
                 message: data.message,
                 hearAboutUs: data.hearAboutUs || null,
                 status: "UNREAD",
