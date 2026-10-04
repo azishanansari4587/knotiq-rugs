@@ -4,12 +4,12 @@
 
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Loader2, ChevronDown } from "lucide-react";
-import { 
-    IconBrandWhatsapp as WhatsApp, 
-    IconBrandTiktok as Tiktok, 
-    IconBrandSnapchat as Snapchat, 
-    IconBrandEtsy as Etsy, 
-    IconBrandPinterest as Pinterest 
+import {
+    IconBrandWhatsapp as WhatsApp,
+    IconBrandTiktok as Tiktok,
+    IconBrandSnapchat as Snapchat,
+    IconBrandEtsy as Etsy,
+    IconBrandPinterest as Pinterest
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { subscribeToNewsletter } from "@/actions/newsletter";
@@ -145,7 +145,7 @@ export default function Footer({ settings }: { settings?: any }) {
 
 function FooterSocialLink({ href, icon: Icon }: { href: string; icon: any }) {
     return (
-        <Link 
+        <Link
             href={href}
             target={href !== "#" ? "_blank" : undefined}
             rel={href !== "#" ? "noopener noreferrer" : undefined}

@@ -24,8 +24,8 @@ const exploreItems = [
     {
         title: "Journey of Knotiq",
         description: "From the looms of Bhadohi to your home. Discover our heritage.",
-        image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800&auto=format&fit=crop", // Artisan/Weaving vibe
-        link: "/about",
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791094584/Journey_z2bbjm.png?q=80&w=800&auto=format&fit=crop", // Artisan/Weaving vibe
+        link: "/journey",
         cta: "Read Our Story",
         icon: ScrollText
     },
@@ -35,7 +35,7 @@ export default function MoreWaysToExplore() {
     return (
         <section className="py-24 bg-white border-t border-stone-100">
             <div className="max-w-350 mx-auto px-6 lg:px-12">
-                
+
                 {/* --- HEADER --- */}
                 <div className="mb-16 max-w-7xl mx-auto">
                     <span className="text-amber-600 text-xs font-bold tracking-[0.25em] uppercase block mb-3 animate-in fade-in slide-in-from-bottom-3">
@@ -52,9 +52,9 @@ export default function MoreWaysToExplore() {
                 {/* --- 3 CARD GRID --- */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {exploreItems.map((item, i) => (
-                        <Link 
-                            key={i} 
-                            href={item.link} 
+                        <Link
+                            key={i}
+                            href={item.link}
                             target="_blank"
                             className="group relative block w-full h-125 overflow-hidden rounded-xl shadow-sm hover:shadow-2xl transition-all duration-500"
                         >
@@ -65,13 +65,13 @@ export default function MoreWaysToExplore() {
                                 fill
                                 className="object-cover transition-transform duration-1000 group-hover:scale-110"
                             />
-                            
+
                             {/* Dark Gradient Overlay (Visibility increase on hover) */}
                             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-500" />
-                            
+
                             {/* Content Wrapper */}
                             <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
-                                
+
                                 {/* Top Icon (Fades in on hover) */}
                                 <div className="absolute top-8 right-8 bg-white/10 backdrop-blur-md p-3 rounded-full opacity-0 -translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
                                     <item.icon className="w-5 h-5 text-white" />
@@ -85,7 +85,7 @@ export default function MoreWaysToExplore() {
                                     <p className="text-stone-300 text-sm font-light mb-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 max-w-[90%]">
                                         {item.description}
                                     </p>
-                                    
+
                                     {/* CTA Button */}
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-200 group-hover:text-white transition-colors">

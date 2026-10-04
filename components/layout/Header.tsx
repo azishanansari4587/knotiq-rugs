@@ -243,9 +243,8 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                             <SheetClose key={idx} asChild>
                               <Link
                                 href={link.href}
-                                className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${
-                                  link.href === "/artisans" ? "font-bold text-amber-800" : ""
-                                }`}
+                                className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${link.href === "/artisans" ? "font-bold text-amber-800" : ""
+                                  }`}
                               >
                                 <span>{link.text}</span>
                                 {link.href === "/artisans" && (
