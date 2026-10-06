@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react"; // Icons for extra visual cue
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 const exploreItems = [
     {
@@ -60,9 +61,11 @@ export default function MoreWaysToExplore() {
                         >
                             {/* Background Image */}
                             <Image
-                                src={item.image}
+                                src={getOptimizedImageUrl(item.image, { width: 800 })}
                                 alt={item.title}
                                 fill
+                                loading="lazy"
+                                sizes="(max-width: 768px) 100vw, 33vw"
                                 className="object-cover transition-transform duration-1000 group-hover:scale-110"
                             />
 

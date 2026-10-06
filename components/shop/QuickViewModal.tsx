@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui
 import { Button } from "@/components/ui/button";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface QuickViewModalProps {
     isOpen: boolean;

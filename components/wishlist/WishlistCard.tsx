@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { removeFromWishlistAction } from "@/actions/wishlist";
 import { useRouter } from "next/navigation";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface WishlistCardProps {
     item: {
@@ -38,7 +39,7 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
     const price = item.product.variants[0]
         ? Number(item.product.variants[0].price)
         : Number(item.product.basePrice);
-    const productImage = item.product.images[0]?.url || "/placeholder-product.jpg";
+    const productImage = getOptimizedImageUrl(item.product.images[0]?.url, { width: 500 });
 
     const handleRemove = async () => {
         setIsRemoving(true);
@@ -77,8 +78,9 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
                     src={productImage}
                     alt={item.product.images[0]?.altText || item.product.name}
                     fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    loading="lazy"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    unoptimized
                 />
 
                 {/* Remove Button (Top Right) */}

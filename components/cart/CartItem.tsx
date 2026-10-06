@@ -15,6 +15,7 @@ import {
     removeFromCartAction,
 } from "@/actions/cart";
 import { useCartStore } from "@/store/cart-store";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface CartItemProps {
     item: {
@@ -50,7 +51,7 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
 
     const price = item.variant ? Number(item.variant.price) : Number(item.product.basePrice);
     const itemTotal = price * item.quantity;
-    const productImage = item.product.images[0]?.url || "/placeholder-product.jpg";
+    const productImage = getOptimizedImageUrl(item.product.images[0]?.url, { width: 250, height: 250, crop: "fill" });
 
     const handleIncrement = async () => {
         setIsUpdating(true);
@@ -117,8 +118,9 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     src={productImage}
                     alt={item.product.images[0]?.altText || item.product.name}
                     fill
+                    sizes="96px"
+                    loading="lazy"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    unoptimized
                 />
             </Link>
 

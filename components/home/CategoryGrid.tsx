@@ -2,9 +2,9 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
-// 👇 Chevrons hata kar ArrowLeft/Right import kiya (Zyada premium lagte hain)
 import { ArrowLeft, ArrowRight } from "lucide-react"; 
 import Link from "next/link";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface Category {
   id: string;
@@ -86,10 +86,10 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
                 {/* Image Container */}
                 <div className="relative aspect-5/4 overflow-hidden rounded-lg bg-stone-200">
                   <Image
-                    src={category.imageUrl}
+                    src={getOptimizedImageUrl(category.imageUrl, { width: 600 })}
                     alt={category.name}
                     fill
-                    priority
+                    loading="lazy"
                     sizes="(max-width: 768px) 65vw, (max-width: 1200px) 40vw, 33vw"
                     className="object-cover transition-transform duration-1000 group-hover:scale-110"
                   />

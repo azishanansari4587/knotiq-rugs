@@ -7,6 +7,7 @@ const optionSchema = z.object({
 
 const variantSchema = z.object({
     size: z.string().min(1, "Size is required"),
+    shape: z.string().optional().nullable(),
     color: z.string().min(1, "Color is required"),
     price: z.coerce.number().min(0, "Price must be positive"),
     stock: z.coerce.number().min(0, "Stock must be positive"),
@@ -31,12 +32,16 @@ export const productFormSchema = z.object({
     fulfillmentType: z.string().default("Ready to ship").optional(),
     deliveryProcess: z.string().optional().nullable(),
 
+    careInstructions: z.string().optional().nullable(),
+    shippingReturns: z.string().optional().nullable(),
+
     // UI Grouped Structure
     variantGroups: z.array(z.object({
         color: z.string().min(1, "Color Name Required"),
         images: z.array(z.string()).optional(), // URLs for this color
         variants: z.array(z.object({
             size: z.string().min(1, "Size Required"),
+            shape: z.string().optional().nullable(),
             price: z.coerce.number().min(0, "Price must be positive"),
             stock: z.coerce.number().min(0, "Stock must be positive"),
             fulfillmentType: z.string().default("Ready to ship"),

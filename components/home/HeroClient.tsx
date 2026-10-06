@@ -116,6 +116,7 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface HeroClientProps {
     data: {
@@ -180,11 +181,13 @@ export default function HeroClient({ data }: HeroClientProps) {
                             {displayImages.map((src, index) => (
                                 <div className="relative flex-[0_0_100%] min-w-0 h-full w-full" key={index}>
                                     <Image
-                                        src={src}
+                                        src={getOptimizedImageUrl(src, { width: 1920 })}
                                         alt={`Hero Slide ${index + 1}`}
                                         fill
+                                        sizes="100vw"
                                         className="object-cover"
                                         priority={index === 0}
+                                        loading={index === 0 ? "eager" : "lazy"}
                                     />
                                     <div className="absolute inset-0 bg-black/20" /> {/* Thoda halka overlay slider ke liye */}
                                 </div>
@@ -193,7 +196,14 @@ export default function HeroClient({ data }: HeroClientProps) {
                     </div>
                 ) : (
                     <>
-                        <Image src={displayImages[0]} alt="Hero Banner" fill className="object-cover" priority />
+                        <Image
+                            src={getOptimizedImageUrl(displayImages[0], { width: 1920 })}
+                            alt="Hero Banner"
+                            fill
+                            sizes="100vw"
+                            className="object-cover"
+                            priority
+                        />
                         <div className="absolute inset-0 bg-black/40" />
                     </>
                 )}

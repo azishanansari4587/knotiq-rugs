@@ -29,6 +29,7 @@ export default async function ShopPage() {
       images: true,
       variants: true,
       category: true,
+      specs: true,
     },
     orderBy: {
       createdAt: 'desc',
@@ -60,6 +61,7 @@ export default async function ShopPage() {
       catName: product.category.name,
       images: product.images,
       variants: serializedVariants,
+      specs: product.specs || [],
       category: serializedCategory,
       createdAt: product.createdAt.toISOString(),
       updatedAt: product.updatedAt.toISOString(),

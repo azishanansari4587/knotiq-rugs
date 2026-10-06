@@ -95,6 +95,8 @@ export async function updateCategory(id: string, formData: FormData) {
  * OPTIMIZED: Server-side filtering with selective field fetching
  * All filtering logic moved to Prisma where clause
  */
+import { filterProducts } from "@/lib/product-filters";
+
 export async function getCategoryBySlug(
     slug: string,
     filters?: {
@@ -111,82 +113,9 @@ export async function getCategoryBySlug(
     if (!slug) return null;
 
     try {
-        // Build dynamic where clause for products
         const productWhere: any = {
             isArchived: false,
         };
-
-        // Featured filter
-        if (filters?.isFeatured) {
-            productWhere.isFeatured = true;
-        }
-
-        // New products (created in last 30 days)
-        if (filters?.isNew) {
-            const thirtyDaysAgo = new Date();
-            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-            productWhere.createdAt = {
-                gte: thirtyDaysAgo,
-            };
-        }
-
-        // Color filter (via variants)
-        if (filters?.colors && filters.colors.length > 0) {
-            productWhere.variants = {
-                some: {
-                    color: { in: filters.colors },
-                },
-            };
-        }
-
-        // Size filter (via variants)
-        if (filters?.sizes && filters.sizes.length > 0) {
-            productWhere.variants = {
-                some: {
-                    ...(productWhere.variants?.some || {}),
-                    size: { in: filters.sizes },
-                },
-            };
-        }
-
-        // Stock filter
-        if (filters?.inStock) {
-            productWhere.variants = {
-                some: {
-                    ...(productWhere.variants?.some || {}),
-                    stock: { gt: 0 },
-                },
-            };
-        }
-
-        // Specification filters (construction, style, material)
-        const specFilters = [];
-        if (filters?.construction && filters.construction.length > 0) {
-            specFilters.push({
-                name: "Construction",
-                value: { in: filters.construction },
-            });
-        }
-        if (filters?.style && filters.style.length > 0) {
-            specFilters.push({
-                name: "Style",
-                value: { in: filters.style },
-            });
-        }
-        if (filters?.material && filters.material.length > 0) {
-            specFilters.push({
-                name: "Material",
-                value: { in: filters.material },
-            });
-        }
-
-        if (specFilters.length > 0) {
-            productWhere.specs = {
-                some: {
-                    OR: specFilters,
-                },
-            };
-        }
 
         const isAllRugsSlug = slug.toLowerCase() === "rugs" || slug.toLowerCase() === "all-rugs";
         let category: any = null;
@@ -413,9 +342,22 @@ export async function getCategoryBySlug(
             })
         );
 
+        const finalProducts = filters
+            ? filterProducts(productsWithAllImages, {
+                colors: filters.colors,
+                sizes: filters.sizes,
+                materials: filters.material,
+                construction: filters.construction,
+                styles: filters.style,
+                inStock: filters.inStock,
+                isNew: filters.isNew,
+                isFeatured: filters.isFeatured,
+            })
+            : productsWithAllImages;
+
         return {
             ...category,
-            products: productsWithAllImages,
+            products: finalProducts,
         };
     } catch (error) {
         console.error("Failed to fetch category by slug:", error);

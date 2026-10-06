@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react"; // Icons updated
 import Image from "next/image";
 import Link from "next/link";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface ArrivalItem {
   id: number | string;
@@ -92,9 +93,10 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
                 {/* Image Container - Aspect [3/4] */}
                 <div className="relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200">
                   <Image
-                    src={item.image}
+                    src={getOptimizedImageUrl(item.image, { width: 600 })}
                     alt={item.title}
                     fill
+                    loading="lazy"
                     sizes="(max-width: 768px) 85vw, (max-width: 1200px) 40vw, 33vw"
                     className="object-cover transition-transform duration-1000 group-hover:scale-110"
                   />

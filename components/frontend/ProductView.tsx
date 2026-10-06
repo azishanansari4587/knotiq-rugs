@@ -24,6 +24,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 // LightGallery Imports
 import LightGallery from 'lightgallery/react';
@@ -58,6 +59,8 @@ type SerializedProductVariant = Omit<ProductVariant, 'price'> & {
 // Serialized product with number basePrice instead of Decimal
 type SerializedProduct = Omit<Product, 'basePrice'> & {
     basePrice: number;
+    careInstructions?: string | null;
+    shippingReturns?: string | null;
 };
 
 interface ProductWithRelations extends SerializedProduct {
@@ -91,6 +94,7 @@ interface ColorOption {
 
 interface SizeOption {
     value: string;
+    shape?: string | null;
     inStock: boolean;
     stock: number;
 }
@@ -145,7 +149,12 @@ export default function ProductView({ product, otherColors = [], similarProducts
         if (!color) return [];
         return product.variants
             .filter((v) => v.color === color)
-            .map((v) => ({ value: v.size, inStock: v.stock > 0, stock: v.stock }));
+            .map((v) => ({
+                value: v.size,
+                shape: (v as any).shape || null,
+                inStock: v.stock > 0,
+                stock: v.stock,
+            }));
     };
 
     const availableSizes = getSizesForColor(selectedColor);
@@ -196,6 +205,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
     const price = currentVariant ? currentVariant.price : product.basePrice;
     const isOutOfStock = currentVariant ? currentVariant.stock <= 0 : false;
+
+    // Overview Specifications
+    const constructionValue =
+        product.specs?.find(s => /construction|technique|weave/i.test(s.name))?.value || "Hand-Tufted";
+    const materialValue =
+        product.specs?.find(s => /material/i.test(s.name))?.value || "100% Wool New Zealand";
+    const originValue =
+        product.specs?.find(s => /origin/i.test(s.name))?.value || "Made In India";
 
     // --- EFFECTS ---
 
@@ -356,7 +373,15 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         selectedImageIndex === idx ? "border-stone-900 ring-1 ring-stone-900" : "border-transparent hover:border-stone-300"
                                     )}
                                 >
-                                    <Image src={img} alt="thumbnail" fill className="object-cover select-none" draggable={false} />
+                                    <Image
+                                        src={getOptimizedImageUrl(img, { width: 200, height: 200, crop: "fill" })}
+                                        alt="thumbnail"
+                                        fill
+                                        sizes="96px"
+                                        loading="lazy"
+                                        className="object-cover select-none"
+                                        draggable={false}
+                                    />
                                 </button>
                             ))}
                         </div>
@@ -366,9 +391,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             onClick={() => handleOpenGallery(selectedImageIndex)}
                             onContextMenu={(e) => e.preventDefault()}>
                             <Image
-                                src={currentImages[selectedImageIndex] || '/placeholder-product.jpg'}
+                                src={getOptimizedImageUrl(currentImages[selectedImageIndex] || '/placeholder-product.jpg', { width: 1200 })}
                                 alt="Main Product"
                                 fill
+                                sizes="(max-width: 1024px) 100vw, 60vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"
                                 priority
                                 draggable={false}
@@ -412,16 +438,38 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </h2>
                         </div>
 
-                        {/* Price */}
-
-                        {/* <div className="text-3xl font-bold text-stone-900 mb-6">
-                            <ClientSafePrice
-                                amount={price}
-                                isPriceVisible={isPriceVisible}
-                                className="text-xl font-medium text-stone-900"
-                                contactText="Contact for Price"
-                            />
-                        </div> */}
+                        {/* Overview Section */}
+                        <div className="pt-1">
+                            <span className="text-[11px] uppercase tracking-[0.2em] text-stone-400 font-bold block mb-2.5">
+                                Overview
+                            </span>
+                            <div className="grid grid-cols-3 gap-3 bg-stone-50/90 p-4 rounded-xl border border-stone-200">
+                                <div>
+                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
+                                        Construction
+                                    </span>
+                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
+                                        {constructionValue}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
+                                        Material
+                                    </span>
+                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
+                                        {materialValue}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
+                                        Origin
+                                    </span>
+                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
+                                        {originValue}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
 
                         <Separator className="bg-stone-200" />
 
@@ -444,8 +492,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         onValueChange={setSelectedSize}
                                     >
                                         <SelectTrigger className="w-full h-12 border-stone-300">
-                                            {/* 👇 Ab ye dikhega kyunki value empty string hai */}
-                                            <SelectValue placeholder="Select Size" />
+                                            <SelectValue placeholder="Select Size & Shape" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {availableSizes.map((s) => (
@@ -454,52 +501,33 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                     value={s.value}
                                                     disabled={!s.inStock}
                                                 >
-                                                    {s.value} - {s.inStock ? `(${s.stock} Left)` : "Out of Stock"}
+                                                    {s.value}{s.shape ? ` — ${s.shape}` : ""} {!s.inStock ? "(Out of Stock)" : ""}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
-                                {/* Quantity Selector */}
-                                <div>
-
+                                {/* Quantity Selector Dropdown */}
+                                <div className="w-18 sm:w-24 shrink-0">
                                     <label className="text-sm font-medium text-stone-900 block mb-2">
-
                                         Quantity
-
                                     </label>
-
-                                    <div className="flex items-center h-12 border border-stone-300 rounded-md">
-
-                                        <button
-
-                                            className="w-10 h-full flex items-center justify-center hover:bg-stone-50 transition-colors"
-
-                                            onClick={() => setQuantity(q => Math.max(1, q - 1))}
-
-                                        >
-
-                                            <Minus className="w-4 h-4 text-stone-600" />
-
-                                        </button>
-
-                                        <div className="flex-1 text-center font-medium text-stone-900 min-w-12">{quantity}</div>
-
-                                        <button
-
-                                            className="w-10 h-full flex items-center justify-center hover:bg-stone-50 transition-colors"
-
-                                            onClick={() => setQuantity(q => q + 1)}
-
-                                        >
-
-                                            <Plus className="w-4 h-4 text-stone-600" />
-
-                                        </button>
-
-                                    </div>
-
+                                    <Select
+                                        value={String(quantity)}
+                                        onValueChange={(val) => setQuantity(Number(val))}
+                                    >
+                                        <SelectTrigger className="w-full h-12 border-stone-300">
+                                            <SelectValue placeholder="1" />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-h-60">
+                                            {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
+                                                <SelectItem key={num} value={String(num)}>
+                                                    {num}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
                         </div>
@@ -660,11 +688,52 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 </AccordionTrigger>
 
                                 <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
-                                    <p>• Professional cleaning recommended for deep stains</p>
-                                    <p>• Vacuum regularly without beater bar to maintain texture</p>
-                                    <p>• Blot spills immediately with a clean, dry cloth</p>
-                                    <p>• Rotate rug periodically to ensure even wear</p>
-                                    <p>• Keep away from direct sunlight to prevent fading</p>
+                                    {product.careInstructions ? (
+                                        <div className="whitespace-pre-line">
+                                            {product.careInstructions}
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <p>• Professional cleaning recommended for deep stains</p>
+                                            <p>• Vacuum regularly without beater bar to maintain texture</p>
+                                            <p>• Blot spills immediately with a clean, dry cloth</p>
+                                            <p>• Rotate rug periodically to ensure even wear</p>
+                                            <p>• Keep away from direct sunlight to prevent fading</p>
+                                        </>
+                                    )}
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            {/* Shipping & Returns */}
+                            <AccordionItem value="shipping" className="border-stone-200">
+                                <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
+                                    <span className="font-semibold text-stone-900">SHIPPING & RETURNS</span>
+
+                                    {/* 👇 PLUS ICON */}
+                                    <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />
+
+                                    {/* 👇 MINUS ICON */}
+                                    <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
+                                </AccordionTrigger>
+
+                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                    {product.shippingReturns ? (
+                                        <div className="whitespace-pre-line">
+                                            {product.shippingReturns}
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <p>• Free shipping across India on eligible orders</p>
+                                            <p>• Dispatched within 3-5 business days for ready stock; made-to-order crafted in 25-40 days</p>
+                                            <p>• 7-day hassle-free returns for unused standard rugs</p>
+                                            <p>• Custom sizes are made-to-order and non-refundable</p>
+                                            <p className="pt-1 text-xs">
+                                                <Link href="/shipping" className="underline hover:text-stone-900 transition-colors">
+                                                    Read full shipping & return policy
+                                                </Link>
+                                            </p>
+                                        </>
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
@@ -775,9 +844,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         <div className="aspect-3/4 bg-stone-200 relative overflow-hidden rounded-lg mb-3 w-full">
                                             {imageUrl ? (
                                                 <Image
-                                                    src={imageUrl}
+                                                    src={getOptimizedImageUrl(imageUrl, { width: 500 })}
                                                     alt={similarProduct.name || "Product Image"}
                                                     fill
+                                                    loading="lazy"
                                                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                                                 />

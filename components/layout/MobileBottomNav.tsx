@@ -19,12 +19,12 @@ export default function MobileBottomNav() {
   const [isSignInOpen, setIsSignInOpen] = useState(false);
 
   useEffect(() => {
+    syncCartCount();
     async function checkAuth() {
       try {
         const result = await getUserProfile();
         if (result?.success && result?.data) {
           setIsAuthenticated(true);
-          syncCartCount();
         } else {
           setIsAuthenticated(false);
         }

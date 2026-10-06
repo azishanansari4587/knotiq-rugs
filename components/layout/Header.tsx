@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { Search, Menu } from "lucide-react";
+import { Search, Menu, ShoppingCart, Heart } from "lucide-react";
 import { navLinks } from "../data/mock";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import UserNav from "./UserNav";
 import CurrencySwitcher from "./CurrencySwitcher";
 import { useClickOutside } from "@/hooks/use-click-outside";
+import { useCartStore } from "@/store/cart-store";
 import {
   Sheet,
   SheetContent,
@@ -71,6 +72,13 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
   const [isArtisanHovered, setIsArtisanHovered] = useState<boolean>(false);
   const [isRugsHovered, setIsRugsHovered] = useState<boolean>(false);
   const rugsHoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const cartCount = useCartStore((state) => state.cartCount);
+  const syncCartCount = useCartStore((state) => state.syncCartCount);
+
+  useEffect(() => {
+    syncCartCount();
+  }, [syncCartCount]);
 
   const handleRugsMouseEnter = () => {
     if (rugsHoverTimeoutRef.current) {
@@ -249,6 +257,37 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                         Menu
                       </SheetTitle>
                       <CurrencySwitcher />
+                    </div>
+
+                    {/* Mobile Quick Action Buttons: Cart & Wishlist */}
+                    <div className="grid grid-cols-2 gap-3 px-6 pt-5 pb-2">
+                      <SheetClose asChild>
+                        <Link
+                          href="/cart"
+                          className="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 transition-colors shadow-2xs"
+                        >
+                          <div className="flex items-center gap-2">
+                            <ShoppingCart className="w-4 h-4 text-stone-800" />
+                            <span className="text-xs font-semibold text-stone-900">Cart</span>
+                          </div>
+                          {cartCount > 0 && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-stone-900 text-white rounded-full">
+                              {cartCount > 9 ? "9+" : cartCount}
+                            </span>
+                          )}
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link
+                          href="/wishlist"
+                          className="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 transition-colors shadow-2xs"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Heart className="w-4 h-4 text-red-500 fill-red-50" />
+                            <span className="text-xs font-semibold text-stone-900">Wishlist</span>
+                          </div>
+                        </Link>
+                      </SheetClose>
                     </div>
 
                     {/* Mobile Menu Links */}
@@ -436,10 +475,36 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className={`flex items-center ${textColor} text-sm tracking-wide hover:opacity-70 transition-opacity font-light`}
+                aria-label="Search"
               >
                 <Search className="w-5 h-5 md:w-4 md:h-4 md:mr-2" />
                 <span className="hidden md:inline">Search</span>
               </button>
+
+              {/* Mobile Header Quick Wishlist & Cart icons */}
+              <div className="flex items-center gap-1 lg:hidden">
+                <Link
+                  href="/wishlist"
+                  className={`p-2 rounded-full hover:bg-black/5 transition-colors ${textColor}`}
+                  aria-label="Wishlist"
+                  title="Wishlist"
+                >
+                  <Heart className="w-5 h-5" />
+                </Link>
+                <Link
+                  href="/cart"
+                  className={`relative p-2 rounded-full hover:bg-black/5 transition-colors ${textColor}`}
+                  aria-label="Shopping Cart"
+                  title="Cart"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  {cartCount > 0 && (
+                    <span className="absolute top-0.5 right-0.5 h-4 min-w-[16px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-stone-900 rounded-full border border-white">
+                      {cartCount > 9 ? "9+" : cartCount}
+                    </span>
+                  )}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

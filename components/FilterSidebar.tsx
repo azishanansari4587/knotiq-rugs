@@ -45,9 +45,10 @@ const filterOptions = {
   shapeSizes: [
     { shape: "Rectangular", sizes: ["2x3 ft", "3x5 ft", "4x6 ft", "5x8 ft", "8x10 ft", "9x12 ft"] },
     { shape: "Round", sizes: ["6' Round", "8' Round"] },
+    { shape: "Runner & Accent", sizes: ["2.5x8 ft", "18\" x 18\""] },
   ],
   construction: [
-    "Hand Knotted", "Hand Tufted", "Hand Woven", "Hand Loomed", 
+    "Hand Knotted", "Hand Tufted", "Flat Weave", "Hand Woven", "Hand Loomed", 
     "Hooked", "Power Loomed", "Braided", "Hand Stitched"
   ],
   styles: [

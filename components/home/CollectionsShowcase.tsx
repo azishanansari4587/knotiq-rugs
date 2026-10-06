@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowRight as ArrowIcon } from "lucide-react"; // ArrowIcon for card
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface CollectionProps {
   id: string;
@@ -87,9 +88,10 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
                 <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-stone-200">
                   {collection.imageUrl ? (
                     <Image
-                      src={collection.imageUrl}
+                      src={getOptimizedImageUrl(collection.imageUrl, { width: 600 })}
                       alt={collection.name}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 768px) 65vw, (max-width: 1200px) 40vw, 33vw"
                       className="object-cover transition-transform duration-1000 group-hover:scale-110"
                     />

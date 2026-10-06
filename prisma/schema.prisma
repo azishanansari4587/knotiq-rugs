@@ -89,6 +89,8 @@ model Product {
   isArchived        Boolean                @default(false)
   fulfillmentType   String                 @default("Ready to ship")
   deliveryProcess   String?                @db.Text
+  careInstructions  String?                @db.Text
+  shippingReturns   String?                @db.Text
   options           Json?
   dominantColors    Json?
   metaTitle         String?
@@ -147,6 +149,7 @@ model ProductVariant {
   id         String      @id @default(uuid())
   sku        String      @unique
   size       String
+  shape      String?
   color      String
   colorCode  String?
   price           Decimal

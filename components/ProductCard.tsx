@@ -9,6 +9,7 @@ import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { toggleWishlistAction } from "@/actions/wishlist";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface ProductCardProps {
     data: {
@@ -29,8 +30,10 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
     const [isWishlistLoading, setIsWishlistLoading] = useState(false);
 
     const price = Number(data.basePrice);
-    const mainImage = data.images?.[0]?.url || "/placeholder.jpg";
-    const hoverImage = data.images?.[1]?.url || null;
+    const mainImage = getOptimizedImageUrl(data.images?.[0]?.url, { width: 600 });
+    const hoverImage = data.images?.[1]?.url
+        ? getOptimizedImageUrl(data.images[1].url, { width: 600 })
+        : null;
 
     const colors = data.variants
         ? Array.from(new Set(data.variants.map(v => v.color).filter(Boolean)))
@@ -84,6 +87,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                         alt={data.name}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        loading="lazy"
                         className="object-cover transition-all duration-500 group-hover:scale-105"
                     />
 
@@ -93,6 +97,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                             alt={`${data.name} detail`}
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                            loading="lazy"
                             className="object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:scale-105"
                         />
                     )}

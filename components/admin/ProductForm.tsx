@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -100,6 +101,7 @@ export default function ProductForm({
           images: colorImages,
           variants: colorVariants.map((cv: any) => ({
             size: cv.size,
+            shape: cv.shape || "",
             price: parseFloat(cv.price),
             stock: cv.stock,
             fulfillmentType: cv.fulfillmentType || "Ready to ship",
@@ -121,6 +123,10 @@ export default function ProductForm({
       ...initialData,
       basePrice: parseFloat(String(initialData.basePrice)),
       collectionId: initialData.collectionId || "none",
+      fulfillmentType: initialData.fulfillmentType || "Ready to ship",
+      deliveryProcess: initialData.deliveryProcess || "",
+      careInstructions: initialData.careInstructions || "",
+      shippingReturns: initialData.shippingReturns || "",
       variantGroups: getInitialGroups(),
       specs: initialData.specs || [],
       // Clear legacy fields to satisfy type but we won't use them in form inputs directly
@@ -137,6 +143,8 @@ export default function ProductForm({
       isArchived: false,
       fulfillmentType: "Ready to ship",
       deliveryProcess: "",
+      careInstructions: "",
+      shippingReturns: "",
       variantGroups: [],
       specs: [],
       images: [],
@@ -176,6 +184,8 @@ export default function ProductForm({
       const payload = {
         ...data,
         collectionId: data.collectionId === "none" ? null : data.collectionId,
+        careInstructions: data.careInstructions || null,
+        shippingReturns: data.shippingReturns || null,
         // Ensure specs is array
         specs: data.specs || [],
       };
@@ -252,12 +262,57 @@ export default function ProductForm({
                   <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Input
+                      <Textarea
                         disabled={loading}
-                        placeholder="Description"
+                        placeholder="Description of the product"
+                        className="min-h-[100px]"
                         {...field}
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="careInstructions"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Care & Maintenance</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        disabled={loading}
+                        placeholder={"• Professional cleaning recommended for deep stains\n• Vacuum regularly without beater bar to maintain texture\n• Blot spills immediately with a clean, dry cloth\n• Rotate rug periodically to ensure even wear\n• Keep away from direct sunlight to prevent fading"}
+                        className="min-h-[110px]"
+                        {...field}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormDescription className="text-xs text-muted-foreground">
+                      Custom care guidelines for this rug. If left blank, standard care instructions will be displayed.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="shippingReturns"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Shipping & Returns</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        disabled={loading}
+                        placeholder={"• Free express shipping on domestic orders\n• Dispatched within 3-5 business days for ready stock\n• 7-day hassle-free return policy for unused items\n• Custom-made sizes are final sale and non-returnable"}
+                        className="min-h-[110px]"
+                        {...field}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormDescription className="text-xs text-muted-foreground">
+                      Custom shipping timelines and return policies. If left blank, default store policy will be displayed.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -277,7 +332,7 @@ export default function ProductForm({
                   </FormItem>
                 )}
               />
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="categoryId"
@@ -307,6 +362,10 @@ export default function ProductForm({
                     </FormItem>
                   )}
                 />
+                
+              </div>
+
+              <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="collectionId"
@@ -341,7 +400,8 @@ export default function ProductForm({
                   )}
                 />
               </div>
-              <div className="flex flex-col sm:flex-row gap-4">
+
+              <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="fulfillmentType"
@@ -368,6 +428,10 @@ export default function ProductForm({
                     </FormItem>
                   )}
                 />
+                
+              </div>
+
+              <div className="space-y-4">
                 <FormField
                   control={form.control}
                   name="deliveryProcess"
@@ -387,6 +451,7 @@ export default function ProductForm({
                   )}
                 />
               </div>
+
               <div className="flex flex-col sm:flex-row gap-4">
                 <FormField
                   control={form.control}
@@ -422,7 +487,9 @@ export default function ProductForm({
                     </FormItem>
                   )}
                 />
+              
               </div>
+
             </div>
           </div>
 
@@ -564,82 +631,80 @@ function VariantGroupCard({
         </Button>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Left: Color & Images */}
-          <div className="space-y-4">
-            <FormField
-              control={control}
-              name={`variantGroups.${index}.color`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Color Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Navy Blue" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={control}
-              name={`variantGroups.${index}.images`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Images for this Color</FormLabel>
-                  <FormControl>
-                    <ImageUpload
-                      value={field.value || []}
-                      disabled={false}
-                      // 👇 CHANGE 1: Ab component khud puri list bhejta hai, toh bas update kar do
-                      // onChange={(newValues) => field.onChange(newValues)}
-                      // // 👇 CHANGE 2: Delete Logic (Filter out the removed URL)
-                      // onRemove={(urlToRemove) =>
-                      //   field.onChange(
-                      //     (field.value || []).filter(
-                      //       (currentUrl: string) => currentUrl !== urlToRemove,
-                      //     ),
-                      //   )
-                      // }
-                      // ✅ FIX: Hum field.value (stale) use nahi karenge.
-                      // Hum form.getValues() (fresh) use karenge.
-                      onChange={(newUrl) => {
-                        // 1. Current taaza list nikalo
-                        const currentImages =
-                          form.getValues(`variantGroups.${index}.images`) || [];
-                        // 2. Usme nayi image jodo aur save karo
-                        field.onChange([...currentImages, newUrl]);
-                      }}
-                      onRemove={(urlToRemove) => {
-                        // Remove ke liye bhi fresh list use karo toh better hai
-                        const currentImages =
-                          form.getValues(`variantGroups.${index}.images`) || [];
-                        field.onChange(
-                          currentImages.filter(
-                            (url: string) => url !== urlToRemove,
-                          ),
-                        );
-                      }}
-                    // onChange={(url) => field.onChange([...(field.value || []), url])}
-                    // onRemove={(url) => field.onChange((field.value || []).filter((current: string) => current !== url))}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+        {/* Top: Color & Images */}
+        <div className="space-y-4">
+          <FormField
+            control={control}
+            name={`variantGroups.${index}.color`}
+            render={({ field }) => (
+              <FormItem className="max-w-md">
+                <FormLabel>Color Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. Navy Blue" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`variantGroups.${index}.images`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Images for this Color</FormLabel>
+                <FormControl>
+                  <ImageUpload
+                    value={field.value || []}
+                    disabled={false}
+                    // 👇 CHANGE 1: Ab component khud puri list bhejta hai, toh bas update kar do
+                    // onChange={(newValues) => field.onChange(newValues)}
+                    // // 👇 CHANGE 2: Delete Logic (Filter out the removed URL)
+                    // onRemove={(urlToRemove) =>
+                    //   field.onChange(
+                    //     (field.value || []).filter(
+                    //       (currentUrl: string) => currentUrl !== urlToRemove,
+                    //     ),
+                    //   )
+                    // }
+                    // ✅ FIX: Hum field.value (stale) use nahi karenge.
+                    // Hum form.getValues() (fresh) use karenge.
+                    onChange={(newUrl) => {
+                      const currentImages =
+                        form.getValues(`variantGroups.${index}.images`) || [];
+                      field.onChange([...currentImages, newUrl]);
+                    }}
+                    onRemove={(urlToRemove) => {
+                      const currentImages =
+                        form.getValues(`variantGroups.${index}.images`) || [];
+                      field.onChange(
+                        currentImages.filter(
+                          (url: string) => url !== urlToRemove,
+                        ),
+                      );
+                    }}
+                    onReorder={(newOrder) => {
+                      field.onChange(newOrder);
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
-          {/* Right: Sizes Matrix */}
-          <div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2">
-              <FormLabel>Sizes & Stock</FormLabel>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
+        {/* Downside: Sizes Matrix */}
+        <div className="pt-4 border-t space-y-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <FormLabel className="text-base font-semibold">Sizes & Stock</FormLabel>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
                 onClick={() =>
                   appendVariant({
                     size: "",
+                    shape: "",
                     price: 0,
                     stock: 0,
                     fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
@@ -655,6 +720,7 @@ function VariantGroupCard({
                 <TableHeader>
                   <TableRow className="bg-muted/50">
                     <TableHead>Size</TableHead>
+                    <TableHead>Shape</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead className="min-w-[150px]">When to Make</TableHead>
@@ -672,7 +738,20 @@ function VariantGroupCard({
                           render={({ field }) => (
                             <Input
                               {...field}
-                              placeholder="Size"
+                              placeholder="Size (e.g. 8x10 ft)"
+                              className="h-8"
+                            />
+                          )}
+                        />
+                      </TableCell>
+                      <TableCell className="p-2">
+                        <FormField
+                          control={control}
+                          name={`variantGroups.${index}.variants.${vIndex}.shape`}
+                          render={({ field }) => (
+                            <Input
+                              {...field}
+                              placeholder="Shape (e.g. Rectangular)"
                               className="h-8"
                             />
                           )}
@@ -760,7 +839,6 @@ function VariantGroupCard({
               </Table>
             </div>
           </div>
-        </div>
       </CardContent>
     </Card>
   );

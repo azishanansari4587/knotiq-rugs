@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Star, Eye } from "lucide-react";
 import { QuickViewModal } from "../shop/QuickViewModal";
+import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 interface Product {
     id: string;
@@ -99,7 +100,8 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                     >
                         {products.map((product) => {
                              // Image Logic
-                             const mainImage = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url || '/placeholder.jpg';
+                             const rawUrl = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url;
+                             const mainImage = getOptimizedImageUrl(rawUrl, { width: 600 });
 
                              return (
                                 // 👇 FIX 2: Main Wrapper ab DIV hai, Link nahi.
@@ -113,6 +115,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             src={mainImage}
                                             alt={product.name}
                                             fill
+                                            loading="lazy"
                                             sizes="(max-width: 768px) 70vw, (max-width: 1200px) 40vw, 33vw"
                                             className="object-cover transition-transform duration-1000 group-hover:scale-110"
                                         />

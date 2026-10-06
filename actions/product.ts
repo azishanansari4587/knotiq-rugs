@@ -17,6 +17,8 @@ type ProductData = {
 
   fulfillmentType?: string;
   deliveryProcess?: string | null;
+  careInstructions?: string | null;
+  shippingReturns?: string | null;
 
   // Grouped Data Structure
   variantGroups: {
@@ -24,6 +26,7 @@ type ProductData = {
     images?: string[];
     variants: {
       size: string;
+      shape?: string | null;
       price: number;
       stock: number;
       fulfillmentType?: string;
@@ -85,6 +88,7 @@ export async function createProduct(data: ProductData) {
 
       flatVariants.push({
         size: v.size,
+        shape: v.shape || null,
         color: group.color,
         price: v.price,
         stock: v.stock,
@@ -112,6 +116,8 @@ export async function createProduct(data: ProductData) {
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
+        careInstructions: data.careInstructions || null,
+        shippingReturns: data.shippingReturns || null,
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
 
@@ -174,6 +180,7 @@ export async function updateProduct(id: string, data: ProductData) {
       if (!distinctSizes.includes(v.size)) distinctSizes.push(v.size);
       flatVariants.push({
         size: v.size,
+        shape: v.shape || null,
         color: group.color,
         price: v.price,
         stock: v.stock,
@@ -202,6 +209,8 @@ export async function updateProduct(id: string, data: ProductData) {
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
+        careInstructions: data.careInstructions || null,
+        shippingReturns: data.shippingReturns || null,
         options: optionsJson as any,
 
         // Nuke and pave strategy
