@@ -228,19 +228,19 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
             </div>
 
             {/* ✅ MAIN LAYOUT */}
-            <div className="flex flex-col md:flex-row w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 md:py-10 gap-6 lg:gap-8">
+            <div className="flex flex-col lg:flex-row w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 md:py-10 gap-6 lg:gap-8">
 
-                {/* ✅ 2. SIDEBAR (Desktop) */}
-                <div className="hidden md:block md:w-1/4 lg:w-1/5 shrink-0">
+                {/* ✅ 2. SIDEBAR (Desktop lg+ only) */}
+                <div className="hidden lg:block lg:w-1/5 shrink-0">
                     <div className="sticky top-32 h-[calc(100vh-9rem)] overflow-hidden">
                         <FilterSidebar />
                     </div>
                 </div>
 
                 {/* ✅ CONTENT AREA */}
-                <div className="w-full md:w-3/4 lg:w-4/5">
+                <div className="w-full lg:w-4/5">
 
-                    {/* ✅ 3. TOP BAR (Results, Mobile Filter Trigger & Sort) */}
+                    {/* ✅ 3. TOP BAR (Results, Mobile/Tablet Filter Trigger & Sort) */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between mb-4 pb-4 border-b border-stone-200 gap-3">
 
                         <div className="flex items-center justify-between">
@@ -249,8 +249,8 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                 <span className="text-stone-900 font-bold">{currentTotal}</span> rugs
                             </p>
 
-                            {/* Sort Dropdown Mobile View */}
-                            <div className="relative sm:hidden">
+                            {/* Sort Dropdown Mobile / Tablet View */}
+                            <div className="relative lg:hidden">
                                 <select
                                     id="sort-mobile"
                                     value={currentSort}
@@ -266,8 +266,8 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                             </div>
                         </div>
 
-                        {/* Mobile Filter Sheet Trigger Button */}
-                        <div className="flex items-center gap-2 md:hidden">
+                        {/* Mobile / Tablet Filter Sheet Trigger Button */}
+                        <div className="flex items-center gap-2 lg:hidden">
                             <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
                                 <SheetTrigger asChild>
                                     <button className="flex-1 flex items-center justify-center gap-2 text-xs font-bold text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-300 py-2.5 rounded-full transition-colors active:scale-98">
@@ -305,7 +305,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                         </div>
 
                         {/* Sort Dropdown Desktop */}
-                        <div className="hidden sm:flex items-center gap-3">
+                        <div className="hidden lg:flex items-center gap-3">
                             <label htmlFor="sort" className="text-xs text-stone-500 uppercase font-medium">Sort by:</label>
                             <div className="relative">
                                 <select

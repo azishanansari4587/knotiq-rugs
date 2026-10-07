@@ -24,7 +24,7 @@ export default function Footer({ settings }: { settings?: any }) {
     const ALL_FOOTER_SOCIALS = [
         { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: "https://instagram.com/knotiqrugs" },
         { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: "https://facebook.com/knotiqrugs" },
-        { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: "https://wa.me/9715855703" },
+        { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: "https://wa.me/971582549695" },
         { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiqrugs" },
         { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: "https://pinterest.com/knotiqrugs" },
         { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: "" },

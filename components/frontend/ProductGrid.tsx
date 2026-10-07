@@ -44,12 +44,6 @@ export default function ProductGrid({ products, isPriceVisible, clearFilterUrl }
 
     return (
         <div className="flex-1">
-            {/* Header Stats */}
-            <div className="hidden md:flex items-center justify-between mb-8 animate-in fade-in slide-in-from-bottom-2">
-                <p className="text-stone-500 text-sm">
-                    Showing {visibleProducts.length} of {totalProducts} results
-                </p>
-            </div>
 
             {/* Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10">

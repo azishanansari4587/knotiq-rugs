@@ -121,7 +121,7 @@ export default async function RootLayout({
         <ToastProvider />
         <Toaster position="top-center" richColors />
         <Header settings={settings} />
-        <main className="min-h-screen pb-16 md:pb-0">{children}</main>
+        <main className="min-h-screen pb-16 lg:pb-0">{children}</main>
         {/* <AiChatbot /> */}
         {/*<Newsletter />*/}
         <Footer settings={settings} />

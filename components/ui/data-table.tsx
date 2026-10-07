@@ -33,13 +33,15 @@ import {
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
-    searchKey: string
+    searchKey?: string
+    showSearch?: boolean
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
     searchKey,
+    showSearch = true,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
@@ -62,16 +64,18 @@ export function DataTable<TData, TValue>({
 
     return (
         <div>
-            <div className="flex items-center py-4">
-                <Input
-                    placeholder="Search..."
-                    value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn(searchKey)?.setFilterValue(event.target.value)
-                    }
-                    className="max-w-sm"
-                />
-            </div>
+            {showSearch && searchKey && (
+                <div className="flex items-center py-4">
+                    <Input
+                        placeholder="Search..."
+                        value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
+                        onChange={(event) =>
+                            table.getColumn(searchKey)?.setFilterValue(event.target.value)
+                        }
+                        className="max-w-sm"
+                    />
+                </div>
+            )}
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>

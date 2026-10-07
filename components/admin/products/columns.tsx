@@ -7,6 +7,7 @@ export type ProductColumn = {
     id: string;
     name: string;
     price: string;
+    priceValue?: number;
     category: string;
     collection: string;
     isFeatured: boolean;

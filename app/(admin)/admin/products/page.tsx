@@ -26,6 +26,7 @@ export default async function ProductsPage() {
         isFeatured: item.isFeatured,
         isArchived: item.isArchived,
         price: formatter.format(item.basePrice.toNumber()), // Use basePrice for list
+        priceValue: item.basePrice.toNumber(),
         category: item.category.name,
         collection: item.collection?.name || "None",
         createdAt: format(item.createdAt, "MMMM do, yyyy"),

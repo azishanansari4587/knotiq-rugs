@@ -55,7 +55,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
           </div>
 
           {/* NAVIGATION BUTTONS (Magnetic Style) */}
-          <div className="hidden md:flex gap-4">
+          <div className="hidden lg:flex gap-4">
             <button
               onClick={() => scroll("left")}
               className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
@@ -137,12 +137,12 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
           </div>
         </div>
 
-        {/* Mobile Navigation Hint */}
-        <div className="flex flex-col items-center justify-center mt-6 md:hidden">
+        {/* Mobile / Tablet Navigation Hint */}
+        <div className="flex flex-col items-center justify-center mt-6 lg:hidden">
             <p className="text-stone-400 text-sm animate-pulse mb-4">Swipe to explore &rarr;</p>
              {/* Mobile View All Button */}
             <Link
-            href="/new-arrival"
+            href="/rugs"
             className="inline-flex items-center gap-2 px-8 py-3 border border-stone-300 rounded-full text-stone-700 font-medium hover:bg-stone-900 hover:text-white transition-all duration-300 text-xs uppercase tracking-widest"
           >
             View All Arrivals

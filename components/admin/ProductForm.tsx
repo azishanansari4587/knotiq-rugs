@@ -721,10 +721,10 @@ function VariantGroupCard({
                   <TableRow className="bg-muted/50">
                     <TableHead>Size</TableHead>
                     <TableHead>Shape</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Stock</TableHead>
-                    <TableHead className="min-w-[150px]">When to Make</TableHead>
-                    <TableHead className="min-w-[180px]">Delivery Process</TableHead>
+                    <TableHead className="min-w-[70px]">Price</TableHead>
+                    <TableHead className="min-w-[50px]">Stock</TableHead>
+                    <TableHead className="min-w-[120px]">When to Make</TableHead>
+                    <TableHead className="min-w-[100px]">Process</TableHead>
                     <TableHead className="w-[40px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -757,7 +757,7 @@ function VariantGroupCard({
                           )}
                         />
                       </TableCell>
-                      <TableCell className="p-2">
+                      <TableCell className="p-2 min-w-[70px]">
                         <FormField
                           control={control}
                           name={`variantGroups.${index}.variants.${vIndex}.price`}
@@ -771,7 +771,7 @@ function VariantGroupCard({
                           )}
                         />
                       </TableCell>
-                      <TableCell className="p-2">
+                      <TableCell className="p-2 min-w-[50px]">
                         <FormField
                           control={control}
                           name={`variantGroups.${index}.variants.${vIndex}.stock`}
@@ -785,7 +785,7 @@ function VariantGroupCard({
                           )}
                         />
                       </TableCell>
-                      <TableCell className="p-2 min-w-[150px]">
+                      <TableCell className="p-2 min-w-[120px]">
                         <FormField
                           control={control}
                           name={`variantGroups.${index}.variants.${vIndex}.fulfillmentType`}
@@ -808,7 +808,7 @@ function VariantGroupCard({
                           )}
                         />
                       </TableCell>
-                      <TableCell className="p-2 min-w-[180px]">
+                      <TableCell className="p-2 min-w-[100px]">
                         <FormField
                           control={control}
                           name={`variantGroups.${index}.variants.${vIndex}.deliveryProcess`}

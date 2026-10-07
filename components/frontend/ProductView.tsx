@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -13,8 +13,13 @@ import {
     Heart,
     Loader2,
     Check,
-    Sparkles
+    Sparkles,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    ChevronDown,
 } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
 import { toast } from "sonner";
 
 // UI Components
@@ -196,6 +201,61 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const currentImages = getColorImages(selectedColor);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
+    // Embla Carousel Hook for Mobile View
+    const [mobileEmblaRef, mobileEmblaApi] = useEmblaCarousel({
+        loop: false,
+        align: "start",
+    });
+
+    const desktopThumbsRef = useRef<HTMLDivElement>(null);
+    const mobileThumbsRef = useRef<HTMLDivElement>(null);
+
+    // Sync Embla slide with selectedImageIndex on swipe
+    const onMobileSelect = useCallback(() => {
+        if (!mobileEmblaApi) return;
+        const newIndex = mobileEmblaApi.selectedScrollSnap();
+        setSelectedImageIndex(newIndex);
+    }, [mobileEmblaApi]);
+
+    useEffect(() => {
+        if (!mobileEmblaApi) return;
+        mobileEmblaApi.on("select", onMobileSelect);
+        return () => {
+            mobileEmblaApi.off("select", onMobileSelect);
+        };
+    }, [mobileEmblaApi, onMobileSelect]);
+
+    // When selectedImageIndex changes externally (e.g. clicking thumbnail), scroll Embla
+    useEffect(() => {
+        if (mobileEmblaApi && mobileEmblaApi.selectedScrollSnap() !== selectedImageIndex) {
+            mobileEmblaApi.scrollTo(selectedImageIndex);
+        }
+    }, [selectedImageIndex, mobileEmblaApi]);
+
+    // Re-initialize Embla when color/images change
+    useEffect(() => {
+        if (mobileEmblaApi) {
+            mobileEmblaApi.reInit();
+            mobileEmblaApi.scrollTo(0);
+        }
+    }, [currentImages, mobileEmblaApi]);
+
+    // Scroll active thumbnail into view
+    useEffect(() => {
+        if (mobileThumbsRef.current) {
+            const activeThumb = mobileThumbsRef.current.children[selectedImageIndex] as HTMLElement;
+            if (activeThumb) {
+                activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+        }
+        if (desktopThumbsRef.current) {
+            const activeThumb = desktopThumbsRef.current.children[selectedImageIndex] as HTMLElement;
+            if (activeThumb) {
+                activeThumb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+    }, [selectedImageIndex]);
+
     // 4. Quantity & Price
     const [quantity, setQuantity] = useState(1);
 
@@ -356,53 +416,199 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 xl:gap-16 mb-20">
 
                     {/* --- LEFT: GALLERY (60% Area -> col-span-3) --- */}
-                    <div className="flex flex-col-reverse lg:flex-row gap-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
-                        {/* Thumbnails */}
-                        <div className={cn(
-                            "flex gap-3 scrollbar-hide py-2 lg:py-0 snap-x lg:snap-y snap-mandatory lg:w-24 shrink-0",
-                            currentImages.length > 3 ? "overflow-x-auto w-full justify-start" : "overflow-x-hidden justify-center lg:justify-start",
-                            currentImages.length > 5 ? "lg:overflow-y-auto lg:max-h-[500px] lg:flex-col lg:overflow-x-hidden" : "lg:overflow-y-hidden lg:flex-col lg:overflow-x-hidden"
-                        )}>
-                            {currentImages.map((img, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setSelectedImageIndex(idx)}
-                                    onContextMenu={(e) => e.preventDefault()}
-                                    className={cn(
-                                        "snap-start snap-always relative shrink-0 w-20 h-20 lg:w-24 lg:h-24 border rounded-md overflow-hidden transition-all",
-                                        selectedImageIndex === idx ? "border-stone-900 ring-1 ring-stone-900" : "border-transparent hover:border-stone-300"
-                                    )}
+                    <div className="lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
+                        {/* =========================================
+                            A. MOBILE CAROUSEL VIEW (< lg screens)
+                           ========================================= */}
+                        <div className="block lg:hidden">
+                            {/* Embla Carousel Viewport */}
+                            <div className="relative rounded-2xl overflow-hidden bg-stone-100 aspect-square shadow-sm">
+                                <div className="overflow-hidden w-full h-full" ref={mobileEmblaRef}>
+                                    <div className="flex h-full touch-pan-y">
+                                        {currentImages.map((img, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="relative flex-[0_0_100%] min-w-0 h-full cursor-zoom-in select-none"
+                                                onClick={() => handleOpenGallery(idx)}
+                                                onContextMenu={(e) => e.preventDefault()}
+                                            >
+                                                <Image
+                                                    src={getOptimizedImageUrl(img, { width: 900 })}
+                                                    alt={`${product.name} - view ${idx + 1}`}
+                                                    fill
+                                                    sizes="100vw"
+                                                    priority={idx === 0}
+                                                    loading={idx === 0 ? "eager" : "lazy"}
+                                                    className="object-cover select-none"
+                                                    draggable={false}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Prev / Next Chevrons on Mobile Carousel */}
+                                {currentImages.length > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                mobileEmblaApi?.scrollPrev();
+                                            }}
+                                            disabled={selectedImageIndex === 0}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95"
+                                            aria-label="Previous image"
+                                        >
+                                            <ChevronLeft className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                mobileEmblaApi?.scrollNext();
+                                            }}
+                                            disabled={selectedImageIndex === currentImages.length - 1}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95"
+                                            aria-label="Next image"
+                                        >
+                                            <ChevronRight className="w-4 h-4" />
+                                        </button>
+                                    </>
+                                )}
+
+                                {/* Image Counter Badge */}
+                                {currentImages.length > 1 && (
+                                    <div className="absolute bottom-3 right-3 z-10 bg-stone-900/70 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-full tracking-wider shadow-sm select-none">
+                                        {selectedImageIndex + 1} / {currentImages.length}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Mobile Thumbnails Strip (Scrollbar Completely Hidden) */}
+                            {currentImages.length > 1 && (
+                                <div
+                                    ref={mobileThumbsRef}
+                                    className="flex gap-2.5 overflow-x-auto scrollbar-hide no-scrollbar py-3 px-0.5 items-center justify-start mt-1"
+                                    style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                                 >
-                                    <Image
-                                        src={getOptimizedImageUrl(img, { width: 200, height: 200, crop: "fill" })}
-                                        alt="thumbnail"
-                                        fill
-                                        sizes="96px"
-                                        loading="lazy"
-                                        className="object-cover select-none"
-                                        draggable={false}
-                                    />
-                                </button>
-                            ))}
+                                    {currentImages.map((img, idx) => (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedImageIndex(idx);
+                                                mobileEmblaApi?.scrollTo(idx);
+                                            }}
+                                            className={cn(
+                                                "relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border transition-all duration-200",
+                                                selectedImageIndex === idx
+                                                    ? "border-stone-900 ring-2 ring-stone-900 ring-offset-1 scale-102"
+                                                    : "border-stone-200 opacity-60 hover:opacity-100"
+                                            )}
+                                        >
+                                            <Image
+                                                src={getOptimizedImageUrl(img, { width: 160, height: 160, crop: "fill" })}
+                                                alt={`thumbnail ${idx + 1}`}
+                                                fill
+                                                sizes="64px"
+                                                loading="lazy"
+                                                className="object-cover select-none"
+                                                draggable={false}
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
-                        {/* Main Image */}
-                        <div className="flex-1 relative aspect-4/4 bg-stone-50 rounded-lg overflow-hidden cursor-zoom-in group"
-                            onClick={() => handleOpenGallery(selectedImageIndex)}
-                            onContextMenu={(e) => e.preventDefault()}>
-                            <Image
-                                src={getOptimizedImageUrl(currentImages[selectedImageIndex] || '/placeholder-product.jpg', { width: 1200 })}
-                                alt="Main Product"
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 60vw"
-                                className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"
-                                priority
-                                draggable={false}
-                            />
+                        {/* =========================================
+                            B. DESKTOP GALLERY VIEW (lg+ screens)
+                           ========================================= */}
+                        <div className="hidden lg:flex gap-4 items-start">
+                            {/* Thumbnails Column (No Scrollbar, Sleek Up/Down buttons if needed) */}
+                            <div className="relative flex flex-col items-center w-24 shrink-0">
+                                {currentImages.length > 4 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => desktopThumbsRef.current?.scrollBy({ top: -140, behavior: "smooth" })}
+                                        className="w-full py-1.5 mb-1 flex items-center justify-center text-stone-400 hover:text-stone-900 hover:bg-stone-100 rounded-md transition-colors"
+                                        aria-label="Scroll thumbnails up"
+                                    >
+                                        <ChevronUp className="w-4 h-4" />
+                                    </button>
+                                )}
 
-                            {/* Zoom Hint */}
-                            <div className="absolute bottom-4 right-4 bg-white/80 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /><path d="M11 8v6" /><path d="M8 11h6" /></svg>
+                                <div
+                                    ref={desktopThumbsRef}
+                                    className="flex flex-col gap-3 overflow-y-auto max-h-[560px] w-full scrollbar-hide no-scrollbar py-0.5"
+                                    style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                                >
+                                    {currentImages.map((img, idx) => (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => setSelectedImageIndex(idx)}
+                                            onContextMenu={(e) => e.preventDefault()}
+                                            className={cn(
+                                                "relative shrink-0 w-24 h-24 border rounded-xl overflow-hidden transition-all duration-200 group/thumb",
+                                                selectedImageIndex === idx
+                                                    ? "border-stone-900 ring-2 ring-stone-900 ring-offset-2 shadow-sm"
+                                                    : "border-stone-200 opacity-70 hover:opacity-100 hover:border-stone-400"
+                                            )}
+                                        >
+                                            <Image
+                                                src={getOptimizedImageUrl(img, { width: 200, height: 200, crop: "fill" })}
+                                                alt={`thumbnail ${idx + 1}`}
+                                                fill
+                                                sizes="96px"
+                                                loading="lazy"
+                                                className="object-cover select-none group-hover/thumb:scale-105 transition-transform duration-300"
+                                                draggable={false}
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {currentImages.length > 4 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => desktopThumbsRef.current?.scrollBy({ top: 140, behavior: "smooth" })}
+                                        className="w-full py-1.5 mt-1 flex items-center justify-center text-stone-400 hover:text-stone-900 hover:bg-stone-100 rounded-md transition-colors"
+                                        aria-label="Scroll thumbnails down"
+                                    >
+                                        <ChevronDown className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Main Large Image */}
+                            <div
+                                className="flex-1 relative aspect-square bg-stone-50 rounded-2xl overflow-hidden cursor-zoom-in group shadow-xs border border-stone-100"
+                                onClick={() => handleOpenGallery(selectedImageIndex)}
+                                onContextMenu={(e) => e.preventDefault()}
+                            >
+                                <Image
+                                    src={getOptimizedImageUrl(currentImages[selectedImageIndex] || '/placeholder-product.jpg', { width: 1200 })}
+                                    alt={product.name}
+                                    fill
+                                    sizes="60vw"
+                                    className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"
+                                    priority
+                                    draggable={false}
+                                />
+
+                                {/* Subtle Desktop Counter Pill */}
+                                {currentImages.length > 1 && (
+                                    <div className="absolute top-4 right-4 bg-white/80 backdrop-blur-md text-stone-800 text-xs font-medium px-3 py-1 rounded-full shadow-xs border border-stone-200/50">
+                                        {selectedImageIndex + 1} / {currentImages.length}
+                                    </div>
+                                )}
+
+                                {/* Zoom Hint */}
+                                <div className="absolute bottom-4 right-4 bg-white/85 backdrop-blur-md p-2.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-stone-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /><path d="M11 8v6" /><path d="M8 11h6" /></svg>
+                                </div>
                             </div>
                         </div>
 

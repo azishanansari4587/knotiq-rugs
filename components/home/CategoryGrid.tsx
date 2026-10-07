@@ -47,7 +47,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
           </div>
           
           {/* 🔥 ATTRACTIVE NAVIGATION BUTTONS */}
-          <div className="hidden md:flex gap-4">
+          <div className="hidden lg:flex gap-4">
             
             {/* Left Button */}
             <button
@@ -117,8 +117,8 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
           </div>
         </div>
 
-        {/* Mobile Navigation Hint */}
-        <div className="flex md:hidden justify-center mt-4 text-stone-400 text-sm animate-pulse">
+        {/* Mobile / Tablet Navigation Hint */}
+        <div className="flex lg:hidden justify-center mt-4 text-stone-400 text-sm animate-pulse">
            <span>Swipe to explore &rarr;</span>
         </div>
 
