@@ -114,7 +114,7 @@ const FAQ = () => {
               
               <div className="space-y-4 relative z-10">
                   <Link
-                  href="https://wa.me/916387972245?text=Hi%2C%20I%20want%20to%20know%20more%20about%20your%20rugs"
+                  href="https://wa.me/971582549695?text=Hi%2C%20I%20want%20to%20know%20more%20about%20your%20rugs"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-4 text-stone-600 hover:text-stone-900 transition-colors p-3 hover:bg-stone-50 rounded-lg -ml-3">

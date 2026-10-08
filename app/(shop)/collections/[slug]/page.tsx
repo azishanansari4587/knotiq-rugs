@@ -44,7 +44,7 @@ export default async function CollectionPage({ params }: PageProps) {
 
   // Logic: Extracting unique sizes
   const allSizes = new Set<string>();
-  collection.products.forEach((product) => {
+  collection.products.forEach((product: any) => {
     product.variants.forEach((variant: any) => {
       if (variant.size) allSizes.add(variant.size);
     });
