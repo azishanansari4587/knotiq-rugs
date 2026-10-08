@@ -40,13 +40,37 @@ export async function createCategory(formData: FormData) {
 
 export async function getCategories() {
     try {
-        const categories = await db.category.findMany({
-            orderBy: { createdAt: "desc" },
+        const categories = await (db.category as any).findMany({
+            orderBy: [
+                { sortOrder: "asc" },
+                { createdAt: "desc" },
+            ],
         });
         return categories;
     } catch (error) {
         console.error("Failed to fetch categories:", error);
         return [];
+    }
+}
+
+export async function updateCategoriesOrder(items: { id: string; sortOrder: number }[]) {
+    try {
+        await db.$transaction(
+            items.map((item) =>
+                (db.category as any).update({
+                    where: { id: item.id },
+                    data: { sortOrder: item.sortOrder },
+                })
+            )
+        );
+
+        revalidatePath("/admin/categories");
+        revalidatePath("/");
+        revalidatePath("/rugs");
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to update categories order:", error);
+        return { error: "Failed to update categories order" };
     }
 }
 
@@ -176,6 +200,10 @@ export async function getCategoryBySlug(
                                 },
                             },
                         },
+                        orderBy: [
+                            { sortOrder: "asc" } as any,
+                            { createdAt: "desc" },
+                        ],
                     },
                 },
             });
@@ -243,7 +271,10 @@ export async function getCategoryBySlug(
                             },
                         },
                     },
-                    orderBy: { createdAt: "desc" },
+                    orderBy: [
+                        { sortOrder: "asc" } as any,
+                        { createdAt: "desc" },
+                    ],
                 });
 
                 const bannerImg = rugCategories.find((c) => c.imageUrl)?.imageUrl ||
@@ -313,6 +344,10 @@ export async function getCategoryBySlug(
                                 },
                             },
                         },
+                        orderBy: [
+                            { sortOrder: "asc" } as any,
+                            { createdAt: "desc" },
+                        ],
                     },
                 },
             });

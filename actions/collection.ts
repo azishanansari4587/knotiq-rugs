@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { db } from "@/lib/db";
@@ -38,13 +39,36 @@ export async function createCollection(formData: FormData) {
 
 export async function getCollections() {
     try {
-        const collections = await db.collection.findMany({
-            orderBy: { createdAt: "desc" },
+        const collections = await (db.collection as any).findMany({
+            orderBy: [
+                { sortOrder: "asc" },
+                { createdAt: "desc" },
+            ],
         });
         return collections;
     } catch (error) {
         console.error("Failed to fetch collections:", error);
         return [];
+    }
+}
+
+export async function updateCollectionsOrder(items: { id: string; sortOrder: number }[]) {
+    try {
+        await db.$transaction(
+            items.map((item) =>
+                (db.collection as any).update({
+                    where: { id: item.id },
+                    data: { sortOrder: item.sortOrder },
+                })
+            )
+        );
+
+        revalidatePath("/admin/collections");
+        revalidatePath("/");
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to update collections order:", error);
+        return { error: "Failed to update collections order" };
     }
 }
 
@@ -55,7 +79,7 @@ export async function getCollectionBySlug(slug: string) {
         return null;
     }
     try {
-        const collection = await db.collection.findUnique({
+        const collection = await (db.collection as any).findUnique({
             where: { slug: slug },
             include: {
                 products: {
@@ -65,6 +89,10 @@ export async function getCollectionBySlug(slug: string) {
                         variants: true, // Sizes nikalne ke liye variants chahiye
                         specs: true,    // Quick View Specifications ke liye
                     },
+                    orderBy: [
+                        { sortOrder: "asc" } as any,
+                        { createdAt: "desc" },
+                    ],
                 },
             },
         });

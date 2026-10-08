@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react"; // Icons for extra visual cue
+import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 const exploreItems = [
     {
         title: "Request a Catalog",
         description: "Bring the showroom home. Browse our latest collections in print.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790774187/Catalog_Image_d5pvbh.png?q=80&w=800&auto=format&fit=crop", // Book/Catalog vibe
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790774187/Catalog_Image_d5pvbh.png",
         link: "https://canva.link/tn8lubbsqlsczp3",
         cta: "Order Yours",
         icon: BookOpen
@@ -17,7 +17,7 @@ const exploreItems = [
     {
         title: "Company Profile",
         description: "Explore our manufacturing legacy, 5 crafts, and global export reach.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791113418/Knotiq_Rugs_ugn0v9.png?q=80&w=800&auto=format&fit=crop", // Profile vibe
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791113418/Knotiq_Rugs_ugn0v9.png",
         link: "/company-profile",
         cta: "View Profile",
         icon: Building2
@@ -25,7 +25,7 @@ const exploreItems = [
     {
         title: "Journey of Knotiq",
         description: "From the looms of Bhadohi to your home. Discover our heritage.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791094584/Journey_z2bbjm.png?q=80&w=800&auto=format&fit=crop", // Artisan/Weaving vibe
+        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791094584/Journey_z2bbjm.png",
         link: "/journey",
         cta: "Read Our Story",
         icon: ScrollText
@@ -35,7 +35,7 @@ const exploreItems = [
 export default function MoreWaysToExplore() {
     return (
         <section className="py-24 bg-white border-t border-stone-100">
-            <div className="max-w-350 mx-auto px-6 lg:px-12">
+            <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
 
                 {/* --- HEADER --- */}
                 <div className="mb-16 max-w-7xl mx-auto">
@@ -50,59 +50,57 @@ export default function MoreWaysToExplore() {
                     </p>
                 </div>
 
-                {/* --- 3 CARD GRID --- */}
+                {/* --- 3 CARD GRID (Full Box Cover) --- */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {exploreItems.map((item, i) => (
                         <Link
                             key={i}
                             href={item.link}
                             target={item.link.startsWith("http") ? "_blank" : undefined}
-                            className="group relative block w-full h-125 overflow-hidden rounded-xl shadow-sm hover:shadow-2xl transition-all duration-500"
+                            className="group relative block w-full h-[500px] sm:h-[540px] rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5"
                         >
-                            {/* Background Image */}
+                            {/* Complete Box Cover Image */}
                             <Image
-                                src={getOptimizedImageUrl(item.image, { width: 800 })}
+                                src={getOptimizedImageUrl(item.image, { width: 1000, quality: "auto:good" })}
                                 alt={item.title}
                                 fill
                                 loading="lazy"
                                 sizes="(max-width: 768px) 100vw, 33vw"
-                                className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                             />
 
-                            {/* Dark Gradient Overlay (Visibility increase on hover) */}
-                            <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-500" />
+                            {/* Luxury Gradient Overlay for complete visual depth & readability */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/10 group-hover:from-stone-950 group-hover:via-stone-950/50 transition-colors duration-500" />
 
-                            {/* Content Wrapper */}
-                            <div className="absolute inset-0 p-8 flex flex-col justify-end text-white">
+                            {/* Top Right Floating Badge */}
+                            <div className="absolute top-6 right-6 z-10 w-11 h-11 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg group-hover:bg-white group-hover:text-stone-950 group-hover:border-white transition-all duration-300">
+                                <item.icon className="w-5 h-5" />
+                            </div>
 
-                                {/* Top Icon (Fades in on hover) */}
-                                <div className="absolute top-8 right-8 bg-white/10 backdrop-blur-md p-3 rounded-full opacity-0 -translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
-                                    <item.icon className="w-5 h-5 text-white" />
-                                </div>
-
-                                {/* Text Content */}
-                                <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                                    <h3 className="font-serif text-3xl mb-2 leading-tight">
+                            {/* Content Overlay */}
+                            <div className="absolute inset-0 p-7 sm:p-8 flex flex-col justify-end text-white z-10">
+                                <div className="transform transition-transform duration-300">
+                                    <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-2.5 leading-tight drop-shadow-sm text-white">
                                         {item.title}
                                     </h3>
-                                    <p className="text-stone-300 text-sm font-light mb-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 max-w-[90%]">
+                                    <p className="text-stone-300 text-sm font-light leading-relaxed mb-6 line-clamp-2 max-w-[95%] drop-shadow-sm">
                                         {item.description}
                                     </p>
 
-                                    {/* CTA Button */}
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-200 group-hover:text-white transition-colors">
+                                    {/* Action CTA */}
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300 group-hover:text-white transition-colors">
                                             {item.cta}
                                         </span>
-                                        <div className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center group-hover:bg-white group-hover:border-white transition-all duration-300">
-                                            <ArrowRight className="w-4 h-4 text-white group-hover:text-black" />
+                                        <div className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white group-hover:bg-white group-hover:text-stone-950 group-hover:border-white transition-all duration-300">
+                                            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                         </div>
                                     </div>
                                 </div>
-
-                                {/* Border Animation (Frame effect) */}
-                                <div className="absolute inset-4 border border-white/20 rounded-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 pointer-events-none" />
                             </div>
+
+                            {/* Subtle Inner Border Frame */}
+                            <div className="absolute inset-0 rounded-2xl border border-white/10 pointer-events-none group-hover:border-white/25 transition-colors duration-500" />
                         </Link>
                     ))}
                 </div>

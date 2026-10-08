@@ -27,16 +27,17 @@ export default async function Home() {
 
   // 👇 Cached categories query (1 hour revalidation)
   const dbCategories = await unstable_cache(
-    async () => db.category.findMany({
+    async () => (db.category as any).findMany({
       select: {
         id: true,
         name: true,
         imageUrl: true,
         slug: true,
       },
-      orderBy: {
-        createdAt: "asc",
-      },
+      orderBy: [
+        { sortOrder: "asc" },
+        { createdAt: "asc" },
+      ],
     }),
     ['homepage-categories'],
     { revalidate: 3600, tags: ['categories'] }
@@ -44,8 +45,8 @@ export default async function Home() {
 
   // Filter out categories without images and map to required format
   const categories = dbCategories
-    .filter((cat) => cat.imageUrl !== null)
-    .map((cat) => ({
+    .filter((cat: any) => cat.imageUrl !== null)
+    .map((cat: any) => ({
       id: cat.id,
       name: cat.name,
       imageUrl: cat.imageUrl as string, // Safe because we filtered nulls
@@ -97,7 +98,7 @@ export default async function Home() {
 
   // 👇 Cached featured products query (15 minutes revalidation)
   const rawFeatured = await unstable_cache(
-    async () => db.product.findMany({
+    async () => (db.product as any).findMany({
       where: {
         isFeatured: true,
         isArchived: false
@@ -107,14 +108,17 @@ export default async function Home() {
         images: true,
         category: true
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: [
+        { sortOrder: 'asc' },
+        { createdAt: 'desc' },
+      ],
     }),
     ['homepage-featured-products'],
     { revalidate: 900, tags: ['products', 'featured'] }
   )();
 
   // 6. Serialize Data (Decimal to Number)
-  const serializedFeatured = rawFeatured.map(p => ({
+  const serializedFeatured = (rawFeatured as any[]).map((p: any) => ({
     ...p,
     basePrice: Number(p.basePrice),
     // Dates ko string me convert kar rahe hain taaki client component me warning na aaye

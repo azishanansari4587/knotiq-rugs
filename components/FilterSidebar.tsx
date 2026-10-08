@@ -134,7 +134,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
          2. -ms-overflow-style: none (IE/Edge)
          3. &::-webkit-scrollbar: hidden (Chrome/Safari)
       */}
-      <div className="flex-1 overflow-y-auto pb-32 px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex-1 overflow-y-auto pb-12 px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         
         {/* Header */}
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-white z-10 py-4 border-b border-stone-100">

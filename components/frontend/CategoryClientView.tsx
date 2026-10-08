@@ -16,6 +16,7 @@ import ProductGrid from "@/components/frontend/ProductGrid";
 import { cn } from "@/lib/utils";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
+import { useHeaderVisible } from "@/hooks/use-header-visible";
 
 interface CategoryClientViewProps {
     products: any[];
@@ -40,6 +41,7 @@ export default function CategoryClientView({
     clearFilterUrl,
     isRugCategory,
 }: CategoryClientViewProps) {
+    const isHeaderVisible = useHeaderVisible();
     const [activeTab, setActiveTab] = useState("All Rugs");
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const searchParams = useSearchParams();
@@ -197,8 +199,11 @@ export default function CategoryClientView({
 
                     {/* LEFT SIDEBAR (Desktop only: lg+ screens) */}
                     <div className="hidden lg:block lg:w-1/4 xl:w-1/5 shrink-0">
-                        <div className="sticky top-32 h-[calc(100vh-9rem)] overflow-hidden">
-                            <FilterSidebar />
+                        <div className={cn(
+                            "sticky overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs transition-[top,height] duration-300 ease-in-out",
+                            isHeaderVisible ? "top-24 h-[calc(100vh-7rem)]" : "top-4 h-[calc(100vh-2rem)]"
+                        )}>
+                            <FilterSidebar className="border-r-0" />
                         </div>
                     </div>
 

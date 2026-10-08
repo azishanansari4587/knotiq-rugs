@@ -331,3 +331,82 @@ export async function searchProducts(query: string) {
     return { success: false, message: "Failed to search products", data: [], redirectUrl: null };
   }
 }
+
+export async function updateProductsOrder(items: { id: string; sortOrder: number }[]) {
+  try {
+    await db.$transaction(
+      items.map((item) =>
+        (db.product as any).update({
+          where: { id: item.id },
+          data: { sortOrder: item.sortOrder },
+        })
+      )
+    );
+
+    revalidatePath("/admin/products");
+    revalidatePath("/");
+    revalidatePath("/rugs");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to update products order:", error);
+    return { error: error?.message || "Failed to update products order" };
+  }
+}
+
+export async function getProductsForReorder(filters?: { categoryId?: string; collectionId?: string }) {
+  try {
+    const where: any = {};
+    if (filters?.categoryId && filters.categoryId !== "all") {
+      where.categoryId = filters.categoryId;
+    }
+    if (filters?.collectionId && filters.collectionId !== "all") {
+      where.collectionId = filters.collectionId;
+    }
+
+    const products = await (db.product as any).findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        basePrice: true,
+        sortOrder: true,
+        isFeatured: true,
+        isArchived: true,
+        category: {
+          select: { id: true, name: true },
+        },
+        collection: {
+          select: { id: true, name: true },
+        },
+        images: {
+          take: 1,
+          select: { url: true },
+        },
+      },
+      orderBy: [
+        { sortOrder: "asc" },
+        { createdAt: "desc" },
+      ],
+    });
+
+    return products.map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      price: Number(p.basePrice),
+      sortOrder: p.sortOrder ?? 0,
+      isFeatured: p.isFeatured,
+      isArchived: p.isArchived,
+      category: p.category?.name || "Uncategorized",
+      categoryId: p.category?.id || "",
+      collection: p.collection?.name || "None",
+      collectionId: p.collection?.id || "",
+      imageUrl: p.images[0]?.url || "/placeholder.jpg",
+    }));
+  } catch (error) {
+    console.error("Failed to fetch products for reorder:", error);
+    return [];
+  }
+}
+

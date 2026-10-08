@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -198,7 +198,9 @@ export default function ProductView({ product, otherColors = [], similarProducts
         return specificImages;
     };
 
-    const currentImages = getColorImages(selectedColor);
+    const currentImages = useMemo(() => {
+        return getColorImages(selectedColor);
+    }, [selectedColor, product.images]);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
     // Embla Carousel Hook for Mobile View
@@ -225,7 +227,41 @@ export default function ProductView({ product, otherColors = [], similarProducts
         };
     }, [mobileEmblaApi, onMobileSelect]);
 
-    // When selectedImageIndex changes externally (e.g. clicking thumbnail), scroll Embla
+    // Handle thumbnail click on mobile/tablet
+    const handleThumbnailClick = (idx: number) => {
+        setSelectedImageIndex(idx);
+        if (mobileEmblaApi) {
+            mobileEmblaApi.scrollTo(idx);
+        }
+    };
+
+    const isDraggingRef = useRef(false);
+
+    useEffect(() => {
+        if (!mobileEmblaApi) return;
+        const onPointerDown = () => {
+            isDraggingRef.current = false;
+        };
+        const onScroll = () => {
+            isDraggingRef.current = true;
+        };
+        mobileEmblaApi.on("pointerDown", onPointerDown);
+        mobileEmblaApi.on("scroll", onScroll);
+        return () => {
+            mobileEmblaApi.off("pointerDown", onPointerDown);
+            mobileEmblaApi.off("scroll", onScroll);
+        };
+    }, [mobileEmblaApi]);
+
+    // Handle slide click - only open gallery if not dragging/swiping
+    const handleSlideClick = (index: number) => {
+        if (isDraggingRef.current) {
+            return;
+        }
+        handleOpenGallery(index);
+    };
+
+    // When selectedImageIndex changes externally, scroll Embla
     useEffect(() => {
         if (mobileEmblaApi && mobileEmblaApi.selectedScrollSnap() !== selectedImageIndex) {
             mobileEmblaApi.scrollTo(selectedImageIndex);
@@ -236,7 +272,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
     useEffect(() => {
         if (mobileEmblaApi) {
             mobileEmblaApi.reInit();
-            mobileEmblaApi.scrollTo(0);
+            mobileEmblaApi.scrollTo(0, true);
         }
     }, [currentImages, mobileEmblaApi]);
 
@@ -418,25 +454,25 @@ export default function ProductView({ product, otherColors = [], similarProducts
                     {/* --- LEFT: GALLERY (60% Area -> col-span-3) --- */}
                     <div className="lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
                         {/* =========================================
-                            A. MOBILE CAROUSEL VIEW (< lg screens)
+                            A. MOBILE & TABLET CAROUSEL VIEW (< lg screens)
                            ========================================= */}
                         <div className="block lg:hidden">
-                            {/* Embla Carousel Viewport */}
-                            <div className="relative rounded-2xl overflow-hidden bg-stone-100 aspect-square shadow-sm">
-                                <div className="overflow-hidden w-full h-full" ref={mobileEmblaRef}>
-                                    <div className="flex h-full touch-pan-y">
+                            {/* Embla Carousel Viewport with absolute inset-0 for guaranteed dimensions */}
+                            <div className="relative rounded-2xl overflow-hidden bg-stone-100 aspect-square shadow-sm w-full max-w-xl mx-auto sm:max-w-2xl lg:max-w-none">
+                                <div className="absolute inset-0 overflow-hidden" ref={mobileEmblaRef}>
+                                    <div className="flex h-full w-full touch-pan-y">
                                         {currentImages.map((img, idx) => (
                                             <div
                                                 key={idx}
                                                 className="relative flex-[0_0_100%] min-w-0 h-full cursor-zoom-in select-none"
-                                                onClick={() => handleOpenGallery(idx)}
+                                                onClick={() => handleSlideClick(idx)}
                                                 onContextMenu={(e) => e.preventDefault()}
                                             >
                                                 <Image
-                                                    src={getOptimizedImageUrl(img, { width: 900 })}
+                                                    src={getOptimizedImageUrl(img, { width: 1000 })}
                                                     alt={`${product.name} - view ${idx + 1}`}
                                                     fill
-                                                    sizes="100vw"
+                                                    sizes="(max-width: 1024px) 100vw, 60vw"
                                                     priority={idx === 0}
                                                     loading={idx === 0 ? "eager" : "lazy"}
                                                     className="object-cover select-none"
@@ -457,10 +493,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 mobileEmblaApi?.scrollPrev();
                                             }}
                                             disabled={selectedImageIndex === 0}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer"
                                             aria-label="Previous image"
                                         >
-                                            <ChevronLeft className="w-4 h-4" />
+                                            <ChevronLeft className="w-5 h-5" />
                                         </button>
                                         <button
                                             type="button"
@@ -469,10 +505,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 mobileEmblaApi?.scrollNext();
                                             }}
                                             disabled={selectedImageIndex === currentImages.length - 1}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer"
                                             aria-label="Next image"
                                         >
-                                            <ChevronRight className="w-4 h-4" />
+                                            <ChevronRight className="w-5 h-5" />
                                         </button>
                                     </>
                                 )}
@@ -485,25 +521,22 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 )}
                             </div>
 
-                            {/* Mobile Thumbnails Strip (Scrollbar Completely Hidden) */}
+                            {/* Mobile / Tablet Thumbnails Strip (Scrollbar Completely Hidden) */}
                             {currentImages.length > 1 && (
                                 <div
                                     ref={mobileThumbsRef}
-                                    className="flex gap-2.5 overflow-x-auto scrollbar-hide no-scrollbar py-3 px-0.5 items-center justify-start mt-1"
+                                    className="flex gap-2.5 sm:gap-3.5 overflow-x-auto scrollbar-hide no-scrollbar py-3 px-1 items-center justify-start sm:justify-center mt-2 max-w-xl mx-auto sm:max-w-2xl"
                                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                                 >
                                     {currentImages.map((img, idx) => (
                                         <button
                                             key={idx}
                                             type="button"
-                                            onClick={() => {
-                                                setSelectedImageIndex(idx);
-                                                mobileEmblaApi?.scrollTo(idx);
-                                            }}
+                                            onClick={() => handleThumbnailClick(idx)}
                                             className={cn(
-                                                "relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border transition-all duration-200",
+                                                "relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border transition-all duration-200 cursor-pointer",
                                                 selectedImageIndex === idx
-                                                    ? "border-stone-900 ring-2 ring-stone-900 ring-offset-1 scale-102"
+                                                    ? "border-stone-900 ring-2 ring-stone-900 ring-offset-2 scale-102"
                                                     : "border-stone-200 opacity-60 hover:opacity-100"
                                             )}
                                         >
@@ -511,7 +544,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 src={getOptimizedImageUrl(img, { width: 160, height: 160, crop: "fill" })}
                                                 alt={`thumbnail ${idx + 1}`}
                                                 fill
-                                                sizes="64px"
+                                                sizes="(max-width: 640px) 64px, 80px"
                                                 loading="lazy"
                                                 className="object-cover select-none"
                                                 draggable={false}

@@ -10,25 +10,36 @@ const formatter = new Intl.NumberFormat("en-US", {
 });
 
 export default async function ProductsPage() {
-    const products = await db.product.findMany({
+    const products = await (db.product as any).findMany({
         include: {
             category: true,
             collection: true,
+            images: {
+                take: 1,
+                select: {
+                    url: true,
+                },
+            },
         },
-        orderBy: {
-            createdAt: "desc",
-        },
+        orderBy: [
+            { sortOrder: "asc" },
+            { createdAt: "desc" },
+        ],
     });
 
-    const formattedProducts: ProductColumn[] = products.map((item) => ({
+    const formattedProducts: ProductColumn[] = products.map((item: any) => ({
         id: item.id,
         name: item.name,
         isFeatured: item.isFeatured,
         isArchived: item.isArchived,
         price: formatter.format(item.basePrice.toNumber()), // Use basePrice for list
         priceValue: item.basePrice.toNumber(),
-        category: item.category.name,
+        category: item.category?.name || "Uncategorized",
+        categoryId: item.categoryId || "",
         collection: item.collection?.name || "None",
+        collectionId: item.collectionId || "",
+        imageUrl: item.images?.[0]?.url || "",
+        sortOrder: item.sortOrder ?? 0,
         createdAt: format(item.createdAt, "MMMM do, yyyy"),
     }));
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { FileUp, Plus, Search, X, RotateCcw, SlidersHorizontal, Folder, Layers, DollarSign } from "lucide-react";
+import { FileUp, Plus, Search, X, RotateCcw, SlidersHorizontal, Folder, Layers, DollarSign, ListFilter, ArrowDownUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -17,6 +17,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { ProductColumn, columns } from "./columns";
+import ReorderProducts from "./reorder-products";
 
 interface ProductClientProps {
     data: ProductColumn[];
@@ -24,6 +25,7 @@ interface ProductClientProps {
 
 export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
     const router = useRouter();
+    const [viewMode, setViewMode] = useState<"table" | "reorder">("table");
 
     // Filter States
     const [searchQuery, setSearchQuery] = useState("");
@@ -121,27 +123,55 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
             {/* Header with Title and Action Buttons */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight">Products ({data.length})</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Manage and filter products for your store
+                    <h2 className="text-3xl font-bold tracking-tight text-stone-900">Products ({data.length})</h2>
+                    <p className="text-sm text-stone-500">
+                        Manage products, filters, and custom storefront positioning
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                    {/* View Switcher Toggle */}
+                    <div className="inline-flex items-center p-1 bg-stone-100 rounded-lg border border-stone-200 text-xs font-medium">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("table")}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                                viewMode === "table"
+                                    ? "bg-white text-stone-900 shadow-xs font-semibold"
+                                    : "text-stone-600 hover:text-stone-900"
+                            }`}
+                        >
+                            <ListFilter className="w-3.5 h-3.5" />
+                            <span>Table View</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("reorder")}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                                viewMode === "reorder"
+                                    ? "bg-white text-stone-900 shadow-xs font-semibold"
+                                    : "text-stone-600 hover:text-stone-900"
+                            }`}
+                        >
+                            <ArrowDownUp className="w-3.5 h-3.5 text-amber-600" />
+                            <span>Drag & Drop Reorder</span>
+                        </button>
+                    </div>
+
                     {/* Bulk Import */}
                     <Link
                         href="/admin/products/bulk"
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white border border-stone-200 text-stone-600 text-sm font-medium rounded-lg hover:bg-stone-50 hover:text-stone-900 transition-colors shadow-xs"
+                        className="flex items-center gap-2 px-3.5 py-2 bg-white border border-stone-200 text-stone-600 text-xs font-medium rounded-lg hover:bg-stone-50 hover:text-stone-900 transition-colors shadow-xs"
                     >
-                        <FileUp className="w-4 h-4" />
+                        <FileUp className="w-3.5 h-3.5" />
                         <span>Bulk Import</span>
                     </Link>
 
                     {/* Add New Product */}
                     <Link
                         href="/admin/products/new"
-                        className="flex items-center gap-2 px-4 py-2.5 bg-stone-900 text-white text-sm font-medium rounded-lg hover:bg-stone-800 transition-all shadow-md active:scale-95"
+                        className="flex items-center gap-2 px-3.5 py-2 bg-stone-900 text-white text-xs font-medium rounded-lg hover:bg-stone-800 transition-all shadow-md active:scale-95"
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-3.5 h-3.5" />
                         <span>Add Product</span>
                     </Link>
                 </div>
@@ -149,139 +179,146 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
 
             <Separator />
 
-            {/* 🔥 FILTER TOOLBAR */}
-            <div className="bg-stone-50/80 border border-stone-200 rounded-xl p-4 shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-600">
-                        <SlidersHorizontal className="w-3.5 h-3.5 text-stone-800" />
-                        <span>Filter & Sort Products</span>
+            {viewMode === "reorder" ? (
+                <ReorderProducts initialItems={data} />
+            ) : (
+                <>
+                    {/* 🔥 FILTER TOOLBAR */}
+                    <div className="bg-stone-50/80 border border-stone-200 rounded-xl p-4 shadow-xs space-y-3">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-600">
+                                <SlidersHorizontal className="w-3.5 h-3.5 text-stone-800" />
+                                <span>Filter & Sort Products</span>
+                            </div>
+                            {isFiltered && (
+                                <button
+                                    type="button"
+                                    onClick={resetFilters}
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 hover:underline transition-colors cursor-pointer"
+                                >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                    <span>Reset Filters</span>
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                            {/* 1. Search by Name */}
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
+                                <Input
+                                    placeholder="Search by name..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="pl-9 pr-8 bg-white h-9 text-sm border-stone-200 rounded-lg focus-visible:ring-stone-400"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery("")}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                                    >
+                                        <X className="w-3.5 h-3.5" />
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* 2. Category Filter */}
+                            <div>
+                                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                                    <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
+                                        <div className="flex items-center gap-2 truncate">
+                                            <Folder className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                            <SelectValue placeholder="All Categories" />
+                                        </div>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Categories</SelectItem>
+                                        {categories.map((cat) => (
+                                            <SelectItem key={cat} value={cat}>
+                                                {cat}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* 3. Collection Filter */}
+                            <div>
+                                <Select value={selectedCollection} onValueChange={setSelectedCollection}>
+                                    <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
+                                        <div className="flex items-center gap-2 truncate">
+                                            <Layers className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                            <SelectValue placeholder="All Collections" />
+                                        </div>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Collections</SelectItem>
+                                        {collections.map((col) => (
+                                            <SelectItem key={col} value={col}>
+                                                {col}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* 4. Price Filter / Sort */}
+                            <div>
+                                <Select value={selectedPrice} onValueChange={setSelectedPrice}>
+                                    <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
+                                        <div className="flex items-center gap-2 truncate">
+                                            <DollarSign className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                            <SelectValue placeholder="All Prices" />
+                                        </div>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Prices</SelectItem>
+                                        <SelectItem value="asc">Price: Low to High</SelectItem>
+                                        <SelectItem value="desc">Price: High to Low</SelectItem>
+                                        <SelectItem value="0-500">Under $500</SelectItem>
+                                        <SelectItem value="500-1500">$500 – $1,500</SelectItem>
+                                        <SelectItem value="1500-3000">$1,500 – $3,000</SelectItem>
+                                        <SelectItem value="3000+">$3,000 & Above</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* 5. Status Filter */}
+                            <div>
+                                <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                                    <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
+                                        <SelectValue placeholder="All Status" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">All Status</SelectItem>
+                                        <SelectItem value="active">Active Only</SelectItem>
+                                        <SelectItem value="archived">Archived Only</SelectItem>
+                                        <SelectItem value="featured">Featured Only</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {/* Showing Count Indicator */}
+                        <div className="flex items-center justify-between text-xs text-stone-500 pt-1">
+                            <span>
+                                Showing <strong className="text-stone-800">{filteredData.length}</strong> of{" "}
+                                <strong className="text-stone-800">{data.length}</strong> products
+                            </span>
+                            {isFiltered && (
+                                <span className="text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-full font-medium">
+                                    Filters Applied
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    {isFiltered && (
-                        <button
-                            type="button"
-                            onClick={resetFilters}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 hover:underline transition-colors cursor-pointer"
-                        >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            <span>Reset Filters</span>
-                        </button>
-                    )}
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    {/* 1. Search by Name */}
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
-                        <Input
-                            placeholder="Search by name..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-9 pr-8 bg-white h-9 text-sm border-stone-200 rounded-lg focus-visible:ring-stone-400"
-                        />
-                        {searchQuery && (
-                            <button
-                                type="button"
-                                onClick={() => setSearchQuery("")}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                            >
-                                <X className="w-3.5 h-3.5" />
-                            </button>
-                        )}
-                    </div>
-
-                    {/* 2. Category Filter */}
-                    <div>
-                        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                            <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
-                                <div className="flex items-center gap-2 truncate">
-                                    <Folder className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                                    <SelectValue placeholder="All Categories" />
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Categories</SelectItem>
-                                {categories.map((cat) => (
-                                    <SelectItem key={cat} value={cat}>
-                                        {cat}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* 3. Collection Filter */}
-                    <div>
-                        <Select value={selectedCollection} onValueChange={setSelectedCollection}>
-                            <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
-                                <div className="flex items-center gap-2 truncate">
-                                    <Layers className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                                    <SelectValue placeholder="All Collections" />
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Collections</SelectItem>
-                                {collections.map((col) => (
-                                    <SelectItem key={col} value={col}>
-                                        {col}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* 4. Price Filter / Sort */}
-                    <div>
-                        <Select value={selectedPrice} onValueChange={setSelectedPrice}>
-                            <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
-                                <div className="flex items-center gap-2 truncate">
-                                    <DollarSign className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                                    <SelectValue placeholder="All Prices" />
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Prices</SelectItem>
-                                <SelectItem value="asc">Price: Low to High</SelectItem>
-                                <SelectItem value="desc">Price: High to Low</SelectItem>
-                                <SelectItem value="0-500">Under $500</SelectItem>
-                                <SelectItem value="500-1500">$500 – $1,500</SelectItem>
-                                <SelectItem value="1500-3000">$1,500 – $3,000</SelectItem>
-                                <SelectItem value="3000+">$3,000 & Above</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* 5. Status Filter */}
-                    <div>
-                        <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                            <SelectTrigger className="bg-white h-9 text-sm border-stone-200 rounded-lg">
-                                <SelectValue placeholder="All Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Status</SelectItem>
-                                <SelectItem value="active">Active Only</SelectItem>
-                                <SelectItem value="archived">Archived Only</SelectItem>
-                                <SelectItem value="featured">Featured Only</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-
-                {/* Showing Count Indicator */}
-                <div className="flex items-center justify-between text-xs text-stone-500 pt-1">
-                    <span>
-                        Showing <strong className="text-stone-800">{filteredData.length}</strong> of{" "}
-                        <strong className="text-stone-800">{data.length}</strong> products
-                    </span>
-                    {isFiltered && (
-                        <span className="text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-full font-medium">
-                            Filters Applied
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* Table */}
-            <DataTable searchKey="name" columns={columns} data={filteredData} showSearch={false} />
+                    {/* Table */}
+                    <DataTable searchKey="name" columns={columns} data={filteredData} showSearch={false} />
+                </>
+            )}
         </div>
     );
 };
+

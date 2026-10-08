@@ -7,12 +7,13 @@ import { CollectionColumn } from "@/components/admin/collections/columns";
 export default async function CollectionsPage() {
     const collections = await getCollections();
 
-    const formattedCollections: CollectionColumn[] = collections.map((item) => ({
+    const formattedCollections: CollectionColumn[] = (collections as any[]).map((item: any) => ({
         id: item.id,
         name: item.name,
         slug: item.slug,
         description: item.description || "",
         imageUrl: item.imageUrl || "",
+        sortOrder: item.sortOrder ?? 0,
         createdAt: format(item.createdAt, "MMMM do, yyyy"),
     }));
 

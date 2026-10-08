@@ -40,14 +40,17 @@ export const getCachedSettings = unstable_cache(
  */
 export const getCachedCategories = unstable_cache(
     async () => {
-        const categories = await db.category.findMany({
+        const categories = await (db.category as any).findMany({
             select: {
                 id: true,
                 name: true,
                 slug: true,
                 imageUrl: true,
             },
-            orderBy: { name: "asc" },
+            orderBy: [
+                { sortOrder: "asc" },
+                { name: "asc" },
+            ],
         });
         return categories;
     },

@@ -22,6 +22,7 @@ import CookieConsent from "@/components/CookieConsent";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import AiChatbot from "@/components/AiChatbot";
 import { getCachedSettings } from "@/lib/cache-helpers";
+import NavigationProgress from "@/components/providers/NavigationProgress";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -120,6 +121,7 @@ export default async function RootLayout({
       >
         <ToastProvider />
         <Toaster position="top-center" richColors />
+        <NavigationProgress />
         <Header settings={settings} />
         <main className="min-h-screen pb-16 lg:pb-0">{children}</main>
         {/* <AiChatbot /> */}

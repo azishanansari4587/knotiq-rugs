@@ -14,7 +14,7 @@ export default async function ShopPage() {
   const isPriceVisible = settingsResult.data?.isPriceVisible ?? true;
 
   // 2. Fetch Products where category is 'Rugs'
-  const rugs = await db.product.findMany({
+  const rugs = await (db.product as any).findMany({
     where: {
       category: {
         OR: [
@@ -31,9 +31,10 @@ export default async function ShopPage() {
       category: true,
       specs: true,
     },
-    orderBy: {
-      createdAt: 'desc',
-    },
+    orderBy: [
+      { sortOrder: 'asc' },
+      { createdAt: 'desc' },
+    ],
   });
 
   // 3. Serialize Data (Dates/Decimals to plain JSON for Client Component)

@@ -10,10 +10,20 @@ export type CategoryColumn = {
     slug: string
     description: string
     imageUrl: string
+    sortOrder?: number
     createdAt: string
 }
 
 export const columns: ColumnDef<CategoryColumn>[] = [
+    {
+        accessorKey: "sortOrder",
+        header: "# Rank",
+        cell: ({ row }) => (
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                #{(row.original.sortOrder ?? row.index) + 1}
+            </span>
+        ),
+    },
     {
         accessorKey: "imageUrl",
         header: "Image",

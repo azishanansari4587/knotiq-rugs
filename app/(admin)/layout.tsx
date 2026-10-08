@@ -1,4 +1,5 @@
 import Sidebar from "@/components/admin/Sidebar";
+import { ToastProvider } from "@/components/providers/toast-provider";
 import type { Metadata } from "next";
 
 
@@ -23,6 +24,7 @@ export default function AdminLayout({
 }) {
     return (
         <div className="min-h-screen bg-gray-100">
+            <ToastProvider />
             <Sidebar />
             <main className="md:pl-64 min-h-screen transition-all duration-200">
                 <div className="p-4 md:p-8 lg:p-12 mt-10 md:mt-0">{children}</div>

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
+import { useHeaderVisible } from "@/hooks/use-header-visible";
 
 interface RugsClientProps {
     initialProducts: any[];
@@ -33,6 +34,7 @@ const rugTabs = [
 ];
 
 export default function RugsClient({ initialProducts, isPriceVisible }: RugsClientProps) {
+    const isHeaderVisible = useHeaderVisible();
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
@@ -232,8 +234,11 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
 
                 {/* ✅ 2. SIDEBAR (Desktop lg+ only) */}
                 <div className="hidden lg:block lg:w-1/5 shrink-0">
-                    <div className="sticky top-32 h-[calc(100vh-9rem)] overflow-hidden">
-                        <FilterSidebar />
+                    <div className={cn(
+                        "sticky overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs transition-[top,height] duration-300 ease-in-out",
+                        isHeaderVisible ? "top-24 h-[calc(100vh-7rem)]" : "top-4 h-[calc(100vh-2rem)]"
+                    )}>
+                        <FilterSidebar className="border-r-0" />
                     </div>
                 </div>
 

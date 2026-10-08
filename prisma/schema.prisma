@@ -60,9 +60,12 @@ model Category {
   slug        String    @unique
   imageUrl    String?
   description String?   @db.Text
+  sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   products    Product[]
+
+  @@index([sortOrder])
 }
 
 model Collection {
@@ -73,9 +76,12 @@ model Collection {
   description String?   @db.Text
   isActive    Boolean   @default(true)
   isFeatured  Boolean   @default(false)
+  sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   products    Product[]
+
+  @@index([sortOrder])
 }
 
 model Product {
@@ -87,6 +93,7 @@ model Product {
   basePrice         Decimal
   isFeatured        Boolean                @default(false)
   isArchived        Boolean                @default(false)
+  sortOrder         Int                    @default(0)
   fulfillmentType   String                 @default("Ready to ship")
   deliveryProcess   String?                @db.Text
   careInstructions  String?                @db.Text
@@ -118,6 +125,7 @@ model Product {
   @@index([artisanId])
   @@index([categoryId, isArchived, isFeatured])
   @@index([collectionId, isArchived])
+  @@index([sortOrder])
   @@index([createdAt])
 }
 
