@@ -3,7 +3,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, tool } from "ai";
 import { z } from "zod";
-import { Resend } from "resend";
+import { sendCatalogLeadEmail } from "@/lib/mail";
 
 import { searchCarpets, getCarpetById } from "@/lib/data";
 
@@ -80,62 +80,9 @@ Tone: Warm, professional, knowledgeable, and helpful. Use elegant language befit
                 // @ts-ignore
                 execute: async ({ customerName, customerEmail }) => {
                     try {
-                        // Initialize Resend
-                        const resend = new Resend(process.env.RESEND_API_KEY);
+                        const result = await sendCatalogLeadEmail(customerName, customerEmail);
 
-                        // Send welcome email with catalog
-                        const { data, error } = await resend.emails.send({
-                            from: "Mahira Carpets <onboarding@resend.dev>",
-                            to: [customerEmail],
-                            subject: "Welcome to Mahira Carpets - Your Exclusive Catalog",
-                            html: `
-                <!DOCTYPE html>
-                <html>
-                  <head>
-                    <style>
-                      body { font-family: 'Georgia', serif; color: #292524; background-color: #fafaf9; }
-                      .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-                      .header { text-align: center; margin-bottom: 30px; }
-                      .header h1 { color: #1c1917; font-size: 32px; margin-bottom: 10px; }
-                      .content { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-                      .footer { text-align: center; margin-top: 30px; color: #78716c; font-size: 14px; }
-                      .cta-button { display: inline-block; background: #1c1917; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; margin-top: 20px; }
-                    </style>
-                  </head>
-                  <body>
-                    <div class="container">
-                      <div class="header">
-                        <h1>Mahira Carpets</h1>
-                        <p style="color: #78716c;">Luxury Handcrafted Rugs</p>
-                      </div>
-                      <div class="content">
-                        <h2>Dear ${customerName},</h2>
-                        <p>Thank you for your interest in Mahira Carpets! We're delighted to share our exclusive collection with you.</p>
-                        <p>Our artisans have been crafting luxury rugs for generations, combining traditional techniques with contemporary designs. Each piece is a work of art, designed to transform your space.</p>
-                        <p><strong>What makes Mahira Carpets special:</strong></p>
-                        <ul>
-                          <li>100% Handcrafted by master artisans</li>
-                          <li>Premium natural materials (silk, wool, cotton)</li>
-                          <li>Timeless designs from Persian to Modern</li>
-                          <li>Customization available for unique spaces</li>
-                        </ul>
-                        <p>Our design consultant Aria is here to help you find the perfect rug for your home. Feel free to continue our conversation anytime!</p>
-                        <center>
-                          <a href="https://mahiracarpets.com/catalogues" class="cta-button">View Our Catalog</a>
-                        </center>
-                      </div>
-                      <div class="footer">
-                        <p>Mahira Carpets | Luxury Handcrafted Rugs</p>
-                        <p>Questions? Reply to this email or call us at 972-585-5703</p>
-                      </div>
-                    </div>
-                  </body>
-                </html>
-              `,
-                        });
-
-                        if (error) {
-                            console.error("Resend error:", error);
+                        if (!result.success) {
                             return {
                                 success: false,
                                 message: "Failed to send email. Please try again.",
@@ -145,7 +92,6 @@ Tone: Warm, professional, knowledgeable, and helpful. Use elegant language befit
                         return {
                             success: true,
                             message: `Catalog sent successfully to ${customerEmail}!`,
-                            emailId: data?.id,
                         };
                     } catch (error) {
                         console.error("Error in captureLead:", error);

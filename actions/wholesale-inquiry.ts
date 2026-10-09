@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { sendWholesaleInquiryNotification } from "@/lib/mail";
 
 /**
  * Create a new wholesale inquiry (B2B quote request)
@@ -66,6 +67,20 @@ export async function createWholesaleInquiry(formData: {
                 },
             },
         });
+
+        // Send email notification to company mail (info@knotiqrugs.com)
+        try {
+            await sendWholesaleInquiryNotification({
+                inquiryId: inquiry.id,
+                userName: `${user.firstName} ${user.lastName || ""}`.trim(),
+                userEmail: user.email,
+                userPhone: user.phone || undefined,
+                items: formData.items,
+                notes: formData.notes,
+            });
+        } catch (mailErr) {
+            console.error("Failed to send wholesale inquiry notification email:", mailErr);
+        }
 
         revalidatePath("/cart");
         revalidatePath("/admin/inquiries");

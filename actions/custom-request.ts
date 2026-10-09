@@ -1,10 +1,7 @@
 "use server";
 
-
 import { db } from "@/lib/db";
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { sendCustomSizeRequestEmail } from "@/lib/mail";
 
 export async function submitCustomRequest(formData: FormData) {
   try {
@@ -20,27 +17,32 @@ export async function submitCustomRequest(formData: FormData) {
     // 1. Save to DB
     await db.customRugRequest.create({
       data: {
-        productId, name, email, phone, width, length, unit, message
-      }
+        productId,
+        name,
+        email,
+        phone,
+        width,
+        length,
+        unit,
+        message,
+      },
     });
 
-    // 2. Send Email to Admin (Tujhe pata chale ki order aaya hai)
-    await resend.emails.send({
-      from: 'Mahira Rugs <onboarding@resend.dev>',
-      to: 'azishanansari4587@gmail.com', // Tera email
-      subject: 'New Custom Size Request!',
-      html: `
-        <h2>Custom Request for Product ID: ${productId}</h2>
-        <p><strong>Customer:</strong> ${name} (${email})</p>
-        <p><strong>Size Requested:</strong> ${width} x ${length} ${unit}</p>
-        <p><strong>Note:</strong> ${message}</p>
-      `
+    // 2. Send Email to Company Admin (info@knotiqrugs.com) via Hostinger SMTP
+    await sendCustomSizeRequestEmail({
+      productId,
+      name,
+      email,
+      phone,
+      width,
+      length,
+      unit,
+      message,
     });
 
     return { success: true, message: "Request received! We will send a quote soon." };
-
   } catch (error) {
-    console.error(error);
+    console.error("Error submitting custom request:", error);
     return { success: false, message: "Something went wrong." };
   }
 }

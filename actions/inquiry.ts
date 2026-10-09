@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { sendCustomInquiryAdminEmail, sendCustomInquiryCustomerEmail } from "@/lib/mail";
 
 interface InquiryData {
     name: string;
@@ -51,8 +52,35 @@ export async function submitCustomInquiry(data: InquiryData) {
             },
         });
 
-        // TODO: Send confirmation email to customer
-        // TODO: Send notification email to admin
+        // Send confirmation email to customer
+        try {
+            await sendCustomInquiryCustomerEmail({
+                name: data.name,
+                email: data.email,
+                sizeDetails,
+            });
+        } catch (mailErr) {
+            console.error("Failed to send customer confirmation email:", mailErr);
+        }
+
+        // Send notification email to company mail (info@knotiqrugs.com)
+        try {
+            await sendCustomInquiryAdminEmail({
+                inquiryId: inquiry.id,
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                clientType: data.clientType,
+                dimensionType: data.dimensionType,
+                sizeDetails,
+                colors: data.colors,
+                patternVision: data.patternVision,
+                timeline: data.timeline,
+                inspirationImages: data.inspirationImages || [],
+            });
+        } catch (adminMailErr) {
+            console.error("Failed to send admin custom inquiry notification:", adminMailErr);
+        }
 
         return {
             success: true,

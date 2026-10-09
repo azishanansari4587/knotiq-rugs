@@ -67,13 +67,19 @@ export async function submitContactForm(data: ContactFormData) {
             console.error("Failed to send auto-reply email, but inquiry was saved");
         }
 
-        // Send notification to admin (optional)
+        // Send notification to company admin (info@knotiqrugs.com)
         await sendAdminNotification({
             firstName: data.firstName,
             lastName: data.lastName,
             email: data.email,
+            phone: data.phone,
+            companyName: data.companyName,
             inquiryType: data.inquiryType,
+            city: data.city,
+            state: formattedState,
+            country: data.country,
             message: data.message,
+            hearAboutUs: data.hearAboutUs,
         });
 
         return {
