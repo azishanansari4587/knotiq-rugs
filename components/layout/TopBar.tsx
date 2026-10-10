@@ -15,7 +15,7 @@ export default function TopBar() {
 
             {/* Center: Announcement */}
             <div className="flex-1 text-center">
-                FREE SHIPPING ON ALL ORDERS OVER ₹50,000
+                FREE SHIPPING WORLDWIDE
             </div>
 
             {/* Right: Secondary Links */}

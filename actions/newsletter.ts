@@ -3,12 +3,21 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { sendNewsletterWelcomeEmail } from "@/lib/mail";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeEmail } from "@/lib/sanitize";
+import { checkRateLimit } from "@/lib/rate-limiter";
 
 export async function subscribeToNewsletter(formData: FormData) {
-  const email = formData.get("email") as string;
+  const email = sanitizeEmail(formData.get("email") as string);
 
   if (!email || !email.includes("@")) {
-    return { success: false, message: "Invalid Email" };
+    return { success: false, message: "Please provide a valid email address." };
+  }
+
+  // Rate limiting to prevent spamming newsletter signups
+  const rateLimit = checkRateLimit(`newsletter_${email}`, { maxRequests: 3, windowSeconds: 300 });
+  if (!rateLimit.success) {
+    return { success: false, message: `Please wait ${rateLimit.resetSeconds}s before trying again.` };
   }
 
   try {
@@ -36,18 +45,25 @@ export async function subscribeToNewsletter(formData: FormData) {
     return { success: true, message: "Subscribed successfully! Check your email." };
   } catch (error) {
     console.error("Newsletter Error:", error);
-    return { success: false, message: "Something went wrong" };
+    return { success: false, message: "Something went wrong. Please try again." };
   }
 }
 
 export async function deleteSubscriber(formData: FormData) {
-  "use server";
-  const id = formData.get("id") as string;
+  try {
+    await requireAdmin();
+    const id = formData.get("id") as string;
 
-  if (id) {
-    await db.subscriber.delete({
-      where: { id },
-    });
-    revalidatePath("/admin/subscribers");
+    if (id) {
+      await db.subscriber.delete({
+        where: { id },
+      });
+      revalidatePath("/admin/subscribers");
+      return { success: true };
+    }
+    return { success: false, message: "Missing subscriber ID" };
+  } catch (error: any) {
+    console.error("Failed to delete subscriber:", error);
+    return { success: false, message: error?.message || "Failed to delete subscriber" };
   }
 }

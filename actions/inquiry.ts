@@ -2,6 +2,9 @@
 
 import { db } from "@/lib/db";
 import { sendCustomInquiryAdminEmail, sendCustomInquiryCustomerEmail } from "@/lib/mail";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeEmail, sanitizeText, sanitizePhone, escapeHtml } from "@/lib/sanitize";
+import { checkRateLimit } from "@/lib/rate-limiter";
 
 interface InquiryData {
     name: string;
@@ -20,34 +23,59 @@ interface InquiryData {
 
 export async function submitCustomInquiry(data: InquiryData) {
     try {
+        const cleanName = sanitizeText(data.name, 100);
+        const cleanEmail = sanitizeEmail(data.email);
+        const cleanPhone = sanitizePhone(data.phone);
+        const cleanClientType = sanitizeText(data.clientType, 50);
+        const cleanColors = sanitizeText(data.colors, 200);
+        const cleanPatternVision = sanitizeText(data.patternVision, 3000);
+        const cleanTimeline = data.timeline === "expedited" ? "expedited" : "standard";
+
+        if (!cleanName || !cleanEmail || !cleanPhone) {
+            return {
+                success: false,
+                message: "Please provide your name, email, and phone number.",
+            };
+        }
+
+        // Rate limit submissions per email (max 5 per 10 mins)
+        const rateLimit = checkRateLimit(`inquiry_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        if (!rateLimit.success) {
+            return {
+                success: false,
+                message: `Too many inquiry submissions. Please wait ${rateLimit.resetSeconds}s.`,
+            };
+        }
+
         // Process size details based on dimension type
         let sizeDetails: string;
         if (data.dimensionType === "standard") {
-            sizeDetails = data.standardSize || "";
+            sizeDetails = sanitizeText(data.standardSize || "", 50);
         } else {
-            // Combine custom width x length
-            sizeDetails = `${data.customWidth} ft × ${data.customLength} ft`;
+            const width = parseFloat(data.customWidth || "0");
+            const length = parseFloat(data.customLength || "0");
+            sizeDetails = `${width} ft × ${length} ft`;
         }
 
         // Create inquiry in database
         const inquiry = await db.customInquiry.create({
             data: {
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
-                clientType: data.clientType,
+                name: cleanName,
+                email: cleanEmail,
+                phone: cleanPhone,
+                clientType: cleanClientType,
                 dimensionType: data.dimensionType,
-                standardSize: data.dimensionType === "standard" ? data.standardSize : null,
+                standardSize: data.dimensionType === "standard" ? sizeDetails : null,
                 customWidth: data.dimensionType === "custom" && data.customWidth
                     ? parseFloat(data.customWidth)
                     : null,
                 customLength: data.dimensionType === "custom" && data.customLength
                     ? parseFloat(data.customLength)
                     : null,
-                colors: data.colors,
-                patternVision: data.patternVision,
-                timeline: data.timeline,
-                inspirationImages: data.inspirationImages || [],
+                colors: cleanColors,
+                patternVision: cleanPatternVision,
+                timeline: cleanTimeline,
+                inspirationImages: Array.isArray(data.inspirationImages) ? data.inspirationImages.slice(0, 10) : [],
                 status: "PENDING",
             },
         });
@@ -55,9 +83,9 @@ export async function submitCustomInquiry(data: InquiryData) {
         // Send confirmation email to customer
         try {
             await sendCustomInquiryCustomerEmail({
-                name: data.name,
-                email: data.email,
-                sizeDetails,
+                name: escapeHtml(cleanName),
+                email: cleanEmail,
+                sizeDetails: escapeHtml(sizeDetails),
             });
         } catch (mailErr) {
             console.error("Failed to send customer confirmation email:", mailErr);
@@ -67,16 +95,16 @@ export async function submitCustomInquiry(data: InquiryData) {
         try {
             await sendCustomInquiryAdminEmail({
                 inquiryId: inquiry.id,
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
-                clientType: data.clientType,
+                name: escapeHtml(cleanName),
+                email: escapeHtml(cleanEmail),
+                phone: escapeHtml(cleanPhone),
+                clientType: escapeHtml(cleanClientType),
                 dimensionType: data.dimensionType,
-                sizeDetails,
-                colors: data.colors,
-                patternVision: data.patternVision,
-                timeline: data.timeline,
-                inspirationImages: data.inspirationImages || [],
+                sizeDetails: escapeHtml(sizeDetails),
+                colors: escapeHtml(cleanColors),
+                patternVision: escapeHtml(cleanPatternVision),
+                timeline: cleanTimeline,
+                inspirationImages: Array.isArray(data.inspirationImages) ? data.inspirationImages.slice(0, 10) : [],
             });
         } catch (adminMailErr) {
             console.error("Failed to send admin custom inquiry notification:", adminMailErr);
@@ -96,9 +124,11 @@ export async function submitCustomInquiry(data: InquiryData) {
     }
 }
 
-// Additional action to get all inquiries (for admin dashboard)
+// Action to get all inquiries (Admin only)
 export async function getCustomInquiries() {
     try {
+        await requireAdmin();
+
         const inquiries = await db.customInquiry.findMany({
             orderBy: {
                 createdAt: "desc",
@@ -109,24 +139,27 @@ export async function getCustomInquiries() {
             success: true,
             data: inquiries,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error fetching inquiries:", error);
         return {
             success: false,
-            message: "Failed to fetch inquiries",
+            message: error?.message || "Failed to fetch inquiries",
             data: [],
         };
     }
 }
 
-// Action to update inquiry status (for admin)
+// Action to update inquiry status (Admin only)
 export async function updateInquiryStatus(
     inquiryId: string,
     status: "PENDING" | "CONTACTED" | "QUOTED" | "APPROVED" | "IN_PRODUCTION" | "COMPLETED" | "CANCELLED"
 ) {
     try {
+        await requireAdmin();
+
+        const cleanId = sanitizeText(inquiryId, 100);
         const inquiry = await db.customInquiry.update({
-            where: { id: inquiryId },
+            where: { id: cleanId },
             data: { status },
         });
 
@@ -135,11 +168,11 @@ export async function updateInquiryStatus(
             message: "Status updated successfully",
             data: inquiry,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating inquiry status:", error);
         return {
             success: false,
-            message: "Failed to update status",
+            message: error?.message || "Failed to update status",
         };
     }
 }

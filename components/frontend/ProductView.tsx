@@ -717,6 +717,22 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         DHL / FedEx Insured
                                     </span>
                                 </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-600 border-t border-stone-200/70 pt-2">
+                                    <span className="font-medium text-stone-800">
+                                        🏡 Home Trial:{" "}
+                                        <span className="font-semibold text-emerald-800">
+                                            Book a Free Home Trial
+                                        </span>
+                                    </span>
+                                    <a
+                                        href={`https://wa.me/971582549695?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a free home trial for: ${product.name}`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                                    >
+                                        Inquire via WhatsApp →
+                                    </a>
+                                </div>
                             </div>
                         </div>
 

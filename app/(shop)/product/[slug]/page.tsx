@@ -63,6 +63,15 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title,
     description,
+    keywords: [
+      product.name,
+      `${product.category?.name || "Handcrafted"} Rug`,
+      "Book a free home trial",
+      "free home trial rugs",
+      "custom handmade rugs",
+      "luxury carpets",
+      "Knotiq Rugs",
+    ],
     alternates: {
       canonical: getCanonicalUrl(`/product/${cleanSlug}`),
     },

@@ -92,6 +92,58 @@ const nextConfig: NextConfig = {
         destination: "/product/sylvan-sage-medallion-rug",
         permanent: true,
       },
+      // 301 Permanent: Legacy / Shopify-style collection aliases
+      { source: "/collections/all-rugs", destination: "/rugs", permanent: true },
+      { source: "/collections/hand-knotted-rugs", destination: "/category/hand-knotted-rugs", permanent: true },
+      { source: "/collections/hand-tufted-rugs", destination: "/category/hand-tufted-rugs", permanent: true },
+      { source: "/collections/handloom-rugs", destination: "/category/hand-loom-rugs", permanent: true },
+      { source: "/collections/flat-weave-rugs", destination: "/category/flat-weave-rugs", permanent: true },
+      // 301 Permanent: Legacy / Shopify-style page aliases
+      { source: "/pages/custom-rugs", destination: "/customize-inquiry", permanent: true },
+      { source: "/pages/about-us", destination: "/about", permanent: true },
+      { source: "/pages/journey-of-knotiq-rugs", destination: "/journey", permanent: true },
+      { source: "/pages/company-profile", destination: "/company-profile", permanent: true },
+      { source: "/pages/our-factory", destination: "/artisans", permanent: true },
+      { source: "/pages/contact-us", destination: "/contact", permanent: true },
+      // 301 Permanent: Legacy / Shopify-style policy aliases
+      { source: "/policies/shipping-policy", destination: "/shipping", permanent: true },
+      { source: "/policies/refund-policy", destination: "/returns", permanent: true },
+      { source: "/policies/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/policies/terms-of-service", destination: "/terms", permanent: true },
+    ];
+  },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-DNS-Prefetch-Control",
+            value: "on",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
     ];
   },
 };

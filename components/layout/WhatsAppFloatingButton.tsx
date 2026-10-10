@@ -60,7 +60,7 @@ export default function WhatsAppFloatingButton({
             className="fixed right-4 sm:right-6 bottom-20 md:bottom-6 z-40 flex items-center gap-2.5 group select-none print:hidden animate-in fade-in slide-in-from-bottom-4 duration-500"
         >
             {/* Elegant Chat Tooltip / Prompt */}
-            {showTooltip && (
+            {/* {showTooltip && (
                 <div className="hidden sm:flex items-center gap-2 bg-stone-900/95 backdrop-blur-md text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-xl border border-stone-800 animate-in fade-in slide-in-from-right-2 duration-300">
                     <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -86,7 +86,7 @@ export default function WhatsAppFloatingButton({
                         <X className="w-3 h-3" />
                     </button>
                 </div>
-            )}
+            )} */}
 
             {/* Floating WhatsApp Button */}
             <a

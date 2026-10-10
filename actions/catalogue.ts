@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeEmail, sanitizeText, sanitizePhone } from "@/lib/sanitize";
+import { checkRateLimit } from "@/lib/rate-limiter";
 
 interface CreateCatalogueData {
     title: string;
@@ -13,6 +16,8 @@ interface CreateCatalogueData {
 
 export async function createCatalogue(data: CreateCatalogueData) {
     try {
+        await requireAdmin();
+
         if (!data.title || !data.description || !data.coverImage || !data.pdfUrl) {
             return {
                 success: false,
@@ -48,15 +53,23 @@ export async function createCatalogue(data: CreateCatalogueData) {
 
 export async function requestCatalogue(formData: FormData) {
     try {
-        const name = formData.get("name") as string;
-        const email = formData.get("email") as string;
-        const phone = formData.get("phone") as string;
-        const catalogueId = formData.get("catalogueId") as string;
+        const name = sanitizeText(formData.get("name") as string, 100);
+        const email = sanitizeEmail(formData.get("email") as string);
+        const phone = sanitizePhone(formData.get("phone") as string);
+        const catalogueId = sanitizeText(formData.get("catalogueId") as string, 100);
 
         if (!name || !email || !phone || !catalogueId) {
             return {
                 success: false,
                 message: "All fields are required",
+            };
+        }
+
+        const rateLimit = checkRateLimit(`catalogue_req_${email}`, { maxRequests: 5, windowSeconds: 600 });
+        if (!rateLimit.success) {
+            return {
+                success: false,
+                message: `Too many requests. Please wait ${rateLimit.resetSeconds}s.`,
             };
         }
 
@@ -86,9 +99,14 @@ export async function requestCatalogue(formData: FormData) {
 
 export async function updateRequestStatus(requestId: string, status: string) {
     try {
+        await requireAdmin();
+
+        const cleanId = sanitizeText(requestId, 100);
+        const cleanStatus = sanitizeText(status, 50);
+
         await db.catalogueRequest.update({
-            where: { id: requestId },
-            data: { status },
+            where: { id: cleanId },
+            data: { status: cleanStatus },
         });
 
         revalidatePath("/admin/catalogues/requests");
@@ -97,11 +115,11 @@ export async function updateRequestStatus(requestId: string, status: string) {
             success: true,
             message: "Request status updated",
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating request status:", error);
         return {
             success: false,
-            message: "Failed to update status",
+            message: error?.message || "Failed to update status",
         };
     }
 }

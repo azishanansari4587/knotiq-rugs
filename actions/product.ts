@@ -3,6 +3,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-session";
 
 // Define strict types for our complex nested data
 // Define strict types matching the Zod schema
@@ -40,6 +41,7 @@ type ProductData = {
 
 export const deleteProduct = async (id: string) => {
   try {
+    await requireAdmin();
     await db.product.delete({
       where: { id },
     });
@@ -52,6 +54,7 @@ export const deleteProduct = async (id: string) => {
 };
 
 export async function createProduct(data: ProductData) {
+  await requireAdmin();
   // Basic validation
   if (!data.name || !data.categoryId || !data.basePrice) {
     return { error: "Missing required fields" };
@@ -154,6 +157,7 @@ export async function createProduct(data: ProductData) {
 }
 
 export async function updateProduct(id: string, data: ProductData) {
+  await requireAdmin();
   if (!id || !data.name) {
     return { error: "Missing ID or Name" };
   }
@@ -334,6 +338,7 @@ export async function searchProducts(query: string) {
 
 export async function updateProductsOrder(items: { id: string; sortOrder: number }[]) {
   try {
+    await requireAdmin();
     await db.$transaction(
       items.map((item) =>
         (db.product as any).update({
@@ -355,6 +360,7 @@ export async function updateProductsOrder(items: { id: string; sortOrder: number
 
 export async function getProductsForReorder(filters?: { categoryId?: string; collectionId?: string }) {
   try {
+    await requireAdmin();
     const where: any = {};
     if (filters?.categoryId && filters.categoryId !== "all") {
       where.categoryId = filters.categoryId;

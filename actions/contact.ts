@@ -2,6 +2,9 @@
 
 import { db } from "@/lib/db";
 import { sendAutoReplyEmail, sendAdminNotification } from "@/lib/mail";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeEmail, sanitizeText, sanitizePhone, escapeHtml } from "@/lib/sanitize";
+import { checkRateLimit } from "@/lib/rate-limiter";
 
 export interface ContactFormData {
     firstName: string;
@@ -19,68 +22,84 @@ export interface ContactFormData {
 
 export async function submitContactForm(data: ContactFormData) {
     try {
+        const cleanEmail = sanitizeEmail(data.email);
+        const cleanFirstName = sanitizeText(data.firstName, 80);
+        const cleanLastName = sanitizeText(data.lastName, 80);
+        const cleanCompanyName = data.companyName ? sanitizeText(data.companyName, 120) : null;
+        const cleanPhone = data.phone ? sanitizePhone(data.phone) : null;
+        const cleanInquiryType = sanitizeText(data.inquiryType, 80);
+        const cleanCity = sanitizeText(data.city, 80);
+        const cleanCountry = data.country ? sanitizeText(data.country, 80) : "";
+        const cleanRawState = sanitizeText(data.state, 80);
+        const cleanMessage = sanitizeText(data.message, 3000);
+        const cleanHearAboutUs = data.hearAboutUs ? sanitizeText(data.hearAboutUs, 120) : null;
+
         // Validate required fields
-        if (!data.firstName || !data.lastName || !data.email || !data.inquiryType || !data.city || !data.state || !data.message) {
+        if (!cleanFirstName || !cleanLastName || !cleanEmail || !cleanInquiryType || !cleanCity || !cleanRawState || !cleanMessage) {
             return {
                 success: false,
                 message: "Please fill in all required fields.",
             };
         }
 
-        // Validate email format
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(data.email)) {
+        // Rate limiting submissions per email (max 5 per 10 minutes)
+        const rateLimit = checkRateLimit(`contact_form_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        if (!rateLimit.success) {
             return {
                 success: false,
-                message: "Please enter a valid email address.",
+                message: `Too many submissions. Please wait ${rateLimit.resetSeconds}s before submitting again.`,
             };
         }
 
         // Save inquiry to database
-        const formattedState = data.country && !data.state.includes(data.country)
-            ? `${data.state}, ${data.country}`
-            : data.state;
+        const formattedState = cleanCountry && !cleanRawState.includes(cleanCountry)
+            ? `${cleanRawState}, ${cleanCountry}`
+            : cleanRawState;
 
         const inquiry = await db.contactInquiry.create({
             data: {
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                companyName: data.companyName || null,
-                phone: data.phone || null,
-                inquiryType: data.inquiryType,
-                city: data.city,
+                firstName: cleanFirstName,
+                lastName: cleanLastName,
+                email: cleanEmail,
+                companyName: cleanCompanyName,
+                phone: cleanPhone,
+                inquiryType: cleanInquiryType,
+                city: cleanCity,
                 state: formattedState,
-                message: data.message,
-                hearAboutUs: data.hearAboutUs || null,
+                message: cleanMessage,
+                hearAboutUs: cleanHearAboutUs,
                 status: "UNREAD",
             },
         });
 
-        // Send auto-reply email to customer
-        const emailResult = await sendAutoReplyEmail({
-            userEmail: data.email,
-            userName: data.firstName,
-        });
-
-        if (!emailResult.success) {
-            console.error("Failed to send auto-reply email, but inquiry was saved");
+        // Send auto-reply email to customer (sanitized)
+        try {
+            await sendAutoReplyEmail({
+                userEmail: cleanEmail,
+                userName: cleanFirstName,
+            });
+        } catch (emailErr) {
+            console.error("Failed to send auto-reply email, but inquiry was saved:", emailErr);
         }
 
-        // Send notification to company admin (info@knotiqrugs.com)
-        await sendAdminNotification({
-            firstName: data.firstName,
-            lastName: data.lastName,
-            email: data.email,
-            phone: data.phone,
-            companyName: data.companyName,
-            inquiryType: data.inquiryType,
-            city: data.city,
-            state: formattedState,
-            country: data.country,
-            message: data.message,
-            hearAboutUs: data.hearAboutUs,
-        });
+        // Send notification to company admin with HTML-safe strings
+        try {
+            await sendAdminNotification({
+                firstName: escapeHtml(cleanFirstName),
+                lastName: escapeHtml(cleanLastName),
+                email: escapeHtml(cleanEmail),
+                phone: cleanPhone ? escapeHtml(cleanPhone) : undefined,
+                companyName: cleanCompanyName ? escapeHtml(cleanCompanyName) : undefined,
+                inquiryType: escapeHtml(cleanInquiryType),
+                city: escapeHtml(cleanCity),
+                state: escapeHtml(formattedState),
+                country: cleanCountry ? escapeHtml(cleanCountry) : undefined,
+                message: escapeHtml(cleanMessage),
+                hearAboutUs: cleanHearAboutUs ? escapeHtml(cleanHearAboutUs) : undefined,
+            });
+        } catch (adminErr) {
+            console.error("Failed to send admin notification:", adminErr);
+        }
 
         return {
             success: true,
@@ -96,9 +115,11 @@ export async function submitContactForm(data: ContactFormData) {
     }
 }
 
-// Additional action to get all contact inquiries (for admin dashboard)
+// Action to get all contact inquiries (Admin only)
 export async function getContactInquiries() {
     try {
+        await requireAdmin();
+
         const inquiries = await db.contactInquiry.findMany({
             orderBy: {
                 createdAt: "desc",
@@ -109,24 +130,27 @@ export async function getContactInquiries() {
             success: true,
             data: inquiries,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error fetching contact inquiries:", error);
         return {
             success: false,
-            message: "Failed to fetch inquiries",
+            message: error?.message || "Failed to fetch inquiries",
             data: [],
         };
     }
 }
 
-// Action to update inquiry status (for admin)
+// Action to update inquiry status (Admin only)
 export async function updateContactStatus(
     inquiryId: string,
     status: "UNREAD" | "READ" | "REPLIED"
 ) {
     try {
+        await requireAdmin();
+
+        const cleanId = sanitizeText(inquiryId, 100);
         const inquiry = await db.contactInquiry.update({
-            where: { id: inquiryId },
+            where: { id: cleanId },
             data: { status },
         });
 
@@ -135,11 +159,11 @@ export async function updateContactStatus(
             message: "Status updated successfully",
             data: inquiry,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating contact status:", error);
         return {
             success: false,
-            message: "Failed to update status",
+            message: error?.message || "Failed to update status",
         };
     }
 }

@@ -1,19 +1,16 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { OrderStatus } from "@prisma/client";
+import { getCurrentSession } from "@/lib/auth-session";
 
 /**
- * Get current user from cookies
+ * Get current user from cryptographically verified session
  */
 async function getCurrentUser() {
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
-    const userRole = cookieStore.get("userRole")?.value;
-
-    return { userId, userRole };
+    const session = await getCurrentSession();
+    return { userId: session?.userId, userRole: session?.role };
 }
 
 /**

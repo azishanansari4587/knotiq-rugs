@@ -123,6 +123,7 @@ export default function Footer({ settings }: { settings?: any }) {
                             <li><Link href="/shipping" className="hover:text-gray-300 transition-colors">Shipping & Returns</Link></li>
                             <li><Link href="/faq" className="hover:text-gray-300 transition-colors">FAQs</Link></li>
                             <li><Link href="/care-guide" className="hover:text-gray-300 transition-colors">Rug Care Guide</Link></li>
+                            <li><Link href="/sitemap" className="hover:text-gray-300 transition-colors">HTML Sitemap</Link></li>
                         </ul>
                     </div>
 
@@ -155,6 +156,7 @@ export default function Footer({ settings }: { settings?: any }) {
                     <div className="flex flex-wrap items-center justify-center gap-4 font-medium opacity-75">
                         <Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
                         <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/sitemap" className="hover:text-white transition-colors">HTML Sitemap</Link>
                         <Link
                             href="https://zishan-dev.vercel.app"
                             target="_blank"

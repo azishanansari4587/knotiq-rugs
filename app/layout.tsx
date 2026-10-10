@@ -30,7 +30,16 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Explore luxury handmade rugs and custom bespoke carpets crafted by master weavers. Premium wool, silk blends, trade discounts, and global delivery.",
+    "Explore luxury handmade rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
+  keywords: [
+    "Book a free home trial",
+    "luxury handmade rugs",
+    "bespoke carpets",
+    "hand-knotted rugs",
+    "custom rugs",
+    "free home trial rugs",
+    "Knotiq Rugs",
+  ],
   alternates: {
     canonical: "https://www.knotiqrugs.com",
   },

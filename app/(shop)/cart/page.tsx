@@ -32,7 +32,7 @@ export default async function CartPage() {
         return total + price * item.quantity;
     }, 0) || 0;
 
-    const shipping = subtotal > 5000 ? 0 : 200; // Free shipping over ₹5000
+    const shipping = 0; // Free shipping worldwide on all orders
     const total = subtotal + shipping;
 
     // Empty cart state
@@ -135,23 +135,10 @@ export default async function CartPage() {
                                     {/* Shipping */}
                                     <div className="flex justify-between mb-3">
                                         <span className="text-stone-600">Shipping</span>
-                                        <span className="font-medium text-stone-900">
-                                            {shipping === 0 ? (
-                                                <span className="text-green-600">Free</span>
-                                            ) : (
-                                                `₹${shipping.toLocaleString("en-IN")}`
-                                            )}
+                                        <span className="font-medium text-emerald-600">
+                                            Free Worldwide
                                         </span>
                                     </div>
-
-                                    {/* Free Shipping Progress */}
-                                    {shipping > 0 && (
-                                        <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-md">
-                                            <p className="text-xs text-amber-800">
-                                                Add ₹{(5000 - subtotal).toLocaleString("en-IN")} more for free shipping
-                                            </p>
-                                        </div>
-                                    )}
 
                                     <Separator className="my-4" />
 

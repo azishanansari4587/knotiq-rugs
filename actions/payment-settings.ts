@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-session";
 
 export type PaymentProvider = "stripe" | "razorpay" | "cod";
 
@@ -24,10 +25,12 @@ export interface PaymentMethodData {
 }
 
 /**
- * Fetch all payment settings from the database
+ * Fetch all payment settings from the database (Admin only)
  */
 export async function getPaymentSettings() {
     try {
+        await requireAdmin();
+
         const settings = await db.paymentMethod.findMany({
             orderBy: {
                 provider: "asc",
@@ -38,20 +41,22 @@ export async function getPaymentSettings() {
             success: true,
             data: settings,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error fetching payment settings:", error);
         return {
             success: false,
-            error: "Failed to fetch payment settings",
+            error: error?.message || "Failed to fetch payment settings",
         };
     }
 }
 
 /**
- * Update or create payment method settings
+ * Update or create payment method settings (Admin only)
  */
 export async function updatePaymentSettings(data: PaymentMethodData) {
     try {
+        await requireAdmin();
+
         // Validate provider
         if (!["stripe", "razorpay", "cod"].includes(data.provider)) {
             return {
@@ -62,7 +67,6 @@ export async function updatePaymentSettings(data: PaymentMethodData) {
 
         // For COD, credentials are not required
         if (data.provider !== "cod" && data.isEnabled) {
-            // Validate that credentials are provided when enabling non-COD providers
             if (!data.credentials || Object.keys(data.credentials).length === 0) {
                 return {
                     success: false,
@@ -79,13 +83,13 @@ export async function updatePaymentSettings(data: PaymentMethodData) {
             update: {
                 isEnabled: data.isEnabled,
                 isTestMode: data.isTestMode,
-                credentials: data.credentials || {},
+                credentials: (data.credentials || {}) as any,
             },
             create: {
                 provider: data.provider,
                 isEnabled: data.isEnabled,
                 isTestMode: data.isTestMode,
-                credentials: data.credentials || {},
+                credentials: (data.credentials || {}) as any,
             },
         });
 
@@ -97,17 +101,17 @@ export async function updatePaymentSettings(data: PaymentMethodData) {
             data: paymentMethod,
             message: `${data.provider.charAt(0).toUpperCase() + data.provider.slice(1)} settings saved successfully`,
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error updating payment settings:", error);
         return {
             success: false,
-            error: "Failed to save payment settings. Please try again.",
+            error: error?.message || "Failed to save payment settings.",
         };
     }
 }
 
 /**
- * Get a specific payment method by provider
+ * Get a specific payment method by provider (Client-safe: strips secret keys)
  */
 export async function getPaymentMethodByProvider(provider: PaymentProvider) {
     try {
@@ -117,9 +121,26 @@ export async function getPaymentMethodByProvider(provider: PaymentProvider) {
             },
         });
 
+        if (!paymentMethod) {
+            return { success: false, error: "Payment method not found" };
+        }
+
+        // Strip secret keys before returning to client components
+        const rawCreds = (paymentMethod.credentials || {}) as Record<string, string>;
+        const safeCreds: Record<string, string> = {};
+
+        if (rawCreds.publishableKey) safeCreds.publishableKey = rawCreds.publishableKey;
+        if (rawCreds.keyId) safeCreds.keyId = rawCreds.keyId;
+
         return {
             success: true,
-            data: paymentMethod,
+            data: {
+                id: paymentMethod.id,
+                provider: paymentMethod.provider,
+                isEnabled: paymentMethod.isEnabled,
+                isTestMode: paymentMethod.isTestMode,
+                credentials: safeCreds,
+            },
         };
     } catch (error) {
         console.error(`Error fetching ${provider} settings:`, error);

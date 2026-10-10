@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { sendWholesaleInquiryNotification } from "@/lib/mail";
+import { getCurrentSession, requireAdmin } from "@/lib/auth-session";
 
 /**
  * Create a new wholesale inquiry (B2B quote request)
@@ -22,8 +23,8 @@ export async function createWholesaleInquiry(formData: {
     notes?: string;
 }) {
     try {
-        const cookieStore = await cookies();
-        const userId = cookieStore.get("userId")?.value;
+        const session = await getCurrentSession();
+        const userId = session?.userId;
 
         if (!userId) {
             return { success: false, error: "Please login to request a quote" };
@@ -132,8 +133,8 @@ export async function getWholesaleInquiries() {
  */
 export async function getMyWholesaleInquiries() {
     try {
-        const cookieStore = await cookies();
-        const userId = cookieStore.get("userId")?.value;
+        const session = await getCurrentSession();
+        const userId = session?.userId;
 
         if (!userId) {
             return [];
@@ -164,6 +165,7 @@ export async function updateWholesaleInquiryStatus(
     adminNotes?: string
 ) {
     try {
+        await requireAdmin();
         await db.wholesaleInquiry.update({
             where: { id: inquiryId },
             data: {
@@ -187,6 +189,9 @@ export async function updateWholesaleInquiryStatus(
  */
 export async function getWholesaleInquiryById(inquiryId: string) {
     try {
+        const session = await getCurrentSession();
+        if (!session) return null;
+
         const inquiry = await db.wholesaleInquiry.findUnique({
             where: { id: inquiryId },
             include: {
@@ -213,6 +218,7 @@ export async function getWholesaleInquiryById(inquiryId: string) {
  */
 export async function deleteWholesaleInquiry(inquiryId: string) {
     try {
+        await requireAdmin();
         await db.wholesaleInquiry.delete({
             where: { id: inquiryId },
         });

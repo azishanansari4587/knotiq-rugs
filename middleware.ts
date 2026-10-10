@@ -1,25 +1,46 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { v4 as uuidv4 } from 'uuid'; // npm install uuid aur @types/uuid kar lena
+import { v4 as uuidv4 } from 'uuid';
+import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth-session';
 
-export default function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // 1. ADMIN ROUTE PROTECTION
+  if (pathname.startsWith('/admin')) {
+    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const session = await verifySessionToken(sessionToken);
+
+    if (!session || session.role !== 'ADMIN') {
+      const loginUrl = new URL('/login', request.url);
+      // Prevent open redirect: only store valid relative paths
+      const safeCallback = pathname.startsWith('/') && !pathname.startsWith('//') ? pathname : '/admin/dashboard';
+      loginUrl.searchParams.set('callbackUrl', safeCallback);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   const response = NextResponse.next();
 
-  // 1. Check karo ki 'visitor_id' cookie hai ya nahi
+  // 2. VISITOR TRACKING COOKIE
   const visitorId = request.cookies.get('visitor_id')?.value;
-
   if (!visitorId) {
-    // 2. Agar nahi hai, to naya unique ID banao
     const newVisitorId = uuidv4();
-
-    // 3. Cookie set karo (1 saal ke liye)
     response.cookies.set('visitor_id', newVisitorId, {
-      httpOnly: true, // JavaScript isse read nahi kar payega (Security)
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 365, // 1 Year
       path: '/',
     });
   }
+
+  // 3. CORE SECURITY HEADERS
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
   return response;
 }
@@ -27,13 +48,12 @@ export default function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
+     * Match all paths except:
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - admin (admin panel track karke fayda nahi)
+     * - favicon.ico (favicon)
+     * - static image/asset extensions
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|admin).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

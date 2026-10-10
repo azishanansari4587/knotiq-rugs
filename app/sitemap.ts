@@ -135,6 +135,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'yearly',
             priority: 0.3,
         },
+        {
+            url: `${baseUrl}/sitemap`,
+            lastModified: new Date(),
+            changeFrequency: 'daily',
+            priority: 0.8,
+        },
         // Dynamic product pages
         ...products.map((product) => ({
             url: `${baseUrl}/product/${product.slug}`,

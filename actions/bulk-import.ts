@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
 
 export interface CSVProductRow {
     name: string;
@@ -28,6 +29,7 @@ interface ImportResult {
 }
 
 export async function importProducts(csvData: CSVProductRow[]): Promise<ImportResult> {
+    await requireAdmin();
     const errors: string[] = [];
     let productsCreated = 0;
     let productsUpdated = 0;

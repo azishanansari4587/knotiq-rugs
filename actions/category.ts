@@ -4,8 +4,10 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { unstable_cache } from "next/cache";
+import { requireAdmin } from "@/lib/auth-session";
 
 export async function createCategory(formData: FormData) {
+    await requireAdmin();
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
     const imageUrl = formData.get("imageUrl") as string;
@@ -55,6 +57,7 @@ export async function getCategories() {
 
 export async function updateCategoriesOrder(items: { id: string; sortOrder: number }[]) {
     try {
+        await requireAdmin();
         await db.$transaction(
             items.map((item) =>
                 (db.category as any).update({
@@ -76,6 +79,7 @@ export async function updateCategoriesOrder(items: { id: string; sortOrder: numb
 
 export async function deleteCategory(id: string) {
     try {
+        await requireAdmin();
         await db.category.delete({
             where: { id },
         });
@@ -88,6 +92,7 @@ export async function deleteCategory(id: string) {
 }
 
 export async function updateCategory(id: string, formData: FormData) {
+    await requireAdmin();
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
     const imageUrl = formData.get("imageUrl") as string;

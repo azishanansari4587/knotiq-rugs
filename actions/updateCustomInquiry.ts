@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeText } from "@/lib/sanitize";
 
 interface UpdateCustomInquiryData {
     status: "PENDING" | "CONTACTED" | "QUOTED" | "APPROVED" | "IN_PRODUCTION" | "COMPLETED" | "CANCELLED";
@@ -14,6 +16,8 @@ export async function updateCustomInquiry(
     data: UpdateCustomInquiryData
 ) {
     try {
+        await requireAdmin();
+
         if (!inquiryId) {
             return {
                 success: false,
@@ -21,17 +25,19 @@ export async function updateCustomInquiry(
             };
         }
 
+        const cleanId = sanitizeText(inquiryId, 100);
+
         await db.customInquiry.update({
-            where: { id: inquiryId },
+            where: { id: cleanId },
             data: {
                 status: data.status,
                 quotedPrice: data.quotedPrice,
-                adminNotes: data.adminNotes,
+                adminNotes: data.adminNotes ? sanitizeText(data.adminNotes, 3000) : null,
             },
         });
 
         revalidatePath("/admin/custom-inquiries");
-        revalidatePath(`/admin/custom-inquiries/${inquiryId}`);
+        revalidatePath(`/admin/custom-inquiries/${cleanId}`);
 
         return {
             success: true,

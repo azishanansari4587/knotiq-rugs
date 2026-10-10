@@ -67,9 +67,15 @@ export function buildSeoTitle(primary: string, detail: string = "Luxury Carpets"
 
 export function buildSeoDescription(
   text?: string | null,
-  defaultContext: string = "Handcrafted with premium wool and silk by master weavers."
+  defaultContext: string = "Book a free home trial. Handcrafted with fine wool and silk by master weavers."
 ): string {
   let clean = (text || "").replace(/\s+/g, " ").trim();
+
+  // Guarantee 'Book a free home trial.' presence
+  if (!clean.toLowerCase().includes("book a free home trial")) {
+    clean = `${clean} Book a free home trial.`.trim();
+  }
+
   if (clean.length >= 140 && clean.length <= 160) {
     return clean;
   }
@@ -84,7 +90,7 @@ export function buildSeoDescription(
     return clean.slice(0, 157).trim() + "...";
   }
   while (clean.length < 140) {
-    clean += " Shop bespoke luxury rugs with global delivery.";
+    clean += " Free shipping worldwide.";
   }
   if (clean.length > 160) {
     return clean.slice(0, 157).trim() + "...";

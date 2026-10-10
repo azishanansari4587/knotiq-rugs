@@ -1,19 +1,19 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { getCurrentSession, clearSessionCookie } from "@/lib/auth-session";
 
 /**
- * Get the current authenticated user from cookies
+ * Get the current authenticated user from cryptographically verified session
  */
 async function getCurrentUser() {
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
-
-    if (!userId) {
+    const session = await getCurrentSession();
+    if (!session?.userId) {
         return null;
     }
+
+    const userId = session.userId;
 
     const user = await db.user.findUnique({
         where: { id: userId },
@@ -112,9 +112,7 @@ export async function updateUserProfile(data: {
  */
 export async function logoutUser() {
     try {
-        const cookieStore = await cookies();
-        cookieStore.delete("userId");
-
+        await clearSessionCookie();
         revalidatePath("/");
 
         return {

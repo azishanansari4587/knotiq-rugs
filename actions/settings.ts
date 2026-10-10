@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
 
 // Get settings (create default if doesn't exist)
 export async function getSettings() {
@@ -55,6 +56,7 @@ export async function updateGeneralSettings(formData: {
     socialLinks?: any;
 }) {
     try {
+        await requireAdmin();
         await db.settings.upsert({
             where: { id: "settings" },
             update: {
@@ -99,6 +101,7 @@ export async function updateShippingSettings(formData: {
     freeShippingThreshold: number;
 }) {
     try {
+        await requireAdmin();
         await db.settings.upsert({
             where: { id: "settings" },
             update: {
@@ -146,6 +149,7 @@ export async function updateStorefrontSettings(formData: {
     // Note: Ensure kar lena ki tumhara logic array return kar rha h
     const heroImagesArray = formData.heroImages || [];
     try {
+        await requireAdmin();
         await db.settings.upsert({
             where: { id: "settings" },
             update: {

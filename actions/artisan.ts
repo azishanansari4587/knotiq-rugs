@@ -3,6 +3,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-session";
 
 export interface ArtisanInput {
   name: string;
@@ -154,6 +155,7 @@ export async function getArtisanBySlug(slug: string) {
 // Fetch single artisan by ID for admin edit
 export async function getArtisanById(id: string) {
   try {
+    await requireAdmin();
     return await db.artisan.findUnique({
       where: { id },
     });
@@ -166,6 +168,7 @@ export async function getArtisanById(id: string) {
 // Create new artisan
 export async function createArtisan(data: ArtisanInput) {
   try {
+    await requireAdmin();
     let slug = slugify(data.name);
     // Check if slug exists
     const existing = await db.artisan.findUnique({ where: { slug } });
@@ -199,6 +202,7 @@ export async function createArtisan(data: ArtisanInput) {
 // Update existing artisan
 export async function updateArtisan(id: string, data: ArtisanInput) {
   try {
+    await requireAdmin();
     const existing = await db.artisan.findUnique({ where: { id } });
     if (!existing) return { success: false, error: "Artisan not found" };
 
@@ -242,6 +246,7 @@ export async function updateArtisan(id: string, data: ArtisanInput) {
 // Delete artisan
 export async function deleteArtisan(id: string) {
   try {
+    await requireAdmin();
     await db.artisan.delete({ where: { id } });
     revalidatePath("/admin/artisans");
     revalidatePath("/artisans");

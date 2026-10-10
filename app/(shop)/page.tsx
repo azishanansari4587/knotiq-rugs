@@ -22,7 +22,16 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Luxury Handmade Rugs | Artisan Carpets | Knotiq Rugs",
   description:
-    "Explore luxury handmade rugs and custom bespoke carpets crafted by master weavers. Premium wool, silk blends, trade discounts, and global delivery.",
+    "Explore luxury handmade rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
+  keywords: [
+    "Book a free home trial",
+    "luxury handmade rugs",
+    "bespoke carpets",
+    "hand-knotted rugs",
+    "free home trial rugs",
+    "custom area rugs",
+    "Knotiq Rugs",
+  ],
   alternates: {
     canonical: "https://www.knotiqrugs.com",
   },

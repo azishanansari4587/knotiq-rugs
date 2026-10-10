@@ -87,6 +87,15 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return {
         title,
         description,
+        keywords: [
+            name,
+            `${name} Rugs`,
+            "Book a free home trial",
+            "free home trial rugs",
+            "handcrafted rugs",
+            "luxury carpets",
+            "Knotiq Rugs",
+        ],
         alternates: {
             canonical: `https://www.knotiqrugs.com/category/${slug}`,
         },

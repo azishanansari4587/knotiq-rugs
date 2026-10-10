@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
 
 interface CreateProjectData {
     title: string;
@@ -17,6 +18,7 @@ interface CreateProjectData {
 
 export async function createProject(formData: FormData) {
     try {
+        await requireAdmin();
         // Extract form data
         const title = formData.get("title") as string;
         const slug = formData.get("slug") as string;
@@ -89,6 +91,7 @@ export async function createProject(formData: FormData) {
 // Update an existing project
 export async function updateProject(formData: FormData) {
     try {
+        await requireAdmin();
         const id = formData.get("id") as string;
         const title = formData.get("title") as string;
         const slug = formData.get("slug") as string;
@@ -157,6 +160,7 @@ export async function updateProject(formData: FormData) {
 // Delete a project
 export async function deleteProject(id: string) {
     try {
+        await requireAdmin();
         await db.project.delete({
             where: { id },
         });

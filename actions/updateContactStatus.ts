@@ -2,12 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth-session";
+import { sanitizeText } from "@/lib/sanitize";
 
 export async function updateContactStatus(
     inquiryId: string,
     status: "UNREAD" | "READ" | "REPLIED"
 ) {
     try {
+        await requireAdmin();
+
         if (!inquiryId || !status) {
             return {
                 success: false,
@@ -15,13 +19,15 @@ export async function updateContactStatus(
             };
         }
 
+        const cleanId = sanitizeText(inquiryId, 100);
+
         await db.contactInquiry.update({
-            where: { id: inquiryId },
+            where: { id: cleanId },
             data: { status },
         });
 
         revalidatePath("/admin/contact");
-        revalidatePath(`/admin/contact/${inquiryId}`);
+        revalidatePath(`/admin/contact/${cleanId}`);
 
         return {
             success: true,

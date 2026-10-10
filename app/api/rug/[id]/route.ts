@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { sanitizeText } from "@/lib/sanitize";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const ip = getClientIp(req.headers);
+    const rateLimit = checkRateLimit(`rug_get_${ip}`, { maxRequests: 60, windowSeconds: 60 });
+    if (!rateLimit.success) {
+      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    }
+
     const { id } = await params;
+    const cleanId = sanitizeText(id, 100);
 
     const product = await db.product.findUnique({
-      where: { id },
+      where: { id: cleanId },
       include: {
         images: true,
         variants: true,
@@ -18,7 +27,7 @@ export async function GET(
       },
     });
 
-    if (!product) {
+    if (!product || product.isArchived) {
       return NextResponse.json({ error: "Rug product not found" }, { status: 404 });
     }
 
@@ -36,8 +45,8 @@ export async function GET(
         category: product.category,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("API GET /api/rug/[id] error:", error);
-    return NextResponse.json({ error: error.message || "Failed to fetch rug data" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch rug data" }, { status: 500 });
   }
 }

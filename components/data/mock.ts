@@ -301,7 +301,7 @@ export const navLinks: NavLinks = {
     { text: "Pillows", href: "/category/pillows" },
     { text: "Throws", href: "/category/throws" },
     { text: "Wall Arts", href: "/category/wall-arts" },
-    { text: "Customize Your Rugs", href: "/customize-inquiry" },
+    { text: "Custom Rugs", href: "/customize-inquiry" },
     // { text: "DoorMates", href: "/door-mates" },
     // { text: "Collaborations", href: "/collaborations" },
     // { text: "Inspiration", href: "/inspiration" },

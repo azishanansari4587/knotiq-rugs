@@ -3,8 +3,10 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-session";
 
 export async function createCollection(formData: FormData) {
+    await requireAdmin();
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
     const imageUrl = formData.get("imageUrl") as string;
@@ -54,6 +56,7 @@ export async function getCollections() {
 
 export async function updateCollectionsOrder(items: { id: string; sortOrder: number }[]) {
     try {
+        await requireAdmin();
         await db.$transaction(
             items.map((item) =>
                 (db.collection as any).update({
@@ -108,6 +111,7 @@ export async function getCollectionBySlug(slug: string) {
 
 export async function deleteCollection(id: string) {
     try {
+        await requireAdmin();
         await db.collection.delete({
             where: { id },
         });
@@ -120,6 +124,7 @@ export async function deleteCollection(id: string) {
 }
 
 export async function updateCollection(id: string, formData: FormData) {
+    await requireAdmin();
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
     const imageUrl = formData.get("imageUrl") as string;
