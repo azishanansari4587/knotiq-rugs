@@ -30,7 +30,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
   title: {
     default: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
     template: '%s | Knotiq Rugs'
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: '/',
+    url: 'https://www.knotiqrugs.com',
     siteName: 'Knotiq Rugs',
     title: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
     description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor.',
@@ -77,7 +77,8 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Knotiq Rugs'
+        alt: 'Knotiq Rugs - Luxury Handcrafted Rugs & Carpets',
+        type: 'image/jpeg',
       }
     ]
   },
@@ -85,7 +86,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Knotiq Rugs - Luxury Handmade Rugs',
     description: 'Premium handmade rugs, carpets, and custom designs for luxury homes.',
-    images: ['/twitter-image.jpg'],
+    images: ['/og-image.jpg'],
   },
   robots: {
     index: true,

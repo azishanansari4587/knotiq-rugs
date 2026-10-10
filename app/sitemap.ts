@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { db } from '@/lib/db';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com';
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com';
 
     // Fetch all active products
     const products = await db.product.findMany({
