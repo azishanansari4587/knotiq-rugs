@@ -25,9 +25,12 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Company Profile | Knotiq Rugs - Handcrafted Manufacturer & Exporter",
+  title: "Company Profile | Global Rug Exporter | Knotiq Rugs",
   description:
-    "Knotiq Rugs Company Profile: A family-run manufacturer of hand-made rugs. Five crafts, one workshop, made in Bhadohi, India and shipped worldwide from Dubai.",
+    "Read the Knotiq Rugs company profile covering weaving crafts, ethical production capabilities, global trade partnerships, and international export.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/company-profile",
+  },
   openGraph: {
     title: "Knotiq Rugs - Company Profile & Manufacturing Capabilities",
     description:

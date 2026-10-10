@@ -1,9 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React from "react";
+import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getSettings } from "@/actions/settings";
 import RugsClient from "@/components/frontend/RugsClient";
+
+export const metadata: Metadata = {
+  title: "Handcrafted Area Rugs | Wool and Silk | Knotiq Rugs",
+  description:
+    "Shop exclusive handcrafted area rugs woven with fine wool and pure silk. Find modern, vintage, and traditional carpets tailored for luxury spaces.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/rugs",
+  },
+};
 
 export const dynamic = 'force-dynamic';
 

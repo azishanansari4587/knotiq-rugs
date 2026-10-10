@@ -17,8 +17,8 @@ export default function TrustIndicators() {
         },
         {
             icon: Truck,
-            title: "Ships Worldwide",
-            desc: "Reliable export shipping to your door, bulk and wholesale orders welcome",
+            title: "Free Worldwide Shipping",
+            desc: "Fast air express to USA, UAE, UK, EU, India & 50+ countries with door-to-door tracking",
         },
         {
             icon: Palette,

@@ -133,7 +133,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               ))}
               <li className="pt-2">
                 <Link
-                  href="/category/rugs"
+                  href="/rugs"
                   onClick={onClose}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-900 hover:text-amber-800 underline underline-offset-4 transition-colors"
                 >
@@ -155,7 +155,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               {FILTER_STYLES.map((style) => (
                 <li key={style}>
                   <Link
-                    href={`/category/rugs?style=${encodeURIComponent(style)}`}
+                    href={`/rugs?style=${encodeURIComponent(style)}`}
                     onClick={onClose}
                     className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                   >
@@ -186,7 +186,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                   {FILTER_SHAPE_SIZES[0].sizes.map((size) => (
                     <li key={size}>
                       <Link
-                        href={`/category/rugs?size=${encodeURIComponent(size)}`}
+                        href={`/rugs?size=${encodeURIComponent(size)}`}
                         onClick={onClose}
                         className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                       >
@@ -209,7 +209,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     {FILTER_SHAPE_SIZES[1].sizes.map((size) => (
                       <li key={size}>
                         <Link
-                          href={`/category/rugs?size=${encodeURIComponent(size)}`}
+                          href={`/rugs?size=${encodeURIComponent(size)}`}
                           onClick={onClose}
                           className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                         >
@@ -250,7 +250,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               {FILTER_MATERIALS.map((mat) => (
                 <li key={mat.value}>
                   <Link
-                    href={`/category/rugs?material=${encodeURIComponent(mat.value)}`}
+                    href={`/rugs?material=${encodeURIComponent(mat.value)}`}
                     onClick={onClose}
                     className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                   >
@@ -338,7 +338,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           </div>
 
           <Link
-            href="/category/rugs"
+            href="/rugs"
             onClick={onClose}
             className="group inline-flex items-center gap-2 text-[12px] font-semibold text-stone-900 hover:text-amber-800 transition-colors"
           >

@@ -54,10 +54,10 @@ export default function CurrencySwitcher({
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56 p-1 bg-white border border-stone-200 shadow-xl rounded-xl">
+      <DropdownMenuContent align="end" className="w-60 p-1.5 bg-white border border-stone-200 shadow-xl rounded-xl">
         <DropdownMenuLabel className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-stone-500" /> Select Currency
+            <Globe className="w-3.5 h-3.5 text-stone-500" /> Currency & Region
           </span>
           {countryCode && isAutoDetected && (
             <span className="text-[9px] font-normal text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">
@@ -65,6 +65,9 @@ export default function CurrencySwitcher({
             </span>
           )}
         </DropdownMenuLabel>
+        <div className="px-3 py-1.5 mb-1.5 text-[11px] text-stone-700 bg-stone-50 rounded-lg border border-stone-200 flex items-center gap-1.5 font-medium">
+          <span className="text-emerald-600 text-xs font-bold">✓</span> Free Worldwide Shipping on All Orders
+        </div>
         <DropdownMenuSeparator className="bg-stone-100" />
 
         {Object.values(CURRENCIES).map((curr) => {

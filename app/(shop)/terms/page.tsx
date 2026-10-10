@@ -1,5 +1,15 @@
 import { ScrollText, ShieldCheck, Truck, RotateCcw, Palette, Scale, Mail } from "lucide-react";
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | Online Store Policies | Knotiq Rugs",
+  description:
+    "Read our comprehensive terms of service, payment processing rules, order acceptance criteria, and user agreements for the Knotiq Rugs web boutique.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/terms",
+  },
+};
 
 export default function TermsPage() {
   return (

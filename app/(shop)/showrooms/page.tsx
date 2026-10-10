@@ -1,8 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { MapPin, Clock, Phone, Navigation, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AppointmentModal from "@/components/AppointmentModal";
+
+export const metadata: Metadata = {
+  title: "Luxury Rug Showrooms | Private Appointments | Knotiq Rugs",
+  description:
+    "Visit our luxury rug showrooms and studio galleries. Schedule private viewing appointments to feel textures, inspect samples, and meet designers.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/showrooms",
+  },
+};
 
 // --- DUMMY DATA (Apne asli address yahan daal dena) ---
 const showrooms = [

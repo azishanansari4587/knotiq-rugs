@@ -3,9 +3,12 @@ import PoliciesClient from "@/components/policies/PoliciesClient";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Shipping & Return Policy | Knotiq Rugs",
+  title: "Shipping Policy | Worldwide Delivery | Knotiq Rugs",
   description:
-    "Review Knotiq Rugs' official shipping timelines, domestic and worldwide courier delivery rates, return and refund guidelines, natural variation notices, and store terms.",
+    "Learn about our insured worldwide shipping, domestic courier timelines, hassle-free returns, transit tracking, and secure doorstep delivery terms.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/shipping",
+  },
 };
 
 export default function ShippingPage() {

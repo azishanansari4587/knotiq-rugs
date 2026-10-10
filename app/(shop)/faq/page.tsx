@@ -7,9 +7,15 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-export const metadata = {
-  title: "FAQ's | Knotiq Rugs",
-  description: "Get in touch with our team for bespoke rugs and trade inquiries.",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Rug FAQ and Buying Guide | Delivery Info | Knotiq Rugs",
+  description:
+    "Find answers to frequently asked questions about handmade rug ordering, custom sizing, international delivery times, and carpet maintenance tips.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/faq",
+  },
 };
 
 

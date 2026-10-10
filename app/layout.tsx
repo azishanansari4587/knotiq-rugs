@@ -26,20 +26,11 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
   title: {
-    default: "Knotiq Rugs | Luxury Handcrafted Rugs & Bespoke Carpets",
-    template: "%s | Knotiq Rugs",
+    default: "Luxury Handmade Rugs | Artisan Carpets | Knotiq Rugs",
+    template: "%s",
   },
   description:
-    "Discover luxury hand-knotted, bespoke artisan rugs and carpets crafted by master weavers. Custom sizing, wholesale trade programs, and global shipping.",
-  keywords: [
-    "luxury rugs",
-    "handmade carpets",
-    "custom rugs",
-    "bespoke carpets",
-    "handwoven rugs",
-    "interior design rugs",
-    "knotiq rugs",
-  ],
+    "Explore luxury handmade rugs and custom bespoke carpets crafted by master weavers. Premium wool, silk blends, trade discounts, and global delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com",
   },
@@ -57,7 +48,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://www.knotiqrugs.com",
     siteName: "Knotiq Rugs",
-    title: "Knotiq Rugs | Luxury Handcrafted Rugs & Bespoke Carpets",
+    title: "Knotiq Rugs | Luxury Handcrafted Rugs",
     description:
       "Discover luxury hand-knotted, bespoke artisan rugs and carpets crafted by master weavers. Custom sizing, wholesale trade programs, and global shipping.",
     images: [
@@ -72,11 +63,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Knotiq Rugs | Luxury Handcrafted Rugs & Bespoke Carpets",
+    title: "Knotiq Rugs | Luxury Handcrafted Rugs",
     description:
       "Discover luxury hand-knotted, bespoke artisan rugs and carpets crafted by master weavers.",
     images: ["/og-image.jpg"],
   },
+  ...(process.env.NEXT_PUBLIC_FB_APP_ID && {
+    facebook: {
+      appId: process.env.NEXT_PUBLIC_FB_APP_ID,
+    },
+  }),
 };
 
 export default function RootLayout({

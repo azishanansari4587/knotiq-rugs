@@ -304,9 +304,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
     // Overview Specifications
     const constructionValue =
-        product.specs?.find(s => /construction|technique|weave/i.test(s.name))?.value || "Hand-Tufted";
+        product.specs?.find(s => /construction|technique|weave/i.test(s.name))?.value
+        || product.category?.name?.replace(/ Rugs?$/i, "")
+        || "Handcrafted";
     const materialValue =
         product.specs?.find(s => /material/i.test(s.name))?.value || "100% Wool New Zealand";
+    const pileHeightValue =
+        product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value || "Standard";
     const originValue =
         product.specs?.find(s => /origin/i.test(s.name))?.value || "Made In India";
 
@@ -670,11 +674,50 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </div>
                         )}
 
-                        {/* Title */}
+                        {/* Title & Price */}
                         <div>
-                            <h2 className="text-3xl lg:text-4xl font-serif font-medium text-stone-900 leading-tight">
+                            <h1 className="text-3xl lg:text-4xl font-serif font-medium text-stone-900 leading-tight">
                                 {product.name}
-                            </h2>
+                            </h1>
+                            <div className="mt-3 flex items-baseline gap-3">
+                                <ClientSafePrice
+                                    amount={price}
+                                    isPriceVisible={isPriceVisible}
+                                    className="text-2xl font-serif font-semibold text-stone-900"
+                                    contactText="Price on Request"
+                                />
+                                {isPriceVisible && (
+                                    <span className="text-xs text-stone-500 font-sans">
+                                        (Incl. of all taxes)
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Free Worldwide Shipping & Export Lead Time Clarity */}
+                            <div className="mt-4 p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 flex flex-col gap-2.5 text-xs">
+                                <div className="flex items-center justify-between">
+                                    <span className="inline-flex items-center gap-1.5 font-semibold text-stone-900">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+                                        100% Free Worldwide Shipping
+                                    </span>
+                                    <span className="text-[11px] font-medium text-stone-600 bg-white px-2 py-0.5 rounded-md border border-stone-200">
+                                        USA • UAE • UK • EU • India
+                                    </span>
+                                </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-600 border-t border-stone-200/70 pt-2">
+                                    <span className="font-medium text-stone-800">
+                                        ⏱️ Lead Time:{" "}
+                                        <span className="font-normal text-stone-600">
+                                            {product.fulfillmentType === "Ready to ship"
+                                                ? "5–7 Days Doorstep Delivery"
+                                                : `${product.deliveryProcess || "3–5 Weeks"} Custom Loom Weaving`}
+                                        </span>
+                                    </span>
+                                    <span className="text-stone-500">
+                                        DHL / FedEx Insured
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
                         {/* Overview Section */}
@@ -682,10 +725,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             <span className="text-[11px] uppercase tracking-[0.2em] text-stone-400 font-bold block mb-2.5">
                                 Overview
                             </span>
-                            <div className="grid grid-cols-3 gap-3 bg-stone-50/90 p-4 rounded-xl border border-stone-200">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-stone-50/90 p-4 rounded-xl border border-stone-200">
                                 <div>
                                     <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
-                                        Construction
+                                        Technique
                                     </span>
                                     <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
                                         {constructionValue}
@@ -701,6 +744,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 </div>
                                 <div>
                                     <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
+                                        Pile Height
+                                    </span>
+                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
+                                        {pileHeightValue}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
                                         Origin
                                     </span>
                                     <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
@@ -708,15 +759,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     </span>
                                 </div>
                             </div>
+
+                            {product.shortDesc && (
+                                <p className="text-xs md:text-sm text-stone-600 font-light mt-2.5 leading-relaxed bg-amber-50/50 border border-amber-200/50 px-3.5 py-2 rounded-lg">
+                                    <span className="font-medium text-amber-900">Summary: </span>
+                                    {product.shortDesc}
+                                </p>
+                            )}
                         </div>
 
                         <Separator className="bg-stone-200" />
-
-                        {/* Product Overview */}
-
-                        {/* <div className="text-stone-600 leading-relaxed">
-                            {product.shortDesc || product.description.substring(0, 200) + "..."}
-                        </div> */}
 
                         {/* Selectors Row: Color + Size/Shape Dropdown + Quantity */}
                         <div className="flex flex-col gap-6">
@@ -962,13 +1014,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         </div>
                                     ) : (
                                         <>
-                                            <p>• Free shipping across India on eligible orders</p>
-                                            <p>• Dispatched within 3-5 business days for ready stock; made-to-order crafted in 25-40 days</p>
-                                            <p>• 7-day hassle-free returns for unused standard rugs</p>
-                                            <p>• Custom sizes are made-to-order and non-refundable</p>
+                                            <p>• <strong>100% Free Worldwide Shipping:</strong> Every order qualifies for free insured door-to-door express delivery with zero handling fees.</p>
+                                            <p>• <strong>Export Destinations:</strong> We ship directly to the USA, UAE (Dubai), UK, European Union, Australia, Canada, India, and 50+ countries worldwide.</p>
+                                            <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke and custom-sized rugs are meticulously handwoven in 3–5 weeks before air express dispatch.</p>
+                                            <p>• <strong>Door-to-Door Insurance:</strong> Full transit insurance and real-time tracking number provided upon dispatch.</p>
+                                            <p>• <strong>Returns:</strong> 7-day return window on standard unused rugs. Custom bespoke sizes are made to order.</p>
                                             <p className="pt-1 text-xs">
-                                                <Link href="/shipping" className="underline hover:text-stone-900 transition-colors">
-                                                    Read full shipping & return policy
+                                                <Link href="/shipping" className="underline hover:text-stone-900 transition-colors font-medium">
+                                                    Read complete international shipping policy →
                                                 </Link>
                                             </p>
                                         </>

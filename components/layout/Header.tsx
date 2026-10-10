@@ -212,14 +212,12 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
             </div>
 
             {/* Center - Announcement */}
-            <div className="flex-1 flex justify-center text-center">
-              {settings?.announcementEnabled && settings?.announcementText ? (
-                <span className={`${textColor} text-xs font-medium tracking-[0.15em] uppercase animate-in fade-in zoom-in duration-500`}>
-                  {settings?.announcementText}
-                </span>
-              ) : (
-                <span className="hidden md:block" />
-              )}
+            <div className="flex-1 flex justify-center text-center px-2">
+              <span className={`${textColor} text-xs font-medium tracking-[0.12em] uppercase truncate`}>
+                {settings?.announcementEnabled && settings?.announcementText
+                  ? settings.announcementText
+                  : "✈️ Free Worldwide Insured Shipping • USA · UAE · UK · India"}
+              </span>
             </div>
 
             {/* Right - User Navigation & Currency Switcher */}
@@ -295,12 +293,12 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                       <nav className="flex flex-col space-y-6">
                         <div className="flex flex-col space-y-4">
                           {links.primary.map((link, idx) => {
-                            const isRugs = link.text === "Rugs" || link.href === "/category/rugs";
+                            const isRugs = link.text === "Rugs" || link.href === "/rugs" || link.href === "/category/rugs";
                             return (
                               <div key={idx} className="flex flex-col space-y-2">
                                 <SheetClose asChild>
                                   <Link
-                                    href={link.href}
+                                    href={link.href === "/category/rugs" ? "/rugs" : link.href}
                                     className={`text-xl font-serif text-stone-900 hover:text-[#b8860b] transition-colors flex items-center justify-between ${
                                       link.href === "/artisans" ? "font-bold text-amber-800" : ""
                                     }`}
@@ -317,16 +315,15 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                                 {isRugs && (
                                   <div className="pl-4 flex flex-col space-y-2 border-l-2 border-stone-200 my-1">
                                     {[
-                                      { name: "All Rugs", slug: "rugs" },
-                                      { name: "Hand-Knotted Rugs", slug: "hand-knotted-rugs" },
-                                      { name: "Hand-Tufted Rugs", slug: "hand-tufted-rugs" },
-                                      { name: "Hand-Loom Rugs", slug: "hand-loom-rugs" },
-                                      { name: "Flat-Weave Rugs", slug: "flat-weave-rugs" },
-                                      { name: "Hand-Hooked Rugs", slug: "hand-hooked-rugs" },
+                                      { name: "All Rugs", href: "/rugs" },
+                                      { name: "Hand-Knotted Rugs", href: "/category/hand-knotted-rugs" },
+                                      { name: "Hand-Tufted Rugs", href: "/category/hand-tufted-rugs" },
+                                      { name: "Hand-Loom Rugs", href: "/category/hand-loom-rugs" },
+                                      { name: "Flat-Weave Rugs", href: "/category/flat-weave-rugs" },
                                     ].map((cat) => (
-                                      <SheetClose key={cat.slug} asChild>
+                                      <SheetClose key={cat.href} asChild>
                                         <Link
-                                          href={`/category/${cat.slug}`}
+                                          href={cat.href}
                                           className="text-sm font-sans text-stone-600 hover:text-stone-950 transition-colors py-0.5"
                                         >
                                           {cat.name}
@@ -392,7 +389,7 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
               {links.primary.map((link: NavLink, index: number) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
                 const isArtisansLink = link.href === '/artisans';
-                const isRugsLink = link.text === "Rugs" || link.href === "/category/rugs";
+                const isRugsLink = link.text === "Rugs" || link.href === "/rugs" || link.href === "/category/rugs";
 
                 if (isRugsLink) {
                   return (
@@ -619,7 +616,7 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link
-                      href="/category/rugs"
+                      href="/rugs"
                       className="text-sm px-4 py-2 bg-stone-100 text-stone-700 hover:bg-stone-900 hover:text-white transition-colors rounded-full"
                     >
                       All Rugs

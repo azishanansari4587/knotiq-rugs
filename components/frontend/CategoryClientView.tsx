@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import FilterSidebar from "@/components/FilterSidebar";
 import {
     Sheet,
@@ -11,42 +11,144 @@ import {
     SheetHeader,
     SheetClose,
 } from "@/components/ui/sheet";
-import { SlidersHorizontal, ChevronDown, X, RotateCcw } from "lucide-react";
+import { SlidersHorizontal, ChevronDown, X, RotateCcw, Sparkles, MessageSquare } from "lucide-react";
 import ProductGrid from "@/components/frontend/ProductGrid";
 import { cn } from "@/lib/utils";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
 import { useHeaderVisible } from "@/hooks/use-header-visible";
+import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
+import Link from "next/link";
 
 interface CategoryClientViewProps {
     products: any[];
+    currentCategorySlug?: string;
+    currentCategoryName?: string;
     isPriceVisible: boolean;
     clearFilterUrl: string;
     isRugCategory: boolean;
 }
 
-const rugTabs = [
-    { label: "All Rugs", slug: "all-rugs" },
-    { label: "Hand-Knotted", slug: "hand-knotted" },
-    { label: "Hand-Tufted", slug: "hand-tufted" },
-    { label: "Hand-Loom", slug: "hand-loom" },
-    { label: "Flat-Weave", slug: "flat-weave" },
-    { label: "Hand-Hooked", slug: "hand-hooked" },
-    { label: "Runners", slug: "runners" },
-];
+export function matchesCategory(product: any, tab: string): boolean {
+    if (tab === "All Rugs") return true;
+
+    const nameLower = (product.name || "").toLowerCase();
+    const descLower = (product.description || "").toLowerCase();
+    const catName = (product.category?.name || "").toLowerCase();
+    const catSlug = (product.category?.slug || "").toLowerCase();
+    const specsConstruction = (
+        product.specs?.find((s: any) => /construction|technique|weave/i.test(s.name))?.value || ""
+    ).toLowerCase();
+    const allSpecsText = (product.specs || [])
+        .map((s: any) => `${s.name || ""} ${s.value || ""}`)
+        .join(" ")
+        .toLowerCase();
+
+    const allText = `${nameLower} ${descLower} ${catName} ${catSlug} ${specsConstruction} ${allSpecsText}`;
+
+    if (tab === "Hand-Knotted") {
+        return (
+            catSlug.includes("knotted") ||
+            catName.includes("knotted") ||
+            specsConstruction.includes("knot") ||
+            allText.includes("hand-knotted") ||
+            allText.includes("hand knotted") ||
+            allText.includes("knotted")
+        );
+    }
+    if (tab === "Hand-Tufted") {
+        return (
+            catSlug.includes("tufted") ||
+            catName.includes("tufted") ||
+            specsConstruction.includes("tuft") ||
+            allText.includes("hand-tufted") ||
+            allText.includes("hand tufted") ||
+            allText.includes("tufted")
+        );
+    }
+    if (tab === "Hand-Loom") {
+        return (
+            catSlug.includes("loom") ||
+            catName.includes("loom") ||
+            specsConstruction.includes("loom") ||
+            allText.includes("hand-loom") ||
+            allText.includes("hand loom") ||
+            allText.includes("handloom")
+        );
+    }
+    if (tab === "Flat-Weave") {
+        return (
+            catSlug.includes("flat") ||
+            catName.includes("flat") ||
+            specsConstruction.includes("flat") ||
+            allText.includes("flat-weave") ||
+            allText.includes("flat weave") ||
+            allText.includes("flatweave")
+        );
+    }
+    if (tab === "Hand-Hooked") {
+        return (
+            catSlug.includes("hook") ||
+            catName.includes("hook") ||
+            specsConstruction.includes("hook") ||
+            allText.includes("hand-hooked") ||
+            allText.includes("hand hooked")
+        );
+    }
+    if (tab === "Runners") {
+        return (
+            allText.includes("runner") ||
+            product.variants?.some((v: any) => {
+                const s = (v.size || "").toLowerCase();
+                return (
+                    s.includes("runner") ||
+                    s.includes("2'-6\"") ||
+                    s.includes("2'6\"") ||
+                    s.includes("2.5x") ||
+                    s.includes("2'x")
+                );
+            })
+        );
+    }
+    return true;
+}
+
+function getTabFromSlug(slug?: string, name?: string): string {
+    const text = `${slug || ""} ${name || ""}`.toLowerCase();
+    if (text.includes("knotted") || text.includes("knot")) return "Hand-Knotted";
+    if (text.includes("tufted") || text.includes("tuft")) return "Hand-Tufted";
+    if (text.includes("loom")) return "Hand-Loom";
+    if (text.includes("flat") || text.includes("weave")) return "Flat-Weave";
+    if (text.includes("hook")) return "Hand-Hooked";
+    if (text.includes("runner")) return "Runners";
+    return "All Rugs";
+}
 
 export default function CategoryClientView({
     products,
+    currentCategorySlug,
+    currentCategoryName,
     isPriceVisible,
     clearFilterUrl,
     isRugCategory,
 }: CategoryClientViewProps) {
     const isHeaderVisible = useHeaderVisible();
-    const [activeTab, setActiveTab] = useState("All Rugs");
-    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
+
+    const initialTab = useMemo(
+        () => getTabFromSlug(currentCategorySlug, currentCategoryName),
+        [currentCategorySlug, currentCategoryName]
+    );
+
+    const [activeTab, setActiveTab] = useState<string>(initialTab);
+    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+    // Keep active tab in sync if URL slug changes
+    useEffect(() => {
+        setActiveTab(getTabFromSlug(currentCategorySlug, currentCategoryName));
+    }, [currentCategorySlug, currentCategoryName]);
 
     // Current Sort Selection
     const currentSort = searchParams.get("sort") || "newest";
@@ -118,42 +220,7 @@ export default function CategoryClientView({
         // 1. Tab filtering for Rug category
         let tabFiltered = products;
         if (isRugCategory && activeTab !== "All Rugs") {
-            tabFiltered = products.filter((product) => {
-                const nameLower = (product.name || "").toLowerCase();
-                const descLower = (product.description || "").toLowerCase();
-                const catLower = (product.category?.name || "").toLowerCase();
-                const catSlug = (product.category?.slug || "").toLowerCase();
-                const allText = `${nameLower} ${descLower} ${catLower} ${catSlug}`;
-
-                if (activeTab === "Hand-Knotted") {
-                    return allText.includes("knot");
-                }
-                if (activeTab === "Hand-Tufted") {
-                    return allText.includes("tuft");
-                }
-                if (activeTab === "Hand-Loom") {
-                    return allText.includes("loom");
-                }
-                if (activeTab === "Flat-Weave") {
-                    return allText.includes("flat") || allText.includes("weave");
-                }
-                if (activeTab === "Hand-Hooked") {
-                    return allText.includes("hook");
-                }
-                if (activeTab === "Runners") {
-                    return (
-                        allText.includes("runner") ||
-                        product.variants?.some((v: any) =>
-                            v.size?.toLowerCase().includes("runner") ||
-                            v.size?.includes("2'-6\"") ||
-                            v.size?.includes("2'6\"") ||
-                            v.size?.includes("2.5x") ||
-                            v.size?.includes("2'x")
-                        )
-                    );
-                }
-                return true;
-            });
+            tabFiltered = products.filter((product) => matchesCategory(product, activeTab));
         }
 
         // 2. Client-side URL filter parsing & application
@@ -161,39 +228,29 @@ export default function CategoryClientView({
         return filterProducts(tabFiltered, parsedFilters);
     }, [products, activeTab, isRugCategory, searchParams]);
 
+    const handleTabSelect = (tab: CategoryTabItem) => {
+        setActiveTab(tab.label);
+        if (typeof window !== "undefined") {
+            const currentSearch = searchParams.toString();
+            const targetUrl = tab.href + (currentSearch ? `?${currentSearch}` : "");
+            window.history.pushState(null, "", targetUrl);
+        }
+    };
+
     const displayProducts = filteredProducts;
 
     return (
         <>
-            {/* ✅ Category Tabs Navigation Ribbon (Strictly shown ONLY for Rug Category) */}
+            {/* ✅ Interactive Slidable Category Ribbon (Shown ONLY for Rug Category) */}
             {isRugCategory && (
-                <div className="border-b border-stone-200 bg-white relative z-10">
-                    <div className="w-full px-4 sm:px-6 lg:px-12">
-                        <nav className="flex items-center justify-start md:justify-center gap-7 sm:gap-9 md:gap-11 lg:gap-14 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3.5 md:py-4">
-                            {rugTabs.map((tab) => {
-                                const isActive = activeTab === tab.label;
-                                return (
-                                    <button
-                                        key={tab.label}
-                                        type="button"
-                                        onClick={() => setActiveTab(tab.label)}
-                                        className={cn(
-                                            "text-sm sm:text-base tracking-wide whitespace-nowrap transition-all duration-200 pb-1.5 border-b-2 cursor-pointer font-normal",
-                                            isActive
-                                                ? "text-stone-950 font-medium border-stone-950"
-                                                : "text-stone-500 hover:text-stone-900 border-transparent hover:border-stone-300"
-                                        )}
-                                    >
-                                        {tab.label}
-                                    </button>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                </div>
+                <CategoryTabsNav
+                    tabs={RUG_CATEGORY_TABS}
+                    activeTab={activeTab}
+                    onTabSelect={handleTabSelect}
+                />
             )}
 
-            {/* --- MAIN CONTENT (Full Width Responsive - Tablet works same as Mobile) --- */}
+            {/* --- MAIN CONTENT --- */}
             <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 md:py-10">
                 <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
 
@@ -210,11 +267,11 @@ export default function CategoryClientView({
                     {/* CONTENT & GRID AREA */}
                     <div className="w-full lg:w-3/4 xl:w-4/5">
 
-                        {/* ✅ TOP BAR: Count, Mobile/Tablet Filter Button & Sort */}
+                        {/* TOP BAR: Count, Mobile/Tablet Filter Button & Sort */}
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between mb-4 pb-4 border-b border-stone-200 gap-3">
                             <div className="flex items-center justify-between">
                                 <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                                    Showing <span className="text-stone-900 font-bold">{displayProducts.length}</span> products
+                                    Showing <span className="text-stone-900 font-bold">{displayProducts.length}</span> {activeTab === "All Rugs" ? "handcrafted rugs" : `${activeTab.toLowerCase()} rugs`}
                                 </p>
 
                                 {/* Sort Dropdown Mobile / Tablet View */}
@@ -234,7 +291,7 @@ export default function CategoryClientView({
                                 </div>
                             </div>
 
-                            {/* Mobile / Tablet Filter Sheet Trigger Button (< lg screens) */}
+                            {/* Mobile / Tablet Filter Sheet Trigger Button */}
                             <div className="flex items-center gap-2 lg:hidden">
                                 <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
                                     <SheetTrigger asChild>
@@ -272,7 +329,7 @@ export default function CategoryClientView({
                                 </Sheet>
                             </div>
 
-                            {/* Sort Dropdown Desktop (lg+ screens) */}
+                            {/* Sort Dropdown Desktop */}
                             <div className="hidden lg:flex items-center gap-3">
                                 <label htmlFor="sort-desktop" className="text-xs text-stone-500 uppercase font-medium">Sort by:</label>
                                 <div className="relative">
@@ -315,12 +372,46 @@ export default function CategoryClientView({
                             </div>
                         )}
 
-                        {/* RIGHT PRODUCT GRID (CLIENT COMPONENT) */}
-                        <ProductGrid
-                            products={displayProducts}
-                            isPriceVisible={isPriceVisible}
-                            clearFilterUrl={clearFilterUrl}
-                        />
+                        {/* Hand-Hooked Custom Showcase if 0 in stock */}
+                        {activeTab === "Hand-Hooked" && displayProducts.length === 0 ? (
+                            <div className="border border-stone-200 rounded-3xl bg-linear-to-b from-stone-50 to-white p-8 md:p-14 text-center max-w-3xl mx-auto shadow-sm my-6">
+                                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#B57F0C] font-semibold bg-[#B57F0C]/10 px-3.5 py-1.5 rounded-full border border-[#B57F0C]/20 mb-4">
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Bespoke Technique &middot; Hand-Hooked
+                                </div>
+                                <h3 className="font-serif text-2xl md:text-4xl text-stone-900 mb-3 font-normal">
+                                    Artisanal Hand-Hooked Masterpieces
+                                </h3>
+                                <p className="text-stone-600 text-sm md:text-base leading-relaxed max-w-xl mx-auto mb-8 font-light">
+                                    Every hand-hooked rug is crafted loop-by-loop by our master weavers in Bhadohi using premium New Zealand wool. Due to high bespoke demand, all hand-hooked commissions are crafted made-to-order.
+                                </p>
+                                <div className="flex flex-wrap items-center justify-center gap-4">
+                                    <Link
+                                        href="/customize-inquiry"
+                                        className="inline-flex items-center gap-2 bg-[#2a835f] text-white font-medium px-7 py-3.5 rounded-full hover:bg-[#226c4e] transition-all shadow-md hover:shadow-lg text-sm"
+                                    >
+                                        <Sparkles className="w-4 h-4" />
+                                        <span>Request Custom Hand-Hooked Rug</span>
+                                    </Link>
+                                    <a
+                                        href="https://wa.me/971582549695?text=Hello%20Knotiq%20Rugs,%20I%20am%20interested%20in%20a%20custom%20Hand-Hooked%20rug"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 bg-white text-stone-800 border border-stone-300 font-medium px-7 py-3.5 rounded-full hover:bg-stone-50 transition-colors shadow-xs text-sm"
+                                    >
+                                        <MessageSquare className="w-4 h-4 text-[#25D366]" />
+                                        <span>WhatsApp Artisan Team</span>
+                                    </a>
+                                </div>
+                            </div>
+                        ) : (
+                            /* RIGHT PRODUCT GRID (CLIENT COMPONENT) */
+                            <ProductGrid
+                                products={displayProducts}
+                                isPriceVisible={isPriceVisible}
+                                clearFilterUrl={clearFilterUrl}
+                            />
+                        )}
                     </div>
 
                 </div>

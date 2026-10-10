@@ -23,6 +23,7 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import AiChatbot from "@/components/AiChatbot";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import NavigationProgress from "@/components/providers/NavigationProgress";
+import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -31,11 +32,6 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
-  title: {
-    default: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
-    template: '%s | Knotiq Rugs'
-  },
-  description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor. Free shipping on orders over ₹50,000.',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -45,18 +41,6 @@ export const metadata: Metadata = {
       { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
     ],
   },
-  keywords: [
-    'luxury rugs',
-    'handmade carpets',
-    'custom rugs',
-    'wall arts',
-    'home decor',
-    'premium carpets',
-    'designer rugs',
-    'wholesale rugs',
-    'carpet emporium',
-    'handwoven rugs'
-  ],
   authors: [{ name: 'Knotiq Rugs' }],
   creator: 'Knotiq Rugs',
   publisher: 'Knotiq Rugs',
@@ -70,7 +54,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: 'https://www.knotiqrugs.com',
     siteName: 'Knotiq Rugs',
-    title: 'Knotiq Rugs - Luxury Handmade Rugs & Carpets',
+    title: 'Knotiq Rugs | Luxury Handcrafted Rugs',
     description: 'Discover premium handmade rugs, carpets, and wall arts. Custom designs, wholesale options, and luxury home decor.',
     images: [
       {
@@ -84,10 +68,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Knotiq Rugs - Luxury Handmade Rugs',
+    title: 'Knotiq Rugs | Luxury Handcrafted Rugs',
     description: 'Premium handmade rugs, carpets, and custom designs for luxury homes.',
     images: ['/og-image.jpg'],
   },
+  ...(process.env.NEXT_PUBLIC_FB_APP_ID && {
+    facebook: {
+      appId: process.env.NEXT_PUBLIC_FB_APP_ID,
+    },
+  }),
   robots: {
     index: true,
     follow: true,
@@ -128,6 +117,7 @@ export default async function RootLayout({
         {/* <AiChatbot /> */}
         {/*<Newsletter />*/}
         <Footer settings={settings} />
+        <WhatsAppFloatingButton settings={settings} />
         <MobileBottomNav />
         <CookieConsent />
       </body>

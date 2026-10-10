@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import CategoryClientView from "@/components/frontend/CategoryClientView";
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { buildSeoTitle, buildSeoDescription } from "@/lib/seo";
 
 interface CategoryPageProps {
     params: Promise<{ slug: string }>;
@@ -55,22 +56,52 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     const { slug } = await params;
     const normalized = slug.toLowerCase();
 
+    if (normalized === "rugs" || normalized === "all-rugs") {
+        permanentRedirect("/rugs");
+    }
+
     if (COMING_SOON_CATEGORIES[normalized]) {
         const item = COMING_SOON_CATEGORIES[normalized];
+        const title = buildSeoTitle(item.title, "New Decor Collection");
+        const description = buildSeoDescription(
+            item.subtitle,
+            "Artisanal luxury home decor and designer furnishings coming soon to Knotiq Rugs."
+        );
         return {
-            title: `${item.title} - Coming Soon | Knotiq Rugs`,
-            description: item.subtitle,
+            title,
+            description,
+            alternates: {
+                canonical: `https://www.knotiqrugs.com/category/${slug}`,
+            },
+            openGraph: { title, description },
+            twitter: { card: "summary_large_image", title, description },
         };
     }
 
+    const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const title = buildSeoTitle(`${name} Rugs`, "Handcrafted Carpets");
+    const description = buildSeoDescription(
+        `Shop luxury ${name.toLowerCase()} rugs and artisan area carpets. Handwoven with fine New Zealand wool and pure silk for bespoke modern heirloom interiors.`
+    );
+
     return {
-        title: `${slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} | Knotiq Rugs`,
+        title,
+        description,
+        alternates: {
+            canonical: `https://www.knotiqrugs.com/category/${slug}`,
+        },
+        openGraph: { title, description },
+        twitter: { card: "summary_large_image", title, description },
     };
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
     const { slug } = await params;
     const normalizedSlug = slug.toLowerCase();
+
+    if (normalizedSlug === "rugs" || normalizedSlug === "all-rugs") {
+        permanentRedirect("/rugs");
+    }
     const resolvedSearchParams = await searchParams;
 
     // Check if this category is marked as Coming Soon
@@ -110,7 +141,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                     {/* CTAs */}
                     <div className="mt-10 flex flex-wrap gap-4 items-center justify-center">
                         <Link
-                            href="/category/rugs"
+                            href="/rugs"
                             className="inline-flex items-center gap-2 bg-[#2a835f] text-white font-medium px-8 py-3.5 rounded-full hover:bg-[#226c4e] transition-all shadow-md hover:shadow-lg"
                         >
                             <span>Explore Handcrafted Rugs</span>
@@ -165,8 +196,18 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         slug.toLowerCase() === "all-rugs" ||
         slug.toLowerCase() === "carpet" ||
         slug.toLowerCase() === "carpets" ||
+        slug.toLowerCase() === "runners" ||
         category.name.toLowerCase().includes("rug") ||
         category.name.toLowerCase().includes("carpet");
+
+    // For rug categories, load all rugs so sliding/switching categories works seamlessly in-place
+    let allRugProducts = category.products;
+    if (isRugCategory) {
+        const allRugsData = await getCategoryBySlug("rugs", filters);
+        if (allRugsData?.products && allRugsData.products.length > 0) {
+            allRugProducts = allRugsData.products;
+        }
+    }
 
     return (
         <div className="bg-[#faf9f6] min-h-screen pt-24">
@@ -203,7 +244,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
             {/* --- MAIN CONTENT & RUG CATEGORY TABS --- */}
             <CategoryClientView
-                products={category.products}
+                products={allRugProducts}
+                currentCategorySlug={slug}
+                currentCategoryName={category.name}
                 isPriceVisible={isPriceVisible}
                 clearFilterUrl={clearFilterUrl}
                 isRugCategory={isRugCategory}

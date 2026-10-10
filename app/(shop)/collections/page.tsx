@@ -6,8 +6,12 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Collections | Knotiq Rugs",
-  description: "Explore our curated collections of luxury handcrafted rugs and carpets.",
+  title: "Designer Rug Collections | Luxury Carpets | Knotiq Rugs",
+  description:
+    "Explore curated collections of luxury hand-knotted and modern designer rugs. Timeless craftsmanship, bespoke colourways, and worldwide shipping.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/collections",
+  },
 };
 
 export const revalidate = 60;

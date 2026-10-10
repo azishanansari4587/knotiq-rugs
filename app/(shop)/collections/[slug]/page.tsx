@@ -18,8 +18,43 @@ const COMING_SOON_COLLECTIONS = new Set([
   "home-accessories",
 ]);
 
+import type { Metadata } from "next";
+import { buildSeoTitle, buildSeoDescription } from "@/lib/seo";
+
 interface PageProps {
   params: Promise<{ slug: string }>; // Next.js 15 recommendation
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  if (!slug) return {};
+  const collection = await getCollectionBySlug(slug);
+  const name = collection?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const title = buildSeoTitle(name, "Luxury Designer Rugs");
+  const description = buildSeoDescription(
+    collection?.description,
+    "Explore our signature handcrafted rugs and designer carpets woven for heirloom interior spaces."
+  );
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `https://www.knotiqrugs.com/collections/${slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: collection?.imageUrl ? [{ url: collection.imageUrl, width: 1200, height: 630, alt: name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: collection?.imageUrl ? [collection.imageUrl] : undefined,
+    },
+  };
 }
 
 export default async function CollectionPage({ params }: PageProps) {

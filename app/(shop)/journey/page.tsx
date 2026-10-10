@@ -24,9 +24,12 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Journey of Knotiq Rugs | Handcrafted Heritage from Bhadohi to Dubai",
+  title: "Artisanal Rug Heritage | Loom Craft Story | Knotiq Rugs",
   description:
-    "The journey of Knotiq Rugs: from one small room and loom in Bhadohi, India to Dubai, UAE, and to luxury homes and projects across the globe.",
+    "Discover the story of Knotiq Rugs from Bhadohi traditional looms to global homes. Meet the master weavers behind our generational rug artistry.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/journey",
+  },
   openGraph: {
     title: "Journey of Knotiq Rugs - Since 2005",
     description:

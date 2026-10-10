@@ -1,9 +1,15 @@
 import { Metadata } from "next";
 import { db } from "@/lib/db";
 import ProductView from "@/components/frontend/ProductView";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { isInWishlist } from "@/actions/wishlist";
 import { getGlobalSettings } from "@/actions/global-settings";
+import { buildSeoTitle, buildSeoDescription, getCanonicalUrl } from "@/lib/seo";
+
+// Known legacy slug redirects
+const LEGACY_PRODUCT_SLUGS: Record<string, string> = {
+  "hearth-sage-traditional-rug": "sylvan-sage-medallion-rug",
+};
 
 interface ProductPageProps {
   params: Promise<{
@@ -15,6 +21,10 @@ interface ProductPageProps {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const cleanSlug = decodeURIComponent(slug).trim();
+
+  if (LEGACY_PRODUCT_SLUGS[cleanSlug]) {
+    permanentRedirect(`/product/${LEGACY_PRODUCT_SLUGS[cleanSlug]}`);
+  }
 
   const product = await db.product.findUnique({
     where: { slug: cleanSlug },
@@ -37,24 +47,29 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     };
   }
 
-  const title = product.metaTitle || product.name;
-  const description = product.metaDesc || product.shortDesc || product.description.slice(0, 160);
+  const rawTitle = product.metaTitle || product.name;
+  const title =
+    rawTitle.includes("|") && rawTitle.length >= 50 && rawTitle.length <= 60
+      ? rawTitle
+      : buildSeoTitle(product.name, `${product.category?.name || "Handcrafted"} Rug`);
+
+  const description = buildSeoDescription(
+    product.metaDesc || product.shortDesc || product.description,
+    "Hand-knotted with pure wool and silk yarns by master artisans in Bhadohi, India."
+  );
   const imageUrl = product.images[0]?.url || '/placeholder.jpg';
   const imageAlt = product.images[0]?.altText || product.name;
 
   return {
     title,
     description,
-    keywords: [
-      product.name,
-      product.category.name,
-      'luxury rug',
-      'handmade carpet',
-      'premium home decor',
-    ],
+    alternates: {
+      canonical: getCanonicalUrl(`/product/${cleanSlug}`),
+    },
     openGraph: {
       title,
       description,
+      url: getCanonicalUrl(`/product/${cleanSlug}`),
       type: 'website',
       images: [
         {
@@ -79,6 +94,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   // 1. Slug ko saaf karo (URL decoding)
   const cleanSlug = decodeURIComponent(slug).trim();
+
+  if (LEGACY_PRODUCT_SLUGS[cleanSlug]) {
+    permanentRedirect(`/product/${LEGACY_PRODUCT_SLUGS[cleanSlug]}`);
+  }
 
   const product = await db.product.findUnique({
     where: {
@@ -174,15 +193,46 @@ export default async function ProductPage({ params }: ProductPageProps) {
   // Check if product is in wishlist
   const productInWishlist = await isInWishlist(product.id);
 
+  // Schema.org structured data for SEO and AI crawlers
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.images.map((i) => i.url),
+    description: product.description || product.shortDesc || "",
+    sku: product.id,
+    brand: {
+      "@type": "Brand",
+      name: "Knotiq Rugs",
+    },
+    offers: {
+      "@type": "Offer",
+      url: `https://www.knotiqrugs.com/product/${cleanSlug}`,
+      priceCurrency: "INR",
+      price: Number(product.basePrice),
+      availability: "https://schema.org/InStock",
+      seller: {
+        "@type": "Organization",
+        name: "Knotiq Rugs",
+      },
+    },
+  };
+
   return (
-    <ProductView
-      product={serializedProduct}
-      otherColors={serializedOtherColors}
-      similarProducts={serializedSimilarProducts}
-      isInWishlist={productInWishlist}
-      isPriceVisible={isPriceVisible}
-      // artisan={productArtisan}
-      supportPhone={settings.supportPhone}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <ProductView
+        product={serializedProduct}
+        otherColors={serializedOtherColors}
+        similarProducts={serializedSimilarProducts}
+        isInWishlist={productInWishlist}
+        isPriceVisible={isPriceVisible}
+        // artisan={productArtisan}
+        supportPhone={settings.supportPhone}
+      />
+    </>
   );
 }

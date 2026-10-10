@@ -17,6 +17,17 @@ import Header from "@/components/layout/Header";
 import { getGlobalSettings, isPriceVisible } from "@/actions/global-settings";
 import { unstable_cache } from "next/cache";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Luxury Handmade Rugs | Artisan Carpets | Knotiq Rugs",
+  description:
+    "Explore luxury handmade rugs and custom bespoke carpets crafted by master weavers. Premium wool, silk blends, trade discounts, and global delivery.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com",
+  },
+};
+
 export default async function Home() {
 
   const settings = await getGlobalSettings();
@@ -106,15 +117,17 @@ export default async function Home() {
       take: 8,
       include: {
         images: true,
-        category: true
+        category: true,
+        specs: true,
+        variants: true,
       },
       orderBy: [
         { sortOrder: 'asc' },
         { createdAt: 'desc' },
       ],
     }),
-    ['homepage-featured-products'],
-    { revalidate: 900, tags: ['products', 'featured'] }
+    ['homepage-featured-products-v2'],
+    { revalidate: 60, tags: ['products', 'featured'] }
   )();
 
   // 6. Serialize Data (Decimal to Number)

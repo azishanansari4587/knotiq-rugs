@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Play,
@@ -19,7 +20,8 @@ export default function CraftVideoShowcase() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -27,49 +29,50 @@ export default function CraftVideoShowcase() {
   const [showControls, setShowControls] = useState(true);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const videoUrl =
-    "https://res.cloudinary.com/dp5e3rgbl/video/upload/v1790434529/Knots_zhsmuo.mp4";
+  // Cloudinary Optimized Poster & Compressed Video Streams
+  const posterUrl =
+    "https://res.cloudinary.com/dp5e3rgbl/video/upload/so_0,q_auto,f_auto,w_1280/v1790434529/Knots_zhsmuo.jpg";
+  const videoWebmUrl =
+    "https://res.cloudinary.com/dp5e3rgbl/video/upload/q_auto,vc_auto,w_1280/v1790434529/Knots_zhsmuo.webm";
+  const videoMp4Url =
+    "https://res.cloudinary.com/dp5e3rgbl/video/upload/q_auto,w_1280/v1790434529/Knots_zhsmuo.mp4";
 
-  // Handle Autoplay and Intersection
+  // Lazy load video only when user scrolls near this section
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    // Try starting autoplay muted
-    video.muted = true;
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => {
-          // Autoplay was prevented
-          setIsPlaying(false);
-        });
-    }
-
-    // Pause when out of view, play when in view
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            video.play().then(() => setIsPlaying(true)).catch(() => {});
+            setShouldLoadVideo(true);
+            const video = videoRef.current;
+            if (video) {
+              video.muted = isMuted;
+              video
+                .play()
+                .then(() => setIsPlaying(true))
+                .catch(() => setIsPlaying(false));
+            }
           } else {
-            video.pause();
-            setIsPlaying(false);
+            const video = videoRef.current;
+            if (video && !video.paused) {
+              video.pause();
+              setIsPlaying(false);
+            }
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.15, rootMargin: "300px 0px" }
     );
 
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
+    observer.observe(container);
 
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [isMuted]);
 
   // Update progress
   const handleTimeUpdate = () => {
@@ -82,12 +85,19 @@ export default function CraftVideoShowcase() {
 
   // Toggle Play / Pause
   const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
+    if (!shouldLoadVideo) {
+      setShouldLoadVideo(true);
+      return;
+    }
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     } else {
-      videoRef.current.pause();
+      video.pause();
       setIsPlaying(false);
     }
   };
@@ -187,22 +197,49 @@ export default function CraftVideoShowcase() {
           onMouseLeave={() => isPlaying && setShowControls(false)}
           className="group relative w-full rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-stone-800/80 bg-stone-950 aspect-[16/9] max-h-[720px]"
         >
-          {/* Video Element */}
+          {/* High-Resolution Poster Image (Loads in milliseconds, zero video bandwidth) */}
+          <div
+            className={`absolute inset-0 transition-opacity duration-700 pointer-events-none z-0 ${
+              isLoaded && isPlaying ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <Image
+              src={posterUrl}
+              alt="The Art of Hand-Knotting - Knotiq Rugs Master Weavers"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover"
+              priority={false}
+              loading="lazy"
+            />
+          </div>
+
+          {/* Video Element (Preload none, lazy mounted source streams) */}
           <video
             ref={videoRef}
-            src={videoUrl}
+            poster={posterUrl}
             loop
             muted={isMuted}
             playsInline
-            autoPlay
-            preload="auto"
+            preload="none"
             onTimeUpdate={handleTimeUpdate}
             onLoadedData={() => setIsLoaded(true)}
+            onPlaying={() => {
+              setIsPlaying(true);
+              setIsLoaded(true);
+            }}
             onClick={togglePlay}
-            className={`w-full h-full object-cover cursor-pointer transition-transform duration-700 ${
+            className={`relative z-10 w-full h-full object-cover cursor-pointer transition-transform duration-700 ${
               isPlaying ? "scale-[1.002]" : "scale-100"
             }`}
-          />
+          >
+            {shouldLoadVideo && (
+              <>
+                <source src={videoWebmUrl} type="video/webm" />
+                <source src={videoMp4Url} type="video/mp4" />
+              </>
+            )}
+          </video>
 
           {/* Fallback Loader Placeholder */}
           {!isLoaded && (

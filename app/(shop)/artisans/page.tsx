@@ -6,9 +6,12 @@ import { getActiveArtisans } from "@/actions/artisan";
 import { UserCheck, MapPin, Award, Sparkles, ChevronRight, HeartHandshake } from "lucide-react";
 
 export const metadata = {
-  title: "Master Artisans & Weavers | Knotiq Rugs",
+  title: "Master Rug Artisans | Traditional Weaving | Knotiq Rugs",
   description:
-    "Meet the master weavers and craftspeople behind our luxury hand-knotted rugs from Bhadohi, India.",
+    "Meet the skilled artisans and master weavers behind Knotiq Rugs. Celebrating heritage hand-knotting traditions and ethical artisan craftsmanship.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/artisans",
+  },
 };
 
 export const revalidate = 60; // Cache revalidation every 60 seconds

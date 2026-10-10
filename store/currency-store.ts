@@ -11,9 +11,9 @@ export interface CurrencyOption {
 export const CURRENCIES: Record<string, CurrencyOption> = {
   INR: { code: "INR", name: "Indian Rupee", symbol: "₹", flag: "🇮🇳", fallbackRateFromINR: 1 },
   USD: { code: "USD", name: "US Dollar", symbol: "$", flag: "🇺🇸", fallbackRateFromINR: 0.012 },
-  EUR: { code: "EUR", name: "Euro", symbol: "€", flag: "🇪🇺", fallbackRateFromINR: 0.011 },
+  AED: { code: "AED", name: "UAE Dirham", symbol: "AED ", flag: "🇦🇪", fallbackRateFromINR: 0.044 },
   GBP: { code: "GBP", name: "British Pound", symbol: "£", flag: "🇬🇧", fallbackRateFromINR: 0.0094 },
-  AED: { code: "AED", name: "UAE Dirham", symbol: "د.إ", flag: "🇦🇪", fallbackRateFromINR: 0.044 },
+  EUR: { code: "EUR", name: "Euro", symbol: "€", flag: "🇪🇺", fallbackRateFromINR: 0.011 },
   CAD: { code: "CAD", name: "Canadian Dollar", symbol: "CA$", flag: "🇨🇦", fallbackRateFromINR: 0.016 },
   AUD: { code: "AUD", name: "Australian Dollar", symbol: "A$", flag: "🇦🇺", fallbackRateFromINR: 0.018 },
 };

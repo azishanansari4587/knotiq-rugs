@@ -23,20 +23,74 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // 301 Permanent: Consolidate /category/rugs and variants to canonical /rugs
+      {
+        source: "/category/rugs",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/category/all-rugs",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/categories/rugs",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/categories",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/all-rugs",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/carpet",
+        destination: "/rugs",
+        permanent: true,
+      },
+      {
+        source: "/carpets",
+        destination: "/rugs",
+        permanent: true,
+      },
+      // 301 Permanent: Consolidate singular /collection to canonical /collections
+      {
+        source: "/collection",
+        destination: "/collections",
+        permanent: true,
+      },
+      {
+        source: "/collection/:slug*",
+        destination: "/collections/:slug*",
+        permanent: true,
+      },
+      // 301 Permanent: Legacy campaign paths
       {
         source: "/new-arrival",
         destination: "/rugs",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/new-arrivals",
         destination: "/rugs",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/sale",
         destination: "/rugs",
-        permanent: false,
+        permanent: true,
+      },
+      // 301 Permanent: Legacy product slug redirects
+      {
+        source: "/product/hearth-sage-traditional-rug",
+        destination: "/product/sylvan-sage-medallion-rug",
+        permanent: true,
       },
     ];
   },

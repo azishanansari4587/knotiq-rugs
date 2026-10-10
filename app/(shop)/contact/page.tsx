@@ -2,9 +2,15 @@ import ContactForm from "@/components/ContactForm"; // Make sure path is correct
 import ContactInfo from "@/components/ContactInfo"; // Make sure path is correct
 import { getCachedSettings } from "@/lib/cache-helpers";
 
-export const metadata = {
-  title: "Contact Us | Knotiq Rugs",
-  description: "Get in touch with our team for bespoke rugs and trade inquiries.",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact Rug Specialists | Customer Support | Knotiq Rugs",
+  description:
+    "Get in touch with our rug specialists for custom sizing advice, bespoke quotations, sample requests, and global order support within 24 hours.",
+  alternates: {
+    canonical: "https://www.knotiqrugs.com/contact",
+  },
 };
 
 export default async function ContactPage() {

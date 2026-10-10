@@ -353,6 +353,77 @@ export async function getCategoryBySlug(
             });
         }
 
+        if (!category) {
+            const normalized = slug.toLowerCase();
+            if (normalized === "runners" || normalized === "runner-rugs") {
+                const runnerProducts = await db.product.findMany({
+                    where: {
+                        isArchived: false,
+                        OR: [
+                            { name: { contains: "Runner" } },
+                            { description: { contains: "Runner" } },
+                        ],
+                    },
+                    select: {
+                        id: true,
+                        name: true,
+                        slug: true,
+                        description: true,
+                        basePrice: true,
+                        isFeatured: true,
+                        createdAt: true,
+                        category: { select: { id: true, name: true, slug: true } },
+                        images: { where: { isMain: true }, select: { url: true, altText: true }, take: 1 },
+                        variants: { select: { color: true, size: true, stock: true, price: true } },
+                        specs: { select: { name: true, value: true } },
+                        collection: { select: { name: true, slug: true } },
+                    },
+                    orderBy: [{ sortOrder: "asc" } as any, { createdAt: "desc" }],
+                });
+                category = {
+                    id: "runners",
+                    name: "Runner Rugs",
+                    slug: "runners",
+                    description: "Handcrafted runner rugs designed for hallways, staircases, and bedside passages with bespoke sizing.",
+                    imageUrl: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791046156/jumrpl3fhzl1xsbluedh.png",
+                    products: runnerProducts,
+                };
+            } else if (normalized === "hand-hooked-rugs" || normalized === "hand-hooked") {
+                const hookedProducts = await db.product.findMany({
+                    where: {
+                        isArchived: false,
+                        OR: [
+                            { name: { contains: "Hook" } },
+                            { description: { contains: "Hook" } },
+                        ],
+                    },
+                    select: {
+                        id: true,
+                        name: true,
+                        slug: true,
+                        description: true,
+                        basePrice: true,
+                        isFeatured: true,
+                        createdAt: true,
+                        category: { select: { id: true, name: true, slug: true } },
+                        images: { where: { isMain: true }, select: { url: true, altText: true }, take: 1 },
+                        variants: { select: { color: true, size: true, stock: true, price: true } },
+                        specs: { select: { name: true, value: true } },
+                        collection: { select: { name: true, slug: true } },
+                    },
+                    orderBy: [{ sortOrder: "asc" } as any, { createdAt: "desc" }],
+                });
+                category = {
+                    id: "hand-hooked-rugs",
+                    name: "Hand-Hooked Rugs",
+                    slug: "hand-hooked-rugs",
+                    description: "Textured loop-hooked artisanal rugs hand-crafted with rich tactile depth. Bespoke custom inquiries welcome.",
+                    imageUrl: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791046156/jumrpl3fhzl1xsbluedh.png",
+                    products: hookedProducts,
+                };
+            }
+        }
+
         if (!category) return null;
 
         // Fetch all images separately for products (for hover effect)

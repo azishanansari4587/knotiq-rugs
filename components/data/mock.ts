@@ -296,7 +296,7 @@ export const navLinks: NavLinks = {
 
   ],
   primary: [
-    { text: "Rugs", href: "/category/rugs" },
+    { text: "Rugs", href: "/rugs" },
     // { text: "Artisans", href: "/artisans" },
     { text: "Pillows", href: "/category/pillows" },
     { text: "Throws", href: "/category/throws" },
@@ -313,7 +313,7 @@ export const footerData: FooterData = {
     {
       title: "Shop Rugs",
       links: [
-        { text: "All Rugs", href: "/category/rugs" },
+        { text: "All Rugs", href: "/rugs" },
         { text: "Hand-Knotted Rugs", href: "/category/hand-knotted-rugs" },
         { text: "Hand-Tufted Rugs", href: "/category/hand-tufted-rugs" },
         { text: "Hand-Loom Rugs", href: "/category/hand-loom-rugs" },

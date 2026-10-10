@@ -20,7 +20,7 @@ type Tab = {
 
 const COMPANY = "Knotiq Rugs";
 const EMAIL = "info@knotiqrugs.com";
-const WHATSAPP = "+971-585-5703";
+const WHATSAPP = "+971-582549695";
 
 const tabs: Tab[] = [
   {
@@ -29,34 +29,39 @@ const tabs: Tab[] = [
     icon: <Truck className="w-4 h-4" />,
     sections: [
       {
-        title: "1. Order Processing",
+        title: "1. 100% Free Insured Shipping Worldwide",
         points: [
-          "Ready stock items are dispatched within 3-5 business days of payment confirmation.",
-          "Made-to-order and custom items take 25-40 days to produce, plus shipping time. Production time starts only after final design, size and colour are confirmed in writing and payment is received.",
-          "Processing time is an estimate, not a guarantee.",
+          "Free Shipping on all orders — both domestic across India and international exports worldwide.",
+          "Every shipment is fully insured door-to-door against loss or transit damage at zero extra cost to the buyer.",
+          "No minimum purchase threshold required for free shipping.",
         ],
       },
       {
-        title: "2. Shipping Rates",
+        title: "2. Export Destinations & Shipping Countries",
         points: [
-          "Free shipping on orders over ₹50,000 (or equivalent in your currency). Below this, shipping is calculated at checkout.",
-          "Shipping charges are non-refundable once the order is dispatched.",
+          "North America: United States (all 50 states) and Canada.",
+          "Middle East & GCC: United Arab Emirates (Dubai, Abu Dhabi, Sharjah), Saudi Arabia, Qatar, Kuwait, Bahrain, and Oman.",
+          "United Kingdom: England, Scotland, Wales, and Northern Ireland.",
+          "European Union: Germany, France, Italy, Spain, Netherlands, Switzerland, Belgium, Austria, Sweden, and Ireland.",
+          "Asia Pacific: Australia, New Zealand, Singapore, Japan, and Hong Kong.",
+          "Domestic India: All states, union territories, and pin codes covered with express doorstep courier.",
+          "Worldwide Export: We ship to over 50+ countries via DHL Express, FedEx International Priority, and Aramex.",
         ],
       },
       {
-        title: "3. Delivery Time",
+        title: "3. Delivery Lead Times",
         points: [
-          "Domestic (India): 5-10 business days.",
-          "International: 10-20 business days by courier or air freight. Bulk and sea freight orders are quoted separately.",
-          "Delivery dates are estimates. We are not responsible for delays caused by courier companies, customs, weather, strikes or other events outside our control.",
+          "Ready-to-Ship / In-Stock Rugs: Dispatched within 2–3 business days. Doorstep delivery takes 5–7 business days worldwide via DHL/FedEx Express.",
+          "Custom & Made-to-Order Rugs: Hand-tufted & flat-weave rugs take 20–30 days of loom craftsmanship. Hand-knotted heirloom masterpieces take 30–50 days depending on knot density (up to 300+ KPSI) and size.",
+          "Once crafting is complete, custom orders are air-expressed directly from our Bhadohi manufacturing atelier with 5–7 business days delivery.",
+          "Full door-to-door tracking number and courier dispatch alerts sent via Email and WhatsApp.",
         ],
       },
       {
-        title: "4. Customs, Duties & Taxes",
+        title: "4. Customs, Duties & Export Documentation",
         points: [
-          "The buyer is responsible for all import duties, customs charges, VAT/GST and local taxes in the destination country.",
-          "These charges are not included in the product price or shipping fee.",
-          "If a shipment is refused or abandoned because of unpaid duties, the buyer bears all return, storage and disposal costs, and no refund is issued for shipping.",
+          "All rugs are exported under authentic Indian Handcrafted Textile HS Codes (Harmonized System Code 5701 / 5702 / 5703) with complete commercial invoice and Certificate of Origin.",
+          "Depending on the destination country, local import duties, VAT/GST or clearance fees may apply according to local customs law.",
         ],
       },
       {

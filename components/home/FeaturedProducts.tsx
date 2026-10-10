@@ -25,6 +25,21 @@ interface FeaturedProductsProps {
     isPriceVisible: boolean;
 }
 
+function getProductSpecSummary(product: Product): string {
+    if (product.shortDesc) return product.shortDesc;
+    const tech = product.specs?.find((s: any) => /construction|technique|weave/i.test(s.name))?.value
+        || product.category?.name?.replace(/ Rugs?$/i, "")
+        || "Handcrafted Rug";
+    const mat = product.specs?.find((s: any) => /material/i.test(s.name))?.value || "Premium Natural Fibres";
+    const pile = product.specs?.find((s: any) => /pile\s*height|thickness/i.test(s.name))?.value;
+    const size = product.variants?.[0]?.size;
+    
+    const parts = [tech, mat];
+    if (pile) parts.push(`Pile: ${pile}`);
+    if (size) parts.push(`Size: ${size}`);
+    return parts.join(" · ");
+}
+
 export default function FeaturedProducts({ products, isPriceVisible }: FeaturedProductsProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -139,8 +154,8 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             </h3>
                                         </Link>
                                         
-                                        <p className="text-stone-300 text-xs md:text-sm line-clamp-1 mb-2 opacity-90 font-light">
-                                            {product.shortDesc || "Hand-knotted luxury rug."}
+                                        <p className="text-stone-200 text-xs md:text-sm line-clamp-1 mb-2 opacity-95 font-light tracking-wide">
+                                            {getProductSpecSummary(product)}
                                         </p>
 
                                         {/* ACTION BAR (Always visible on mobile, hover-animated on desktop) */}

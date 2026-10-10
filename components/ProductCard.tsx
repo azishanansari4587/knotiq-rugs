@@ -130,6 +130,11 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                             {data.name}
                         </h3>
                     </Link>
+                    {(data as any).shortDesc && (
+                        <p className="text-[11px] sm:text-xs text-stone-500 font-light line-clamp-1 mt-1 tracking-normal">
+                            {(data as any).shortDesc}
+                        </p>
+                    )}
                 </div>
 
                 <div className="mt-2 space-y-1">
