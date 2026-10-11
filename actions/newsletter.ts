@@ -49,7 +49,7 @@ export async function subscribeToNewsletter(formData: FormData) {
   }
 }
 
-export async function deleteSubscriber(formData: FormData) {
+export async function deleteSubscriber(formData: FormData): Promise<void> {
   try {
     await requireAdmin();
     const id = formData.get("id") as string;
@@ -59,11 +59,9 @@ export async function deleteSubscriber(formData: FormData) {
         where: { id },
       });
       revalidatePath("/admin/subscribers");
-      return { success: true };
     }
-    return { success: false, message: "Missing subscriber ID" };
   } catch (error: any) {
     console.error("Failed to delete subscriber:", error);
-    return { success: false, message: error?.message || "Failed to delete subscriber" };
+    throw new Error(error?.message || "Failed to delete subscriber");
   }
 }

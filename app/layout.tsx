@@ -82,6 +82,9 @@ export const metadata: Metadata = {
       appId: process.env.NEXT_PUBLIC_FB_APP_ID,
     },
   }),
+  verification: {
+    google: "03Rb3qzQU7WXQhPELszwMZfJLjTVVhp2ixMvUooTORk",
+  },
 };
 
 export default function RootLayout({
