@@ -3,13 +3,17 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Heart } from "lucide-react";
-import { ClientSafePrice } from "@/components/ui/SafePrice";
-import { QuickViewModal } from "@/components/shop/QuickViewModal";
 import { toggleWishlistAction } from "@/actions/wishlist";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+
+const QuickViewModal = dynamic(
+    () => import("@/components/shop/QuickViewModal").then((mod) => mod.QuickViewModal),
+    { ssr: false }
+);
 
 interface ProductCardProps {
     data: {
@@ -29,15 +33,10 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
     const [isWishlisted, setIsWishlisted] = useState(false);
     const [isWishlistLoading, setIsWishlistLoading] = useState(false);
 
-    const price = Number(data.basePrice);
     const mainImage = getOptimizedImageUrl(data.images?.[0]?.url, { width: 600 });
     const hoverImage = data.images?.[1]?.url
         ? getOptimizedImageUrl(data.images[1].url, { width: 600 })
         : null;
-
-    const colors = data.variants
-        ? Array.from(new Set(data.variants.map(v => v.color).filter(Boolean)))
-        : [];
 
     const handleQuickView = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -72,19 +71,24 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
             <button
                 onClick={handleWishlistToggle}
                 disabled={isWishlistLoading}
-                className="absolute top-2.5 right-2.5 z-20 p-2 rounded-full bg-white/85 backdrop-blur-xs text-stone-700 hover:text-red-500 hover:bg-white transition-all shadow-xs group-hover:scale-105 active:scale-95 cursor-pointer"
+                className="absolute top-2.5 right-2.5 z-20 min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/85 backdrop-blur-xs text-stone-700 hover:text-red-500 hover:bg-white transition-all shadow-xs group-hover:scale-105 active:scale-95 cursor-pointer"
                 title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
-                aria-label="Wishlist"
+                aria-label={isWishlisted ? `Remove ${data.name} from Wishlist` : `Add ${data.name} to Wishlist`}
             >
                 <Heart className={cn("w-4 h-4 transition-colors", isWishlisted ? "fill-red-500 text-red-500" : "text-stone-600 hover:text-red-500")} />
             </button>
 
-            {/* Image Container */}
-            <Link href={`/product/${data.slug}`} className="block relative overflow-hidden">
+            {/* Image Container (Aria hidden to avoid duplicate link announced to assistive tech) */}
+            <Link
+                href={`/product/${data.slug}`}
+                aria-hidden="true"
+                tabIndex={-1}
+                className="block relative overflow-hidden"
+            >
                 <div className="relative aspect-3/4 bg-stone-100 overflow-hidden">
                     <Image
                         src={mainImage}
-                        alt={data.name}
+                        alt=""
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         loading="lazy"
@@ -94,7 +98,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                     {hoverImage && (
                         <Image
                             src={hoverImage}
-                            alt={`${data.name} detail`}
+                            alt=""
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                             loading="lazy"
@@ -105,7 +109,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                     {/* Quick View Overlay (Desktop & Mobile) */}
                     <div
                         onClick={handleQuickView}
-                        className="hidden md:block absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black-300 z-10"
+                        className="hidden md:flex min-h-11 items-center justify-center absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
                     >
                         <span className="text-[10px] font-bold uppercase tracking-widest">
                             Quick View
@@ -115,17 +119,22 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
             </Link>
 
             {/* Quick View Modal */}
-            <QuickViewModal
-                isOpen={isQuickViewOpen}
-                onClose={() => setIsQuickViewOpen(false)}
-                product={data}
-                isPriceVisible={isPriceVisible}
-            />
+            {isQuickViewOpen && (
+                <QuickViewModal
+                    isOpen={isQuickViewOpen}
+                    onClose={() => setIsQuickViewOpen(false)}
+                    product={data}
+                    isPriceVisible={isPriceVisible}
+                />
+            )}
 
             {/* Details */}
             <div className="flex flex-col flex-1 p-3 sm:p-4 text-center justify-between">
                 <div>
-                    <Link href={`/product/${data.slug}`} className="block">
+                    <Link
+                        href={`/product/${data.slug}`}
+                        className="block py-1"
+                    >
                         <h3 className="font-serif text-xs sm:text-sm md:text-base font-medium tracking-wide text-stone-900 hover:text-stone-600 transition-colors line-clamp-2 md:line-clamp-1 leading-snug">
                             {data.name}
                         </h3>

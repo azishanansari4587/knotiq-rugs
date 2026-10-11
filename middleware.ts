@@ -38,9 +38,24 @@ export async function middleware(request: NextRequest) {
   // 3. CORE SECURITY HEADERS
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+
+  // 4. USER COUNTRY COOKIE (from x-vercel-ip-country)
+  const userCountry = request.cookies.get('user-country')?.value;
+  if (!userCountry) {
+    const detectedCountry =
+      request.headers.get('x-vercel-ip-country') ||
+      request.headers.get('cf-ipcountry') ||
+      'IN';
+    response.cookies.set('user-country', detectedCountry, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 30, // 30 days
+      sameSite: 'lax',
+    });
+  }
 
   return response;
 }

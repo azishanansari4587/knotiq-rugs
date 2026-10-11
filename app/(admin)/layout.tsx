@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import { getCurrentSession } from "@/lib/auth-session";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
     title: "Knotiq Rugs Admin",
     description: "Knotiq Rugs Administration Dashboard",

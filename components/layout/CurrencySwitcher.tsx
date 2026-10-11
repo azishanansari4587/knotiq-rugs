@@ -40,17 +40,17 @@ export default function CurrencySwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-300/80 bg-white/80 backdrop-blur-xs hover:bg-white text-xs font-medium transition-all shadow-2xs ${textColor} ${className}`}
+          className={`flex items-center justify-center gap-1.5 min-w-[105px] px-2.5 py-1 rounded-full border border-stone-300/80 bg-white/80 backdrop-blur-xs hover:bg-white text-xs font-medium transition-all shadow-2xs ${textColor} ${className}`}
           title={
             countryName
               ? `Auto-detected location: ${countryName}`
               : "Select Currency"
           }
         >
-          <span className="text-sm leading-none">{activeCurr.flag}</span>
-          <span className="font-semibold tracking-tight">{activeCurr.code}</span>
-          <span className="text-stone-500 font-mono text-[11px]">{activeCurr.symbol}</span>
-          <ChevronDown className="w-3 h-3 text-stone-400" />
+          <span className="text-sm leading-none shrink-0">{activeCurr.flag}</span>
+          <span className="font-semibold tracking-tight shrink-0">{activeCurr.code}</span>
+          <span className="text-stone-500 font-mono text-[11px] shrink-0">{activeCurr.symbol}</span>
+          <ChevronDown className="w-3 h-3 text-stone-400 shrink-0" />
         </button>
       </DropdownMenuTrigger>
 

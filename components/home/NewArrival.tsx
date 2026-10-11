@@ -43,13 +43,13 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
            ========================== */}
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
           <div className="max-w-xl">
-            <span className="text-amber-600 text-xs font-bold tracking-[0.2em] uppercase mb-2 block animate-in fade-in slide-in-from-bottom-2">
+            <span className="text-amber-700 text-xs font-bold tracking-[0.2em] uppercase mb-2 block">
               Fresh From The Loom
             </span>
             <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
               New Arrivals
             </h2>
-            <p className="mt-3 text-stone-500 font-light max-w-md">
+            <p className="mt-3 text-stone-600 font-light max-w-md">
               Discover our latest masterpieces, freshly knotted and ready to adorn your home.
             </p>
           </div>
@@ -58,7 +58,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
           <div className="hidden lg:flex gap-4">
             <button
               onClick={() => scroll("left")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
               aria-label="Scroll left"
             >
               <ArrowLeft className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:-translate-x-1" />
@@ -66,7 +66,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
 
             <button
               onClick={() => scroll("right")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
               aria-label="Scroll right"
             >
               <ArrowRight className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:translate-x-1" />
@@ -87,7 +87,6 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
               <Link
                 key={item.id}
                 href={item.link}
-                // Consistent Widths with CategoryGrid
                 className="group relative shrink-0 snap-start w-[85vw] sm:w-[45vw] md:w-87.5 lg:w-100"
               >
                 {/* Image Container - Aspect [3/4] */}
@@ -139,11 +138,11 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
 
         {/* Mobile / Tablet Navigation Hint */}
         <div className="flex flex-col items-center justify-center mt-6 lg:hidden">
-            <p className="text-stone-400 text-sm animate-pulse mb-4">Swipe to explore &rarr;</p>
+            <p className="text-stone-600 text-sm animate-pulse motion-reduce:animate-none mb-4">Swipe to explore &rarr;</p>
              {/* Mobile View All Button */}
             <Link
             href="/rugs"
-            className="inline-flex items-center gap-2 px-8 py-3 border border-stone-300 rounded-full text-stone-700 font-medium hover:bg-stone-900 hover:text-white transition-all duration-300 text-xs uppercase tracking-widest"
+            className="min-h-11 inline-flex items-center gap-2 px-8 py-3 border border-stone-300 rounded-full text-stone-700 font-medium hover:bg-stone-900 hover:text-white transition-all duration-300 text-xs uppercase tracking-widest"
           >
             View All Arrivals
           </Link>

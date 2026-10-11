@@ -17,7 +17,8 @@ import {
   SheetContent,
   SheetTrigger,
   SheetClose,
-  SheetTitle
+  SheetTitle,
+  SheetDescription,
 } from "@/components/ui/sheet";
 // import SignInModal from "./SignInModal";
 // import SignUpModal from "./SignUpModal";
@@ -243,17 +244,24 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
             <div className="lg:hidden flex items-center mr-4">
               <Sheet>
                 <SheetTrigger asChild>
-                  <button className={`${textColor} p-2 -ml-2 hover:bg-stone-100/10 rounded-full transition-colors`}>
-                    <Menu className="w-6 h-6" />
+                  <button
+                    aria-label="Open menu"
+                    className={`${textColor} p-2 -ml-2 hover:bg-stone-100/10 rounded-full transition-colors`}
+                  >
+                    <Menu className="w-6 h-6" aria-hidden="true" />
                   </button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-[85vw] sm:w-87.5 p-0 border-r-0 bg-white">
+                  <SheetTitle className="sr-only">Site Navigation Menu</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Browse handmade rugs, categories, collections, and manage account
+                  </SheetDescription>
                   <div className="flex flex-col h-full">
                     {/* Mobile Menu Header */}
                     <div className="p-6 border-b border-stone-100 flex justify-between items-center bg-stone-50">
-                      <SheetTitle className="font-serif text-xl text-stone-900">
+                      <span className="font-serif text-xl text-stone-900 font-medium">
                         Menu
-                      </SheetTitle>
+                      </span>
                       <CurrencySwitcher />
                     </div>
 

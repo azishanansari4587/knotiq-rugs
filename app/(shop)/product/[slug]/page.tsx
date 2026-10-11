@@ -203,35 +203,66 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const productInWishlist = await isInWishlist(product.id);
 
   // Schema.org structured data for SEO and AI crawlers
-  const productJsonLd = {
+  const productAndBreadcrumbSchema = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.images.map((i) => i.url),
-    description: product.description || product.shortDesc || "",
-    sku: product.id,
-    brand: {
-      "@type": "Brand",
-      name: "Knotiq Rugs",
-    },
-    offers: {
-      "@type": "Offer",
-      url: `https://www.knotiqrugs.com/product/${cleanSlug}`,
-      priceCurrency: "INR",
-      price: Number(product.basePrice),
-      availability: "https://schema.org/InStock",
-      seller: {
-        "@type": "Organization",
-        name: "Knotiq Rugs",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `https://www.knotiqrugs.com/product/${cleanSlug}#product`,
+        name: product.name,
+        image: product.images.map((i) => i.url),
+        description: product.description || product.shortDesc || "",
+        sku: product.id,
+        brand: {
+          "@type": "Brand",
+          name: "Knotiq Rugs",
+        },
+        offers: {
+          "@type": "Offer",
+          url: `https://www.knotiqrugs.com/product/${cleanSlug}`,
+          priceCurrency: "INR",
+          price: Number(product.basePrice),
+          availability: "https://schema.org/InStock",
+          seller: {
+            "@type": "Organization",
+            name: "Knotiq Rugs",
+          },
+        },
       },
-    },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `https://www.knotiqrugs.com/product/${cleanSlug}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://www.knotiqrugs.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: product.category?.name || "Rugs",
+            item: `https://www.knotiqrugs.com/${product.category?.slug ? `category/${product.category.slug}` : "rugs"}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.name,
+            item: `https://www.knotiqrugs.com/product/${cleanSlug}`,
+          },
+        ],
+      },
+    ],
   };
+
+  const productSchemaJson = JSON.stringify(productAndBreadcrumbSchema).replace(/</g, "\\u003c");
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: productSchemaJson }}
       />
       <ProductView
         product={serializedProduct}

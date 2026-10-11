@@ -8,7 +8,11 @@ import ShopByRoom from "@/components/home/ShopByRoom";
 import Footer from "@/components/layout/Footer";
 import NewArrivals from "@/components/home/NewArrival";
 import CollectionsShowcase from "@/components/home/CollectionsShowcase";
-import CraftVideoShowcase from "@/components/home/CraftVideoShowcase";
+import dynamic from "next/dynamic";
+
+const CraftVideoShowcase = dynamic(() => import("@/components/home/CraftVideoShowcase"), {
+  loading: () => <div className="w-full bg-[#0b0a09] min-h-[480px] md:min-h-[640px]" />,
+});
 import { db } from "@/lib/db";
 import { getAllCollections } from "@/lib/data";
 import Projects from "@/components/home/Projects";

@@ -4,9 +4,14 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Star, Eye } from "lucide-react";
-import { QuickViewModal } from "../shop/QuickViewModal";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+
+const QuickViewModal = dynamic(
+    () => import("../shop/QuickViewModal").then((mod) => mod.QuickViewModal),
+    { ssr: false }
+);
 
 interface Product {
     id: string;
@@ -71,9 +76,9 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
                     <div className="max-w-xl">
-                        <div className="flex items-center gap-2 mb-2 animate-in fade-in slide-in-from-bottom-2">
+                        <div className="flex items-center gap-2 mb-2">
                              <Star className="w-4 h-4 text-amber-500 fill-current" />
-                             <span className="text-amber-600 text-xs font-bold tracking-[0.2em] uppercase">
+                             <span className="text-amber-700 text-xs font-bold tracking-[0.2em] uppercase">
                                 Handpicked For You
                             </span>
                         </div>
@@ -81,7 +86,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                         <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
                             Featured Masterpieces
                         </h2>
-                        <p className="mt-3 text-stone-500 font-light max-w-md">
+                        <p className="mt-3 text-stone-600 font-light max-w-md">
                             Our most loved and exclusive designs, curated to transform your living space.
                         </p>
                     </div>
@@ -90,7 +95,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                     <div className="hidden md:flex gap-4">
                         <button
                             onClick={() => scroll("left")}
-                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
                             aria-label="Scroll left"
                         >
                             <ArrowLeft className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:-translate-x-1" />
@@ -98,7 +103,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
 
                         <button
                             onClick={() => scroll("right")}
-                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
                             aria-label="Scroll right"
                         >
                             <ArrowRight className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:translate-x-1" />
@@ -119,16 +124,20 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                              const mainImage = getOptimizedImageUrl(rawUrl, { width: 600 });
 
                              return (
-                                // 👇 FIX 2: Main Wrapper ab DIV hai, Link nahi.
                                 <div
                                     key={product.id}
                                     className="group relative shrink-0 snap-start w-[70vw] sm:w-[45vw] md:w-87.5 lg:w-100 cursor-pointer"
                                 >
-                                    {/* 1. Image Area (Link works here) */}
-                                    <Link href={`/product/${product.slug}`} className="block relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200">
+                                    {/* 1. Image Area (Aria hidden to prevent duplicate link) */}
+                                    <Link
+                                        href={`/product/${product.slug}`}
+                                        aria-hidden="true"
+                                        tabIndex={-1}
+                                        className="block relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200"
+                                    >
                                         <Image
                                             src={mainImage}
-                                            alt={product.name}
+                                            alt=""
                                             fill
                                             loading="lazy"
                                             sizes="(max-width: 768px) 70vw, (max-width: 1200px) 40vw, 33vw"
@@ -148,7 +157,10 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                     {/* 2. Text Content & Actions */}
                                     <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white translate-y-0 transition-transform duration-500 pointer-events-none">
                                         {/* Title Link */}
-                                        <Link href={`/product/${product.slug}`} className="pointer-events-auto block">
+                                        <Link
+                                            href={`/product/${product.slug}`}
+                                            className="pointer-events-auto block"
+                                        >
                                             <h3 className="text-lg md:text-2xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-amber-200 transition-colors">
                                                 {product.name}
                                             </h3>
@@ -159,23 +171,28 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                         </p>
 
                                         {/* ACTION BAR (Always visible on mobile, hover-animated on desktop) */}
-                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:pt-4 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 transform md:translate-y-4 md:group-hover:translate-y-0 pointer-events-auto">
+                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:pt-4 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 transform md:translate-y-4 md:group-hover:translate-y-0 pointer-events-auto gap-3">
                                             
                                             <button 
                                                 onClick={(e) => handleQuickView(e, product)} 
-                                                className="flex items-center gap-1.5 text-white hover:text-amber-200 transition-colors group/btn"
+                                                aria-label={`Quick view ${product.name}`}
+                                                className="min-h-11 min-w-11 flex items-center gap-1.5 text-white hover:text-amber-200 transition-colors group/btn py-2 pr-3 cursor-pointer"
                                             >
-                                                <Eye className="w-3.5 h-3.5" />
-                                                <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest border-b border-transparent group-hover/btn:border-amber-200 pb-0.5">
+                                                <Eye className="w-4 h-4" />
+                                                <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-widest border-b border-transparent group-hover/btn:border-amber-200 pb-0.5">
                                                     Quick View
                                                 </span>
                                             </button>
 
-                                            <Link href={`/product/${product.slug}`} className="flex items-center gap-1.5">
-                                                <span className="text-[9px] md:text-[10px] font-bold tracking-[0.2em] uppercase text-amber-200">
+                                            <Link
+                                                href={`/product/${product.slug}`}
+                                                aria-label={`Shop Now - ${product.name}`}
+                                                className="min-h-11 min-w-11 flex items-center gap-1.5 py-2 pl-3 cursor-pointer"
+                                            >
+                                                <span className="text-[10px] md:text-[11px] font-bold tracking-[0.2em] uppercase text-amber-200">
                                                     Shop Now
                                                 </span>
-                                                <ArrowRight className="w-3.5 h-3.5 text-amber-200" />
+                                                <ArrowRight className="w-4 h-4 text-amber-200" />
                                             </Link>
                                         </div>
                                     </div>
@@ -185,7 +202,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                     </div>
                 </div>
 
-                <div className="flex md:hidden justify-center mt-4 text-stone-400 text-sm animate-pulse">
+                <div className="flex md:hidden justify-center mt-4 text-stone-600 text-sm animate-pulse motion-reduce:animate-none">
                     <span>Swipe to discover &rarr;</span>
                 </div>
             </div>

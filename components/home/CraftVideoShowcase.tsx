@@ -31,7 +31,7 @@ export default function CraftVideoShowcase() {
 
   // Cloudinary Optimized Poster & Compressed Video Streams
   const posterUrl =
-    "https://res.cloudinary.com/dp5e3rgbl/video/upload/so_0,q_auto,f_auto,w_1280/v1790434529/Knots_zhsmuo.jpg";
+    "https://res.cloudinary.com/dp5e3rgbl/video/upload/so_0,q_auto,f_auto,w_800/v1790434529/Knots_zhsmuo.jpg";
   const videoWebmUrl =
     "https://res.cloudinary.com/dp5e3rgbl/video/upload/q_auto,vc_auto,w_1280/v1790434529/Knots_zhsmuo.webm";
   const videoMp4Url =
@@ -163,7 +163,7 @@ export default function CraftVideoShowcase() {
           <div className="max-w-2xl">
             {/* Golden Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-[0.2em] uppercase mb-4 shadow-[0_0_20px_rgba(245,158,11,0.15)]">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse motion-reduce:animate-none" />
               <span>The Art of Hand-Knotting</span>
             </div>
 
@@ -207,7 +207,7 @@ export default function CraftVideoShowcase() {
               src={posterUrl}
               alt="The Art of Hand-Knotting - Knotiq Rugs Master Weavers"
               fill
-              sizes="(max-width: 1280px) 100vw, 1280px"
+              sizes="(max-width: 768px) 100vw, 676px"
               className="object-cover"
               priority={false}
               loading="lazy"
@@ -233,6 +233,13 @@ export default function CraftVideoShowcase() {
               isPlaying ? "scale-[1.002]" : "scale-100"
             }`}
           >
+            <track
+              kind="captions"
+              src="/captions/knots-en.vtt"
+              srcLang="en"
+              label="English"
+              default
+            />
             {shouldLoadVideo && (
               <>
                 <source src={videoWebmUrl} type="video/webm" />
@@ -244,7 +251,7 @@ export default function CraftVideoShowcase() {
           {/* Fallback Loader Placeholder */}
           {!isLoaded && (
             <div className="absolute inset-0 bg-stone-950 flex flex-col items-center justify-center gap-3">
-              <div className="w-12 h-12 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" />
+              <div className="w-12 h-12 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin motion-reduce:animate-none" />
               <p className="text-xs uppercase tracking-[0.25em] text-stone-400 font-light">
                 Loading Craftsmanship Film...
               </p>
@@ -279,7 +286,7 @@ export default function CraftVideoShowcase() {
             }`}
           >
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-medium tracking-widest uppercase text-stone-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
               <span>Cinema Reel • Knotiq Rugs</span>
             </div>
           </div>

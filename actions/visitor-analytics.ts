@@ -1,10 +1,29 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { getCurrentSession } from "@/lib/auth-session";
 
 // --- Get full analytics data for the admin analytics page ---
 export async function getAnalyticsData() {
     try {
+        const session = await getCurrentSession();
+        if (!session || session.role !== "ADMIN") {
+            return {
+                success: false,
+                stats: {
+                    totalVisitors: 0,
+                    totalVisits: 0,
+                    todayVisitors: 0,
+                    last7DaysVisitors: 0,
+                },
+                browserBreakdown: [],
+                osBreakdown: [],
+                deviceBreakdown: [],
+                dailyTrend: [],
+                recentVisitors: [],
+            };
+        }
+
         const now = new Date();
 
         // --- Parallel queries ---
@@ -132,6 +151,11 @@ export async function getAnalyticsData() {
 // --- Get dashboard-level analytics (lightweight) ---
 export async function getDashboardAnalytics() {
     try {
+        const session = await getCurrentSession();
+        if (!session || session.role !== "ADMIN") {
+            return { dailyTrend: [], todayVisitors: 0, totalVisitors: 0 };
+        }
+
         const dailyTrend = await getDailyVisitorTrend();
         const todayVisitors = await db.visitor.count({
             where: {

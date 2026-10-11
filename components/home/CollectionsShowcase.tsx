@@ -41,7 +41,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
            ========================== */}
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
           <div className="max-w-xl">
-            <span className="text-amber-600 text-xs font-bold tracking-[0.2em] uppercase mb-2 block animate-in fade-in slide-in-from-bottom-2">
+            <span className="text-amber-700 text-xs font-bold tracking-[0.2em] uppercase mb-2 block">
               Timeless Craftsmanship
             </span>
             <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
@@ -53,7 +53,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
           <div className="hidden md:flex gap-4">
             <button
               onClick={() => scroll("left")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
               aria-label="Scroll left"
             >
               <ArrowLeft className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:-translate-x-1" />
@@ -61,7 +61,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
 
             <button
               onClick={() => scroll("right")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl"
+              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
               aria-label="Scroll right"
             >
               <ArrowRight className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:translate-x-1" />
@@ -125,7 +125,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
         </div>
 
         {/* Mobile Hint */}
-        <div className="flex md:hidden justify-center mt-4 text-stone-400 text-sm animate-pulse">
+        <div className="flex md:hidden justify-center mt-4 text-stone-600 text-sm animate-pulse motion-reduce:animate-none">
            <span>Swipe to explore &rarr;</span>
         </div>
 

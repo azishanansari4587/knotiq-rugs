@@ -26,11 +26,11 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
   title: {
-    default: "Luxury Handmade Rugs | Artisan Carpets | Knotiq Rugs",
+    default: "Luxury Handmade Rugs | Custom Rugs | Knotiq Rugs",
     template: "%s",
   },
   description:
-    "Explore luxury handmade rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
+    "Explore luxury handmade & custom rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
   keywords: [
     "Book a free home trial",
     "luxury handmade rugs",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     siteName: "Knotiq Rugs",
     title: "Knotiq Rugs | Luxury Handcrafted Rugs",
     description:
-      "Discover luxury hand-knotted, bespoke artisan rugs and carpets crafted by master weavers. Custom sizing, wholesale trade programs, and global shipping.",
+      "Discover luxury handmade & custom rugs, bespoke artisan rugs and carpets crafted by master weavers. Custom sizing, wholesale trade programs, and global shipping.",
     images: [
       {
         url: "/og-image.jpg",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Knotiq Rugs | Luxury Handcrafted Rugs",
     description:
-      "Discover luxury hand-knotted, bespoke artisan rugs and carpets crafted by master weavers.",
+      "Discover luxury handmade & custom rugs, bespoke artisan rugs and carpets crafted by master weavers.",
     images: ["/og-image.jpg"],
   },
   ...(process.env.NEXT_PUBLIC_FB_APP_ID && {

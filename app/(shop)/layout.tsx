@@ -17,13 +17,15 @@ const geistMono = Geist_Mono({
 import { Playfair_Display } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import Newsletter from "@/components/layout/Newsletter";
-import CookieConsent from "@/components/CookieConsent";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
-import AiChatbot from "@/components/AiChatbot";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import NavigationProgress from "@/components/providers/NavigationProgress";
-import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
+import dynamic from "next/dynamic";
+
+const CookieConsent = dynamic(() => import("@/components/CookieConsent"));
+const WhatsAppFloatingButton = dynamic(
+  () => import("@/components/layout/WhatsAppFloatingButton")
+);
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -102,11 +104,53 @@ export default async function RootLayout({
   // 👇 Use cached settings instead of fresh DB query
   const settings = await getCachedSettings();
 
+  const phone = settings?.supportPhone || "+971582549695";
+
+  const orgWebsiteSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.knotiqrugs.com/#organization",
+        name: "Knotiq Rugs",
+        url: "https://www.knotiqrugs.com",
+        logo: "https://www.knotiqrugs.com/android-chrome-512x512.png",
+        sameAs: [
+          "https://www.instagram.com/knotiqrugs",
+          "https://www.facebook.com/knotiqrugs",
+          "https://www.pinterest.com/knotiqrugs",
+          "https://www.linkedin.com/company/knotiqrugs"
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: phone,
+          contactType: "customer service",
+          availableLanguage: ["English", "Hindi", "Arabic"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.knotiqrugs.com/#website",
+        name: "Knotiq Rugs",
+        url: "https://www.knotiqrugs.com",
+        publisher: {
+          "@id": "https://www.knotiqrugs.com/#organization"
+        }
+      }
+    ]
+  };
+
+  const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: schemaJsonString }}
+        />
         <ToastProvider />
         <Toaster position="top-center" richColors />
         <NavigationProgress />

@@ -1,113 +1,3 @@
-// "use client";
-
-// import React, { useEffect, useState } from "react";
-// import Image from "next/image";
-// import Link from "next/link";
-// import useEmblaCarousel from "embla-carousel-react";
-// import Autoplay from "embla-carousel-autoplay";
-
-// interface HeroClientProps {
-//     data: {
-//         backgroundImage: string | null;
-//         images: string[];
-//         label: string;
-//         title: string;
-//         description: string;
-//         shopLink: string;
-//         aboutLink: string;
-//         buttonText: string;
-//         buttonEnabled: boolean;
-        
-//     };
-// }
-
-// export default function HeroClient({ data }: HeroClientProps) {
-//     // Embla Carousel Hook
-//     const [emblaRef] = useEmblaCarousel({ loop: true, duration: 30 }, [
-//         Autoplay({ delay: 5000, stopOnInteraction: false }),
-//     ]);
-
-//     // Use images array if valid and has more than 1 image
-//     const hasMultipleImages = data.images && data.images.length > 1;
-//     const displayImages = hasMultipleImages ? data.images : (data.backgroundImage ? [data.backgroundImage] : []);
-
-//     // Fallback if no images
-//     if (displayImages.length === 0) {
-//         return null; // Or some placeholder
-//     }
-
-//     return (
-//         <section className="relative h-screen w-full overflow-hidden bg-stone-900">
-//             {/* Background Layer */}
-//             <div className="absolute inset-0 select-none">
-//                 {hasMultipleImages ? (
-//                     <div className="h-full w-full" ref={emblaRef}>
-//                         <div className="flex h-full w-full">
-//                             {displayImages.map((src, index) => (
-//                                 <div className="relative flex-[0_0_100%] h-full w-full" key={index}>
-//                                     <Image
-//                                         src={src}
-//                                         alt={`Hero Slide ${index + 1}`}
-//                                         fill
-//                                         className="object-cover"
-//                                         priority={index === 0}
-//                                     />
-//                                 </div>
-//                             ))}
-//                         </div>
-//                     </div>
-//                 ) : (
-//                     <Image
-//                         src={displayImages[0]}
-//                         alt="Hero Banner"
-//                         fill
-//                         className="object-cover"
-//                         priority
-//                     />
-//                 )}
-
-//                 {/* Gradient Overlay */}
-//                 <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/40 pointer-events-none" />
-//             </div>
-
-//             {/* Content Content - STATIC */}
-//             <div className="relative h-full flex flex-col items-center justify-center text-center px-6 z-10">
-//                 <span className="text-white text-xs tracking-[0.3em] mb-6 font-light uppercase animate-in fade-in slide-in-from-bottom-4 duration-1000">
-//                     {data.label}
-//                 </span>
-//                 <h1 className="text-white text-5xl md:text-7xl lg:text-8xl font-serif mb-6 tracking-tight animate-in fade-in slide-in-from-bottom-5 duration-1000 delay-100">
-//                     {data.title}
-//                 </h1>
-//                 <p className="text-white/90 text-base md:text-lg max-w-xl mb-10 font-light leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-//                     {data.description}
-//                 </p>
-//                 <div className="flex flex-col sm:flex-row items-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
-//                     {data.buttonEnabled && (
-//                         <Link
-//                             href={data.shopLink}
-//                             className="bg-white text-stone-900 px-8 py-3 text-xs tracking-[0.2em] hover:bg-stone-100 transition-colors font-light"
-//                         >
-//                             {data.buttonText}
-//                         </Link>
-//                     )}
-//                     <Link
-//                         href={data.aboutLink}
-//                         className="text-white text-xs tracking-[0.2em] border-b border-white pb-1 hover:opacity-70 transition-opacity font-light"
-//                     >
-//                         ABOUT COLLABORATION
-//                     </Link>
-//                 </div>
-//             </div>
-
-//             {/* Scroll Indicator */}
-//             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce z-10 pointer-events-none">
-//                 <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center pt-2">
-//                     <div className="w-1 h-2 bg-white/50 rounded-full" />
-//                 </div>
-//             </div>
-//         </section>
-//     );
-// }
 "use client";
 
 import React, { useMemo, useCallback } from "react";
@@ -155,7 +45,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                 try {
                     const parsed = JSON.parse(data.images);
                     if (Array.isArray(parsed)) imgs = parsed;
-                } catch (e) {
+                } catch {
                     imgs = [data.images];
                 }
             }
@@ -181,13 +71,15 @@ export default function HeroClient({ data }: HeroClientProps) {
                             {displayImages.map((src, index) => (
                                 <div className="relative flex-[0_0_100%] min-w-0 h-full w-full" key={index}>
                                     <Image
-                                        src={getOptimizedImageUrl(src, { width: 1920 })}
+                                        src={getOptimizedImageUrl(src, { width: 1200, crop: "fill", quality: 65 })}
                                         alt={`Hero Slide ${index + 1}`}
                                         fill
                                         sizes="100vw"
                                         className="object-cover"
                                         priority={index === 0}
+                                        fetchPriority={index === 0 ? "high" : "auto"}
                                         loading={index === 0 ? "eager" : "lazy"}
+                                        quality={65}
                                     />
                                     <div className="absolute inset-0 bg-black/20" /> {/* Thoda halka overlay slider ke liye */}
                                 </div>
@@ -197,12 +89,15 @@ export default function HeroClient({ data }: HeroClientProps) {
                 ) : (
                     <>
                         <Image
-                            src={getOptimizedImageUrl(displayImages[0], { width: 1920 })}
+                            src={getOptimizedImageUrl(displayImages[0], { width: 1200, crop: "fill", quality: 65 })}
                             alt="Hero Banner"
                             fill
                             sizes="100vw"
                             className="object-cover"
                             priority
+                            fetchPriority="high"
+                            loading="eager"
+                            quality={65}
                         />
                         <div className="absolute inset-0 bg-black/40" />
                     </>
@@ -235,33 +130,24 @@ export default function HeroClient({ data }: HeroClientProps) {
             {displayImages.length === 1 && (
                 <div className="relative h-full flex flex-col items-center justify-center text-center px-6 z-10 pointer-events-none">
                     <div className="pointer-events-auto"> 
-                        <span className="text-amber-400 text-xs tracking-[0.3em] mb-6 font-bold uppercase animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                        <span className="text-amber-300 text-xs tracking-[0.3em] mb-6 font-bold uppercase drop-shadow-md">
                             {data.label || "New Collection"}
                         </span>
-                        <h1 className="text-white text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-serif mb-4 md:mb-6 tracking-tight animate-in fade-in slide-in-from-bottom-5 duration-1000 delay-100 drop-shadow-lg">
+                        <h1 className="text-white text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-serif mb-4 md:mb-6 tracking-tight drop-shadow-lg">
                             {data.title}
                         </h1>
-                        <p className="text-stone-200 text-base md:text-xl max-w-2xl mb-10 font-light leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200 drop-shadow-md mx-auto">
+                        <p className="text-stone-200 text-base md:text-xl max-w-2xl mb-10 font-light leading-relaxed drop-shadow-md mx-auto">
                             {data.description}
                         </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
                             {data.buttonEnabled && (
                                 <Link
                                     href={data.shopLink || "/products"}
                                     className="text-white text-xs tracking-[0.2em] border-b border-white/50 pb-1 hover:text-amber-400 hover:border-amber-400 transition-all font-medium uppercase"
-                                    // className="bg-white text-stone-900 px-10 py-4 text-xs font-bold tracking-[0.2em] uppercase hover:bg-stone-200 transition-colors shadow-lg rounded-sm"
                                 >
                                     {data.buttonText}
                                 </Link>
                             )}
-                            {/* {data.aboutLink && (
-                                <Link
-                                    href={data.aboutLink}
-                                    className="text-white text-xs tracking-[0.2em] border-b border-white/50 pb-1 hover:text-amber-400 hover:border-amber-400 transition-all font-medium uppercase"
-                                >
-                                    About The Collection
-                                </Link>
-                            )} */}
                         </div>
                     </div>
                 </div>

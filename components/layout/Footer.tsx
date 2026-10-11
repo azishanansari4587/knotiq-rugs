@@ -13,17 +13,13 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { subscribeToNewsletter } from "@/actions/newsletter";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getSocialUrl } from "@/lib/social-helpers";
 
 export default function Footer({ settings }: { settings?: any }) {
     const [loading, setLoading] = useState(false);
     const [openSection, setOpenSection] = useState<string | null>(null);
-    const [mounted, setMounted] = useState(false);
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const rawSocial = settings?.socialLinks;
 
@@ -68,14 +64,14 @@ export default function Footer({ settings }: { settings?: any }) {
     };
 
     return (
-        <footer className={`bg-[#1a1a1a] text-white pt-12 md:pt-16 lg:pt-20 pb-28 lg:pb-12 border-t border-[#2a2a2a] transition-opacity duration-500 ${mounted ? "opacity-100" : "opacity-0"}`}>
+        <footer className="bg-[#1a1a1a] text-white pt-12 md:pt-16 lg:pt-20 pb-28 lg:pb-12 border-t border-[#2a2a2a]">
             <div className="container mx-auto px-4 sm:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 lg:gap-12 mb-12 lg:mb-16">
 
                     {/* 1. Brand & Social */}
                     <div className="space-y-4 lg:space-y-6">
                         <h2 className="font-serif text-2xl lg:text-3xl font-bold tracking-widest uppercase">Knotiq Rugs</h2>
-                        <p className="text-gray-400 text-xs lg:text-sm leading-relaxed max-w-sm">
+                        <p className="text-stone-300 text-xs lg:text-sm leading-relaxed max-w-sm">
                             Handcrafted luxury rugs for the modern home. Woven with passion in Bhadohi, India.
                         </p>
                         <div className="flex flex-wrap gap-2.5 sm:gap-3 w-fit pt-2">
@@ -95,15 +91,15 @@ export default function Footer({ settings }: { settings?: any }) {
                         <button
                             type="button"
                             onClick={() => toggleSection("shop")}
-                            className="w-full flex items-center justify-between font-sans text-xs font-bold uppercase tracking-widest text-gray-300 md:text-gray-500 mb-2 md:mb-6 md:pointer-events-none cursor-pointer md:cursor-default"
+                            className="w-full flex items-center justify-between font-sans text-xs font-bold uppercase tracking-widest text-stone-300 mb-2 md:mb-6 md:pointer-events-none cursor-pointer md:cursor-default"
                         >
                             <span>Shop</span>
                             <ChevronDown className={`w-4 h-4 md:hidden transition-transform duration-200 ${openSection === "shop" ? "rotate-180" : ""}`} />
                         </button>
-                        <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "shop" ? "block animate-in fade-in duration-200" : "hidden md:block"}`}>
-                            <li><Link href="/rugs" className="hover:text-gray-300 transition-colors">All Rugs</Link></li>
-                            <li><Link href="/rugs" className="hover:text-gray-300 transition-colors">New Arrivals</Link></li>
-                            <li><Link href="/collections" className="hover:text-gray-300 transition-colors">Collections</Link></li>
+                        <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "shop" ? "block" : "hidden md:block"}`}>
+                            <li><Link href="/rugs" className="text-stone-300 hover:text-white transition-colors">All Rugs</Link></li>
+                            <li><Link href="/rugs" className="text-stone-300 hover:text-white transition-colors">New Arrivals</Link></li>
+                            <li><Link href="/collections" className="text-stone-300 hover:text-white transition-colors">Collections</Link></li>
                             <li><Link href="/rugs" className="text-red-400 hover:text-red-300 transition-colors">Sale</Link></li>
                         </ul>
                     </div>
@@ -113,24 +109,24 @@ export default function Footer({ settings }: { settings?: any }) {
                         <button
                             type="button"
                             onClick={() => toggleSection("support")}
-                            className="w-full flex items-center justify-between font-sans text-xs font-bold uppercase tracking-widest text-gray-300 md:text-gray-500 mb-2 md:mb-6 md:pointer-events-none cursor-pointer md:cursor-default"
+                            className="w-full flex items-center justify-between font-sans text-xs font-bold uppercase tracking-widest text-stone-300 mb-2 md:mb-6 md:pointer-events-none cursor-pointer md:cursor-default"
                         >
                             <span>Support</span>
                             <ChevronDown className={`w-4 h-4 md:hidden transition-transform duration-200 ${openSection === "support" ? "rotate-180" : ""}`} />
                         </button>
-                        <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "support" ? "block animate-in fade-in duration-200" : "hidden md:block"}`}>
-                            <li><Link href="/contact" className="hover:text-gray-300 transition-colors">Contact Us</Link></li>
-                            <li><Link href="/shipping" className="hover:text-gray-300 transition-colors">Shipping & Returns</Link></li>
-                            <li><Link href="/faq" className="hover:text-gray-300 transition-colors">FAQs</Link></li>
-                            <li><Link href="/care-guide" className="hover:text-gray-300 transition-colors">Rug Care Guide</Link></li>
-                            <li><Link href="/sitemap" className="hover:text-gray-300 transition-colors">HTML Sitemap</Link></li>
+                        <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "support" ? "block" : "hidden md:block"}`}>
+                            <li><Link href="/contact" className="text-stone-300 hover:text-white transition-colors">Contact Us</Link></li>
+                            <li><Link href="/shipping" className="text-stone-300 hover:text-white transition-colors">Shipping & Returns</Link></li>
+                            <li><Link href="/faq" className="text-stone-300 hover:text-white transition-colors">FAQs</Link></li>
+                            <li><Link href="/care-guide" className="text-stone-300 hover:text-white transition-colors">Rug Care Guide</Link></li>
+                            <li><Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link></li>
                         </ul>
                     </div>
 
                     {/* 4. Newsletter */}
                     <div>
-                        <h4 className="font-sans text-xs font-bold uppercase tracking-widest mb-3 md:mb-6 text-gray-400 md:text-gray-500">Join the Family</h4>
-                        <p className="text-gray-400 text-xs lg:text-sm mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
+                        <h3 className="font-sans text-xs font-bold uppercase tracking-widest mb-3 md:mb-6 text-stone-300">Join the Family</h3>
+                        <p className="text-stone-300 text-xs lg:text-sm mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
                         <form onSubmit={handleSubmit}>
                             <div className="flex flex-col space-y-3 max-w-sm">
                                 <input
@@ -138,12 +134,12 @@ export default function Footer({ settings }: { settings?: any }) {
                                     name="email"
                                     required
                                     placeholder="ENTER YOUR EMAIL"
-                                    className="bg-transparent border-b border-gray-700 text-white text-sm py-2 px-0 focus:outline-none focus:border-white transition-colors placeholder:text-gray-600"
+                                    className="bg-transparent border-b border-gray-700 text-white text-sm py-2 px-0 focus:outline-none focus:border-white transition-colors placeholder:text-stone-400"
                                 />
                                 <button
                                     disabled={loading}
-                                    className="text-left text-xs font-bold uppercase tracking-widest hover:text-gray-300 transition-colors cursor-pointer">
-                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Subscribe"}
+                                    className="text-left text-xs font-bold uppercase tracking-widest text-stone-300 hover:text-white transition-colors cursor-pointer min-h-11 flex items-center">
+                                    {loading ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : "Subscribe"}
                                 </button>
                             </div>
                         </form>
@@ -151,19 +147,19 @@ export default function Footer({ settings }: { settings?: any }) {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 tracking-wide gap-4 text-center md:text-left">
-                    <p>&copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.</p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 font-medium opacity-75">
-                        <Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
-                        <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/sitemap" className="hover:text-white transition-colors">HTML Sitemap</Link>
+                <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-stone-300 tracking-wide gap-4 text-center md:text-left">
+                    <p suppressHydrationWarning>&copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.</p>
+                    <div className="flex flex-wrap items-center justify-center gap-4 font-medium">
+                        <Link href="/terms" className="text-stone-300 hover:text-white transition-colors">Terms & Conditions</Link>
+                        <Link href="/privacy" className="text-stone-300 hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link>
                         <Link
                             href="https://zishan-dev.vercel.app"
                             target="_blank"
                             className="group relative inline-flex items-center justify-center rounded-full p-px focus:outline-none"
                         >
                             <span className="absolute inset-0 rounded-full bg-linear-to-r from-pink-500 via-purple-500 to-cyan-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                            <span className="relative flex items-center rounded-full bg-stone-950 px-4 py-1 text-xs font-medium text-stone-400 transition-colors duration-200 group-hover:text-white">
+                            <span className="relative flex items-center rounded-full bg-stone-950 px-4 py-1 text-xs font-medium text-stone-300 transition-colors duration-200 group-hover:text-white">
                                 Designed ❤️ with Zishan Dev
                             </span>
                         </Link>

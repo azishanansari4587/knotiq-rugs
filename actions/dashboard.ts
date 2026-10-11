@@ -1,11 +1,34 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/auth-session";
+import { getCurrentSession } from "@/lib/auth-session";
 
 export async function getDashboardData() {
     try {
-        await requireAdmin();
+        const session = await getCurrentSession();
+        if (!session || session.role !== "ADMIN") {
+            return {
+                success: false,
+                stats: {
+                    totalRevenue: 0,
+                    totalOrders: 0,
+                    totalCustomers: 0,
+                    productsInStock: 0,
+                    revenueChange: "0%",
+                    ordersChange: "0%",
+                    customersChange: "0%",
+                    pendingInquiriesCount: 0,
+                    unreadContactsCount: 0,
+                },
+                revenueChart: [],
+                recentOrders: [],
+                contactInquiries: [],
+                customInquiries: [],
+                lowStockProducts: [],
+                latestSubscribers: [],
+            };
+        }
+
         const now = new Date();
         const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);

@@ -65,84 +65,67 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     let savedCurrency: string | null = null;
     let isManual = false;
     try {
-      savedCurrency = localStorage.getItem("splendid_selected_currency");
-      isManual = localStorage.getItem("splendid_manual_currency") === "true";
+      if (typeof window !== "undefined") {
+        savedCurrency = localStorage.getItem("splendid_selected_currency");
+        isManual = localStorage.getItem("splendid_manual_currency") === "true";
+      }
     } catch {
-      // ignore
+      // ignore SSR/quota error
     }
 
-    // 2. Fetch live exchange rates relative to INR
+    // 2. Fetch exchange rates via server route (cached for 12h on server)
     let liveRates: Record<string, number> = { ...get().rates };
     try {
-      const res = await fetch("https://open.er-api.com/v6/latest/INR", {
-        next: { revalidate: 3600 },
-      });
+      const res = await fetch("/api/currency/rates");
       if (res.ok) {
         const data = await res.json();
         if (data && data.rates) {
-          liveRates = {
-            INR: 1,
-            USD: data.rates.USD || 0.012,
-            EUR: data.rates.EUR || 0.011,
-            GBP: data.rates.GBP || 0.0094,
-            AED: data.rates.AED || 0.044,
-            CAD: data.rates.CAD || 0.016,
-            AUD: data.rates.AUD || 0.018,
-          };
+          liveRates = { ...liveRates, ...data.rates };
         }
       }
     } catch {
-      // Fallback to static rates
+      // Keep static fallback rates
     }
 
-    // 3. Country Auto-Detection via IP API with timeout
+    // 3. Country detection via server-set cookie 'user-country' (from x-vercel-ip-country)
     let detectedCountry: string | null = null;
     let detectedCountryName: string | null = null;
     let detectedCurr = "INR";
 
     if (!isManual || !savedCurrency) {
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-        const geoRes = await fetch("https://ipapi.co/json/", {
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-
-        if (geoRes.ok) {
-          const geoData = await geoRes.json();
-          detectedCountry = geoData.country_code || null;
-          detectedCountryName = geoData.country_name || null;
-
-          if (detectedCountry) {
-            const countryToCurr: Record<string, string> = {
-              IN: "INR",
-              US: "USD",
-              GB: "GBP",
-              AE: "AED",
-              CA: "CAD",
-              AU: "AUD",
-              DE: "EUR",
-              FR: "EUR",
-              IT: "EUR",
-              ES: "EUR",
-              NL: "EUR",
-              BE: "EUR",
-              AT: "EUR",
-              IE: "EUR",
-              PT: "EUR",
-              FI: "EUR",
-              GR: "EUR",
-            };
-
-            detectedCurr = countryToCurr[detectedCountry] || "USD";
+        if (typeof document !== "undefined") {
+          const cookieMatch = document.cookie.match(/(?:^|; )user-country=([^;]+)/);
+          if (cookieMatch) {
+            detectedCountry = decodeURIComponent(cookieMatch[1]);
           }
         }
-      } catch {
-        // Fallback: Check browser timezone / locale
-        try {
-          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const countryToCurr: Record<string, { curr: string; name: string }> = {
+          IN: { curr: "INR", name: "India" },
+          US: { curr: "USD", name: "United States" },
+          GB: { curr: "GBP", name: "United Kingdom" },
+          AE: { curr: "AED", name: "United Arab Emirates" },
+          CA: { curr: "CAD", name: "Canada" },
+          AU: { curr: "AUD", name: "Australia" },
+          DE: { curr: "EUR", name: "Germany" },
+          FR: { curr: "EUR", name: "France" },
+          IT: { curr: "EUR", name: "Italy" },
+          ES: { curr: "EUR", name: "Spain" },
+          NL: { curr: "EUR", name: "Netherlands" },
+          BE: { curr: "EUR", name: "Belgium" },
+          AT: { curr: "EUR", name: "Austria" },
+          IE: { curr: "EUR", name: "Ireland" },
+          PT: { curr: "EUR", name: "Portugal" },
+          FI: { curr: "EUR", name: "Finland" },
+          GR: { curr: "EUR", name: "Greece" },
+        };
+
+        if (detectedCountry && countryToCurr[detectedCountry]) {
+          detectedCurr = countryToCurr[detectedCountry].curr;
+          detectedCountryName = countryToCurr[detectedCountry].name;
+        } else if (typeof Intl !== "undefined") {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
           if (tz.includes("Asia/Kolkata") || tz.includes("India")) {
             detectedCurr = "INR";
             detectedCountry = "IN";
@@ -151,6 +134,10 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
             detectedCurr = "GBP";
             detectedCountry = "GB";
             detectedCountryName = "United Kingdom";
+          } else if (tz.includes("Dubai") || tz.includes("Asia/Dubai")) {
+            detectedCurr = "AED";
+            detectedCountry = "AE";
+            detectedCountryName = "United Arab Emirates";
           } else if (tz.includes("Europe")) {
             detectedCurr = "EUR";
           } else if (tz.includes("America")) {
@@ -158,9 +145,9 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
             detectedCountry = "US";
             detectedCountryName = "United States";
           }
-        } catch {
-          // ignore
         }
+      } catch {
+        detectedCurr = "INR";
       }
     }
 

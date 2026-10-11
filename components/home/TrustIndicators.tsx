@@ -30,6 +30,7 @@ export default function TrustIndicators() {
     return (
         <section className="py-20 bg-white border-b border-gray-50">
             <div className="container mx-auto px-4">
+                <h2 className="sr-only">Why Choose Knotiq Rugs</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
                     {features.map((f, i) => (
                         <div key={i} className="flex flex-col items-center space-y-4">
@@ -38,7 +39,7 @@ export default function TrustIndicators() {
                             </div>
                             <div>
                                 <h3 className="text-sm font-bold uppercase tracking-widest mb-1">{f.title}</h3>
-                                <p className="text-xs text-gray-500 font-medium tracking-wide">{f.desc}</p>
+                                <p className="text-xs text-stone-600 font-medium tracking-wide">{f.desc}</p>
                             </div>
                         </div>
                     ))}

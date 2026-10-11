@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import React from "react";
 import { usePathname } from "next/navigation";
 
 interface WhatsAppFloatingButtonProps {
     phoneNumber?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     settings?: any;
 }
 
@@ -14,17 +14,6 @@ export default function WhatsAppFloatingButton({
     settings,
 }: WhatsAppFloatingButtonProps) {
     const pathname = usePathname();
-    const [showTooltip, setShowTooltip] = useState(true);
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-        // Automatically hide tooltip after 10 seconds to keep clean UI
-        const timer = setTimeout(() => {
-            setShowTooltip(false);
-        }, 10000);
-        return () => clearTimeout(timer);
-    }, []);
 
     // Do not show on admin panel pages
     if (pathname?.startsWith("/admin")) {
@@ -57,47 +46,16 @@ export default function WhatsAppFloatingButton({
     return (
         <aside
             aria-label="WhatsApp Support"
-            className="fixed right-4 sm:right-6 bottom-20 md:bottom-6 z-40 flex items-center gap-2.5 group select-none print:hidden animate-in fade-in slide-in-from-bottom-4 duration-500"
+            className="fixed right-4 sm:right-6 bottom-20 md:bottom-6 z-40 flex items-center gap-2.5 group select-none print:hidden"
         >
-            {/* Elegant Chat Tooltip / Prompt */}
-            {/* {showTooltip && (
-                <div className="hidden sm:flex items-center gap-2 bg-stone-900/95 backdrop-blur-md text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-xl border border-stone-800 animate-in fade-in slide-in-from-right-2 duration-300">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline tracking-wide"
-                    >
-                        Chat with Rug Artisan Concierge
-                    </a>
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setShowTooltip(false);
-                        }}
-                        className="ml-1 text-stone-400 hover:text-white transition-colors p-0.5 rounded-full cursor-pointer"
-                        aria-label="Close message"
-                    >
-                        <X className="w-3 h-3" />
-                    </button>
-                </div>
-            )} */}
-
             {/* Floating WhatsApp Button */}
             <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with Knotiq Rugs on WhatsApp"
-                className="relative flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 hover:bg-[#20bd5a] cursor-pointer"
+                className="relative flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-200 hover:bg-[#20bd5a] cursor-pointer motion-reduce:transition-none"
             >
-                {/* Subtle outer pulse effect */}
-                <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-35 animate-ping pointer-events-none" />
 
                 {/* Official Crisp WhatsApp SVG Icon */}
                 <svg

@@ -39,13 +39,13 @@ export default function MoreWaysToExplore() {
 
                 {/* --- HEADER --- */}
                 <div className="mb-16 max-w-7xl mx-auto">
-                    <span className="text-amber-600 text-xs font-bold tracking-[0.25em] uppercase block mb-3 animate-in fade-in slide-in-from-bottom-3">
+                    <span className="text-amber-700 text-xs font-bold tracking-[0.25em] uppercase block mb-3">
                         Beyond the Rug
                     </span>
                     <h2 className="font-serif text-4xl md:text-5xl text-stone-900 leading-tight mb-4">
                         More Ways to Explore
                     </h2>
-                    <p className="text-stone-500 font-light text-lg">
+                    <p className="text-stone-600 font-light text-lg">
                         Dive deeper into the world of artistry, heritage, and tactile luxury.
                     </p>
                 </div>
