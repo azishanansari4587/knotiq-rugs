@@ -19,6 +19,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { getCachedSettings } from "@/lib/cache-helpers";
+import { getSameAsUrls } from "@/lib/site-links";
+import { SITE_URL } from "@/lib/seo";
 import NavigationProgress from "@/components/providers/NavigationProgress";
 import dynamic from "next/dynamic";
 
@@ -111,16 +113,11 @@ export default async function RootLayout({
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://www.knotiqrugs.com/#organization",
+        "@id": `${SITE_URL}/#organization`,
         name: "Knotiq Rugs",
-        url: "https://www.knotiqrugs.com",
-        logo: "https://www.knotiqrugs.com/android-chrome-512x512.png",
-        sameAs: [
-          "https://www.instagram.com/knotiqrugs",
-          "https://www.facebook.com/knotiqrugs",
-          "https://www.pinterest.com/knotiqrugs",
-          "https://www.linkedin.com/company/knotiqrugs"
-        ],
+        url: SITE_URL,
+        logo: `${SITE_URL}/android-chrome-512x512.png`,
+        sameAs: getSameAsUrls(),
         contactPoint: {
           "@type": "ContactPoint",
           telephone: phone,
@@ -130,11 +127,11 @@ export default async function RootLayout({
       },
       {
         "@type": "WebSite",
-        "@id": "https://www.knotiqrugs.com/#website",
+        "@id": `${SITE_URL}/#website`,
         name: "Knotiq Rugs",
-        url: "https://www.knotiqrugs.com",
+        url: SITE_URL,
         publisher: {
-          "@id": "https://www.knotiqrugs.com/#organization"
+          "@id": `${SITE_URL}/#organization`
         }
       }
     ]
@@ -143,26 +140,16 @@ export default async function RootLayout({
   const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
 
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
-      >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: schemaJsonString }}
-        />
-        <ToastProvider />
-        <Toaster position="top-center" richColors />
-        <NavigationProgress />
-        <Header settings={settings} />
-        <main className="min-h-screen pb-16 lg:pb-0">{children}</main>
-        {/* <AiChatbot /> */}
-        {/*<Newsletter />*/}
-        <Footer settings={settings} />
-        <WhatsAppFloatingButton settings={settings} />
-        <MobileBottomNav />
-        <CookieConsent />
-      </body>
-    </html>
+    <>
+      <ToastProvider />
+      <Toaster position="top-center" richColors />
+      <NavigationProgress />
+      <Header settings={settings} />
+      <main className="min-h-screen pb-16 lg:pb-0">{children}</main>
+      <Footer settings={settings} />
+      <WhatsAppFloatingButton settings={settings} />
+      <MobileBottomNav />
+      <CookieConsent />
+    </>
   );
 }

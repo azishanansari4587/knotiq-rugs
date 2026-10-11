@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useRouter } from "next/navigation";
-import { Trash, Plus, X } from "lucide-react";
+import { Trash, Plus, X, Globe, Search, AlertCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 import {
@@ -127,9 +127,31 @@ export default function ProductForm({
       deliveryProcess: initialData.deliveryProcess || "",
       careInstructions: initialData.careInstructions || "",
       shippingReturns: initialData.shippingReturns || "",
+      metaTitle: initialData.metaTitle || "",
+      metaDesc: initialData.metaDesc || "",
+      canonicalUrl: initialData.canonicalUrl || "",
+      noindex: Boolean(initialData.noindex),
+      material: initialData.material || "",
+      construction: initialData.construction || "",
+      pileHeight: initialData.pileHeight || "",
+      backing: initialData.backing || "",
+      tags: Array.isArray(initialData.tags)
+        ? initialData.tags.join(", ")
+        : typeof initialData.tags === "string"
+        ? initialData.tags
+        : "",
+      faq: initialData.faq
+        ? typeof initialData.faq === "string"
+          ? initialData.faq
+          : JSON.stringify(initialData.faq, null, 2)
+        : "",
+      externalListings: initialData.externalListings
+        ? typeof initialData.externalListings === "string"
+          ? initialData.externalListings
+          : JSON.stringify(initialData.externalListings, null, 2)
+        : "",
       variantGroups: getInitialGroups(),
       specs: initialData.specs || [],
-      // Clear legacy fields to satisfy type but we won't use them in form inputs directly
       images: [],
       variants: [],
     }
@@ -145,6 +167,17 @@ export default function ProductForm({
       deliveryProcess: "",
       careInstructions: "",
       shippingReturns: "",
+      metaTitle: "",
+      metaDesc: "",
+      canonicalUrl: "",
+      noindex: false,
+      material: "",
+      construction: "",
+      pileHeight: "",
+      backing: "",
+      tags: "",
+      faq: "",
+      externalListings: "",
       variantGroups: [],
       specs: [],
       images: [],
@@ -581,6 +614,256 @@ export default function ProductForm({
               ))}
             </div>
           </div>
+
+          <Separator />
+
+          {/* 4. SEO & Search Engine Optimization Card */}
+          <Card className="border border-stone-200">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-serif flex items-center gap-2">
+                    <Globe className="h-5 w-5 text-amber-700" />
+                    Product SEO &amp; Search Visibility
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Manage meta titles, descriptions, canonical URL, indexing status, and external marketplace storefront links.
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6 pt-2">
+              {/* Google Snippet Live Preview */}
+              <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                  <Search className="w-3.5 h-3.5 text-stone-600" />
+                  Live Google Search Snippet Preview
+                </span>
+                <div className="bg-white p-4 rounded-lg border border-stone-200 shadow-2xs space-y-1">
+                  <div className="text-xs text-emerald-800 font-sans truncate">
+                    https://www.knotiqrugs.com › product › {
+                      (form.watch("name") || "product-slug")
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/(^-|-$)+/g, "")
+                    }
+                  </div>
+                  <div className="text-base text-blue-800 font-medium hover:underline cursor-pointer truncate">
+                    {form.watch("metaTitle") || (form.watch("name") ? `${form.watch("name")} | ${form.watch("construction") || "Hand-Knotted"} ${form.watch("material") || "Wool"} Rug | Knotiq Rugs` : "Product Name | Luxury Handcrafted Rug | Knotiq Rugs")}
+                  </div>
+                  <div className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                    {form.watch("metaDesc") || (form.watch("description") ? `${(form.watch("description") || "").slice(0, 100)}... Made in Bhadohi, India. Custom sizes, worldwide delivery.` : "Handcrafted artisan rug made with pure wool yarns in Bhadohi, India. Free worldwide delivery.")}
+                  </div>
+                </div>
+              </div>
+
+              {/* Character Warnings / Feedback */}
+              {(form.watch("metaTitle") || "").length > 60 && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>Meta Title has {(form.watch("metaTitle") || "").length}/60 characters and may get cut off on search engines.</span>
+                </div>
+              )}
+              {(form.watch("metaDesc") || "").length > 155 && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>Meta Description has {(form.watch("metaDesc") || "").length}/155 characters and may get truncated.</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Meta Title with character counter */}
+                <FormField
+                  control={form.control}
+                  name="metaTitle"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Meta Title</FormLabel>
+                        <span className={`text-[11px] font-medium ${(field.value || "").length > 60 ? "text-red-600" : "text-stone-500"}`}>
+                          {(field.value || "").length}/60
+                        </span>
+                      </div>
+                      <FormControl>
+                        <Input
+                          placeholder="e.g. Sylvan Sage Medallion | Hand-Knotted Wool Rug | Knotiq Rugs"
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
+                      <FormDescription className="text-[11px]">
+                        Leave blank to automatically use the optimized fallback formula.
+                      </FormDescription>
+                    </FormItem>
+                  )}
+                />
+
+                {/* Canonical URL */}
+                <FormField
+                  control={form.control}
+                  name="canonicalUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Canonical URL Override (Optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="https://www.knotiqrugs.com/product/..."
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
+                      <FormDescription className="text-[11px]">
+                        Only set if this product canonicalizes to another URL.
+                      </FormDescription>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Meta Description with character counter */}
+              <FormField
+                control={form.control}
+                name="metaDesc"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Meta Description</FormLabel>
+                      <span className={`text-[11px] font-medium ${(field.value || "").length > 155 ? "text-red-600" : "text-stone-500"}`}>
+                        {(field.value || "").length}/155
+                      </span>
+                    </div>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Handcrafted pure wool rug woven by master artisans in Bhadohi, India. Book a free home trial with worldwide delivery."
+                        className="min-h-[80px]"
+                        {...field}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormDescription className="text-[11px]">
+                      Leave blank to auto-generate from product details and specifications.
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+
+              {/* Physical Specs & Material */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+                <FormField
+                  control={form.control}
+                  name="construction"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Construction</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Hand-Knotted" {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="material"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Material</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. 100% New Zealand Wool" {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="pileHeight"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Pile Height</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. 12 mm" {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="backing"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Backing</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Cotton Weft" {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Tags, External Listings, FAQ */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <FormField
+                  control={form.control}
+                  name="tags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Tags (comma separated)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="wool, traditional, green, living room" {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="externalListings"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">External Listings (JSON)</FormLabel>
+                      <FormControl>
+                        <Input placeholder='[{"platform":"etsy","url":"..."}]' {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="faq"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">Product FAQ (JSON)</FormLabel>
+                      <FormControl>
+                        <Input placeholder='[{"question":"...","answer":"..."}]' {...field} value={field.value || ""} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Noindex toggle */}
+              <FormField
+                control={form.control}
+                name="noindex"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 bg-stone-50/50">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-xs font-semibold cursor-pointer">
+                        Prevent indexing (noindex)
+                      </FormLabel>
+                      <p className="text-[11px] text-muted-foreground">
+                        When enabled, search engines will exclude this product from sitemaps and search indexes.
+                      </p>
+                    </div>
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
 
           <Button disabled={loading} className="w-full" type="submit">
             {action}

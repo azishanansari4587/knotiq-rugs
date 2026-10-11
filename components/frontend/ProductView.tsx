@@ -314,6 +314,17 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const originValue =
         product.specs?.find(s => /origin/i.test(s.name))?.value || "Made In India";
 
+    // Dynamic Image Alt Text helper resolving from product.images[] data
+    const getImageAltText = (url: string, idx: number) => {
+        const matched = product.images.find(i => i.url === url);
+        if (matched?.altText && matched.altText.trim().length > 3) {
+            return matched.altText.trim();
+        }
+        return idx === 0
+            ? `${product.name} - ${constructionValue} ${materialValue} rug`
+            : `${product.name} - ${constructionValue} ${materialValue} rug - view ${idx + 1}`;
+    };
+
     // --- EFFECTS ---
 
     // Reset size and image when color changes
@@ -474,7 +485,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             >
                                                 <Image
                                                     src={getOptimizedImageUrl(img, { width: 1000 })}
-                                                    alt={`${product.name} - view ${idx + 1}`}
+                                                    alt={getImageAltText(img, idx)}
                                                     fill
                                                     sizes="(max-width: 1024px) 100vw, 60vw"
                                                     priority={idx === 0}
@@ -546,7 +557,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         >
                                             <Image
                                                 src={getOptimizedImageUrl(img, { width: 160, height: 160, crop: "fill" })}
-                                                alt={`thumbnail ${idx + 1}`}
+                                                alt={`${getImageAltText(img, idx)} thumbnail`}
                                                 fill
                                                 sizes="(max-width: 640px) 64px, 80px"
                                                 loading="lazy"
@@ -596,7 +607,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         >
                                             <Image
                                                 src={getOptimizedImageUrl(img, { width: 200, height: 200, crop: "fill" })}
-                                                alt={`thumbnail ${idx + 1}`}
+                                                alt={`${getImageAltText(img, idx)} thumbnail`}
                                                 fill
                                                 sizes="96px"
                                                 loading="lazy"
@@ -627,7 +638,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             >
                                 <Image
                                     src={getOptimizedImageUrl(currentImages[selectedImageIndex] || '/placeholder-product.jpg', { width: 1200 })}
-                                    alt={product.name}
+                                    alt={getImageAltText(currentImages[selectedImageIndex] || "", selectedImageIndex)}
                                     fill
                                     sizes="60vw"
                                     className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"

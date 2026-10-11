@@ -30,11 +30,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!slug) return {};
   const collection = await getCollectionBySlug(slug);
   const name = collection?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const title = buildSeoTitle(name, "Luxury Designer Rugs");
-  const description = buildSeoDescription(
-    collection?.description,
-    "Explore our signature handcrafted rugs and designer carpets woven for heirloom interior spaces."
-  );
+  const count = collection?.products?.length || 0;
+  const title = `${name} Rug Collection | Hand-Knotted in India | Knotiq Rugs`;
+  const description = collection?.description
+    ? `${collection.description} Features ${count} artisan designs with custom sizes & free worldwide delivery.`
+    : `Explore the ${name} rug series featuring ${count > 0 ? `${count} ` : ""}artisan pieces. Masterfully woven with premium wool yarns. Free worldwide delivery.`;
 
   return {
     title,
@@ -55,6 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "website",
+      url: `https://www.knotiqrugs.com/collections/${slug}`,
       images: collection?.imageUrl ? [{ url: collection.imageUrl, width: 1200, height: 630, alt: name }] : undefined,
     },
     twitter: {
@@ -95,8 +96,61 @@ export default async function CollectionPage({ params }: PageProps) {
   });
   const availableSizes = Array.from(allSizes).sort();
 
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `https://www.knotiqrugs.com/collections/${slug}#page`,
+        name: `${serializedCollection.name} Collection`,
+        url: `https://www.knotiqrugs.com/collections/${slug}`,
+        description: serializedCollection.description || `Luxury handcrafted ${serializedCollection.name} rugs from Knotiq Rugs atelier.`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `https://www.knotiqrugs.com/collections/${slug}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://www.knotiqrugs.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Collections",
+            item: "https://www.knotiqrugs.com/collections",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: serializedCollection.name,
+            item: `https://www.knotiqrugs.com/collections/${slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        "@id": `https://www.knotiqrugs.com/collections/${slug}#items`,
+        itemListElement: (serializedCollection.products || []).slice(0, 24).map((p: any, idx: number) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          url: `https://www.knotiqrugs.com/product/${p.slug}`,
+          name: p.name,
+        })),
+      },
+    ],
+  };
+
+  const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
+
   return (
     <div className="min-h-screen bg-[#faf9f6] pt-42"> {/* Soft White / Bone color */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: collectionSchemaJson }}
+      />
 
       {/* --- SECTION 1: ELEGANT HERO --- */}
       <section className="relative pb-12 md:pb-16 overflow-hidden">

@@ -29,13 +29,17 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 86400; // Revalidate daily
+import { SITE_LINKS, getActiveSocialLinks, getActiveMarketplaceLinks } from "@/lib/site-links";
+
+export const revalidate = 3600; // 1 hour revalidation in sync with sitemap.xml
 
 export default async function SitemapPage() {
-  // Fetch live products and collections for comprehensive indexing
-  const [products, collections, categories] = await Promise.all([
+  const now = new Date();
+
+  // Fetch live products, collections, categories, blog posts, and active offers
+  const [products, collections, categories, blogPosts, activeOffers] = await Promise.all([
     db.product.findMany({
-      where: { isArchived: false },
+      where: { isArchived: false, noindex: false },
       select: { name: true, slug: true },
       orderBy: { name: "asc" },
     }),
@@ -45,10 +49,28 @@ export default async function SitemapPage() {
       orderBy: { name: "asc" },
     }),
     db.category.findMany({
+      where: { slug: { notIn: ["rugs", "all-rugs"] } },
       select: { name: true, slug: true },
       orderBy: { name: "asc" },
     }),
+    (db as any).blogPost.findMany({
+      where: { isPublished: true, noindex: false },
+      select: { title: true, slug: true },
+      orderBy: { publishedAt: "desc" },
+    }).catch(() => []),
+    (db as any).offer.findMany({
+      where: {
+        isActive: true,
+        validFrom: { lte: now },
+        validUntil: { gte: now },
+      },
+      select: { title: true, slug: true },
+      orderBy: { validUntil: "asc" },
+    }).catch(() => []),
   ]);
+
+  const activeSocials = getActiveSocialLinks();
+  const activeMarketplaces = getActiveMarketplaceLinks();
 
   return (
     <main className="min-h-screen bg-[#faf7f2] text-[#1f1b16] pt-32 pb-24 px-4 sm:px-6 lg:px-8">
@@ -262,37 +284,70 @@ export default async function SitemapPage() {
             </ul>
           </section>
 
-          {/* 13. Follow Us */}
+          {/* 13. The Knotiq Journal (Blog) */}
+          <section className="bg-white border border-[#e6dfd6] rounded-xl p-5 shadow-xs hover:border-[#8a5a2b]/40 transition-colors">
+            <h2 className="font-serif text-base font-semibold text-[#8a5a2b] pb-2 mb-3 border-b-2 border-[#8a5a2b]">
+              The Knotiq Journal
+            </h2>
+            <ul className="space-y-2 text-sm text-[#1f1b16]">
+              <li><Link href="/blog" className="font-medium hover:text-[#8a5a2b] hover:underline">All Journal Articles →</Link></li>
+              {blogPosts.slice(0, 5).map((post: any) => (
+                <li key={post.slug} className="truncate">
+                  <Link href={`/blog/${post.slug}`} className="hover:text-[#8a5a2b] hover:underline">
+                    • {post.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 14. Special Offers */}
+          <section className="bg-white border border-[#e6dfd6] rounded-xl p-5 shadow-xs hover:border-[#8a5a2b]/40 transition-colors">
+            <h2 className="font-serif text-base font-semibold text-[#8a5a2b] pb-2 mb-3 border-b-2 border-[#8a5a2b]">
+              Atelier Offers
+            </h2>
+            <ul className="space-y-2 text-sm text-[#1f1b16]">
+              <li><Link href="/offers" className="font-medium hover:text-[#8a5a2b] hover:underline">Active Promotions &amp; Savings →</Link></li>
+              {activeOffers.map((offer: any) => (
+                <li key={offer.slug} className="truncate">
+                  <Link href={`/offers/${offer.slug}`} className="hover:text-[#8a5a2b] hover:underline">
+                    • {offer.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 15. Connect & Verified Marketplaces */}
+          <section className="bg-white border border-[#e6dfd6] rounded-xl p-5 shadow-xs hover:border-[#8a5a2b]/40 transition-colors">
+            <h2 className="font-serif text-base font-semibold text-[#8a5a2b] pb-2 mb-3 border-b-2 border-[#8a5a2b]">
+              Connect &amp; Marketplaces
+            </h2>
+            <ul className="space-y-2 text-sm text-[#1f1b16]">
+              <li><Link href="/connect" className="font-medium hover:text-[#8a5a2b] hover:underline">Social &amp; Storefront Hub →</Link></li>
+              {activeMarketplaces.map((m) => (
+                <li key={m.platform}>
+                  <a href={m.url} target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
+                    {m.label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 16. Official Social Profiles */}
           <section className="bg-white border border-[#e6dfd6] rounded-xl p-5 shadow-xs hover:border-[#8a5a2b]/40 transition-colors">
             <h2 className="font-serif text-base font-semibold text-[#8a5a2b] pb-2 mb-3 border-b-2 border-[#8a5a2b]">
               Follow Us
             </h2>
             <ul className="space-y-2 text-sm text-[#1f1b16]">
-              <li>
-                <a href="https://instagram.com/knotiqrugs" target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
-                  Instagram ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://www.facebook.com/profile.php?id=61594906995235" target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
-                  Facebook ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://wa.me/971582549695" target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
-                  WhatsApp Concierge ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://linkedin.com/company/knotiqrugs" target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
-                  LinkedIn ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://pinterest.com/knotiqrugs" target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
-                  Pinterest ↗
-                </a>
-              </li>
+              {activeSocials.map((s) => (
+                <li key={s.platform}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:text-[#8a5a2b] hover:underline">
+                    {s.label} ↗
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
 

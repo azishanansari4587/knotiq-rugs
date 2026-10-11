@@ -41,12 +41,13 @@ export default function WhatsAppFloatingButton({
         defaultMessage = `Hello Knotiq Rugs, I am inquiring about your ${cat || "handcrafted"} rugs collection.`;
     }
 
-    const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(defaultMessage)}`;
+    const isProductPage = Boolean(pathname?.includes("/product/"));
+    const bottomClass = isProductPage ? "bottom-36 md:bottom-6" : "bottom-24 md:bottom-6";
 
     return (
         <aside
             aria-label="WhatsApp Support"
-            className="fixed right-4 sm:right-6 bottom-20 md:bottom-6 z-40 flex items-center gap-2.5 group select-none print:hidden"
+            className={`fixed right-4 sm:right-6 ${bottomClass} z-50 flex items-center gap-2.5 group select-none print:hidden transition-[bottom] duration-200`}
         >
             {/* Floating WhatsApp Button */}
             <a

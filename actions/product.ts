@@ -4,6 +4,9 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth-session";
+import { pingIndexNow } from "@/lib/seo/indexnow";
+import { parseJsonArray } from "@/lib/seo/product-seo";
+import { SITE_URL } from "@/lib/seo";
 
 // Define strict types for our complex nested data
 // Define strict types matching the Zod schema
@@ -20,6 +23,19 @@ type ProductData = {
   deliveryProcess?: string | null;
   careInstructions?: string | null;
   shippingReturns?: string | null;
+
+  // SEO & Technical Fields
+  metaTitle?: string | null;
+  metaDesc?: string | null;
+  canonicalUrl?: string | null;
+  noindex?: boolean;
+  material?: string | null;
+  construction?: string | null;
+  pileHeight?: string | null;
+  backing?: string | null;
+  tags?: string | null;
+  faq?: string | null;
+  externalListings?: string | null;
 
   // Grouped Data Structure
   variantGroups: {
@@ -109,7 +125,32 @@ export async function createProduct(data: ProductData) {
   };
 
   try {
-    await db.product.create({
+    const parsedTags = data.tags
+      ? data.tags.split(",").map((t) => t.trim()).filter(Boolean)
+      : [];
+
+    let parsedFaq: any = null;
+    if (data.faq) {
+      try {
+        parsedFaq = typeof data.faq === "string" ? JSON.parse(data.faq) : data.faq;
+      } catch {
+        parsedFaq = null;
+      }
+    }
+
+    let parsedListings: any = null;
+    if (data.externalListings) {
+      try {
+        parsedListings =
+          typeof data.externalListings === "string"
+            ? JSON.parse(data.externalListings)
+            : data.externalListings;
+      } catch {
+        parsedListings = null;
+      }
+    }
+
+    await (db.product as any).create({
       data: {
         name: data.name,
         slug,
@@ -123,6 +164,20 @@ export async function createProduct(data: ProductData) {
         shippingReturns: data.shippingReturns || null,
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
+
+        // SEO Fields
+        metaTitle: data.metaTitle || null,
+        metaDesc: data.metaDesc || null,
+        canonicalUrl: data.canonicalUrl || null,
+        noindex: Boolean(data.noindex),
+        material: data.material || null,
+        construction: data.construction || null,
+        pileHeight: data.pileHeight || null,
+        backing: data.backing || null,
+        tags: parsedTags.length > 0 ? parsedTags : null,
+        faq: parsedFaq || null,
+        externalListings: parsedListings || null,
+        slugHistory: [],
 
         // Save the configuration
         options: optionsJson as any,
@@ -149,6 +204,11 @@ export async function createProduct(data: ProductData) {
     });
 
     revalidatePath("/admin/products");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/sitemap");
+    revalidatePath(`/product/${slug}`);
+    revalidatePath("/rugs");
+    await pingIndexNow([`${SITE_URL}/product/${slug}`]);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to create product:", error);
@@ -201,10 +261,58 @@ export async function updateProduct(id: string, data: ProductData) {
   };
 
   try {
-    await db.product.update({
+    const currentProduct = await (db.product as any).findUnique({
+      where: { id },
+      select: { slug: true, slugHistory: true },
+    });
+
+    const parsedTags = data.tags
+      ? data.tags.split(",").map((t) => t.trim()).filter(Boolean)
+      : [];
+
+    let parsedFaq: any = null;
+    if (data.faq) {
+      try {
+        parsedFaq = typeof data.faq === "string" ? JSON.parse(data.faq) : data.faq;
+      } catch {
+        parsedFaq = null;
+      }
+    }
+
+    let parsedListings: any = null;
+    if (data.externalListings) {
+      try {
+        parsedListings =
+          typeof data.externalListings === "string"
+            ? JSON.parse(data.externalListings)
+            : data.externalListings;
+      } catch {
+        parsedListings = null;
+      }
+    }
+
+    // Slug management & 301 history preservation
+    let currentHistory = parseJsonArray<string>(currentProduct?.slugHistory, []);
+    let targetSlug = currentProduct?.slug;
+
+    const prospectiveSlug = data.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, "");
+
+    if (currentProduct && currentProduct.slug !== prospectiveSlug) {
+      if (!currentHistory.includes(currentProduct.slug)) {
+        currentHistory.push(currentProduct.slug);
+      }
+      targetSlug = prospectiveSlug;
+    }
+
+    await (db.product as any).update({
       where: { id },
       data: {
         name: data.name,
+        slug: targetSlug,
+        slugHistory: currentHistory,
         description: data.description,
         basePrice: data.basePrice,
         categoryId: data.categoryId,
@@ -215,6 +323,20 @@ export async function updateProduct(id: string, data: ProductData) {
         deliveryProcess: data.deliveryProcess || null,
         careInstructions: data.careInstructions || null,
         shippingReturns: data.shippingReturns || null,
+
+        // SEO Fields
+        metaTitle: data.metaTitle || null,
+        metaDesc: data.metaDesc || null,
+        canonicalUrl: data.canonicalUrl || null,
+        noindex: Boolean(data.noindex),
+        material: data.material || null,
+        construction: data.construction || null,
+        pileHeight: data.pileHeight || null,
+        backing: data.backing || null,
+        tags: parsedTags.length > 0 ? parsedTags : null,
+        faq: parsedFaq || null,
+        externalListings: parsedListings || null,
+
         options: optionsJson as any,
 
         // Nuke and pave strategy
@@ -242,9 +364,15 @@ export async function updateProduct(id: string, data: ProductData) {
       },
     });
 
-
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${id}`);
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/sitemap");
+    if (targetSlug) {
+      revalidatePath(`/product/${targetSlug}`);
+      await pingIndexNow([`${SITE_URL}/product/${targetSlug}`]);
+    }
+    revalidatePath("/rugs");
     return { success: true };
   } catch (error) {
     console.error("Failed to update product:", error);

@@ -1,173 +1,215 @@
-import { MetadataRoute } from 'next';
-import { db } from '@/lib/db';
+import { MetadataRoute } from "next";
+import { db } from "@/lib/db";
+import { SITE_URL } from "@/lib/seo";
+
+export const revalidate = 3600; // 1 hour revalidation
+
+/**
+ * Validates that every sitemap URL strictly belongs to SITE_URL.
+ * Any foreign origin (social platforms, external marketplaces) is strictly dropped and logged in dev.
+ */
+function sanitizeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  const canonicalOrigin = new URL(SITE_URL).origin;
+  const filtered: MetadataRoute.Sitemap = [];
+
+  for (const entry of entries) {
+    try {
+      const parsedUrl = new URL(entry.url);
+      if (parsedUrl.origin !== canonicalOrigin) {
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(`[Sitemap Guard] Dropped foreign origin URL: ${entry.url}`);
+        }
+        continue;
+      }
+
+      // Sanitize image URLs for Google Image indexing
+      if (entry.images && Array.isArray(entry.images)) {
+        entry.images = entry.images
+          .filter((img) => typeof img === "string" && img.trim().length > 0)
+          .map((img) => {
+            if (img.startsWith("http://") || img.startsWith("https://")) {
+              return img;
+            }
+            return `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+          });
+      }
+
+      filtered.push(entry);
+    } catch (err) {
+      if (process.env.NODE_ENV !== "production") {
+        console.warn(`[Sitemap Guard] Invalid URL skipped: ${entry.url}`, err);
+      }
+    }
+  }
+
+  return filtered;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com';
+  const now = new Date();
 
-    // Fetch all active products
-    const products = await db.product.findMany({
-        where: { isArchived: false },
-        select: { slug: true, updatedAt: true }
+  // 1. Fetch published, indexable products
+  const products: any[] = await (db.product as any).findMany({
+    where: {
+      isArchived: false,
+      NOT: { noindex: true },
+    },
+    select: {
+      slug: true,
+      updatedAt: true,
+      images: {
+        select: {
+          url: true,
+          isMain: true,
+        },
+        orderBy: [{ isMain: "desc" }, { createdAt: "asc" }],
+      },
+    },
+  });
+
+  // 2. Fetch categories with latest product update
+  const categories = await db.category.findMany({
+    where: {
+      slug: {
+        notIn: ["rugs", "all-rugs"],
+      },
+    },
+    select: {
+      slug: true,
+      updatedAt: true,
+      products: {
+        select: { updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+
+  // 3. Fetch collections with latest product update
+  const collections = await db.collection.findMany({
+    where: { isActive: true },
+    select: {
+      slug: true,
+      updatedAt: true,
+      products: {
+        select: { updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+
+  // 4. Fetch published blog posts
+  let blogPosts: Array<{ slug: string; updatedAt: Date }> = [];
+  try {
+    blogPosts = await (db as any).blogPost.findMany({
+      where: {
+        isPublished: true,
+        noindex: false,
+      },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
     });
+  } catch (e) {
+    console.warn("Could not fetch blog posts for sitemap:", e);
+  }
 
-    // Fetch all categories (exclude 'rugs' and 'all-rugs' which 301 redirect to /rugs)
-    const categories = await db.category.findMany({
-        where: {
-            slug: {
-                notIn: ['rugs', 'all-rugs']
-            }
-        },
-        select: { slug: true, updatedAt: true }
+  // 5. Fetch ACTIVE offers only (now between validFrom and validUntil)
+  let activeOffers: Array<{ slug: string; updatedAt: Date }> = [];
+  try {
+    activeOffers = await (db as any).offer.findMany({
+      where: {
+        isActive: true,
+        validFrom: { lte: now },
+        validUntil: { gte: now },
+      },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
     });
+  } catch (e) {
+    console.warn("Could not fetch active offers for sitemap:", e);
+  }
 
-    // Fetch all collections
-    const collections = await db.collection.findMany({
-        where: { isActive: true },
-        select: { slug: true, updatedAt: true }
-    });
+  // Static indexable routes
+  const staticRoutes = [
+    { path: "", priority: 1.0, changeFrequency: "daily" as const },
+    { path: "/rugs", priority: 0.9, changeFrequency: "daily" as const },
+    { path: "/collections", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/contact", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/faq", priority: 0.7, changeFrequency: "monthly" as const },
+    { path: "/company-profile", priority: 0.7, changeFrequency: "monthly" as const },
+    { path: "/journey", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/artisans", priority: 0.7, changeFrequency: "monthly" as const },
+    { path: "/customize-inquiry", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/blog", priority: 0.8, changeFrequency: "weekly" as const },
+    { path: "/offers", priority: 0.8, changeFrequency: "daily" as const },
+    { path: "/connect", priority: 0.8, changeFrequency: "weekly" as const },
+    { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/privacy", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/sitemap", priority: 0.7, changeFrequency: "daily" as const },
+  ];
 
-    // Fetch all projects
-    const projects = await db.project.findMany({
-        select: { slug: true, createdAt: true }
-    });
+  const rawEntries: MetadataRoute.Sitemap = [
+    // Static Pages
+    ...staticRoutes.map((r) => ({
+      url: `${SITE_URL}${r.path}`,
+      lastModified: now,
+      changeFrequency: r.changeFrequency,
+      priority: r.priority,
+    })),
 
-    return [
-        // Static pages
-        {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: 'daily',
-            priority: 1,
-        },
-        {
-            url: `${baseUrl}/rugs`,
-            lastModified: new Date(),
-            changeFrequency: 'daily',
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/collections`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/about`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/journey`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/company-profile`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/projects`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/catalogues`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.6,
-        },
-        {
-            url: `${baseUrl}/customize-inquiry`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/artisans`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/showrooms`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/care-guide`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.6,
-        },
-        {
-            url: `${baseUrl}/shipping`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.6,
-        },
-        {
-            url: `${baseUrl}/faq`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.5,
-        },
-        {
-            url: `${baseUrl}/privacy`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/terms`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/sitemap`,
-            lastModified: new Date(),
-            changeFrequency: 'daily',
-            priority: 0.8,
-        },
-        // Dynamic product pages
-        ...products.map((product) => ({
-            url: `${baseUrl}/product/${product.slug}`,
-            lastModified: product.updatedAt,
-            changeFrequency: 'weekly' as const,
-            priority: 0.9,
-        })),
-        // Dynamic category pages
-        ...categories.map((category) => ({
-            url: `${baseUrl}/category/${category.slug}`,
-            lastModified: category.updatedAt,
-            changeFrequency: 'weekly' as const,
-            priority: 0.8,
-        })),
-        // Dynamic collection pages
-        ...collections.map((collection) => ({
-            url: `${baseUrl}/collections/${collection.slug}`,
-            lastModified: collection.updatedAt,
-            changeFrequency: 'weekly' as const,
-            priority: 0.7,
-        })),
-        // Dynamic project pages
-        ...projects.map((project) => ({
-            url: `${baseUrl}/projects/${project.slug}`,
-            lastModified: project.createdAt,
-            changeFrequency: 'monthly' as const,
-            priority: 0.6,
-        })),
-    ];
+    // Dynamic Products with absolute image indexing
+    ...products.map((p: any) => {
+      const imageUrls = (p.images || [])
+        .map((img: any) => img.url)
+        .filter((url: any) => typeof url === "string" && url.trim().length > 0);
+
+      return {
+        url: `${SITE_URL}/product/${p.slug}`,
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+        images: imageUrls,
+      };
+    }),
+
+    // Dynamic Categories
+    ...categories.map((c) => ({
+      url: `${SITE_URL}/category/${c.slug}`,
+      lastModified: c.products[0]?.updatedAt || c.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+
+    // Dynamic Collections
+    ...collections.map((c) => ({
+      url: `${SITE_URL}/collections/${c.slug}`,
+      lastModified: c.products[0]?.updatedAt || c.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+
+    // Dynamic Published Blog Posts
+    ...blogPosts.map((b) => ({
+      url: `${SITE_URL}/blog/${b.slug}`,
+      lastModified: b.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+
+    // Dynamic Active Offers Only
+    ...activeOffers.map((o) => ({
+      url: `${SITE_URL}/offers/${o.slug}`,
+      lastModified: o.updatedAt,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+  ];
+
+  return sanitizeSitemap(rawEntries);
 }

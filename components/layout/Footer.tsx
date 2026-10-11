@@ -16,22 +16,23 @@ import { subscribeToNewsletter } from "@/actions/newsletter";
 import { useState } from "react";
 import { getSocialUrl } from "@/lib/social-helpers";
 
+import { SITE_LINKS } from "@/lib/site-links";
+
 export default function Footer({ settings }: { settings?: any }) {
     const [loading, setLoading] = useState(false);
     const [openSection, setOpenSection] = useState<string | null>(null);
 
-
     const rawSocial = settings?.socialLinks;
 
     const ALL_FOOTER_SOCIALS = [
-        { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: "https://instagram.com/knotiqrugs" },
-        { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: "https://facebook.com/knotiqrugs" },
-        { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: "https://wa.me/971582549695" },
-        { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiqrugs" },
-        { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: "https://pinterest.com/knotiqrugs" },
-        { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: "" },
-        { key: "etsy", label: "Etsy", icon: Etsy, defaultUrl: "" },
-        { key: "snapchat", label: "Snapchat", icon: Snapchat, defaultUrl: "" },
+        { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: SITE_LINKS.instagram?.url || "https://instagram.com/knotiqrugs" },
+        { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: SITE_LINKS.facebook?.url || "https://facebook.com/knotiqrugs" },
+        { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: SITE_LINKS.whatsapp?.url || "https://wa.me/971582549695" },
+        { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: SITE_LINKS.linkedin?.url || "https://linkedin.com/company/knotiqrugs" },
+        { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: SITE_LINKS.pinterest?.url || "https://pinterest.com/knotiqrugs" },
+        { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: SITE_LINKS.tiktok?.url || "" },
+        { key: "etsy", label: "Etsy", icon: Etsy, defaultUrl: SITE_LINKS.etsy?.url || "" },
+        { key: "snapchat", label: "Snapchat", icon: Snapchat, defaultUrl: SITE_LINKS.snapchat?.url || "" },
     ];
 
     const displaySocials = ALL_FOOTER_SOCIALS.map(item => {

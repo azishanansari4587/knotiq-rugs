@@ -87,17 +87,57 @@ export const metadata: Metadata = {
   },
 };
 
+import { SITE_URL } from "@/lib/seo";
+import { getSameAsUrls } from "@/lib/site-links";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const orgWebsiteSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Knotiq Rugs",
+        url: SITE_URL,
+        logo: `${SITE_URL}/android-chrome-512x512.png`,
+        sameAs: getSameAsUrls(),
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            telephone: "+971582549695",
+            contactType: "customer service",
+            availableLanguage: ["English", "Hindi", "Arabic"],
+          },
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "Knotiq Rugs",
+        url: SITE_URL,
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+      },
+    ],
+  };
+
+  const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
       >
-        <AnalyticsTracker /> {/* 👈 Ye line add kar de */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: schemaJsonString }}
+        />
+        <AnalyticsTracker />
         <Analytics />
         {children}
         {/* <AiChatbot /> */}

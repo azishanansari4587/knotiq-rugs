@@ -78,11 +78,11 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         };
     }
 
-    const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    const title = buildSeoTitle(`${name} Rugs`, "Handcrafted Carpets");
-    const description = buildSeoDescription(
-        `Shop luxury ${name.toLowerCase()} rugs and artisan area carpets. Handwoven with fine New Zealand wool and pure silk for bespoke modern heirloom interiors.`
-    );
+    const categoryData = await getCategoryBySlug(normalized);
+    const name = categoryData?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const count = categoryData?.products?.length || 0;
+    const title = `${name} Rugs | Hand-Made in India | Knotiq Rugs`;
+    const description = `Explore our curated collection of ${count > 0 ? `${count} ` : ""}handcrafted ${name.toLowerCase()} rugs. Woven with pure wool and silk in Bhadohi, India. Free worldwide delivery.`;
 
     return {
         title,
@@ -99,8 +99,18 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         alternates: {
             canonical: `https://www.knotiqrugs.com/category/${slug}`,
         },
-        openGraph: { title, description },
-        twitter: { card: "summary_large_image", title, description },
+        openGraph: {
+            title,
+            description,
+            url: `https://www.knotiqrugs.com/category/${slug}`,
+            images: categoryData?.imageUrl ? [{ url: categoryData.imageUrl }] : undefined,
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: categoryData?.imageUrl ? [categoryData.imageUrl] : undefined,
+        },
     };
 }
 
@@ -218,8 +228,55 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         }
     }
 
+    const categorySchema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "@id": `https://www.knotiqrugs.com/category/${slug}#page`,
+                name: `${category.name} Rugs`,
+                url: `https://www.knotiqrugs.com/category/${slug}`,
+                description: category.description || `Luxury handcrafted ${category.name.toLowerCase()} rugs from Knotiq Rugs atelier.`,
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": `https://www.knotiqrugs.com/category/${slug}#breadcrumbs`,
+                itemListElement: [
+                    {
+                        "@type": "ListItem",
+                        position: 1,
+                        name: "Home",
+                        item: "https://www.knotiqrugs.com",
+                    },
+                    {
+                        "@type": "ListItem",
+                        position: 2,
+                        name: category.name,
+                        item: `https://www.knotiqrugs.com/category/${slug}`,
+                    },
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "@id": `https://www.knotiqrugs.com/category/${slug}#items`,
+                itemListElement: (category.products || []).slice(0, 24).map((p: any, idx: number) => ({
+                    "@type": "ListItem",
+                    position: idx + 1,
+                    url: `https://www.knotiqrugs.com/product/${p.slug}`,
+                    name: p.name,
+                })),
+            },
+        ],
+    };
+
+    const categorySchemaJson = JSON.stringify(categorySchema).replace(/</g, "\\u003c");
+
     return (
         <div className="bg-[#faf9f6] min-h-screen pt-24">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: categorySchemaJson }}
+            />
 
             {/* --- HERO SECTION --- */}
             <section className="relative h-[25vh] md:h-[35vh] flex items-center justify-center overflow-hidden">

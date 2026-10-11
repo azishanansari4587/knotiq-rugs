@@ -1,11 +1,11 @@
 import * as z from "zod";
 
-const optionSchema = z.object({
+export const optionSchema = z.object({
     name: z.string().min(1, "Option name is required"),
     values: z.array(z.string()).min(1, "At least one value is required"),
 });
 
-const variantSchema = z.object({
+export const variantSchema = z.object({
     size: z.string().min(1, "Size is required"),
     shape: z.string().optional().nullable(),
     color: z.string().min(1, "Color is required"),
@@ -34,6 +34,23 @@ export const productFormSchema = z.object({
 
     careInstructions: z.string().optional().nullable(),
     shippingReturns: z.string().optional().nullable(),
+
+    // Dynamic SEO & Metadata Fields
+    metaTitle: z.string().max(60, "Meta title must be 60 characters or less").optional().nullable(),
+    metaDesc: z.string().max(155, "Meta description must be 155 characters or less").optional().nullable(),
+    canonicalUrl: z.string().optional().nullable(),
+    noindex: z.boolean().default(false).optional(),
+
+    // Product Physical Specifications
+    material: z.string().optional().nullable(),
+    construction: z.string().optional().nullable(),
+    pileHeight: z.string().optional().nullable(),
+    backing: z.string().optional().nullable(),
+
+    // Structured Catalog Enhancements
+    tags: z.string().optional().nullable(),
+    faq: z.string().optional().nullable(),
+    externalListings: z.string().optional().nullable(),
 
     // UI Grouped Structure
     variantGroups: z.array(z.object({
