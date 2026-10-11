@@ -207,26 +207,36 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const isPriceVisible = settings.isPriceVisible;
 
   // Serialized values
-  const serializedProduct = {
-    ...product,
-    basePrice: Number(product.basePrice),
-    variants: product.variants.map((v: any) => ({
-      ...v,
-      price: Number(v.price),
-    })),
-  };
+  const serializedProduct = JSON.parse(
+    JSON.stringify({
+      ...product,
+      basePrice: Number(product.basePrice),
+      variants: product.variants.map((v: any) => ({
+        ...v,
+        price: Number(v.price),
+      })),
+    })
+  );
 
-  const serializedOtherColors = otherColorProducts.map((p: any) => ({
-    ...p,
-    basePrice: Number(p.basePrice),
-    variants: p.variants.map((v: any) => ({ ...v, price: Number(v.price) })),
-  }));
+  const serializedOtherColors = JSON.parse(
+    JSON.stringify(
+      otherColorProducts.map((p: any) => ({
+        ...p,
+        basePrice: Number(p.basePrice),
+        variants: p.variants.map((v: any) => ({ ...v, price: Number(v.price) })),
+      }))
+    )
+  );
 
-  const serializedSimilarProducts = similarProducts.map((p: any) => ({
-    ...p,
-    basePrice: Number(p.basePrice),
-    variants: p.variants.map((v: any) => ({ ...v, price: Number(v.price) })),
-  }));
+  const serializedSimilarProducts = JSON.parse(
+    JSON.stringify(
+      similarProducts.map((p: any) => ({
+        ...p,
+        basePrice: Number(p.basePrice),
+        variants: p.variants.map((v: any) => ({ ...v, price: Number(v.price) })),
+      }))
+    )
+  );
 
   const productInWishlist = await isInWishlist(product.id);
 

@@ -32,7 +32,7 @@ export default function CookieConsent() {
     <div
       role="region"
       aria-label="Cookie consent banner"
-      className="fixed bottom-24 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-[320px] w-auto sm:w-full z-[9999] transition-opacity transition-transform duration-300 ease-out opacity-100 translate-y-0 motion-reduce:transition-none"
+      className="fixed bottom-20 left-4 right-4 sm:left-6 sm:right-auto sm:bottom-6 sm:max-w-[340px] w-auto sm:w-full z-[80] transition-opacity transition-transform duration-300 ease-out opacity-100 translate-y-0 motion-reduce:transition-none"
     >
       <div className="bg-white border border-stone-200 shadow-2xl rounded-xl p-6 relative overflow-hidden">
         <div className="absolute -top-6 -right-6 w-20 h-20 bg-stone-50 rounded-full z-0 pointer-events-none" />

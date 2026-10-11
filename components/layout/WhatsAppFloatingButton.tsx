@@ -42,12 +42,17 @@ export default function WhatsAppFloatingButton({
     }
 
     const isProductPage = Boolean(pathname?.includes("/product/"));
-    const bottomClass = isProductPage ? "bottom-36 md:bottom-6" : "bottom-24 md:bottom-6";
+    // MobileBottomNav is visible on both mobile and tablet (< lg: 1024px)
+    // On product pages on mobile (< md: 768px), sticky Add to Cart bar also exists (~60px)
+    const bottomClass = isProductPage
+        ? "bottom-[calc(10.5rem+env(safe-area-inset-bottom,0px))] md:bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6"
+        : "bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6";
+    const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(defaultMessage)}`;
 
     return (
         <aside
             aria-label="WhatsApp Support"
-            className={`fixed right-4 sm:right-6 ${bottomClass} z-50 flex items-center gap-2.5 group select-none print:hidden transition-[bottom] duration-200`}
+            className={`fixed right-4 sm:right-6 ${bottomClass} z-[90] flex items-center gap-2.5 group select-none print:hidden transition-[bottom] duration-200`}
         >
             {/* Floating WhatsApp Button */}
             <a
@@ -55,7 +60,7 @@ export default function WhatsAppFloatingButton({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with Knotiq Rugs on WhatsApp"
-                className="relative flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-200 hover:bg-[#20bd5a] cursor-pointer motion-reduce:transition-none"
+                className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-200 hover:bg-[#20bd5a] cursor-pointer motion-reduce:transition-none"
             >
 
                 {/* Official Crisp WhatsApp SVG Icon */}
