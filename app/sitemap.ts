@@ -151,6 +151,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/connect", priority: 0.8, changeFrequency: "weekly" as const },
     { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/privacy", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/refund-policy", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/cookies", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/data-deletion", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/sitemap", priority: 0.7, changeFrequency: "daily" as const },
   ];
 

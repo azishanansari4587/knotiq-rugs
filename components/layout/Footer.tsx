@@ -73,8 +73,12 @@ export default function Footer({ settings }: { settings?: any }) {
                     <div className="space-y-4 lg:space-y-6">
                         <h2 className="font-serif text-2xl lg:text-3xl font-bold tracking-widest uppercase">Knotiq Rugs</h2>
                         <p className="text-stone-300 text-xs lg:text-sm leading-relaxed max-w-sm">
-                            Handcrafted luxury rugs for the modern home. Woven with passion in Bhadohi, India.
+                            Handcrafted luxury rugs for the modern home. Woven with generational passion in Bhadohi, India.
                         </p>
+                        <div className="text-[11px] text-stone-400 space-y-1 font-sans">
+                            <p><strong>Atelier:</strong> Station Road, Bhadohi, UP 221401, India</p>
+                            <p><strong>Concierge:</strong> Dubai, UAE • info@knotiqrugs.com</p>
+                        </div>
                         <div className="flex flex-wrap gap-2.5 sm:gap-3 w-fit pt-2">
                             {displaySocials.map((item) => (
                                 <FooterSocialLink
@@ -112,15 +116,17 @@ export default function Footer({ settings }: { settings?: any }) {
                             onClick={() => toggleSection("support")}
                             className="w-full flex items-center justify-between font-sans text-xs font-bold uppercase tracking-widest text-stone-300 mb-2 md:mb-6 md:pointer-events-none cursor-pointer md:cursor-default"
                         >
-                            <span>Support</span>
+                            <span>Support &amp; Policies</span>
                             <ChevronDown className={`w-4 h-4 md:hidden transition-transform duration-200 ${openSection === "support" ? "rotate-180" : ""}`} />
                         </button>
                         <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "support" ? "block" : "hidden md:block"}`}>
                             <li><Link href="/contact" className="text-stone-300 hover:text-white transition-colors">Contact Us</Link></li>
-                            <li><Link href="/shipping" className="text-stone-300 hover:text-white transition-colors">Shipping & Returns</Link></li>
+                            <li><Link href="/shipping" className="text-stone-300 hover:text-white transition-colors">Shipping Information</Link></li>
+                            <li><Link href="/refund-policy" className="text-stone-300 hover:text-white transition-colors">Refund &amp; Return Policy</Link></li>
+                            <li><Link href="/cookies" className="text-stone-300 hover:text-white transition-colors">Cookie Policy</Link></li>
                             <li><Link href="/faq" className="text-stone-300 hover:text-white transition-colors">FAQs</Link></li>
                             <li><Link href="/care-guide" className="text-stone-300 hover:text-white transition-colors">Rug Care Guide</Link></li>
-                            <li><Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link></li>
+                            <li><Link href="/data-deletion" className="text-stone-300 hover:text-white transition-colors">Data Deletion Request</Link></li>
                         </ul>
                     </div>
 
@@ -142,6 +148,13 @@ export default function Footer({ settings }: { settings?: any }) {
                                     className="text-left text-xs font-bold uppercase tracking-widest text-stone-300 hover:text-white transition-colors cursor-pointer min-h-11 flex items-center">
                                     {loading ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : "Subscribe"}
                                 </button>
+                                <p className="text-[11px] text-stone-400 leading-relaxed pt-1">
+                                    By subscribing, you agree to our{" "}
+                                    <Link href="/privacy" className="underline text-stone-300 hover:text-white">
+                                        Privacy Policy
+                                    </Link>{" "}
+                                    and consent to receive email updates. Unsubscribe anytime.
+                                </p>
                             </div>
                         </form>
                     </div>
@@ -150,9 +163,12 @@ export default function Footer({ settings }: { settings?: any }) {
                 {/* Bottom Bar */}
                 <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-stone-300 tracking-wide gap-4 text-center md:text-left">
                     <p suppressHydrationWarning>&copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.</p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 font-medium">
-                        <Link href="/terms" className="text-stone-300 hover:text-white transition-colors">Terms & Conditions</Link>
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-medium">
+                        <Link href="/terms" className="text-stone-300 hover:text-white transition-colors">Terms of Service</Link>
                         <Link href="/privacy" className="text-stone-300 hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/refund-policy" className="text-stone-300 hover:text-white transition-colors">Refund Policy</Link>
+                        <Link href="/cookies" className="text-stone-300 hover:text-white transition-colors">Cookie Policy</Link>
+                        <Link href="/data-deletion" className="text-stone-300 hover:text-white transition-colors">Data Deletion</Link>
                         <Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link>
                         <Link
                             href="https://zishan-dev.vercel.app"

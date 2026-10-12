@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { ALL_SHAPES } from "@/lib/rug-sizes";
 
 export const optionSchema = z.object({
     name: z.string().min(1, "Option name is required"),
@@ -26,6 +27,7 @@ export const productFormSchema = z.object({
     basePrice: z.coerce.number().min(1, "Base Price must be at least 1"),
     categoryId: z.string().min(1, "Category is required"),
     collectionId: z.string().optional().nullable(),
+    availableShapes: z.array(z.enum(ALL_SHAPES as unknown as [string, ...string[]])).default(["Rectangle", "Round", "Runner"]).optional(),
     isFeatured: z.boolean().default(false).optional(),
     isArchived: z.boolean().default(false).optional(),
 

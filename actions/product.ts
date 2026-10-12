@@ -7,12 +7,14 @@ import { requireAdmin } from "@/lib/auth-session";
 import { pingIndexNow } from "@/lib/seo/indexnow";
 import { parseJsonArray } from "@/lib/seo/product-seo";
 import { SITE_URL } from "@/lib/seo";
+import { Shape, normalizeAvailableShapes } from "@/lib/rug-sizes";
 
 // Define strict types for our complex nested data
 // Define strict types matching the Zod schema
 type ProductData = {
   name: string;
   description: string;
+  availableShapes?: Shape[] | null;
   basePrice: number;
   categoryId: string;
   collectionId: string | null;
@@ -162,6 +164,7 @@ export async function createProduct(data: ProductData) {
         deliveryProcess: data.deliveryProcess || null,
         careInstructions: data.careInstructions || null,
         shippingReturns: data.shippingReturns || null,
+        availableShapes: normalizeAvailableShapes(data.availableShapes),
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
 
@@ -323,6 +326,7 @@ export async function updateProduct(id: string, data: ProductData) {
         deliveryProcess: data.deliveryProcess || null,
         careInstructions: data.careInstructions || null,
         shippingReturns: data.shippingReturns || null,
+        availableShapes: normalizeAvailableShapes(data.availableShapes),
 
         // SEO Fields
         metaTitle: data.metaTitle || null,

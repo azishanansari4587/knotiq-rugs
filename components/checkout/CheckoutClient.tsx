@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, MapPin, CreditCard, Package, ChevronRight } from "lucide-react";
+import { Loader2, MapPin, CreditCard, Package, ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
@@ -81,6 +82,7 @@ export default function CheckoutClient({
     });
 
     const [isProcessing, setIsProcessing] = useState(false);
+    const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
     const [stripePublishableKey, setStripePublishableKey] = useState<string | null>(null);
     const [razorpayOrderId, setRazorpayOrderId] = useState<string | null>(null);
@@ -112,6 +114,11 @@ export default function CheckoutClient({
     };
 
     const handlePlaceOrder = async () => {
+        if (!agreedToTerms) {
+            toast.error("Please confirm you are at least 18 years old and agree to the Terms of Service, Privacy Policy, and Refund Policy.");
+            return;
+        }
+
         setIsProcessing(true);
 
         try {
@@ -441,10 +448,30 @@ export default function CheckoutClient({
                                             </div>
                                         ))}
 
+                                        {/* Mandatory Legal & Age Consent */}
+                                        <div className="mt-6 p-4 bg-stone-50 rounded-lg border border-stone-200">
+                                            <label className="flex items-start gap-3 cursor-pointer select-none">
+                                                <input
+                                                    type="checkbox"
+                                                    id="checkout-consent-checkbox"
+                                                    checked={agreedToTerms}
+                                                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                                                    className="mt-1 h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-900 cursor-pointer"
+                                                />
+                                                <span className="text-xs text-stone-600 leading-relaxed">
+                                                    I confirm that I am at least 18 years old and I agree to Knotiq Rugs&apos;{" "}
+                                                    <Link href="/terms" target="_blank" className="text-stone-900 underline font-medium hover:text-stone-700">Terms of Service</Link>,{" "}
+                                                    <Link href="/privacy" target="_blank" className="text-stone-900 underline font-medium hover:text-stone-700">Privacy Policy</Link>, and{" "}
+                                                    <Link href="/refund-policy" target="_blank" className="text-stone-900 underline font-medium hover:text-stone-700">Refund Policy</Link>. 
+                                                    I understand that all pricing is 100% transparent with zero hidden fees.
+                                                </span>
+                                            </label>
+                                        </div>
+
                                         <Button
                                             onClick={handlePlaceOrder}
                                             disabled={isProcessing}
-                                            className="w-full mt-6 bg-stone-900 hover:bg-stone-800"
+                                            className="w-full mt-4 bg-stone-900 hover:bg-stone-800"
                                         >
                                             {isProcessing ? (
                                                 <>
@@ -520,6 +547,22 @@ export default function CheckoutClient({
                                 <div className="flex justify-between text-base font-semibold">
                                     <span className="text-stone-900">Total</span>
                                     <span className="text-stone-900">₹{total.toLocaleString("en-IN")}</span>
+                                </div>
+                            </div>
+
+                            {/* Trust Guarantees */}
+                            <div className="mt-6 pt-4 border-t border-stone-200 space-y-2 text-xs text-stone-600">
+                                <div className="flex items-center gap-2">
+                                    <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                                    <span>Zero Hidden Fees: Free worldwide insured shipping</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                                    <span>7-Day Hassle-Free Inspection & Return Guarantee</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                                    <span>Direct Artisan Loom Certificate of Authenticity</span>
                                 </div>
                             </div>
                         </div>

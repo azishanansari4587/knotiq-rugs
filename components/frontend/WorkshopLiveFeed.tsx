@@ -17,7 +17,7 @@ export default function WorkshopLiveFeed() {
 
   // Check sessionStorage on mount & fetch feed items
   useEffect(() => {
-    const dismissed = sessionStorage.getItem("mahira_workshop_feed_dismissed");
+    const dismissed = sessionStorage.getItem("knotiq_workshop_feed_dismissed");
     if (dismissed === "true") {
       setIsDismissed(true);
       return;
@@ -65,7 +65,7 @@ export default function WorkshopLiveFeed() {
     e.stopPropagation();
     setIsVisible(false);
     setIsDismissed(true);
-    sessionStorage.setItem("mahira_workshop_feed_dismissed", "true");
+    sessionStorage.setItem("knotiq_workshop_feed_dismissed", "true");
   };
 
   if (isDismissed || items.length === 0) return null;

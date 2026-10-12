@@ -1,13 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
-import { Ruler, Palette, Upload, Clock, User, Mail, Phone as PhoneIcon, ArrowRight } from "lucide-react";
+import { Ruler, Palette, Upload, Clock, User, Mail, Phone as PhoneIcon, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,9 +19,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { submitCustomInquiry } from "@/actions/inquiry";
 import Image from "next/image";
 import PhoneNumber from "@/components/PhoneNumber";
-
-
-
 
 // Zod Schema for Form Validation
 const inquirySchema = z.object({
@@ -56,14 +55,39 @@ const inquirySchema = z.object({
 
 type InquiryFormData = z.infer<typeof inquirySchema>;
 
-export default function CustomizePage() {
-    const [dimensionType, setDimensionType] = useState<"standard" | "custom">("standard");
+function CustomizeInquiryContent() {
+    const searchParams = useSearchParams();
+    const queryShape = searchParams.get("shape") || "";
+    const queryWidth = searchParams.get("width") || "";
+    const queryLength = searchParams.get("length") || "";
+    const queryUnit = searchParams.get("unit") || "ft";
+    const queryProductName = searchParams.get("productName") || "";
+    const queryProductId = searchParams.get("productId") || "";
+    const queryDimensionType = searchParams.get("dimensionType");
+
+    const hasCustomParam = Boolean(queryWidth || queryLength || queryDimensionType === "custom");
+
+    // Convert cm to ft if necessary for standard ft inputs
+    const initialWidth = queryWidth
+      ? queryUnit === "cm"
+        ? (parseFloat(queryWidth) / 30.48).toFixed(1)
+        : queryWidth
+      : "";
+    const initialLength = queryLength
+      ? queryUnit === "cm"
+        ? (parseFloat(queryLength) / 30.48).toFixed(1)
+        : queryLength
+      : "";
+
+    const [dimensionType, setDimensionType] = useState<"standard" | "custom">(
+      hasCustomParam ? "custom" : "standard"
+    );
     const [uploadedImages, setUploadedImages] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const {
         register,
-        control, // <--- YE MISS MAT KARNA
+        control,
         handleSubmit,
         setValue,
         watch,
@@ -71,10 +95,30 @@ export default function CustomizePage() {
     } = useForm<InquiryFormData>({
         resolver: zodResolver(inquirySchema),
         defaultValues: {
-            dimensionType: "standard",
+            dimensionType: hasCustomParam ? "custom" : "standard",
+            customWidth: initialWidth,
+            customLength: initialLength,
+            patternVision: queryProductName
+              ? `Custom size request for ${queryProductName}${queryShape ? ` (${queryShape})` : ""}: ${queryWidth || initialWidth} × ${queryLength || initialLength} ${queryUnit}.`
+              : "",
             timeline: "standard",
         },
     });
+
+    useEffect(() => {
+        if (hasCustomParam) {
+            setDimensionType("custom");
+            setValue("dimensionType", "custom");
+            if (initialWidth) setValue("customWidth", initialWidth);
+            if (initialLength) setValue("customLength", initialLength);
+            if (queryProductName && !watch("patternVision")) {
+                setValue(
+                    "patternVision",
+                    `Custom size request for ${queryProductName}${queryShape ? ` (${queryShape})` : ""}: ${queryWidth || initialWidth} × ${queryLength || initialLength} ${queryUnit}.`
+                );
+            }
+        }
+    }, [hasCustomParam, initialWidth, initialLength, queryProductName, queryShape, queryWidth, queryLength, queryUnit, setValue, watch]);
 
     const onSubmit = async (data: InquiryFormData) => {
         setIsSubmitting(true);
@@ -497,6 +541,28 @@ export default function CustomizePage() {
 
       {/* Main Form Container */}
       <div className="max-w-4xl mx-auto px-6 pb-32">
+        {queryProductName && (
+          <div className="mb-8 p-6 bg-emerald-50/70 border border-emerald-200/80 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-xs uppercase tracking-widest font-semibold text-emerald-800 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Customizing Size for Product
+              </span>
+              <p className="font-serif text-lg text-stone-900 font-medium">{queryProductName}</p>
+              <p className="text-xs text-stone-600">
+                Shape: <strong className="text-stone-800">{queryShape || "Custom"}</strong>
+                {queryWidth ? (
+                  <> • Pre-filled: <strong className="text-stone-800">{queryWidth} × {queryLength || queryWidth} {queryUnit}</strong></>
+                ) : null}
+              </p>
+            </div>
+            {queryProductId && (
+              <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-3 py-1.5 self-start sm:self-center">
+                Ref: {queryProductId.slice(0, 8)}
+              </span>
+            )}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
 
           {/* 01. PERSONAL DETAILS */}
@@ -815,13 +881,34 @@ export default function CustomizePage() {
                 )}
             </button>
             
-            <p className="text-stone-400 text-xs mt-6 text-center max-w-sm">
-                By submitting, you agree to our Terms of Service. A member of our design team will contact you within 24 hours.
+            <p className="text-stone-600 text-xs mt-6 text-center max-w-md leading-relaxed">
+                By submitting this commission request, you confirm you are at least 18 years old and agree to our{" "}
+                <Link href="/terms" className="underline font-medium text-stone-900 hover:text-stone-700">Terms of Service</Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="underline font-medium text-stone-900 hover:text-stone-700">Privacy Policy</Link>. 
+                A member of our atelier design team will contact you within 24 hours.
             </p>
             </div>
 
         </form>
       </div>
+    </div>
+  );
+}
+
+export default function CustomizePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-stone-50 flex items-center justify-center text-stone-500 py-32">
+          <div className="text-center space-y-2">
+            <p className="font-serif text-xl text-stone-900">Loading Atelier Customizer...</p>
+            <p className="text-xs uppercase tracking-widest text-stone-400">Please wait a moment</p>
+          </div>
         </div>
-    );
+      }
+    >
+      <CustomizeInquiryContent />
+    </Suspense>
+  );
 }

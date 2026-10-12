@@ -23,7 +23,7 @@ export default function SeeInRoomCard({
   const cleanPhone = phone.replace(/\D/g, "") || "9725855703";
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
   const sizeText = selectedSize ? ` (Size: ${selectedSize})` : "";
-  const messageText = `Hi Mahira Rugs Design Team! 👋\n\nI want to see "${productName}"${sizeText} in my room.\n\nHere is my room photo. Please send me a 3D visualization preview.\nProduct Link: ${currentUrl}`;
+  const messageText = `Hi Knotiq Rugs Design Team! 👋\n\nI want to see "${productName}"${sizeText} in my room.\n\nHere is my room photo. Please send me a 3D visualization preview.\nProduct Link: ${currentUrl}`;
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`;
 
   return (

@@ -161,7 +161,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                         <button
                             onClick={handleDecrement}
                             disabled={isUpdating || item.quantity <= 1}
-                            className="w-8 h-8 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            aria-label="Decrease quantity"
+                            className="w-8 h-8 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-stone-900"
                         >
                             <Minus className="w-3 h-3 text-stone-600" />
                         </button>
@@ -177,7 +178,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                         <button
                             onClick={handleIncrement}
                             disabled={isUpdating || Boolean(item.variant && item.quantity >= item.variant.stock)}
-                            className="w-8 h-8 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            aria-label="Increase quantity"
+                            className="w-8 h-8 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-stone-900"
                         >
                             <Plus className="w-3 h-3 text-stone-600" />
                         </button>
@@ -201,7 +203,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     <button
                         onClick={handleDecrement}
                         disabled={isUpdating || item.quantity <= 1}
-                        className="w-9 h-9 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        aria-label="Decrease quantity"
+                        className="w-9 h-9 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-stone-900"
                     >
                         <Minus className="w-4 h-4 text-stone-600" />
                     </button>
@@ -217,7 +220,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     <button
                         onClick={handleIncrement}
                         disabled={isUpdating || Boolean(item.variant && item.quantity >= item.variant.stock)}
-                        className="w-9 h-9 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        aria-label="Increase quantity"
+                        className="w-9 h-9 flex items-center justify-center hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-stone-900"
                     >
                         <Plus className="w-4 h-4 text-stone-600" />
                     </button>
@@ -238,7 +242,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     size="icon"
                     onClick={handleRemove}
                     disabled={isRemoving}
-                    className="text-stone-400 hover:text-red-600 hover:bg-red-50"
+                    aria-label={`Remove ${item.product.name} from cart`}
+                    className="text-stone-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-1 focus:ring-red-500"
                 >
                     {isRemoving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -255,7 +260,8 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     size="icon"
                     onClick={handleRemove}
                     disabled={isRemoving}
-                    className="text-stone-400 hover:text-red-600 hover:bg-red-50"
+                    aria-label={`Remove ${item.product.name} from cart`}
+                    className="text-stone-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-1 focus:ring-red-500"
                 >
                     {isRemoving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

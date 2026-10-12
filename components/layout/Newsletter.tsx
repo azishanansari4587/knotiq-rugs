@@ -1,25 +1,38 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
-
-// Image import ki zarurat nahi ab
+import { subscribeToNewsletter } from "@/actions/newsletter";
+import { toast } from "sonner";
 
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
 
     setStatus("loading");
 
-    // Simulating API Call
-    setTimeout(() => {
-      setStatus("success");
-      setEmail("");
-    }, 2000);
+    try {
+      const formData = new FormData();
+      formData.append("email", email);
+      const res = await subscribeToNewsletter(formData);
+
+      if (res.success) {
+        setStatus("success");
+        setEmail("");
+        toast.success(res.message);
+      } else {
+        setStatus("idle");
+        toast.error(res.message || "Failed to subscribe. Please try again.");
+      }
+    } catch {
+      setStatus("idle");
+      toast.error("An unexpected error occurred. Please try again.");
+    }
   };
 
   return (
@@ -141,8 +154,10 @@ const NewsletterForm = ({
     </AnimatePresence>
 
     {status !== "success" && (
-      <p className="text-stone-400 text-[10px] uppercase tracking-wider mt-4 text-center">
-        No spam, just inspiration. Unsubscribe anytime.
+      <p className="text-stone-600 text-xs mt-4 text-center leading-relaxed">
+        By subscribing, you confirm you are at least 18 years of age and agree to our{" "}
+        <Link href="/privacy" className="underline font-medium text-stone-900 hover:text-stone-700">Privacy Policy</Link>. 
+        Zero spam. <Link href="/unsubscribe" className="underline font-medium text-stone-900 hover:text-stone-700">Unsubscribe</Link> anytime with one click.
       </p>
     )}
   </div>

@@ -17,7 +17,7 @@ export default function ChatWidget() {
                 id: "welcome",
                 role: "assistant",
                 content:
-                    "Hello! I'm Aria, your personal design consultant at Mahira Carpets. I'd be delighted to help you discover the perfect luxury rug for your space. What style or room are you looking to enhance?",
+                    "Hello! I'm Aria, your personal design consultant at Knotiq Rugs. I'd be delighted to help you discover the perfect luxury rug for your space. What style or room are you looking to enhance?",
             },
         ],
     } as any) as any;
@@ -112,7 +112,7 @@ export default function ChatWidget() {
                             </Button>
                         </form>
                         <p className="text-xs text-stone-400 mt-2 text-center">
-                            Powered by AI • Mahira Carpets
+                            Powered by AI • Knotiq Rugs
                         </p>
                     </div>
                 </div>

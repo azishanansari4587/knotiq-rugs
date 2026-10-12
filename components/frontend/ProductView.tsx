@@ -18,9 +18,12 @@ import {
     ChevronRight,
     ChevronUp,
     ChevronDown,
+    AlertCircle,
 } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { toast } from "sonner";
+import RugSizeSelector from "@/components/frontend/RugSizeSelector";
+import { SelectedRugSize, formatRugSizeDescription, Shape } from "@/lib/rug-sizes";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -62,10 +65,11 @@ type SerializedProductVariant = Omit<ProductVariant, 'price'> & {
 };
 
 // Serialized product with number basePrice instead of Decimal
-type SerializedProduct = Omit<Product, 'basePrice'> & {
+type SerializedProduct = Omit<Product, 'basePrice' | 'availableShapes'> & {
     basePrice: number;
     careInstructions?: string | null;
     shippingReturns?: string | null;
+    availableShapes?: any;
 };
 
 interface ProductWithRelations extends SerializedProduct {
@@ -163,11 +167,24 @@ export default function ProductView({ product, otherColors = [], similarProducts
     };
 
     const availableSizes = getSizesForColor(selectedColor);
-    // ✅ NAYA CODE (Placeholder dikhane ke liye)
-    const [selectedSize, setSelectedSize] = useState<string | null>(null);
-    // const [selectedSize, setSelectedSize] = useState<string | null>(
-    //     availableSizes.length > 0 ? availableSizes[0].value : null
-    // );
+    
+    // Standard and custom rug size selection
+    const [selectedRugSize, setSelectedRugSize] = useState<SelectedRugSize | null>(null);
+
+    const selectedSizeDescription = useMemo(() => {
+        if (!selectedRugSize) return null;
+        return formatRugSizeDescription({
+            shape: selectedRugSize.shape,
+            size_ft: !selectedRugSize.isCustom ? selectedRugSize.size_ft : undefined,
+            size_cm: !selectedRugSize.isCustom ? selectedRugSize.size_cm : undefined,
+            custom: selectedRugSize.isCustom ? selectedRugSize.custom : undefined,
+        });
+    }, [selectedRugSize]);
+
+    const isSizeReady = Boolean(
+        selectedRugSize &&
+        (!selectedRugSize.isCustom || (selectedRugSize.custom.width > 0 && selectedRugSize.custom.length > 0))
+    );
 
     // 3. Image Logic - Get images specific to the selected color
     const getColorImages = (colorName: string | null): string[] => {
@@ -296,11 +313,36 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const [quantity, setQuantity] = useState(1);
 
     const currentVariant = product.variants.find(
-        (v) => v.color === selectedColor && v.size === selectedSize
+        (v) => v.color === selectedColor && (selectedSizeDescription ? v.size === selectedSizeDescription : true)
     );
 
     const price = currentVariant ? currentVariant.price : product.basePrice;
     const isOutOfStock = currentVariant ? currentVariant.stock <= 0 : false;
+
+    // Specifications with old single sample/swatch size relabeled to "Sample size"
+    const displaySpecs = useMemo(() => {
+        const rawSpecs = [...(product.specs || [])];
+        const mapped = rawSpecs.map((s) => {
+            if (/^size$/i.test(s.name.trim())) {
+                return { ...s, name: "Sample size" };
+            }
+            return s;
+        });
+
+        // If product has a sample/swatch variant and no "Sample size" is in specs
+        const sampleVariant = product.variants.find(
+            (v) => v.size && (v.size.includes('"') || /sample|swatch/i.test((v as any).shape || ""))
+        );
+        if (sampleVariant && !mapped.some((s) => /sample\s*size/i.test(s.name))) {
+            mapped.push({
+                id: "sample-swatch-size",
+                name: "Sample size",
+                value: sampleVariant.size,
+                productId: product.id,
+            });
+        }
+        return mapped;
+    }, [product.specs, product.variants, product.id]);
 
     // Overview Specifications
     const constructionValue =
@@ -336,22 +378,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
     //     setSelectedImageIndex(0);
     //     // eslint-disable-next-line react-hooks/exhaustive-deps
     // }, [selectedColor]);
-    // Reset size and image when color changes
+    // Reset image when color changes
     useEffect(() => {
-        const newSizes = getSizesForColor(selectedColor);
-
-        // Check karo ki jo size abhi selected hai, wo naye color mein available hai ya nahi
-        const isCurrentSizeValid = newSizes.some(s => s.value === selectedSize);
-
-        // Agar purana size available nahi hai, toh NULL kar do (Placeholder dikhega)
-        // Hum yahan [0] index select nahi kar rahe ab
-        if (!isCurrentSizeValid) {
-            setSelectedSize(null);
-        }
-
         setSelectedImageIndex(0);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedColor]); // selectedSize ko dependency se hata diya taaki loop na bane
+    }, [selectedColor]);
 
     // --- HANDLERS ---
 
@@ -363,12 +393,17 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
     const handleAddToCart = async () => {
         // Validation
-        if (!selectedSize) {
-            toast.error("Please select a size");
+        if (!selectedRugSize) {
+            toast.error("Please select a size first");
             return;
         }
 
-        if (!selectedColor) {
+        if (selectedRugSize.isCustom && (!selectedRugSize.custom.width || !selectedRugSize.custom.length)) {
+            toast.error("Please enter your custom width and length measurements");
+            return;
+        }
+
+        if (!selectedColor && uniqueColors.length > 0) {
             toast.error("Please select a color");
             return;
         }
@@ -378,8 +413,9 @@ export default function ProductView({ product, otherColors = [], similarProducts
         try {
             const result = await addToCartAction({
                 productId: product.id,
-                color: selectedColor,
-                size: selectedSize,
+                color: selectedColor || undefined,
+                size: selectedSizeDescription || undefined,
+                shape: selectedRugSize.shape,
                 quantity: quantity,
             });
 
@@ -736,7 +772,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         </span>
                                     </span>
                                     <a
-                                        href={`https://wa.me/971582549695?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a free home trial for: ${product.name}`)}`}
+                                        href={`https://wa.me/971582549695?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a free home trial for: ${product.name}${selectedSizeDescription ? ` (${selectedSizeDescription})` : ""}`)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
@@ -797,73 +833,43 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                         <Separator className="bg-stone-200" />
 
-                        {/* Selectors Row: Color + Size/Shape Dropdown + Quantity */}
-                        <div className="flex flex-col gap-6">
-                            <div className="flex gap-4 items-end">
-                                {/* Size & Shape Dropdown */}
-                                <div className="flex-1">
-                                    <label className="text-sm font-medium text-stone-900 block mb-2">
-                                        Size & Shape
-                                    </label>
-                                    <Select
-                                        value={selectedSize || ""} // 👈 Agar null hai to empty string bhejo
-                                        onValueChange={setSelectedSize}
-                                    >
-                                        <SelectTrigger className="w-full h-12 border-stone-300">
-                                            <SelectValue placeholder="Select Size & Shape" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {availableSizes.map((s) => (
-                                                <SelectItem
-                                                    key={s.value}
-                                                    value={s.value}
-                                                    disabled={!s.inStock}
-                                                >
-                                                    {s.value}{s.shape ? ` — ${s.shape}` : ""} {!s.inStock ? "(Out of Stock)" : ""}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                        {/* Standard Rug Size & Shape Selector */}
+                        <RugSizeSelector
+                            productId={product.id}
+                            productName={product.name}
+                            availableShapes={(product as any).availableShapes}
+                            selectedSize={selectedRugSize}
+                            onSizeSelect={setSelectedRugSize}
+                        />
 
-                                {/* Quantity Selector Dropdown */}
-                                <div className="w-18 sm:w-24 shrink-0">
-                                    <label className="text-sm font-medium text-stone-900 block mb-2">
-                                        Quantity
-                                    </label>
-                                    <Select
-                                        value={String(quantity)}
-                                        onValueChange={(val) => setQuantity(Number(val))}
-                                    >
-                                        <SelectTrigger className="w-full h-12 border-stone-300">
-                                            <SelectValue placeholder="1" />
-                                        </SelectTrigger>
-                                        <SelectContent className="max-h-60">
-                                            {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
-                                                <SelectItem key={num} value={String(num)}>
-                                                    {num}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                        {/* Quantity Selector */}
+                        <div className="flex items-center justify-between p-3.5 bg-stone-50/70 border border-stone-200 rounded-xl">
+                            <div>
+                                <span className="text-sm font-semibold text-stone-900 block">
+                                    Quantity
+                                </span>
+                                <span className="text-xs text-stone-500">
+                                    Number of rugs to order
+                                </span>
+                            </div>
+                            <div className="w-24">
+                                <Select
+                                    value={String(quantity)}
+                                    onValueChange={(val) => setQuantity(Number(val))}
+                                >
+                                    <SelectTrigger className="w-full h-11 bg-white border-stone-300 font-medium">
+                                        <SelectValue placeholder="1" />
+                                    </SelectTrigger>
+                                    <SelectContent className="max-h-60">
+                                        {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
+                                            <SelectItem key={num} value={String(num)}>
+                                                {num}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
-
-                        {/* Custom Size Modal */}
-                        <CustomSizeModal productId={product.id} productName={product.name} />
-
-                        {/* AI Rug Color Customizer Button */}
-
-                        {/* <Button
-                            size="lg"
-                            variant="outline"
-                            className="w-full h-12 border-amber-500/60 bg-amber-50/50 hover:bg-amber-100/80 text-stone-900 font-semibold tracking-wide rounded-md transition-all flex items-center justify-center gap-2 shadow-2xs"
-                            onClick={() => setIsCustomizerOpen(true)}
-                        >
-                            <Sparkles className="h-4 w-4 text-amber-600 animate-pulse" />
-                            Customize Weave Colors
-                        </Button> */}
 
                         {/* Rug Color Customizer Modal */}
                         <RugCustomizer
@@ -879,25 +885,37 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             isPriceVisible={isPriceVisible}
                         />
 
+                        {/* Disabled Notice */}
+                        {!isSizeReady && (
+                            <div className="text-xs text-amber-800 bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 rounded-lg flex items-center gap-2 font-medium">
+                                <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
+                                <span>Please select a size above to enable Add to Cart.</span>
+                            </div>
+                        )}
+
                         {/* Action Buttons Row */}
                         <div className="grid grid-cols-4 gap-3">
 
                             {/* Add to Cart (Takes 3/4 space) */}
                             <Button
                                 size="lg"
-                                className="col-span-3 w-full h-14 text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2"
+                                className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed"
                                 onClick={handleAddToCart}
-                                disabled={isOutOfStock || isAddingToCart}
+                                disabled={!isSizeReady || isOutOfStock || isAddingToCart}
                             >
                                 {isAddingToCart ? (
                                     <>
                                         <Loader2 className="h-5 w-5 animate-spin" />
                                         ADDING...
                                     </>
+                                ) : !isSizeReady ? (
+                                    "CHOOSE A SIZE TO ADD TO CART"
+                                ) : isOutOfStock ? (
+                                    "OUT OF STOCK"
                                 ) : (
                                     <>
                                         <ShoppingCart className="h-5 w-5" />
-                                        {isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"}
+                                        ADD TO CART
                                     </>
                                 )}
                             </Button>
@@ -957,7 +975,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </AccordionItem>
 
                             {/* Specifications */}
-                            {product.specs.length > 0 && (
+                            {displaySpecs.length > 0 && (
                                 <AccordionItem value="specs" className="border-stone-200" >
                                     <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
                                         <span className="font-semibold text-stone-900">DETAILS</span>
@@ -970,11 +988,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     </AccordionTrigger>
 
                                     <AccordionContent>
-                                        {/* Grid hata kar simple Stack (List) bana diya */}
                                         <div className="flex flex-col gap-3 text-sm pt-3">
-                                            {product.specs.map((spec) => (
+                                            {displaySpecs.map((spec) => (
                                                 <div
-                                                    key={spec.id}
+                                                    key={spec.id || spec.name}
                                                     className="flex items-center justify-between border-b border-stone-100 pb-2 last:border-0"
                                                 >
                                                     {/* Name Left Side */}

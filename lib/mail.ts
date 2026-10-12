@@ -68,6 +68,32 @@ export function getEmailLogoAttachment() {
 }
 
 /**
+ * Returns compliant legal email footer with business address, privacy policy and unsubscribe links
+ */
+export function getEmailLegalFooterHtml(recipientEmail?: string) {
+  const unsubUrl = recipientEmail
+    ? `https://www.knotiqrugs.com/unsubscribe?email=${encodeURIComponent(recipientEmail)}`
+    : `https://www.knotiqrugs.com/unsubscribe`;
+
+  return `
+    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e7e5e4; text-align: center; font-size: 11px; color: #a8a29e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;">
+      <p style="margin: 0 0 4px; font-weight: 600; color: #57534e; text-transform: uppercase; letter-spacing: 0.5px;">
+        Knotiq Rugs • Haute Loom Atelier
+      </p>
+      <p style="margin: 0 0 6px; color: #78716c;">
+        Atelier: Station Road, Bhadohi, Uttar Pradesh 221401, India<br/>
+        Global Concierge: Dubai, UAE • Phone/WhatsApp: +971 58 254 9695
+      </p>
+      <p style="margin: 0;">
+        <a href="${unsubUrl}" style="color: #78716c; text-decoration: underline; margin-right: 10px;">Unsubscribe</a>
+        <a href="https://www.knotiqrugs.com/privacy" style="color: #78716c; text-decoration: underline; margin-right: 10px;">Privacy Policy</a>
+        <a href="https://www.knotiqrugs.com/terms" style="color: #78716c; text-decoration: underline;">Terms of Service</a>
+      </p>
+    </div>
+  `;
+}
+
+/**
  * Verify SMTP Connection (Hostinger)
  */
 export async function verifySmtpConnection() {
@@ -341,6 +367,7 @@ export async function sendAutoReplyEmail({ userEmail, userName }: AutoReplyParam
                           </td>
                         </tr>
                       </table>
+                      ${getEmailLegalFooterHtml(userEmail)}
                     </td>
                   </tr>
                   
@@ -487,6 +514,7 @@ export async function sendCustomInquiryCustomerEmail({ name, email, sizeDetails 
               <strong>The Knotiq Rugs Atelier Team</strong><br/>
               ${config.user}
             </p>
+            ${getEmailLegalFooterHtml(email)}
           </div>
         </body>
       </html>
@@ -677,6 +705,7 @@ export async function sendNewsletterWelcomeEmail(email: string) {
                 Shop New Arrivals
               </a>
             </div>
+            ${getEmailLegalFooterHtml(email)}
           </div>
         </body>
       </html>
@@ -860,6 +889,7 @@ export async function sendCatalogLeadEmail(customerName: string, customerEmail: 
             <p style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 16px;">
               Questions or bespoke sizing requests? Simply reply directly to this email (<a href="mailto:${config.user}">${config.user}</a>).
             </p>
+            ${getEmailLegalFooterHtml(customerEmail)}
           </div>
         </body>
       </html>

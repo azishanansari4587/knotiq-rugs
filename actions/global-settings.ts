@@ -24,9 +24,9 @@ export const getGlobalSettings = unstable_cache(
             // Return default values if settings don't exist
             return settings || {
                 isPriceVisible: true,
-                storeName: "Mahira Rugs",
-                supportEmail: "support@mahirarugs.com",
-                supportPhone: "972-585-5703",
+                storeName: "Knotiq Rugs",
+                supportEmail: "info@knotiqrugs.com",
+                supportPhone: "+971 58 254 9695",
                 socialLinks: null,
             };
         } catch (error) {
@@ -34,9 +34,9 @@ export const getGlobalSettings = unstable_cache(
             // Return safe defaults on error
             return {
                 isPriceVisible: true,
-                storeName: "Mahira Rugs",
-                supportEmail: "support@mahirarugs.com",
-                supportPhone: "972-585-5703",
+                storeName: "Knotiq Rugs",
+                supportEmail: "info@knotiqrugs.com",
+                supportPhone: "+971 58 254 9695",
                 socialLinks: null,
             };
         }

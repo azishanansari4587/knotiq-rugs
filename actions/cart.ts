@@ -27,6 +27,7 @@ export async function addToCartAction(data: {
     productId: string;
     color?: string;
     size?: string;
+    shape?: string;
     quantity: number;
     customizationId?: string;
 }) {
@@ -41,7 +42,7 @@ export async function addToCartAction(data: {
             };
         }
 
-        // 2. Find variant (optional if color & size not strictly provided)
+        // 2. Find variant (or create one for the selected size & shape)
         let variant = null;
         if (data.color && data.size) {
             variant = await db.productVariant.findFirst({
@@ -51,6 +52,31 @@ export async function addToCartAction(data: {
                     size: data.size,
                 },
             });
+
+            // If variant does not exist yet for this standard/custom size, create one
+            if (!variant) {
+                const product = await db.product.findUnique({
+                    where: { id: data.productId },
+                });
+                if (product) {
+                    const cleanSlug = product.slug || "RUG";
+                    const cleanSizeTag = data.size.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
+                    const sku = `${cleanSlug}-${data.color}-${(data.shape || "STD").slice(0, 4)}-${cleanSizeTag}-${Date.now().toString().slice(-4)}`.toUpperCase();
+                    variant = await db.productVariant.create({
+                        data: {
+                            productId: product.id,
+                            color: data.color,
+                            size: data.size,
+                            shape: data.shape || null,
+                            sku,
+                            price: product.basePrice,
+                            stock: 999,
+                            fulfillmentType: product.fulfillmentType || "Ready to ship",
+                            deliveryProcess: product.deliveryProcess || null,
+                        },
+                    });
+                }
+            }
         } else {
             variant = await db.productVariant.findFirst({
                 where: { productId: data.productId },

@@ -1,132 +1,260 @@
-import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail } from "lucide-react";
+import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail, ShieldAlert, ArrowRight, UserX, Building2 } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getCanonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Data Protection Rights | Knotiq Rugs",
+  title: "Privacy Policy | GDPR, CCPA & DPDP Data Protection | Knotiq Rugs",
   description:
-    "Review the Knotiq Rugs privacy policy detailing our strict data protection protocols, cookie management, user rights, and secure checkout practices.",
+    "Review Knotiq Rugs' privacy policy detailing our strict data protection protocols, cookie management, age verification, third-party SDK audit, and data deletion rights.",
   alternates: {
-    canonical: "https://www.knotiqrugs.com/privacy",
+    canonical: getCanonicalUrl("/privacy"),
+  },
+  openGraph: {
+    title: "Privacy Policy | Knotiq Rugs",
+    description: "Enterprise data protection, zero data selling, and consumer rights for luxury rug clientele.",
+    url: getCanonicalUrl("/privacy"),
+    type: "website",
   },
 };
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#fafaf9] py-48 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fafaf9] pt-36 pb-24 px-4 sm:px-6 lg:px-8 text-stone-900">
       {/* --- HEADER SECTION --- */}
       <div className="max-w-4xl mx-auto text-center mb-12">
-        <div className="inline-flex items-center justify-center p-3 bg-white rounded-full shadow-sm mb-6 border border-stone-200">
-          <Lock className="h-6 w-6 text-stone-600" />
+        <div className="inline-flex items-center justify-center p-3 bg-white rounded-full shadow-xs mb-6 border border-stone-200">
+          <Lock className="h-6 w-6 text-stone-700" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-serif text-stone-900 mb-4">
+        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8a5a2b] block mb-3">
+          Atelier Transparency
+        </span>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-stone-900 mb-4 font-medium">
           Privacy Policy
         </h1>
-        <p className="text-lg text-stone-500 max-w-2xl mx-auto">
-          We respect your privacy and are committed to protecting the personal information you share with us.
+        <p className="text-base text-stone-600 max-w-2xl mx-auto leading-relaxed">
+          At Knotiq Rugs, our commitment to artisanal integrity extends to protecting your personal data.
+          We strictly adhere to global privacy frameworks including GDPR (EU/UK), CCPA/CPRA (California), and the Digital Personal Data Protection Act (India).
         </p>
         <div className="mt-6 inline-block bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide">
-          Last Updated: January 24, 2026
+          Last Updated: January 2026 • Verified Compliance
         </div>
       </div>
 
       {/* --- MAIN CONTENT CARD --- */}
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xs border border-stone-200 overflow-hidden">
         
         {/* Intro Note */}
-        <div className="p-8 md:p-12 border-b border-stone-100 bg-stone-50/50">
-          <p className="text-stone-700 leading-relaxed text-lg font-serif italic">
-            &quot;Your trust is the foundation of our business. At Knotiq Rugs, we ensure that your personal details are used strictly for order fulfillment and improving your experience—never for selling to third parties.&quot;
+        <div className="p-8 md:p-12 border-b border-stone-200 bg-stone-50/70">
+          <p className="text-stone-800 leading-relaxed text-base sm:text-lg font-serif italic">
+            &quot;We collect only what is strictly necessary to weave, customize, and deliver your carpets.
+            We will never sell, rent, or trade your personal information to third parties or advertising brokers.&quot;
           </p>
         </div>
 
         {/* --- SECTIONS --- */}
-        <div className="p-8 md:p-12 space-y-12">
+        <div className="p-8 md:p-12 space-y-12 leading-relaxed text-stone-700">
 
-          {/* 1. Information We Collect */}
-          <section className="flex gap-6">
+          {/* 1. Legal Entity & Business Details */}
+          <section className="flex gap-5">
             <div className="hidden md:block">
-              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+                <Building2 className="h-5 w-5 text-stone-600" />
+              </div>
+            </div>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">1. Data Controller &amp; Business Details</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                The data controller responsible for your personal data on this platform is:
+              </p>
+              <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 text-xs sm:text-sm space-y-1.5 text-stone-800 font-sans">
+                <p><strong>Legal Entity:</strong> Knotiq Rugs</p>
+                <p><strong>Atelier &amp; Manufacturing Hub:</strong> Station Road, Bhadohi, Uttar Pradesh 221401, India</p>
+                <p><strong>Global Concierge Hub:</strong> Dubai, United Arab Emirates</p>
+                <p><strong>Official Contact Email:</strong> <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a></p>
+                <p><strong>Concierge WhatsApp:</strong> +971 58 254 9695</p>
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-stone-100" />
+
+          {/* 2. Information We Collect (Data Minimization) */}
+          <section className="flex gap-5">
+            <div className="hidden md:block">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                 <Eye className="h-5 w-5 text-stone-600" />
               </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-serif text-stone-900 mb-4">1. Information We Collect</h2>
-              <div className="space-y-4 text-stone-600 leading-relaxed">
-                <p>
-                  When you visit our store or make a purchase, we collect specific information to facilitate your order:
-                </p>
-                <ul className="list-disc pl-5 space-y-2 marker:text-stone-400">
-                  <li><strong>Personal Details:</strong> Name, shipping address, and phone number (required for delivery coordination).</li>
-                  <li><strong>Contact Info:</strong> Email address for order confirmations and catalogue requests.</li>
-                  <li><strong>Design Preferences:</strong> Information regarding custom rug dimensions and color choices provided during inquiries.</li>
-                </ul>
-              </div>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">2. Information We Collect (Data Minimization)</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                Under our strict principle of data minimization, we collect only the minimum required information to fulfill our contractual commitments:
+              </p>
+              <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base marker:text-amber-800">
+                <li><strong>Order &amp; Delivery Details:</strong> Full name, doorstep shipping address, and phone number (solely for courier dispatch and delivery verification).</li>
+                <li><strong>Communications:</strong> Email address for dispatch tracking, order confirmations, and bespoke design approvals.</li>
+                <li><strong>Customization Vision:</strong> Rug dimensions, room orientation images, and color swatches provided voluntarily through custom commissions.</li>
+                <li><strong>Account Credentials:</strong> Hashed passwords and session tokens if you register a personal trade account.</li>
+              </ul>
+              <p className="text-xs text-stone-500 pt-1">
+                We do NOT collect biometric data, sensitive financial records, or background personal identifiers.
+              </p>
             </div>
           </section>
 
           <hr className="border-stone-100" />
 
-          {/* 2. Payment Security */}
-          <section className="flex gap-6">
+          {/* 3. Age Consent & Minors Protection */}
+          <section className="flex gap-5">
             <div className="hidden md:block">
-              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+                <ShieldAlert className="h-5 w-5 text-stone-600" />
+              </div>
+            </div>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">3. Age Consent &amp; Protection of Minors</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                Knotiq Rugs does not knowingly collect, solicit, or market personal information from children or minors under the age of <strong>18</strong>.
+              </p>
+              <p className="text-sm sm:text-base leading-relaxed">
+                By purchasing carpets, commissioning custom sizes, or signing up for updates, you confirm that you are at least 18 years old or are accessing our web boutique under the direct supervision of a parent or legal guardian. If we learn that we have inadvertently collected data from a child under 18, we will immediately delete that information from our records.
+              </p>
+            </div>
+          </section>
+
+          <hr className="border-stone-100" />
+
+          {/* 4. Payment Security & Zero Raw Data Storage */}
+          <section className="flex gap-5">
+            <div className="hidden md:block">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                 <CreditCard className="h-5 w-5 text-stone-600" />
               </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-serif text-stone-900 mb-4">2. Payment Security</h2>
-              <div className="space-y-4 text-stone-600 leading-relaxed">
-                <p>
-                  We prioritize your financial security. All transactions are processed through secure, encrypted gateways (such as Stripe or Razorpay).
-                </p>
-                <div className="bg-green-50 border border-green-100 p-4 rounded-md text-sm text-green-800">
-                  <strong>Note:</strong> We do not store or have access to your raw credit/debit card numbers. Your payment data is handled directly by the banking partners using SSL encryption.
-                </div>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">4. Payment Security (Zero Raw Data Storage)</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                All digital transactions are encrypted via TLS 1.3. We integrate strictly with PCI-DSS Level 1 Certified payment gateways:
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base marker:text-amber-800">
+                <li><strong>Stripe:</strong> For credit card payments, Apple Pay, and international checkout.</li>
+                <li><strong>Razorpay:</strong> For domestic UPI, Netbanking, and Indian currency cards.</li>
+              </ul>
+              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs sm:text-sm text-emerald-900">
+                <strong>Zero Financial Storage:</strong> Knotiq Rugs never sees, stores, or processes raw credit or debit card numbers on our servers. All sensitive financial authentication is handled directly by Stripe and Razorpay under bank-grade tokenization.
               </div>
             </div>
           </section>
 
           <hr className="border-stone-100" />
 
-          {/* 3. Third-Party Sharing */}
-          <section className="flex gap-6">
+          {/* 5. Audit of Third-Party SDKs & Services */}
+          <section className="flex gap-5">
             <div className="hidden md:block">
-              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                 <Share2 className="h-5 w-5 text-stone-600" />
               </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-serif text-stone-900 mb-4">3. How We Share Data</h2>
-              <div className="space-y-4 text-stone-600 leading-relaxed">
-                <p>
-                  We do <strong>not</strong> sell, trade, or rent your personal identification information to others. We only share data with trusted partners essential for your order:
-                </p>
-                <ul className="list-disc pl-5 space-y-2 marker:text-stone-400">
-                  <li><strong>Logistics Partners:</strong> (e.g., FedEx, DHL, BlueDart) to deliver your heavy/bulky rug packages safely.</li>
-                  <li><strong>Payment Processors:</strong> To verify transactions and prevent fraud.</li>
-                </ul>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">5. Audit of Third-Party SDKs &amp; Service Partners</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                We share data only with audited service providers strictly required to deliver our luxury service:
+              </p>
+              <div className="overflow-x-auto border border-stone-200 rounded-2xl text-xs sm:text-sm">
+                <table className="w-full text-left">
+                  <thead className="bg-stone-100 border-b border-stone-200 font-semibold text-stone-900">
+                    <tr>
+                      <th className="py-2.5 px-3">Service Provider</th>
+                      <th className="py-2.5 px-3">Purpose</th>
+                      <th className="py-2.5 px-3">Data Processed</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-200 text-stone-600">
+                    <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">DHL / FedEx / BlueDart</td>
+                      <td className="py-2.5 px-3">Doorstep Worldwide Delivery</td>
+                      <td className="py-2.5 px-3">Name, address, contact phone</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Stripe &amp; Razorpay</td>
+                      <td className="py-2.5 px-3">Payment processing &amp; 3D Secure</td>
+                      <td className="py-2.5 px-3">Encrypted payment token, billing country</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Google Analytics</td>
+                      <td className="py-2.5 px-3">Traffic analysis &amp; load speed</td>
+                      <td className="py-2.5 px-3">Anonymized IP, browser type (opt-out available)</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Hostinger SMTP</td>
+                      <td className="py-2.5 px-3">Order confirmations &amp; dispatch notices</td>
+                      <td className="py-2.5 px-3">Customer email address</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Cloudinary</td>
+                      <td className="py-2.5 px-3">High-resolution rug photography CDN</td>
+                      <td className="py-2.5 px-3">Technical image requests (no personal data)</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>
 
           <hr className="border-stone-100" />
 
-          {/* 4. Cookies & Analytics */}
-          <section className="flex gap-6">
+          {/* 6. Cookie Governance */}
+          <section className="flex gap-5">
             <div className="hidden md:block">
-              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                 <Cookie className="h-5 w-5 text-stone-600" />
               </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-serif text-stone-900 mb-4">4. Cookies & Analytics</h2>
-              <div className="space-y-4 text-stone-600 leading-relaxed">
-                <p>
-                  Our website uses cookies to enhance your browsing experience, such as keeping items in your cart and remembering your login status.
-                </p>
-                <p>
-                  We may also use analytics tools (like Google Analytics) to understand how customers interact with our site to improve our catalogue and product layouts. This data is anonymized.
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">6. Cookies &amp; Tracking Controls</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                We respect your choices regarding cookies. We offer clear consent controls without deceptive dark patterns.
+                Review our comprehensive breakdown of essential, analytical, and preference cookies in our dedicated{" "}
+                <Link href="/cookies" className="text-amber-800 font-semibold underline underline-offset-2 hover:text-amber-900">
+                  Cookie Policy
+                </Link>.
+              </p>
+            </div>
+          </section>
+
+          <hr className="border-stone-100" />
+
+          {/* 7. Your Legal Rights & Data Deletion */}
+          <section className="flex gap-5" id="data-deletion">
+            <div className="hidden md:block">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+                <UserCheck className="h-5 w-5 text-stone-600" />
+              </div>
+            </div>
+            <div className="space-y-4 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">7. Your Privacy Rights &amp; Data Deletion (GDPR / CCPA / DPDP)</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                Regardless of your geography, you enjoy comprehensive sovereignty over your personal data:
+              </p>
+              <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base marker:text-amber-800">
+                <li><strong>Right of Access &amp; Portability:</strong> Request an export copy of all personal details associated with your profile.</li>
+                <li><strong>Right to Rectification:</strong> Update inaccurate address details or contact phone numbers anytime.</li>
+                <li><strong>Right to Erasure (&quot;Right to be Forgotten&quot;):</strong> Request the permanent deletion of your customer account and stored records.</li>
+                <li><strong>Right to Restrict or Object:</strong> Unsubscribe from marketing updates with one click.</li>
+              </ul>
+
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                <div className="flex items-center gap-2 font-semibold text-stone-900 text-sm">
+                  <UserX className="w-4 h-4 text-amber-800" />
+                  How to Exercise Your Data Deletion Rights
+                </div>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  To request complete deletion of your records, visit our dedicated portal at{" "}
+                  <Link href="/data-deletion" className="text-amber-800 font-semibold underline hover:text-amber-900">
+                    knotiqrugs.com/data-deletion
+                  </Link>{" "}
+                  or email <strong>info@knotiqrugs.com</strong> with the subject line <em>&quot;Data Deletion Request&quot;</em>. Requests are executed within 30 days in full compliance with GDPR Article 17.
                 </p>
               </div>
             </div>
@@ -134,45 +262,49 @@ export default function PrivacyPage() {
 
           <hr className="border-stone-100" />
 
-          {/* 5. Your Rights */}
-          <section className="flex gap-6">
-            <div className="hidden md:block">
-              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center">
-                <UserCheck className="h-5 w-5 text-stone-600" />
-              </div>
-            </div>
-            <div>
-              <h2 className="text-2xl font-serif text-stone-900 mb-4">5. Your Rights</h2>
-              <div className="space-y-4 text-stone-600 leading-relaxed">
-                <p>
-                  You have the right to request access to the personal data we hold about you. You may also request corrections or deletion of your data from our servers at any time by contacting our support team.
-                </p>
-              </div>
-            </div>
+          {/* 8. Fonts and Asset Licensing */}
+          <section className="space-y-3">
+            <h2 className="text-2xl font-serif text-stone-900 font-medium">8. Intellectual Property &amp; Font Licensing Disclosures</h2>
+            <p className="text-sm sm:text-base leading-relaxed text-stone-600">
+              All digital assets on this website are properly licensed:
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-stone-600 marker:text-stone-400">
+              <li><strong>Typography:</strong> Google Fonts Geist Sans, Geist Mono, and Playfair Display are used under the SIL Open Font License 1.1 (OFL).</li>
+              <li><strong>Iconography:</strong> Lucide Icons are used under the ISC Open Source License.</li>
+              <li><strong>Photography:</strong> All rug catalogs, loom cinematography, and artisan portraits are original proprietary creative assets of Knotiq Rugs. Unauthorized reproduction is strictly prohibited.</li>
+            </ul>
           </section>
 
         </div>
 
         {/* --- FOOTER CTA --- */}
-        <div className="bg-stone-900 p-8 md:p-12 text-center">
-          <h3 className="text-white font-serif text-2xl mb-4">Privacy Concerns?</h3>
-          <p className="text-stone-400 mb-8 max-w-xl mx-auto">
-            If you have any questions about how we handle your data, please reach out to our Data Protection Officer.
+        <div className="bg-stone-900 p-8 md:p-12 text-center text-white">
+          <h3 className="font-serif text-2xl mb-3">Questions on Your Privacy?</h3>
+          <p className="text-stone-400 text-sm mb-6 max-w-xl mx-auto leading-relaxed">
+            Our data protection officers are available to assist with consent management, access requests, and privacy inquiries.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact">
-                <button className="bg-white text-stone-900 px-8 py-3 rounded-md font-medium hover:bg-stone-100 transition-colors flex items-center justify-center gap-2">
-                <Mail className="h-4 w-4" />
-                Contact Privacy Team
-                </button>
+          <div className="flex flex-wrap gap-4 justify-center">
+            <Link
+              href="/data-deletion"
+              className="bg-white text-stone-900 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-stone-100 transition-colors inline-flex items-center gap-2"
+            >
+              <UserX className="w-4 h-4" />
+              Request Data Erasure
+            </Link>
+            <Link
+              href="/contact"
+              className="bg-stone-800 text-stone-200 border border-stone-700 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-stone-700 transition-colors inline-flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" />
+              Contact Concierge
             </Link>
           </div>
         </div>
       </div>
       
       {/* Footer Disclaimer */}
-      <div className="max-w-4xl mx-auto text-center mt-12 text-stone-400 text-sm">
-        &copy; {new Date().getFullYear()} Knotiq Rugs. All rights reserved.
+      <div className="max-w-4xl mx-auto text-center mt-12 text-stone-400 text-xs">
+        &copy; {new Date().getFullYear()} Knotiq Rugs. Registered Atelier: Bhadohi, Uttar Pradesh, India. All rights reserved.
       </div>
     </div>
   );

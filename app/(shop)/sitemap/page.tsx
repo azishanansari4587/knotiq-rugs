@@ -271,16 +271,18 @@ export default async function SitemapPage() {
             </ul>
           </section>
 
-          {/* 12. Policies */}
+          {/* 12. Policies & Legal */}
           <section className="bg-white border border-[#e6dfd6] rounded-xl p-5 shadow-xs hover:border-[#8a5a2b]/40 transition-colors">
             <h2 className="font-serif text-base font-semibold text-[#8a5a2b] pb-2 mb-3 border-b-2 border-[#8a5a2b]">
-              Policies
+              Policies &amp; Legal
             </h2>
             <ul className="space-y-2 text-sm text-[#1f1b16]">
               <li><Link href="/shipping" className="hover:text-[#8a5a2b] hover:underline">Shipping &amp; Delivery</Link></li>
-              <li><Link href="/returns" className="hover:text-[#8a5a2b] hover:underline">Return &amp; Refund Policy</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-[#8a5a2b] hover:underline">Refund &amp; Return Policy</Link></li>
               <li><Link href="/privacy" className="hover:text-[#8a5a2b] hover:underline">Privacy Policy</Link></li>
               <li><Link href="/terms" className="hover:text-[#8a5a2b] hover:underline">Terms of Service</Link></li>
+              <li><Link href="/cookies" className="hover:text-[#8a5a2b] hover:underline">Cookie Policy</Link></li>
+              <li><Link href="/data-deletion" className="hover:text-[#8a5a2b] hover:underline">Data Deletion Request</Link></li>
             </ul>
           </section>
 

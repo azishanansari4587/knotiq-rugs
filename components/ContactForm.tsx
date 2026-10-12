@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, useMemo } from "react";
-import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/actions/contact";
 import PhoneNumber from "./PhoneNumber";
@@ -488,18 +489,26 @@ const ContactForm = () => {
                 </div>
             </div>
 
-            {/* Submit Button */}
-            <div className="pt-8">
+            {/* Submit Button & Consent */}
+            <div className="pt-8 space-y-4">
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="group relative w-full md:w-auto bg-stone-900 text-white px-10 py-5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-stone-800 transition-all duration-300 flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="group relative w-full md:w-auto bg-stone-900 text-white px-10 py-5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-900 focus:ring-offset-2 transition-all duration-300 flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <span>{isSubmitting ? "Sending..." : "Submit Inquiry"}</span>
                     {!isSubmitting && (
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                     )}
                 </button>
+                <div className="flex items-start gap-2 text-xs text-stone-600 max-w-xl">
+                    <Lock className="w-4 h-4 text-stone-400 flex-shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">
+                        By submitting this inquiry, you confirm you are at least 18 years old and consent to Knotiq Rugs processing your contact details solely to respond to your request pursuant to our{" "}
+                        <Link href="/privacy" className="underline font-medium text-stone-900 hover:text-stone-700">Privacy Policy</Link>. 
+                        We never sell personal data or share your details with unauthorized third parties.
+                    </p>
+                </div>
             </div>
         </form>
     );

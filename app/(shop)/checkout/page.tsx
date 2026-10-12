@@ -76,7 +76,8 @@ export default async function CheckoutPage() {
         return sum + price * item.quantity;
     }, 0);
 
-    const shipping = subtotal > 5000 ? 0 : 200;
+    // Complimentary insured worldwide shipping - zero hidden fees
+    const shipping = 0;
     const total = subtotal + shipping;
 
     return (

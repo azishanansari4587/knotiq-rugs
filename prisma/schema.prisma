@@ -98,6 +98,7 @@ model Product {
   deliveryProcess   String?                @db.Text
   careInstructions  String?                @db.Text
   shippingReturns   String?                @db.Text
+  availableShapes   Json?                  // Array of Shape e.g. ["Rectangle", "Round", "Runner"]
   options           Json?
   dominantColors    Json?
   metaTitle         String?

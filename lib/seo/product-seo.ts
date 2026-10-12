@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/seo";
+import { normalizeAvailableShapes, getVariantsForShape } from "@/lib/rug-sizes";
 
 /**
  * Interface representing extended product SEO & catalog fields
@@ -331,17 +332,20 @@ export function buildProductJsonLd(product: ProductSeoRecord, slug: string) {
     });
   }
 
-  // Parse variants for sizes if present
-  if (Array.isArray(product.variants) && product.variants.length > 0) {
-    const sizes = Array.from(new Set(product.variants.map((v) => v?.size).filter(Boolean)));
-    if (sizes.length > 0) {
-      additionalProperties.push({
-        "@type": "PropertyValue",
-        name: "Available Sizes",
-        value: sizes.join(", "),
-      });
-    }
-  }
+  // Available standard sizes & custom size additionalProperty
+  const shapes = normalizeAvailableShapes(product.availableShapes);
+  const sizeDescriptions = shapes.map((shape) => {
+    const vars = getVariantsForShape(shape);
+    const varList = vars.map((v) => `${v.size_ft} ft (${v.size_cm} cm)`).join(", ");
+    return `${shape}: ${varList}`;
+  });
+  sizeDescriptions.push("Custom sizes available");
+
+  additionalProperties.push({
+    "@type": "PropertyValue",
+    name: "Available sizes",
+    value: sizeDescriptions.join("; "),
+  });
 
   const basePrice = Number(product.basePrice?.toString?.() ?? product.basePrice) || 0;
 

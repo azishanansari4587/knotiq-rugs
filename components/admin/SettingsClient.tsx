@@ -232,7 +232,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
                                     value={generalData.storeName}
                                     onChange={(e) => setGeneralData({ ...generalData, storeName: e.target.value })}
                                     className="border-stone-200 focus:border-stone-400"
-                                    placeholder="Mahira Rugs"
+                                    placeholder="Knotiq Rugs"
                                 />
                             </div>
 
@@ -244,7 +244,7 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
                                     value={generalData.supportEmail}
                                     onChange={(e) => setGeneralData({ ...generalData, supportEmail: e.target.value })}
                                     className="border-stone-200 focus:border-stone-400"
-                                    placeholder="support@mahirarugs.com"
+                                    placeholder="info@knotiqrugs.com"
                                 />
                             </div>
 

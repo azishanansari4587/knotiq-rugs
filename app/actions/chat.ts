@@ -18,7 +18,7 @@ export async function continueConversation(messages: any[]) {
         model: groq("llama-3.1-70b-versatile"),
         messages,
         // maxSteps: 5, // FIXME: Type error with current AI SDK version
-        system: `You are Aria, a sophisticated and polite design consultant at Mahira Carpets, a luxury rug and carpet boutique.
+        system: `You are Aria, a sophisticated and polite design consultant at Knotiq Rugs, a luxury handcrafted rug atelier and carpet boutique.
 
 Your role:
 - Help customers discover the perfect carpet for their space

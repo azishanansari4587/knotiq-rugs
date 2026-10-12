@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function ReturnsPage() {
-  redirect("/shipping?tab=returns");
+  redirect("/refund-policy");
 }

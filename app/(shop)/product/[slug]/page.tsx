@@ -18,8 +18,9 @@ import {
   FaqItem,
   ShippingReturnsDetails,
 } from "@/lib/seo/product-seo";
+import { normalizeAvailableShapes, getVariantsForShape, Shape } from "@/lib/rug-sizes";
 import Link from "next/link";
-import { ExternalLink, ShieldCheck, Truck, RefreshCw, HelpCircle } from "lucide-react";
+import { ExternalLink, ShieldCheck, Truck, RefreshCw, HelpCircle, Ruler } from "lucide-react";
 
 interface ProductPageProps {
   params: Promise<{
@@ -315,6 +316,49 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <p>{product.description}</p>
               </div>
             )}
+          </div>
+
+          {/* Section: Available Sizes & Atelier Sizing Guide (Server-Rendered HTML) */}
+          <div className="bg-white border border-[#e6dfd6] rounded-2xl p-6 sm:p-8">
+            <h2 className="text-xl sm:text-2xl font-serif text-[#1f1b16] mb-3 flex items-center gap-2">
+              <Ruler className="w-5 h-5 text-[#8a5a2b]" />
+              Available Sizes & Standard Proportions
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-600 mb-6">
+              Every Knotiq rug is crafted according to traditional atelier standards across metric and imperial dimensions. Bespoke custom sizes are handwoven upon request.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+              {normalizeAvailableShapes((product as any).availableShapes).map((shape) => {
+                const shapeVariants = getVariantsForShape(shape);
+                return (
+                  <div key={shape} className="p-4 rounded-xl bg-stone-50/80 border border-stone-200">
+                    <h3 className="font-serif font-bold text-base text-stone-900 mb-2.5 flex items-center justify-between">
+                      <span>{shape}</span>
+                      <span className="text-[11px] font-sans font-medium text-stone-500 uppercase tracking-wider">ft & cm</span>
+                    </h3>
+                    <ul className="space-y-1.5 text-xs sm:text-sm text-stone-700">
+                      {shapeVariants.map((v) => (
+                        <li key={v.size_ft} className="flex justify-between items-center py-1 border-b border-stone-200/50 last:border-0">
+                          <span className="font-semibold text-stone-900">{v.size_ft} ft</span>
+                          <span className="text-stone-500">{v.size_cm} cm</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-6 pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+              <span className="font-medium text-stone-800">
+                ✨ <strong>Custom sizes available:</strong> Handwoven to your measurements up to 30 ft (900 cm).
+              </span>
+              <Link
+                href={`/customize-inquiry?productId=${product.id}&productName=${encodeURIComponent(product.name)}`}
+                className="text-[#8a5a2b] font-semibold hover:underline inline-flex items-center gap-1"
+              >
+                Request custom size quote →
+              </Link>
+            </div>
           </div>
 
           {/* Section: External Marketplace Listings ("Also Available On") */}

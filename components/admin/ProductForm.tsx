@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -43,6 +44,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { createProduct, updateProduct } from "@/actions/product";
 import { ProductFormValues, productFormSchema } from "@/schemas/product";
+import { ALL_SHAPES, Shape, normalizeAvailableShapes } from "@/lib/rug-sizes";
 
 // Types needed for props
 interface ProductFormProps {
@@ -151,6 +153,7 @@ export default function ProductForm({
           : JSON.stringify(initialData.externalListings, null, 2)
         : "",
       variantGroups: getInitialGroups(),
+      availableShapes: normalizeAvailableShapes((initialData as any)?.availableShapes),
       specs: initialData.specs || [],
       images: [],
       variants: [],
@@ -158,6 +161,7 @@ export default function ProductForm({
     : {
       name: "",
       description: "",
+      availableShapes: ["Rectangle", "Round", "Runner"],
       basePrice: 0,
       categoryId: "",
       collectionId: "none",
@@ -219,6 +223,7 @@ export default function ProductForm({
         collectionId: data.collectionId === "none" ? null : data.collectionId,
         careInstructions: data.careInstructions || null,
         shippingReturns: data.shippingReturns || null,
+        availableShapes: data.availableShapes || ["Rectangle", "Round", "Runner"],
         // Ensure specs is array
         specs: data.specs || [],
       };
@@ -428,6 +433,58 @@ export default function ProductForm({
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="availableShapes"
+                  render={({ field }) => (
+                    <FormItem className="rounded-lg border border-stone-200 p-4 bg-stone-50/50">
+                      <FormLabel className="text-sm font-semibold text-stone-900">
+                        Available Rug Shapes
+                      </FormLabel>
+                      <FormDescription className="text-xs text-muted-foreground mb-3">
+                        Choose which shapes are available for this rug. Standard sizes are sourced from the global size guide (lib/rug-sizes.ts).
+                      </FormDescription>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {ALL_SHAPES.map((shape) => {
+                          const currentValues = (field.value || []) as string[];
+                          const isChecked = currentValues.includes(shape);
+                          return (
+                            <label
+                              key={shape}
+                              className={cn(
+                                "flex items-center gap-2.5 p-3 rounded-md border text-sm font-medium cursor-pointer transition-all",
+                                isChecked
+                                  ? "border-stone-900 bg-white text-stone-900 shadow-2xs ring-1 ring-stone-900"
+                                  : "border-stone-200 bg-white/70 text-stone-500 hover:border-stone-400"
+                              )}
+                            >
+                              <Checkbox
+                                checked={isChecked}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    field.onChange([...currentValues, shape]);
+                                  } else {
+                                    const next = currentValues.filter((s) => s !== shape);
+                                    if (next.length === 0) {
+                                      toast.error("At least one shape must be enabled.");
+                                      return;
+                                    }
+                                    field.onChange(next);
+                                  }
+                                }}
+                              />
+                              <span>{shape}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
