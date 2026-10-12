@@ -334,7 +334,7 @@ export default function CompanyProfilePage() {
             <div>
               <dt>Export markets</dt>
               <dd>
-                <span className="cp-ph">USA, UK, Europe, UAE, Australia, Canada &amp; 25+ Countries</span>
+                <span className="cp-ph">USA, UK, Europe, UAE, Australia, Canada &amp; 50+ Countries</span>
               </dd>
             </div>
           </dl>
@@ -468,7 +468,7 @@ export default function CompanyProfilePage() {
             <div className="cp-cap">
               <h3 className="font-semibold text-lg text-[var(--fg)]">Lead time</h3>
               <p className="text-sm text-[var(--muted)] leading-relaxed">
-                <span className="cp-ph">4–6 weeks for tufted &amp; flatweave; 8–16 weeks for fine hand-knotted</span>
+                <span className="cp-ph">10–15 days for tufted; 2–4 weeks for fine hand-knotted &amp; flatweave</span>
               </p>
             </div>
             <div className="cp-cap">
@@ -604,18 +604,18 @@ export default function CompanyProfilePage() {
               <dt>Phone / WhatsApp</dt>
               <dd className="space-y-1">
                 <div>
-                  <a href="tel:+9715855703" className="hover:underline">
-                    +971 58 557 0345 (UAE)
+                  <a href="tel:+971582549695" className="hover:underline">
+                    +971 58 254 9695 (UAE)
                   </a>
                 </div>
                 <div>
                   <a
-                    href="https://wa.me/916387972245"
+                    href="https://wa.me/971582549695"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline text-[var(--saffron)]"
                   >
-                    +91 6387 972 245 (WhatsApp Trade Desk)
+                    +971 58 254 9695 (WhatsApp Trade Desk)
                   </a>
                 </div>
               </dd>
@@ -647,7 +647,7 @@ export default function CompanyProfilePage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/916387972245"
+              href="https://wa.me/971582549695"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#25D366] text-white font-semibold px-6 py-3 border-2 border-[#25D366] transition-all duration-200 hover:bg-transparent hover:text-white"
