@@ -121,7 +121,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                         {products.map((product) => {
                              // Image Logic
                              const rawUrl = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url;
-                             const mainImage = getOptimizedImageUrl(rawUrl, { width: 600 });
+                             const mainImage = getOptimizedImageUrl(rawUrl, { width: 800 });
 
                              return (
                                 <div
@@ -140,7 +140,8 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             alt=""
                                             fill
                                             loading="lazy"
-                                            sizes="(max-width: 768px) 70vw, (max-width: 1200px) 40vw, 33vw"
+                                            sizes="(max-width: 640px) 70vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
+                                            quality={75}
                                             className="object-cover transition-transform duration-1000 group-hover:scale-110"
                                         />
 

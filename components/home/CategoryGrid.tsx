@@ -86,11 +86,12 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
                 {/* Image Container */}
                 <div className="relative aspect-5/4 overflow-hidden rounded-lg bg-stone-200">
                   <Image
-                    src={getOptimizedImageUrl(category.imageUrl, { width: 600 })}
+                    src={getOptimizedImageUrl(category.imageUrl, { width: 800 })}
                     alt={category.name}
                     fill
                     loading="lazy"
-                    sizes="(max-width: 768px) 65vw, (max-width: 1200px) 40vw, 33vw"
+                    sizes="(max-width: 640px) 65vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
+                    quality={75}
                     className="object-cover transition-transform duration-1000 group-hover:scale-110"
                   />
                   

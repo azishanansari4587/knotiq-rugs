@@ -88,11 +88,12 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
                 <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-stone-200">
                   {collection.imageUrl ? (
                     <Image
-                      src={getOptimizedImageUrl(collection.imageUrl, { width: 600 })}
+                      src={getOptimizedImageUrl(collection.imageUrl, { width: 800 })}
                       alt={collection.name}
                       fill
                       loading="lazy"
-                      sizes="(max-width: 768px) 65vw, (max-width: 1200px) 40vw, 33vw"
+                      sizes="(max-width: 640px) 65vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
+                      quality={75}
                       className="object-cover transition-transform duration-1000 group-hover:scale-110"
                     />
                   ) : (

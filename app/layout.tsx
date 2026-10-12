@@ -15,8 +15,6 @@ const geistMono = Geist_Mono({
 import { Playfair_Display } from "next/font/google";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
-import AiChatbot from "@/components/AiChatbot";
-import WorkshopLiveFeed from "@/components/frontend/WorkshopLiveFeed";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -129,9 +127,10 @@ export default function RootLayout({
   const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
+        suppressHydrationWarning
       >
         <script
           type="application/ld+json"
@@ -140,8 +139,6 @@ export default function RootLayout({
         <AnalyticsTracker />
         <Analytics />
         {children}
-        {/* <AiChatbot /> */}
-        {/* <WorkshopLiveFeed /> */}
       </body>
     </html>
   );

@@ -6,7 +6,7 @@ import { ArrowRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/actions/contact";
 import PhoneNumber from "./PhoneNumber";
-import { Country, State, City } from "country-state-city";
+import { Country, State } from "country-state-city";
 
 const INQUIRY_TYPES = [
     "Customer Service Inquiry",
@@ -55,15 +55,6 @@ const ContactForm = () => {
         return State.getStatesOfCountry(selectedCountryIso) || [];
     }, [selectedCountryIso]);
 
-    // 3. Fetch cities based on selected state (or country if state has no cities)
-    const availableCities = useMemo(() => {
-        if (!selectedCountryIso) return [];
-        if (selectedStateIso) {
-            return City.getCitiesOfState(selectedCountryIso, selectedStateIso) || [];
-        }
-        return City.getCitiesOfCountry(selectedCountryIso) || [];
-    }, [selectedCountryIso, selectedStateIso]);
-
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -90,14 +81,6 @@ const ContactForm = () => {
             ...prev,
             state: stateObj ? stateObj.name : stateCode,
             city: ""
-        }));
-    };
-
-    const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const cityName = e.target.value;
-        setFormData(prev => ({
-            ...prev,
-            city: cityName
         }));
     };
 
@@ -402,45 +385,17 @@ const ContactForm = () => {
                     <label htmlFor="city" className={labelStyle}>
                         City <span className="text-red-400">*</span>
                     </label>
-                    {availableCities.length > 0 ? (
-                        <div className="relative">
-                            <select
-                                id="city"
-                                name="city"
-                                value={formData.city}
-                                onChange={handleCityChange}
-                                className={`${inputStyle} appearance-none cursor-pointer`}
-                                disabled={isSubmitting || !selectedCountryIso}
-                                required
-                            >
-                                <option value="" disabled>
-                                    {!selectedCountryIso ? "Select Country First" : "Select City"}
-                                </option>
-                                {availableCities.map((ct, idx) => (
-                                    <option key={`${ct.name}-${idx}`} value={ct.name}>
-                                        {ct.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                                <svg className="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </div>
-                        </div>
-                    ) : (
-                        <input
-                            type="text"
-                            id="city"
-                            name="city"
-                            placeholder={!selectedCountryIso ? "Select Country First" : "Enter City"}
-                            value={formData.city}
-                            onChange={handleChange}
-                            className={inputStyle}
-                            disabled={isSubmitting || !selectedCountryIso}
-                            required
-                        />
-                    )}
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        placeholder={!selectedCountryIso ? "Select Country First" : "Enter City"}
+                        value={formData.city}
+                        onChange={handleChange}
+                        className={inputStyle}
+                        disabled={isSubmitting || !selectedCountryIso}
+                        required
+                    />
                 </div>
             </div>
 

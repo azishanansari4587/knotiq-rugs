@@ -92,11 +92,12 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
                 {/* Image Container - Aspect [3/4] */}
                 <div className="relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200">
                   <Image
-                    src={getOptimizedImageUrl(item.image, { width: 600 })}
+                    src={getOptimizedImageUrl(item.image, { width: 800 })}
                     alt={item.title}
                     fill
                     loading="lazy"
-                    sizes="(max-width: 768px) 85vw, (max-width: 1200px) 40vw, 33vw"
+                    sizes="(max-width: 640px) 85vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
+                    quality={75}
                     className="object-cover transition-transform duration-1000 group-hover:scale-110"
                   />
 
