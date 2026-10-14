@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       product.name,
       `${product.category?.name || "Handcrafted"} Rug`,
       ...tags,
-      "Book a free home trial",
+      "Book a free visit home",
       "luxury carpets",
       "Knotiq Rugs",
     ],
@@ -253,7 +253,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       shipsTo: ["IN", "AE", "US", "GB", "CA", "AU"],
       freeShipping: true,
       returnWindowDays: 7,
-      returnPolicyText: "7-day doorstep trial on all standard sizes.",
+      returnPolicyText: "14-day doorstep trial on all standard sizes.",
     }
   );
 

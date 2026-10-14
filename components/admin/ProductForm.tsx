@@ -161,7 +161,7 @@ export default function ProductForm({
     : {
       name: "",
       description: "",
-      availableShapes: ["Rectangle", "Round", "Runner"],
+      availableShapes: ["Rectangle", "Round", "Runner", "Square", "Oval", "Irregular","Custom"],
       basePrice: 0,
       categoryId: "",
       collectionId: "none",
@@ -451,7 +451,7 @@ export default function ProductForm({
                       <FormDescription className="text-xs text-muted-foreground mb-3">
                         Choose which shapes are available for this rug. Standard sizes are sourced from the global size guide (lib/rug-sizes.ts).
                       </FormDescription>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-1 gap-2.5">
                         {ALL_SHAPES.map((shape) => {
                           const currentValues = (field.value || []) as string[];
                           const isChecked = currentValues.includes(shape);

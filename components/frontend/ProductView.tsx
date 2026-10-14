@@ -748,7 +748,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         100% Free Worldwide Shipping
                                     </span>
                                     <span className="text-[11px] font-medium text-stone-600 bg-white px-2 py-0.5 rounded-md border border-stone-200">
-                                        USA • UAE • UK • EU • India
+                                        All Countries
                                     </span>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-600 border-t border-stone-200/70 pt-2">
