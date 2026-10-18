@@ -791,7 +791,7 @@ export default function ProductForm({
                     </div>
                     <FormControl>
                       <Textarea
-                        placeholder="Handcrafted pure wool rug woven by master artisans in Bhadohi, India. Book a free home trial with worldwide delivery."
+                        placeholder="Handcrafted pure wool rug woven by master artisans in Bhadohi, India. Bespoke sizes with worldwide insured delivery."
                         className="min-h-[80px]"
                         {...field}
                         value={field.value || ""}

@@ -7,23 +7,15 @@ export const metadata: Metadata = {
   title: buildSeoTitle("HTML Sitemap", "Complete Rug Directory"),
   description: buildSeoDescription(
     "Explore the complete HTML sitemap of Knotiq Rugs. Browse handcrafted rugs by type, material, style, size, room, and signature collections.",
-    "Book a free home trial. Factory in Bhadohi, India, office in Ajman, UAE."
+    "Factory in Bhadohi, India, concierge in Dubai, UAE. Insured worldwide delivery."
   ),
-  keywords: [
-    "Book a free home trial",
-    "HTML sitemap",
-    "Knotiq Rugs sitemap",
-    "handcrafted rugs directory",
-    "luxury carpets index",
-    "free home trial rugs",
-  ],
   alternates: {
     canonical: getCanonicalUrl("/sitemap"),
   },
   openGraph: {
     title: "HTML Sitemap | Knotiq Rugs",
     description:
-      "Explore the complete HTML sitemap of Knotiq Rugs. Handcrafted rugs by type, material, room, and size. Book a free home trial.",
+      "Explore the complete HTML sitemap of Knotiq Rugs. Handcrafted rugs by type, material, room, and size with bespoke customization.",
     url: getCanonicalUrl("/sitemap"),
     type: "website",
   },
@@ -86,9 +78,9 @@ export default async function SitemapPage() {
           <p className="text-[#6b6258] text-sm sm:text-base max-w-2xl leading-relaxed">
             Sitemap – Knotiq Rugs | Handcrafted Luxury Rug Manufacturer • Factory in Bhadohi, India &amp; Office in Ajman, UAE.
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Book a free home trial worldwide • Direct artisan loom pricing
+          <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-100 border border-stone-200 text-xs font-medium text-stone-800">
+            <span className="w-2 h-2 rounded-full bg-amber-600" />
+            Direct artisan loom pricing • Worldwide insured delivery
           </div>
         </header>
 
@@ -198,14 +190,12 @@ export default async function SitemapPage() {
               <li><Link href="/customize-inquiry?type=samples" className="hover:text-[#8a5a2b] hover:underline">Request Samples</Link></li>
               <li><Link href="/customize-inquiry" className="hover:text-[#8a5a2b] hover:underline">Request a Quotation</Link></li>
               <li>
-                <a
-                  href="https://wa.me/971582549695?text=Hi%20Knotiq%20Rugs,%20I%20would%20like%20to%20book%20a%20free%20home%20trial."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-emerald-700 hover:text-emerald-800 hover:underline"
+                <Link
+                  href="/contact"
+                  className="hover:text-[#8a5a2b] hover:underline"
                 >
-                  Book a Free Home Trial ↗
-                </a>
+                  Contact Concierge
+                </Link>
               </li>
             </ul>
           </section>
@@ -364,7 +354,7 @@ export default async function SitemapPage() {
                   Products Directory ({products.length} Active Designs)
                 </h2>
                 <p className="text-xs text-[#6b6258] mt-0.5">
-                  Direct crawl links to every handcrafted rug available for order or free home trial.
+                  Direct crawl links to every handcrafted rug available for order or bespoke customization.
                 </p>
               </div>
               <Link href="/rugs" className="text-xs font-semibold text-[#8a5a2b] hover:underline hidden sm:inline-block">
@@ -389,7 +379,7 @@ export default async function SitemapPage() {
         {/* Footer Note */}
         <footer className="mt-14 pt-8 border-t border-[#e6dfd6] text-center text-xs text-[#6b6258] space-y-2">
           <p>© {new Date().getFullYear()} Knotiq Rugs. Rug manufacturer – Factory in Bhadohi, India | Office in Ajman, UAE.</p>
-          <p>Book a free home trial worldwide • 100% Free Shipping Worldwide.</p>
+          <p>Handcrafted artisan rugs • Bespoke customization • Insured delivery worldwide.</p>
         </footer>
       </div>
     </main>

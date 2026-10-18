@@ -65,16 +65,28 @@ export function buildSeoTitle(primary: string, detail: string = "Luxury Carpets"
   return candidate;
 }
 
+import { siteConfig } from "@/lib/siteConfig";
+
 export function buildSeoDescription(
   text?: string | null,
-  defaultContext: string = "Book a free home trial. Handcrafted with fine wool and silk by master weavers."
+  defaultContext?: string
 ): string {
   let clean = (text || "").replace(/\s+/g, " ").trim();
 
-  // Guarantee 'Book a free home trial.' presence
-  if (!clean.toLowerCase().includes("book a free home trial")) {
-    clean = `${clean} Book a free home trial.`.trim();
+  // Only mention home trial if explicitly verified and enabled by owner
+  if (siteConfig.homeTrial.enabled && siteConfig.homeTrial.regions.length > 0) {
+    const trialText = `Book a home trial in ${siteConfig.homeTrial.regions.join(", ")}.`;
+    if (!clean.toLowerCase().includes("home trial")) {
+      clean = `${clean} ${trialText}`.trim();
+    }
+  } else {
+    // Strip unverified "book a free home trial" if present in input text
+    clean = clean.replace(/book a free home trial\.?/gi, "").trim();
   }
+
+  const fallbackContext =
+    defaultContext ||
+    "Handcrafted with fine wool and silk blends by master weavers in Bhadohi. Worldwide insured delivery.";
 
   if (clean.length >= 140 && clean.length <= 160) {
     return clean;
@@ -82,7 +94,7 @@ export function buildSeoDescription(
   if (clean.length > 160) {
     return clean.slice(0, 157).trim() + "...";
   }
-  clean = `${clean} ${defaultContext}`.replace(/\s+/g, " ").trim();
+  clean = `${clean} ${fallbackContext}`.replace(/\s+/g, " ").trim();
   if (clean.length >= 140 && clean.length <= 160) {
     return clean;
   }
@@ -90,7 +102,7 @@ export function buildSeoDescription(
     return clean.slice(0, 157).trim() + "...";
   }
   while (clean.length < 140) {
-    clean += " Free shipping worldwide.";
+    clean += " Bespoke sizing available.";
   }
   if (clean.length > 160) {
     return clean.slice(0, 157).trim() + "...";

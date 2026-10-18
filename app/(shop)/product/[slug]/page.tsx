@@ -270,8 +270,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       shippingDays: 6,
       shipsTo: ["IN", "AE", "US", "GB", "CA", "AU"],
       freeShipping: true,
-      returnWindowDays: 7,
-      returnPolicyText: "14-day doorstep trial on all standard sizes.",
+      returnWindowDays: 14,
+      returnPolicyText: "14-day returns on standard catalog sizes in original condition.",
     }
   );
 

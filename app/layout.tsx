@@ -28,16 +28,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Explore luxury handmade & custom rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
-  keywords: [
-    "Book a free home trial",
-    "luxury handmade rugs",
-    "bespoke carpets",
-    "hand-knotted rugs",
-    "custom rugs",
-    "free home trial rugs",
-    "Knotiq Rugs",
-  ],
+    "Explore luxury handmade & custom rugs and bespoke carpets crafted by master weavers in Bhadohi. Premium New Zealand wool, silk blends, and insured worldwide delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com",
   },

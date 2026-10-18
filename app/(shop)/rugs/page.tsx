@@ -9,15 +9,7 @@ import RugsClient from "@/components/frontend/RugsClient";
 export const metadata: Metadata = {
   title: "Handcrafted Area Rugs | Wool and Silk | Knotiq Rugs",
   description:
-    "Shop exclusive handcrafted area rugs woven with fine wool and pure silk. Book a free home trial. Find modern and traditional carpets for luxury spaces.",
-  keywords: [
-    "Book a free home trial",
-    "handcrafted area rugs",
-    "wool and silk rugs",
-    "luxury carpets",
-    "free home trial rugs",
-    "Knotiq Rugs",
-  ],
+    "Shop exclusive handcrafted area rugs woven with fine wool and pure silk. Find modern and traditional carpets for luxury spaces with insured worldwide delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com/rugs",
   },
