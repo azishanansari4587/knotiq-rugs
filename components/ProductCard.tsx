@@ -146,6 +146,9 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                             {(data as any).shortDesc}
                         </p>
                     )}
+                    <p className="text-[11px] text-stone-500 font-normal tracking-wide mt-1">
+                        Available in custom sizes
+                    </p>
                 </div>
 
                 <div className="mt-2 space-y-1">

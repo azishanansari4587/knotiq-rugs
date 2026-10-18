@@ -384,20 +384,25 @@ export default function RugSizeSelector({
 
       {/* 4. Dropdown Selector: ft | cm | Price */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-1">
           <label id={`${componentId}-sizes-label`} className="text-sm font-semibold text-stone-900 tracking-tight">
             Select Size
           </label>
-          <span className="text-xs text-stone-500 font-medium">
-            {selectedSize
-              ? formatRugSizeDescription({
-                shape: selectedSize.shape,
-                size_ft: !selectedSize.isCustom ? selectedSize.size_ft : undefined,
-                size_cm: !selectedSize.isCustom ? selectedSize.size_cm : undefined,
-                custom: selectedSize.isCustom ? selectedSize.custom : undefined,
-              })
-              : "No size selected"}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-amber-900 font-medium bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+              Custom sizes and shapes on request
+            </span>
+            {selectedSize && (
+              <span className="text-xs text-stone-500 font-medium hidden md:inline">
+                {formatRugSizeDescription({
+                  shape: selectedSize.shape,
+                  size_ft: !selectedSize.isCustom ? selectedSize.size_ft : undefined,
+                  size_cm: !selectedSize.isCustom ? selectedSize.size_cm : undefined,
+                  custom: selectedSize.isCustom ? selectedSize.custom : undefined,
+                })}
+              </span>
+            )}
+          </div>
         </div>
 
         <Select

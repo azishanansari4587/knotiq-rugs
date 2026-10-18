@@ -31,17 +31,15 @@ interface FeaturedProductsProps {
 }
 
 function getProductSpecSummary(product: Product): string {
-    if (product.shortDesc) return product.shortDesc;
     const tech = product.specs?.find((s: any) => /construction|technique|weave/i.test(s.name))?.value
         || product.category?.name?.replace(/ Rugs?$/i, "")
         || "Handcrafted Rug";
     const mat = product.specs?.find((s: any) => /material/i.test(s.name))?.value || "Premium Natural Fibres";
     const pile = product.specs?.find((s: any) => /pile\s*height|thickness/i.test(s.name))?.value;
-    const size = product.variants?.[0]?.size;
     
     const parts = [tech, mat];
     if (pile) parts.push(`Pile: ${pile}`);
-    if (size) parts.push(`Size: ${size}`);
+    parts.push("Available in custom sizes");
     return parts.join(" · ");
 }
 

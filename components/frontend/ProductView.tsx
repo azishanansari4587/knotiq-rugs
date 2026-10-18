@@ -1073,22 +1073,29 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                                     <AccordionContent>
                                         <div className="flex flex-col gap-3 text-sm pt-3">
-                                            {displaySpecs.map((spec) => (
-                                                <div
-                                                    key={spec.id || spec.name}
-                                                    className="flex items-center justify-between border-b border-stone-100 pb-2 last:border-0"
-                                                >
-                                                    {/* Name Left Side */}
-                                                    <span className="font-semibold text-stone-700">
-                                                        {spec.name}
-                                                    </span>
-
-                                                    {/* Value Right Side */}
-                                                    <span className="text-stone-600 font-medium text-right">
-                                                        {spec.value}
-                                                    </span>
-                                                </div>
-                                            ))}
+                                            {displaySpecs.map((spec) => {
+                                                const isSize = /sample\s*size|^size$/i.test(spec.name.trim());
+                                                return (
+                                                    <div
+                                                        key={spec.id || spec.name}
+                                                        className="flex flex-col border-b border-stone-100 pb-2.5 last:border-0"
+                                                    >
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="font-semibold text-stone-700">
+                                                                {isSize ? "Sample size" : spec.name}
+                                                            </span>
+                                                            <span className="text-stone-600 font-medium text-right">
+                                                                {spec.value}
+                                                            </span>
+                                                        </div>
+                                                        {isSize && (
+                                                            <span className="text-[11px] text-amber-900 font-medium pt-0.5 text-right">
+                                                                Custom sizes and shapes on request
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>
