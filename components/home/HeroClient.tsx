@@ -72,7 +72,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                                 <div className="relative flex-[0_0_100%] min-w-0 h-full w-full" key={index}>
                                     <Image
                                         src={getOptimizedImageUrl(src, { width: 1200, crop: "fill", quality: 65 })}
-                                        alt={`Hero Slide ${index + 1}`}
+                                        alt={`Knotiq Rugs artisan bespoke handcrafted luxury rug collection - slide ${index + 1}`}
                                         fill
                                         sizes="100vw"
                                         className="object-cover"
@@ -90,7 +90,7 @@ export default function HeroClient({ data }: HeroClientProps) {
                     <>
                         <Image
                             src={getOptimizedImageUrl(displayImages[0], { width: 1200, crop: "fill", quality: 65 })}
-                            alt="Hero Banner"
+                            alt="Knotiq Rugs bespoke handcrafted luxury rugs made in Bhadohi"
                             fill
                             sizes="100vw"
                             className="object-cover"

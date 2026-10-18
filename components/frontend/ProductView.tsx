@@ -110,6 +110,16 @@ interface SizeOption {
     stock: number;
 }
 
+function getLeadTimeProcess(techniqueOrCategory?: string | null): string {
+    if (!techniqueOrCategory) return "Custom Artisan Crafting";
+    const t = techniqueOrCategory.toLowerCase();
+    if (t.includes("tufted")) return "Custom Hand-Tufting";
+    if (t.includes("knotted")) return "Custom Hand-Knotting";
+    if (t.includes("loom")) return "Custom Loom Weaving";
+    if (t.includes("flat")) return "Custom Flat Weaving";
+    return "Custom Artisan Crafting";
+}
+
 export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone }: ProductViewProps) {
 
     // Get URL search params
@@ -807,7 +817,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         <span className="font-normal text-stone-600">
                                             {product.fulfillmentType === "Ready to ship"
                                                 ? "5–7 Days Doorstep Delivery"
-                                                : `${product.deliveryProcess || "3–5 Weeks"} Custom Loom Weaving`}
+                                                : `${product.deliveryProcess || "3–5 Weeks"} ${getLeadTimeProcess(constructionValue)}`}
                                         </span>
                                     </span>
                                     <span className="text-stone-500">

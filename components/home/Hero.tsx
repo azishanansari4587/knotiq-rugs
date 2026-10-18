@@ -13,7 +13,9 @@ export default async function Hero() {
     images: (settings?.heroImages as unknown as string[]) || [],
     label: "KNOTIQ RUGS",
     title: settings?.heroTitle || "Timeless Elegance",
-    description: settings?.heroDescription || "Discover our exclusive collection of hand-knotted rugs.",
+    description:
+      settings?.heroDescription ||
+      "Hand-knotted, hand-tufted, and hand-loomed rugs handcrafted by master artisans in Bhadohi.",
     shopLink: settings?.heroButtonUrl || "/products",
     aboutLink: "/about", // Static for now, or add to settings? User request focused on Carousel.
     buttonText: settings?.heroButtonText || "SHOP NOW",
