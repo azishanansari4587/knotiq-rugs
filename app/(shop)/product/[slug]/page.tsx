@@ -187,7 +187,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     variants: [variant],
   }));
 
-  // Similar products for internal linking
+  // Similar products for internal linking (8 products)
   const similarProducts = await db.product.findMany({
     where: {
       OR: [
@@ -201,8 +201,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
       images: { take: 1 },
       variants: { take: 1 },
     },
-    take: 4,
+    take: 8,
   });
+
+  // If fewer than 8 similar products in same category/collection, backfill up to 8
+  if (similarProducts.length < 8) {
+    const existingIds = [product.id, ...similarProducts.map((p: any) => p.id)];
+    const backfillProducts = await db.product.findMany({
+      where: {
+        id: { notIn: existingIds },
+        isArchived: false,
+      },
+      include: {
+        images: { take: 1 },
+        variants: { take: 1 },
+      },
+      take: 8 - similarProducts.length,
+      orderBy: { createdAt: "desc" },
+    });
+    similarProducts.push(...backfillProducts);
+  }
 
   const settings = await getGlobalSettings();
   const isPriceVisible = settings.isPriceVisible;

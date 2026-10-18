@@ -11,6 +11,7 @@ import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { removeFromWishlistAction } from "@/actions/wishlist";
 import { useRouter } from "next/navigation";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { hasPrice } from "@/lib/pricing";
 
 interface WishlistCardProps {
     item: {
@@ -39,6 +40,7 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
     const price = item.product.variants[0]
         ? Number(item.product.variants[0].price)
         : Number(item.product.basePrice);
+    const isPriced = hasPrice(price, isPriceVisible);
     const productImage = getOptimizedImageUrl(item.product.images[0]?.url, { width: 500 });
 
     const handleRemove = async () => {
@@ -111,21 +113,26 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
                     </h3>
                 </Link>
 
-                <ClientSafePrice
-                    amount={price}
-                    isPriceVisible={isPriceVisible}
-                    className="text-sm font-semibold text-stone-900 mb-4"
-                    contactText="Price on Request"
-                />
+                {isPriced ? (
+                    <ClientSafePrice
+                        amount={price}
+                        isPriceVisible={true}
+                        className="text-sm font-semibold text-stone-900 mb-4 block"
+                    />
+                ) : (
+                    <span className="text-sm font-medium text-stone-900 mb-4 block">
+                        Price on Request
+                    </span>
+                )}
 
-                {/* Move to Cart Button */}
+                {/* Move to Cart / Quote Button */}
                 <Button
                     onClick={handleMoveToCart}
-                    className="w-full bg-stone-900 hover:bg-stone-800 text-white"
+                    className="w-full bg-stone-900 hover:bg-stone-800 text-white cursor-pointer"
                     size="sm"
                 >
                     <ShoppingCart className="w-4 h-4 mr-2" />
-                    View Product
+                    {isPriced ? "View & Order" : "Request a Quote"}
                 </Button>
             </div>
         </div>

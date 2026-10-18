@@ -13,8 +13,17 @@ import {
   normalizeAvailableShapes,
   formatRugSizeDescription,
   findStandardVariant,
+  resolveEffectivePrice,
 } from "@/lib/rug-sizes";
 import { Button } from "@/components/ui/button";
+import { SafePrice } from "@/components/ui/SafePrice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface RugSizeSelectorProps {
   productId: string;
@@ -22,6 +31,11 @@ interface RugSizeSelectorProps {
   availableShapes?: unknown;
   selectedSize: SelectedRugSize | null;
   onSizeSelect: (size: SelectedRugSize | null) => void;
+  basePrice?: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  variants?: any[];
+  selectedColor?: string | null;
+  isPriceVisible?: boolean;
   className?: string;
 }
 
@@ -31,6 +45,10 @@ export default function RugSizeSelector({
   availableShapes: rawAvailableShapes,
   selectedSize,
   onSizeSelect,
+  basePrice,
+  variants: productVariants = [],
+  selectedColor = null,
+  isPriceVisible = true,
   className,
 }: RugSizeSelectorProps) {
   const router = useRouter();
@@ -312,6 +330,17 @@ export default function RugSizeSelector({
 
   const isCustomSelected = Boolean(selectedSize?.isCustom && selectedSize.shape === activeShape);
 
+  const showPriceCol = isPriceVisible !== false && typeof basePrice === "number" && basePrice > 0;
+  const customPrice = showPriceCol && isCustomSelected && selectedSize?.isCustom && selectedSize.custom.width && selectedSize.custom.length
+    ? resolveEffectivePrice({
+      basePrice: basePrice || 0,
+      variants: productVariants,
+      color: selectedColor || null,
+      selectedSize,
+      availableShapes: rawAvailableShapes,
+    }).price
+    : null;
+
   return (
     <div className={cn("flex flex-col space-y-4", className)}>
       {/* 3. Shape Chips / Segmented Control */}
@@ -353,137 +382,157 @@ export default function RugSizeSelector({
         </div>
       </div>
 
-      {/* 4. Radio-Group List: ft | cm | Shape */}
+      {/* 4. Dropdown Selector: ft | cm | Price */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <label id={`${componentId}-sizes-label`} className="text-sm font-semibold text-stone-900 tracking-tight">
             Select Size
           </label>
-          <span className="text-xs text-stone-500">
+          <span className="text-xs text-stone-500 font-medium">
             {selectedSize
               ? formatRugSizeDescription({
-                  shape: selectedSize.shape,
-                  size_ft: !selectedSize.isCustom ? selectedSize.size_ft : undefined,
-                  size_cm: !selectedSize.isCustom ? selectedSize.size_cm : undefined,
-                  custom: selectedSize.isCustom ? selectedSize.custom : undefined,
-                })
+                shape: selectedSize.shape,
+                size_ft: !selectedSize.isCustom ? selectedSize.size_ft : undefined,
+                size_cm: !selectedSize.isCustom ? selectedSize.size_cm : undefined,
+                custom: selectedSize.isCustom ? selectedSize.custom : undefined,
+              })
               : "No size selected"}
           </span>
         </div>
 
-        <div
-          role="radiogroup"
-          aria-labelledby={`${componentId}-sizes-label`}
-          className="border border-stone-200 rounded-xl overflow-hidden bg-white shadow-2xs"
+        <Select
+          value={
+            selectedSize
+              ? selectedSize.isCustom
+                ? "custom"
+                : selectedSize.size_ft
+              : ""
+          }
+          onValueChange={(val) => {
+            if (val === "custom") {
+              handleSelectCustomRow();
+            } else {
+              const matched = variants.find((v) => v.size_ft === val);
+              if (matched) {
+                handleSelectStandardVariant(matched);
+              }
+            }
+          }}
         >
-          {/* Table Header: 3 columns (ft | cm | Shape) */}
-          <div className="grid grid-cols-3 gap-2 px-3.5 py-2.5 bg-stone-100/90 border-b border-stone-200 text-[11px] sm:text-xs font-semibold text-stone-700 tracking-wider uppercase select-none">
-            <div className="flex items-center pl-6">ft</div>
-            <div className="text-center">cm</div>
-            <div className="text-right pr-2">Shape</div>
-          </div>
+          <SelectTrigger className="w-full h-12 bg-white border border-stone-300 hover:border-stone-400 rounded-xl px-3.5 text-stone-900 shadow-2xs font-medium focus:ring-2 focus:ring-stone-900 focus:outline-none transition-all">
+            <SelectValue placeholder="Choose a size (e.g. 5 x 8 ft / 150 x 240 cm)...">
+              {selectedSize ? (
+                selectedSize.isCustom ? (
+                  <span className="flex items-center gap-2 text-stone-900 font-medium">
+                    <span className="text-amber-800 font-semibold">Custom Size:</span>{" "}
+                    {selectedSize.custom.width} × {selectedSize.custom.length} {selectedSize.custom.unit}
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-between w-full pr-2 text-stone-900">
+                    <span className="font-semibold">{selectedSize.size_ft} ft</span>
+                    <span className="text-stone-500 font-normal text-xs sm:text-sm">
+                      {selectedSize.size_cm} cm
+                    </span>
+                  </span>
+                )
+              ) : undefined}
+            </SelectValue>
+          </SelectTrigger>
 
-          {/* Standard Size Rows */}
-          <div className="divide-y divide-stone-100">
-            {variants.map((v, idx) => {
-              const isSelected =
-                Boolean(selectedSize &&
-                !selectedSize.isCustom &&
-                selectedSize.shape === activeShape &&
-                selectedSize.size_ft === v.size_ft);
+          <SelectContent className="max-h-80 bg-white border border-stone-200 rounded-xl shadow-2xl overflow-y-auto">
+            {/* Header inside dropdown */}
+            <div className="grid grid-cols-3 gap-2 px-3 py-2 bg-stone-100/90 border-b border-stone-200 text-[10px] sm:text-[11px] font-bold text-stone-600 uppercase tracking-wider select-none">
+              <span className="pl-6">FT</span>
+              <span className="text-center">CM</span>
+              <span className="text-right pr-2">{showPriceCol ? "PRICE" : "SHAPE"}</span>
+            </div>
+
+            {/* Standard Sizes */}
+            {variants.map((v) => {
+              const rowPrice = showPriceCol
+                ? resolveEffectivePrice({
+                  basePrice: basePrice || 0,
+                  variants: productVariants,
+                  color: selectedColor || null,
+                  selectedSize: {
+                    isCustom: false,
+                    shape: activeShape,
+                    size_ft: v.size_ft,
+                    size_cm: v.size_cm,
+                  },
+                  availableShapes: rawAvailableShapes,
+                }).price
+                : null;
 
               return (
-                <div
+                <SelectItem
                   key={v.size_ft}
-                  ref={(el) => {
-                    radioItemRefs.current[idx] = el;
-                  }}
-                  role="radio"
-                  aria-checked={isSelected}
-                  tabIndex={isSelected ? 0 : !selectedSize && idx === 0 ? 0 : -1}
-                  onClick={() => handleSelectStandardVariant(v)}
-                  onKeyDown={(e) => handleKeyDown(e, idx)}
-                  className={cn(
-                    "grid grid-cols-3 gap-2 items-center px-3.5 py-3 min-h-[44px] cursor-pointer transition-colors text-xs sm:text-sm select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-inset",
-                    isSelected
-                      ? "bg-stone-50 font-semibold text-stone-900 ring-1 ring-inset ring-stone-900/10"
-                      : "text-stone-700 hover:bg-stone-50/70"
-                  )}
+                  value={v.size_ft}
+                  className="py-2.5 px-3 cursor-pointer text-xs sm:text-sm border-b border-stone-100 last:border-0 hover:bg-stone-50 focus:bg-stone-100"
                 >
-                  {/* Col 1: ft with custom Radio Dot Indicator */}
-                  <div className="flex items-center gap-2.5 font-medium">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all",
-                        isSelected
-                          ? "border-stone-900 bg-stone-900 text-white"
-                          : "border-stone-300 bg-white"
-                      )}
-                    >
-                      {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                    </span>
-                    <span className={cn(isSelected ? "text-stone-900 font-bold" : "text-stone-800")}>
+                  <div className="grid grid-cols-3 gap-2 items-center w-full">
+                    <span className="font-semibold text-stone-900 text-left">
                       {v.size_ft} ft
                     </span>
+                    <span className="text-stone-500 font-normal text-center">
+                      {v.size_cm} cm
+                    </span>
+                    <span className="text-right font-bold text-stone-900 pr-1">
+                      {showPriceCol && rowPrice ? (
+                        <SafePrice
+                          amount={rowPrice}
+                          isPriceVisible={isPriceVisible}
+                          className="font-semibold text-stone-900"
+                        />
+                      ) : (
+                        <span className="text-stone-500 font-normal">{activeShape}</span>
+                      )}
+                    </span>
                   </div>
-
-                  {/* Col 2: cm */}
-                  <div className={cn("text-center font-normal", isSelected ? "text-stone-900 font-semibold" : "text-stone-600")}>
-                    {v.size_cm} cm
-                  </div>
-
-                  {/* Col 3: Shape */}
-                  <div className={cn("text-right pr-2 text-stone-500", isSelected && "text-stone-900 font-medium")}>
-                    {activeShape}
-                  </div>
-                </div>
+                </SelectItem>
               );
             })}
 
-            {/* 5. LAST ROW: Custom Size Option */}
-            <div
-              ref={(el) => {
-                radioItemRefs.current[variants.length] = el;
-              }}
-              role="radio"
-              aria-checked={isCustomSelected}
-              tabIndex={isCustomSelected ? 0 : -1}
-              onClick={handleSelectCustomRow}
-              onKeyDown={(e) => handleKeyDown(e, variants.length)}
-              className={cn(
-                "flex items-center justify-between px-3.5 py-3.5 min-h-[44px] cursor-pointer transition-colors border-t border-stone-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-inset",
-                isCustomSelected
-                  ? "bg-amber-50/60 font-semibold text-stone-900 border-l-4 border-l-amber-800"
-                  : "bg-stone-50/40 text-stone-800 hover:bg-stone-100/60"
-              )}
+            {/* Custom Size Item in Dropdown */}
+            <SelectItem
+              value="custom"
+              className="py-3 px-3 cursor-pointer text-xs sm:text-sm bg-amber-50/70 hover:bg-amber-100/70 focus:bg-amber-100 border-t border-stone-200 text-amber-950 font-medium"
             >
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all",
-                    isCustomSelected
-                      ? "border-amber-900 bg-amber-900 text-white"
-                      : "border-stone-300 bg-white"
-                  )}
-                >
-                  {isCustomSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+              <div className="flex items-center justify-between w-full gap-2">
+                <span className="font-bold text-amber-900 flex items-center gap-1.5">
+                  <Ruler className="w-3.5 h-3.5" />
+                  Custom Size (Bespoke Loom)
                 </span>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-stone-900">
-                    Custom Size
-                  </span>
-                  <span className="text-[11px] sm:text-xs text-stone-500 font-normal">
-                    — made to your measurements
-                  </span>
-                </div>
+                <span className="text-xs text-amber-800 font-normal">
+                  Enter dimensions →
+                </span>
               </div>
-              <span className="text-xs text-amber-900 font-semibold uppercase tracking-wider shrink-0">
-                Bespoke Loom
-              </span>
-            </div>
-          </div>
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* Quick Helper Links below dropdown */}
+        <div className="flex items-center justify-between pt-1.5 px-0.5">
+          <button
+            type="button"
+            onClick={handleSelectCustomRow}
+            className="text-xs text-amber-800 hover:text-amber-950 font-medium underline inline-flex items-center gap-1 cursor-pointer"
+          >
+            <Ruler className="w-3.5 h-3.5" />
+            Need a custom size? Enter bespoke measurements
+          </button>
+          {selectedSize && (
+            <button
+              type="button"
+              onClick={() => {
+                onSizeSelect(null);
+                updateUrl(activeShape, null);
+              }}
+              className="text-xs text-stone-500 hover:text-stone-700 underline cursor-pointer"
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
@@ -598,6 +647,31 @@ export default function RugSizeSelector({
             <div className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{customError}</span>
+            </div>
+          )}
+
+          {/* Live Custom Price Banner (1.5x Multiplier) */}
+          {showPriceCol && customPrice && selectedSize?.isCustom && selectedSize.custom.width > 0 && selectedSize.custom.length > 0 && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-100/80 border border-amber-300/90 text-stone-900 shadow-2xs">
+              <div className="flex items-center gap-2.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                <div className="text-xs sm:text-sm font-semibold text-stone-900">
+                  <span className="font-bold text-stone-950">
+                    {activeShape === "Round"
+                      ? `${selectedSize.custom.width} x ${selectedSize.custom.width} ${selectedSize.custom.unit}`
+                      : `${selectedSize.custom.width} x ${selectedSize.custom.length} ${selectedSize.custom.unit}`}
+                  </span>
+                  <span className="text-stone-500 font-normal mx-2">==</span>
+                  <SafePrice
+                    amount={customPrice}
+                    isPriceVisible={isPriceVisible}
+                    className="text-base sm:text-lg font-serif font-bold text-stone-950"
+                  />
+                </div>
+              </div>
+              <span className="text-[11px] font-medium text-amber-900 bg-white/90 px-2.5 py-1 rounded-md border border-amber-300 shrink-0 self-start sm:self-auto">
+                ✨ 1.5× Custom Weave Rate
+              </span>
             </div>
           )}
 

@@ -7,8 +7,9 @@ import Link from "next/link";
 import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui/dialog"; // Ensure DialogClose is imported or use manual button
 import { Button } from "@/components/ui/button";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, MessageSquare } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { hasPrice, getWhatsAppQuoteUrl } from "@/lib/pricing";
 
 interface QuickViewModalProps {
     isOpen: boolean;
@@ -35,6 +36,7 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
     const currentImage = images[currentImageIndex]?.url;
 
     const price = Number(product.basePrice);
+    const isPriced = hasPrice(price, isPriceVisible);
     const colors = product.variants
         ? Array.from(new Set(product.variants.map((v) => v.color).filter(Boolean)))
         : [];
@@ -127,13 +129,16 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                             {product.name}
                         </h2>
                         
-                        {isPriceVisible && (
+                        {isPriced ? (
                             <ClientSafePrice
                                 amount={price}
                                 isPriceVisible={true}
                                 className="text-xl font-semibold text-stone-900"
-                                contactText="Price on Request"
                             />
+                        ) : (
+                            <span className="text-xl font-serif font-medium text-stone-900">
+                                Price on Request
+                            </span>
                         )}
                     </div>
 
@@ -187,12 +192,33 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                     </div>
 
                     {/* CTA Button (Sticks to bottom on mobile, inline on desktop) */}
-                    <div className="mt-auto pt-2">
-                        <Link href={`/product/${product.slug}`} className="block w-full" onClick={onClose}>
-                            <Button className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold tracking-widest uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02]">
-                                View Full Details
-                            </Button>
-                        </Link>
+                    <div className="mt-auto pt-2 space-y-2">
+                        {isPriced ? (
+                            <Link href={`/product/${product.slug}`} className="block w-full" onClick={onClose}>
+                                <Button className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold tracking-widest uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02]">
+                                    View Full Details &amp; Order
+                                </Button>
+                            </Link>
+                        ) : (
+                            <>
+                                <a
+                                    href={getWhatsAppQuoteUrl({ productName: product.name })}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold tracking-widest uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2"
+                                >
+                                    <MessageSquare className="w-4 h-4 text-emerald-400" />
+                                    <span>Request a Quote</span>
+                                </a>
+                                <Link
+                                    href={`/product/${product.slug}`}
+                                    className="block w-full text-center py-1 text-xs text-stone-600 hover:text-stone-900 font-medium underline"
+                                    onClick={onClose}
+                                >
+                                    View rug details &amp; bespoke inquiry &rarr;
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
             </DialogContent>

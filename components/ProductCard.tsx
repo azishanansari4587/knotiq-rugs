@@ -9,6 +9,8 @@ import { toggleWishlistAction } from "@/actions/wishlist";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { ClientSafePrice } from "@/components/ui/SafePrice";
+import { hasPrice } from "@/lib/pricing";
 
 const QuickViewModal = dynamic(
     () => import("@/components/shop/QuickViewModal").then((mod) => mod.QuickViewModal),
@@ -148,13 +150,19 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
 
                 <div className="mt-2 space-y-1">
                     {/* Price Display */}
-
-                    {/* <ClientSafePrice
-                        amount={price}
-                        isPriceVisible={isPriceVisible}
-                        className="text-xs sm:text-sm font-semibold text-stone-900"
-                        contactText="Price on Request"
-                    /> */}
+                    <div>
+                        {hasPrice(data.basePrice, isPriceVisible) ? (
+                            <ClientSafePrice
+                                amount={Number(data.basePrice)}
+                                isPriceVisible={true}
+                                className="text-xs sm:text-sm font-semibold text-stone-900"
+                            />
+                        ) : (
+                            <span className="text-xs text-stone-600 font-medium">
+                                Price on Request
+                            </span>
+                        )}
+                    </div>
 
                     {/* Color Swatches */}
 

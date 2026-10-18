@@ -19,11 +19,13 @@ import {
     ChevronUp,
     ChevronDown,
     AlertCircle,
+    MessageSquare,
 } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { toast } from "sonner";
 import RugSizeSelector from "@/components/frontend/RugSizeSelector";
-import { SelectedRugSize, formatRugSizeDescription, Shape } from "@/lib/rug-sizes";
+import { SelectedRugSize, formatRugSizeDescription, Shape, resolveEffectivePrice } from "@/lib/rug-sizes";
+import { hasPrice, getWhatsAppQuoteUrl, getCustomizeInquiryUrl } from "@/lib/pricing";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -167,7 +169,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
     };
 
     const availableSizes = getSizesForColor(selectedColor);
-    
+
     // Standard and custom rug size selection
     const [selectedRugSize, setSelectedRugSize] = useState<SelectedRugSize | null>(null);
 
@@ -312,12 +314,42 @@ export default function ProductView({ product, otherColors = [], similarProducts
     // 4. Quantity & Price
     const [quantity, setQuantity] = useState(1);
 
-    const currentVariant = product.variants.find(
-        (v) => v.color === selectedColor && (selectedSizeDescription ? v.size === selectedSizeDescription : true)
-    );
+    const { price, variant: currentVariant } = useMemo(() => {
+        return resolveEffectivePrice({
+            basePrice: product.basePrice,
+            variants: product.variants,
+            color: selectedColor,
+            selectedSize: selectedRugSize,
+            availableShapes: (product as any).availableShapes,
+        });
+    }, [product.basePrice, product.variants, selectedColor, selectedRugSize, (product as any).availableShapes]);
 
-    const price = currentVariant ? currentVariant.price : product.basePrice;
     const isOutOfStock = currentVariant ? currentVariant.stock <= 0 : false;
+
+    // Single source of truth: does this product have an active, purchasable price?
+    const isPriced = useMemo(() => {
+        return hasPrice(price, isPriceVisible);
+    }, [price, isPriceVisible]);
+
+    // Prefilled WhatsApp quote URL
+    const whatsAppQuoteUrl = useMemo(() => {
+        return getWhatsAppQuoteUrl({
+            productName: product.name,
+            sizeDescription: selectedSizeDescription,
+            shape: selectedRugSize?.shape,
+            color: selectedColor,
+        });
+    }, [product.name, selectedSizeDescription, selectedRugSize?.shape, selectedColor]);
+
+    // Secondary inquiry link to /customize-inquiry
+    const customizeInquiryUrl = useMemo(() => {
+        return getCustomizeInquiryUrl({
+            productName: product.name,
+            sizeDescription: selectedSizeDescription,
+            shape: selectedRugSize?.shape,
+            color: selectedColor,
+        });
+    }, [product.name, selectedSizeDescription, selectedRugSize?.shape, selectedColor]);
 
     // Specifications with old single sample/swatch size relabeled to "Sample size"
     const displaySpecs = useMemo(() => {
@@ -355,6 +387,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
         product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value || "Standard";
     const originValue =
         product.specs?.find(s => /origin/i.test(s.name))?.value || "Made In India";
+
+    // Overview Specifications List (Pehle jitne 4 items: Technique, Material, Pile Height, Origin)
+    const overviewSpecs = useMemo(() => [
+        { id: "spec-technique", name: "Technique", value: constructionValue },
+        { id: "spec-material", name: "Material", value: materialValue },
+        { id: "spec-pile", name: "Pile Height", value: pileHeightValue },
+        { id: "spec-origin", name: "Origin", value: originValue },
+    ], [constructionValue, materialValue, pileHeightValue, originValue]);
 
     // Dynamic Image Alt Text helper resolving from product.images[] data
     const getImageAltText = (url: string, idx: number) => {
@@ -727,16 +767,26 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 {product.name}
                             </h1>
                             <div className="mt-3 flex items-baseline gap-3">
-                                <ClientSafePrice
-                                    amount={price}
-                                    isPriceVisible={isPriceVisible}
-                                    className="text-2xl font-serif font-semibold text-stone-900"
-                                    contactText="Price on Request"
-                                />
-                                {isPriceVisible && (
-                                    <span className="text-xs text-stone-500 font-sans">
-                                        (Incl. of all taxes)
-                                    </span>
+                                {isPriced ? (
+                                    <>
+                                        <ClientSafePrice
+                                            amount={price}
+                                            isPriceVisible={true}
+                                            className="text-2xl font-serif font-semibold text-stone-900"
+                                        />
+                                        <span className="text-xs text-stone-500 font-sans">
+                                            (Incl. of all taxes)
+                                        </span>
+                                    </>
+                                ) : (
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-2xl font-serif font-medium text-stone-900">
+                                            Price on Request
+                                        </span>
+                                        <span className="text-[11px] font-sans font-medium text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-full">
+                                            Bespoke Quote
+                                        </span>
+                                    </div>
                                 )}
                             </div>
 
@@ -783,52 +833,32 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </div>
                         </div>
 
-                        {/* Overview Section */}
-                        <div className="pt-1">
-                            <span className="text-[11px] uppercase tracking-[0.2em] text-stone-400 font-bold block mb-2.5">
-                                Overview
-                            </span>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-stone-50/90 p-4 rounded-xl border border-stone-200">
-                                <div>
-                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
-                                        Technique
-                                    </span>
-                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
-                                        {constructionValue}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
-                                        Material
-                                    </span>
-                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
-                                        {materialValue}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
-                                        Pile Height
-                                    </span>
-                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
-                                        {pileHeightValue}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span className="text-[10px] md:text-[11px] uppercase tracking-wider text-stone-500 font-medium block">
-                                        Origin
-                                    </span>
-                                    <span className="text-xs md:text-sm font-semibold text-stone-900 mt-1 block">
-                                        {originValue}
-                                    </span>
-                                </div>
+                        {/* Overview Section - Styled identically to Details section without collapsible trigger / minus icon, displaying the 4 key overview items */}
+                        <div className="pt-2">
+                            <div className="flex items-center justify-between pb-2.5 border-b border-stone-200">
+                                <span className="font-semibold text-stone-900 text-sm tracking-wider uppercase">
+                                    OVERVIEW
+                                </span>
                             </div>
 
-                            {product.shortDesc && (
-                                <p className="text-xs md:text-sm text-stone-600 font-light mt-2.5 leading-relaxed bg-amber-50/50 border border-amber-200/50 px-3.5 py-2 rounded-lg">
-                                    <span className="font-medium text-amber-900">Summary: </span>
-                                    {product.shortDesc}
-                                </p>
-                            )}
+                            <div className="flex flex-col gap-3 text-sm pt-3">
+                                {overviewSpecs.map((spec) => (
+                                    <div
+                                        key={spec.id || spec.name}
+                                        className="flex items-center justify-between border-b border-stone-100 pb-2.5 last:border-0"
+                                    >
+                                        {/* Name Left Side */}
+                                        <span className="font-semibold text-stone-700">
+                                            {spec.name}
+                                        </span>
+
+                                        {/* Value Right Side */}
+                                        <span className="text-stone-600 font-medium text-right max-w-[65%]">
+                                            {spec.value}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
 
                         <Separator className="bg-stone-200" />
@@ -840,6 +870,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             availableShapes={(product as any).availableShapes}
                             selectedSize={selectedRugSize}
                             onSizeSelect={setSelectedRugSize}
+                            basePrice={product.basePrice}
+                            variants={product.variants}
+                            selectedColor={selectedColor}
+                            isPriceVisible={isPriceVisible}
                         />
 
                         {/* Quantity Selector */}
@@ -889,59 +923,109 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         {!isSizeReady && (
                             <div className="text-xs text-amber-800 bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 rounded-lg flex items-center gap-2 font-medium">
                                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
-                                <span>Please select a size above to enable Add to Cart.</span>
+                                <span>
+                                    {isPriced
+                                        ? "Please select a size above to enable Add to Cart."
+                                        : "Select your desired dimensions above to prefill your bespoke quote."}
+                                </span>
                             </div>
                         )}
 
                         {/* Action Buttons Row */}
-                        <div className="grid grid-cols-4 gap-3">
+                        {isPriced ? (
+                            <div className="grid grid-cols-4 gap-3">
+                                {/* Add to Cart (Takes 3/4 space) */}
+                                <Button
+                                    size="lg"
+                                    className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer"
+                                    onClick={handleAddToCart}
+                                    disabled={!isSizeReady || isOutOfStock || isAddingToCart}
+                                >
+                                    {isAddingToCart ? (
+                                        <>
+                                            <Loader2 className="h-5 w-5 animate-spin" />
+                                            ADDING...
+                                        </>
+                                    ) : !isSizeReady ? (
+                                        "CHOOSE A SIZE TO ADD TO CART"
+                                    ) : isOutOfStock ? (
+                                        "OUT OF STOCK"
+                                    ) : (
+                                        <>
+                                            <ShoppingCart className="h-5 w-5" />
+                                            ADD TO CART
+                                        </>
+                                    )}
+                                </Button>
 
-                            {/* Add to Cart (Takes 3/4 space) */}
-                            <Button
-                                size="lg"
-                                className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed"
-                                onClick={handleAddToCart}
-                                disabled={!isSizeReady || isOutOfStock || isAddingToCart}
-                            >
-                                {isAddingToCart ? (
-                                    <>
-                                        <Loader2 className="h-5 w-5 animate-spin" />
-                                        ADDING...
-                                    </>
-                                ) : !isSizeReady ? (
-                                    "CHOOSE A SIZE TO ADD TO CART"
-                                ) : isOutOfStock ? (
-                                    "OUT OF STOCK"
-                                ) : (
-                                    <>
-                                        <ShoppingCart className="h-5 w-5" />
-                                        ADD TO CART
-                                    </>
-                                )}
-                            </Button>
+                                {/* Wishlist (Takes 1/4 space) */}
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    className={cn(
+                                        "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center cursor-pointer",
+                                        inWishlist
+                                            ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                            : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
+                                    )}
+                                    onClick={handleAddToWishlist}
+                                    disabled={isTogglingWishlist}
+                                    title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                                >
+                                    {isTogglingWishlist ? (
+                                        <Loader2 className="h-6 w-6 animate-spin" />
+                                    ) : (
+                                        <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
+                                    )}
+                                </Button>
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                <div className="grid grid-cols-4 gap-3">
+                                    {/* Primary CTA: Request a Quote (WhatsApp) */}
+                                    <a
+                                        href={whatsAppQuoteUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 text-white font-medium rounded-md transition-all flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] cursor-pointer"
+                                    >
+                                        <MessageSquare className="w-5 h-5 text-emerald-400" />
+                                        <span>REQUEST A QUOTE</span>
+                                    </a>
 
-                            {/* Wishlist (Takes 1/4 space) */}
-                            <Button
-                                size="lg"
-                                variant="outline"
-                                className={cn(
-                                    "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center",
-                                    inWishlist
-                                        ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
-                                        : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
-                                )}
-                                onClick={handleAddToWishlist}
-                                disabled={isTogglingWishlist}
-                                title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
-                            >
-                                {isTogglingWishlist ? (
-                                    <Loader2 className="h-6 w-6 animate-spin" />
-                                ) : (
-                                    <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
-                                )}
-                            </Button>
+                                    {/* Wishlist */}
+                                    <Button
+                                        size="lg"
+                                        variant="outline"
+                                        className={cn(
+                                            "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center cursor-pointer",
+                                            inWishlist
+                                                ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                                : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
+                                        )}
+                                        onClick={handleAddToWishlist}
+                                        disabled={isTogglingWishlist}
+                                        title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                                    >
+                                        {isTogglingWishlist ? (
+                                            <Loader2 className="h-6 w-6 animate-spin" />
+                                        ) : (
+                                            <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
+                                        )}
+                                    </Button>
+                                </div>
 
-                        </div>
+                                {/* Secondary link to /customize-inquiry */}
+                                <div className="pt-1 text-center">
+                                    <Link
+                                        href={customizeInquiryUrl}
+                                        className="text-xs text-stone-600 hover:text-stone-900 font-medium underline underline-offset-4 transition-colors inline-flex items-center gap-1"
+                                    >
+                                        Prefer an online form? Submit a bespoke inquiry &rarr;
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
 
                         {/* See This Rug In Your Room WhatsApp Feature */}
 
@@ -1158,7 +1242,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         <h2 className="text-2xl font-serif text-stone-900 mb-8">
                             You May Also Like
                         </h2>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
                             {similarProducts.map((similarProduct) => {
                                 // 1. Safe Image Logic: Pehle check karo images array exist karta hai ya nahi
                                 const images = similarProduct.images || [];
@@ -1204,7 +1288,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             className="text-sm text-stone-600"
                                             contactText="Price on Request"
                                         /> */}
-                                        
+
                                     </Link>
                                 );
                             })}
@@ -1213,32 +1297,49 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 )}
             </div>
 
-            {/* Sticky Mobile Add to Cart Bar */}
+            {/* Sticky Mobile Bar */}
             <div className="fixed bottom-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:hidden">
                 <div className="flex flex-col min-w-0 flex-1">
                     <span className="text-xs font-serif font-medium text-stone-900 truncate">
                         {product.name}
                     </span>
-                    <ClientSafePrice
-                        amount={price}
-                        isPriceVisible={isPriceVisible}
-                        className="text-xs font-bold text-stone-900"
-                        contactText="Price on Request"
-                    />
+                    {isPriced ? (
+                        <ClientSafePrice
+                            amount={price}
+                            isPriceVisible={true}
+                            className="text-xs font-bold text-stone-900"
+                        />
+                    ) : (
+                        <span className="text-xs font-semibold text-stone-900">
+                            Price on Request
+                        </span>
+                    )}
                 </div>
 
-                <Button
-                    size="sm"
-                    className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2 px-4 rounded-full shrink-0 shadow-sm"
-                    onClick={handleAddToCart}
-                    disabled={isOutOfStock || isAddingToCart}
-                >
-                    {isAddingToCart ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                        isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
-                    )}
-                </Button>
+                {isPriced ? (
+                    <Button
+                        size="sm"
+                        className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2 px-4 rounded-full shrink-0 shadow-sm cursor-pointer"
+                        onClick={handleAddToCart}
+                        disabled={isOutOfStock || isAddingToCart}
+                    >
+                        {isAddingToCart ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
+                        )}
+                    </Button>
+                ) : (
+                    <a
+                        href={whatsAppQuoteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-full shrink-0 shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Request Quote</span>
+                    </a>
+                )}
             </div>
         </div>
     );
