@@ -9,15 +9,18 @@ import {
 } from "@tabler/icons-react";
 import { getSocialUrl } from "@/lib/social-helpers";
 
+import { siteConfig } from "@/lib/siteConfig";
+
 export default function ContactInfo({ settings }: { settings?: any }) {
-  const phone = settings?.supportPhone || "+971-585-5703";
-  const email = settings?.supportEmail || "info@knotiqrugs.com";
+  const phone = settings?.supportPhone || siteConfig.contact.phone;
+  const email = settings?.supportEmail || siteConfig.contact.email;
+  const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsappNumber}`;
   const rawSocial = settings?.socialLinks;
 
   const ALL_CONTACT_SOCIALS = [
+    { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: whatsappUrl },
     { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: "https://instagram.com/knotiqrugs" },
     { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: "https://facebook.com/knotiqrugs" },
-    { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: `https://wa.me/${phone.replace(/[^0-9]/g, "") || "9715855703"}` },
     { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiqrugs" },
     { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: "https://pinterest.com/knotiqrugs" },
     { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: "" },
@@ -40,7 +43,7 @@ export default function ContactInfo({ settings }: { settings?: any }) {
       <div className="group">
         <div className="flex items-center gap-3 mb-3">
           <Phone className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
-          <h3 className="font-serif text-xl text-stone-900">Call Us</h3>
+          <h3 className="font-serif text-xl text-stone-900">Call / WhatsApp</h3>
         </div>
         <div className="pl-8">
           <a
@@ -49,11 +52,21 @@ export default function ContactInfo({ settings }: { settings?: any }) {
           >
             {phone}
           </a>
-          <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
-            Monday — Friday
-            <br />
-            8am — 6pm CST
-          </p>
+          <div className="mt-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+            >
+              Direct Concierge WhatsApp →
+            </a>
+          </div>
+          {siteConfig.contact.hours && (
+            <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
+              {siteConfig.contact.hours}
+            </p>
+          )}
         </div>
       </div>
 
@@ -71,21 +84,28 @@ export default function ContactInfo({ settings }: { settings?: any }) {
             {email}
           </a>
           <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
-            We reply within 24 hours.
+            Direct responses within 24 business hours.
           </p>
         </div>
       </div>
 
-      {/* Office Address */}
+      {/* Atelier & Concierge Locations */}
       <div className="group">
         <div className="flex items-center gap-3 mb-3">
           <MapPin className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
-          <h3 className="font-serif text-xl text-stone-900">Office Address</h3>
+          <h3 className="font-serif text-xl text-stone-900">Locations</h3>
         </div>
-        <address className="pl-8 not-italic text-stone-600 leading-relaxed font-light">
-          C1 Building Business district, Ajman Fee Zone, Ajman UAE
-          <br />
-          Bhadohi-Mirzapur, Uttar Pradesh, INDIA
+        <address className="pl-8 not-italic text-stone-600 leading-relaxed font-light text-sm space-y-2">
+          <div>
+            <strong className="font-medium text-stone-800">Concierge & Client Services:</strong>
+            <br />
+            Dubai, United Arab Emirates
+          </div>
+          <div>
+            <strong className="font-medium text-stone-800">Master Manufacturing Atelier:</strong>
+            <br />
+            Bhadohi, Uttar Pradesh, India (Carpet City)
+          </div>
         </address>
       </div>
 

@@ -16,6 +16,9 @@ const CraftVideoShowcase = dynamic(() => import("@/components/home/CraftVideoSho
 import { db } from "@/lib/db";
 import { getAllCollections } from "@/lib/data";
 import Projects from "@/components/home/Projects";
+import ReviewsSection from "@/components/trust/ReviewsSection";
+import CertificationsBadges from "@/components/trust/CertificationsBadges";
+import PastProjects from "@/components/trust/PastProjects";
 import { getCollections } from "@/actions/collection";
 import Header from "@/components/layout/Header";
 import { getGlobalSettings, isPriceVisible } from "@/actions/global-settings";
@@ -26,16 +29,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Luxury Handmade Rugs | Artisan Carpets | Knotiq Rugs",
   description:
-    "Explore luxury handmade rugs and bespoke carpets crafted by master weavers. Book a free home trial. Premium wool, silk blends, and worldwide delivery.",
-  keywords: [
-    "Book a free home trial",
-    "luxury handmade rugs",
-    "bespoke carpets",
-    "hand-knotted rugs",
-    "free home trial rugs",
-    "custom area rugs",
-    "Knotiq Rugs",
-  ],
+    "Explore luxury handmade rugs and bespoke carpets crafted by master weavers in Bhadohi. Premium wool, silk blends, and insured worldwide delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com",
   },
@@ -166,6 +160,9 @@ export default async function Home() {
         products={serializedFeatured}
         isPriceVisible={isPriceVisible}
       />
+      <PastProjects />
+      <ReviewsSection />
+      <CertificationsBadges />
       {/* <ArtisanStory /> */}
       <ShopByRoom />
     </main>

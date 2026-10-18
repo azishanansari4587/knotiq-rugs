@@ -1178,6 +1178,42 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </AccordionItem>
                         </Accordion>
 
+                        {/* Authentic Brand Trust Strip */}
+                        <div className="mt-8 pt-6 border-t border-stone-200">
+                            <div className="grid grid-cols-2 gap-3 text-left">
+                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
+                                    <span className="text-base">🛡️</span>
+                                    <div>
+                                        <p className="text-xs font-semibold text-stone-900">100% Insured Delivery</p>
+                                        <p className="text-[11px] text-stone-500 font-light">Via DHL Express &amp; FedEx</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
+                                    <span className="text-base">✨</span>
+                                    <div>
+                                        <p className="text-xs font-semibold text-stone-900">Bespoke Custom Sizes</p>
+                                        <p className="text-[11px] text-stone-500 font-light">Custom sizes &amp; shapes crafted</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
+                                    <span className="text-base">🧶</span>
+                                    <div>
+                                        <p className="text-xs font-semibold text-stone-900">Direct From Bhadohi</p>
+                                        <p className="text-[11px] text-stone-500 font-light">Master weaver artisan atelier</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
+                                    <span className="text-base">🔄</span>
+                                    <div>
+                                        <p className="text-xs font-semibold text-stone-900">Catalog Returns</p>
+                                        <Link href="/refund-policy" className="text-[11px] text-stone-600 hover:text-stone-900 underline font-light">
+                                            14-day policy terms &rarr;
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         {/* Artisan Profile Card */}
                         {artisan && (
                             <div className="mt-6">
