@@ -27,11 +27,21 @@ export default async function ProductsPage() {
         ],
     });
 
+    const newArrivalMap = new Map<string, boolean>();
+    try {
+        const rows: any = await db.$queryRawUnsafe(`SELECT id, isNewArrival FROM \`Product\``);
+        if (Array.isArray(rows)) {
+            rows.forEach((r: any) => newArrivalMap.set(r.id, Boolean(r.isNewArrival)));
+        }
+    } catch {
+        // Fallback to item.isNewArrival if raw query fails
+    }
+
     const formattedProducts: ProductColumn[] = products.map((item: any) => ({
         id: item.id,
         name: item.name,
         isFeatured: item.isFeatured,
-        isNewArrival: Boolean(item.isNewArrival),
+        isNewArrival: newArrivalMap.has(item.id) ? Boolean(newArrivalMap.get(item.id)) : Boolean(item.isNewArrival),
         isArchived: item.isArchived,
         price: formatter.format(item.basePrice.toNumber()), // Use basePrice for list
         priceValue: item.basePrice.toNumber(),

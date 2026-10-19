@@ -153,14 +153,13 @@ export async function createProduct(data: ProductData) {
       }
     }
 
-    await (db.product as any).create({
+    const createdProduct = await (db.product as any).create({
       data: {
         name: data.name,
         slug,
         description: data.description,
         basePrice: data.basePrice,
         isFeatured: data.isFeatured,
-        isNewArrival: Boolean(data.isNewArrival),
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
@@ -207,6 +206,18 @@ export async function createProduct(data: ProductData) {
         },
       },
     });
+
+    if (data.isNewArrival !== undefined) {
+      try {
+        await db.$executeRawUnsafe(
+          `UPDATE \`Product\` SET \`isNewArrival\` = ? WHERE \`id\` = ?`,
+          data.isNewArrival ? 1 : 0,
+          createdProduct.id
+        );
+      } catch (err) {
+        console.error("Failed to update isNewArrival flag on create:", err);
+      }
+    }
 
     revalidatePath("/admin/products");
     revalidatePath("/sitemap.xml");
@@ -323,7 +334,6 @@ export async function updateProduct(id: string, data: ProductData) {
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
         isFeatured: data.isFeatured,
-        isNewArrival: Boolean(data.isNewArrival),
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
@@ -370,6 +380,18 @@ export async function updateProduct(id: string, data: ProductData) {
         },
       },
     });
+
+    if (data.isNewArrival !== undefined) {
+      try {
+        await db.$executeRawUnsafe(
+          `UPDATE \`Product\` SET \`isNewArrival\` = ? WHERE \`id\` = ?`,
+          data.isNewArrival ? 1 : 0,
+          id
+        );
+      } catch (err) {
+        console.error("Failed to update isNewArrival flag on update:", err);
+      }
+    }
 
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${id}`);
@@ -555,10 +577,11 @@ export async function getProductsForReorder(filters?: { categoryId?: string; col
 export async function toggleNewArrival(id: string, isNewArrival: boolean) {
   try {
     await requireAdmin();
-    await (db.product as any).update({
-      where: { id },
-      data: { isNewArrival },
-    });
+    await db.$executeRawUnsafe(
+      `UPDATE \`Product\` SET \`isNewArrival\` = ? WHERE \`id\` = ?`,
+      isNewArrival ? 1 : 0,
+      id
+    );
 
     revalidatePath("/admin/products");
     revalidatePath("/");

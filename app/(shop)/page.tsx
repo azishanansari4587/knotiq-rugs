@@ -73,37 +73,47 @@ export default async function Home() {
   // 👇 Cached new arrivals query (prioritizes admin-selected isNewArrival products)
   const dbProducts = await unstable_cache(
     async () => {
-      // 1. First fetch products explicitly flagged by admin as New Arrivals
-      const explicitNewArrivals = await (db.product as any).findMany({
-        where: {
-          isNewArrival: true,
-          isArchived: false,
-        },
-        take: 8,
-        orderBy: {
-          createdAt: "desc",
-        },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          description: true,
-          images: {
-            select: {
-              url: true,
-            },
-            take: 2, // Get first 2 images for hover effect
-          },
-        },
-      });
+      // 1. First fetch product IDs explicitly flagged by admin via raw SQL (bypasses Prisma schema validation)
+      let explicitIds: string[] = [];
+      try {
+        const rows: any = await db.$queryRawUnsafe(
+          `SELECT id FROM \`Product\` WHERE \`isNewArrival\` = 1 AND \`isArchived\` = 0 ORDER BY \`createdAt\` DESC LIMIT 8`
+        );
+        if (Array.isArray(rows)) {
+          explicitIds = rows.map((r: any) => r.id).filter(Boolean);
+        }
+      } catch (err) {
+        console.error("Failed to query explicit new arrivals from MySQL:", err);
+      }
 
       // 2. If admin has selected any New Arrivals, display only those
-      if (explicitNewArrivals && explicitNewArrivals.length > 0) {
-        return explicitNewArrivals;
+      if (explicitIds.length > 0) {
+        const explicitProducts = await db.product.findMany({
+          where: {
+            id: { in: explicitIds },
+            isArchived: false,
+          },
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            description: true,
+            images: {
+              select: {
+                url: true,
+              },
+              take: 2, // Get first 2 images for hover effect
+            },
+          },
+        });
+
+        if (explicitProducts && explicitProducts.length > 0) {
+          return explicitProducts;
+        }
       }
 
       // 3. Fallback: If no products have been flagged yet by admin, show newest unarchived products
-      return (db.product as any).findMany({
+      return db.product.findMany({
         where: {
           isArchived: false,
         },

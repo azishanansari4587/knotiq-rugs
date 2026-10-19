@@ -31,8 +31,22 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         // 👇 YAHAN SERIALIZATION FIX ADD KIYA HAI 👇
         if (rawProduct) {
+            let isNewArrival = Boolean((rawProduct as any).isNewArrival);
+            try {
+                const rows: any = await db.$queryRawUnsafe(
+                    `SELECT isNewArrival FROM \`Product\` WHERE id = ? LIMIT 1`,
+                    resolvedParams.productId
+                );
+                if (Array.isArray(rows) && rows.length > 0) {
+                    isNewArrival = Boolean(rows[0].isNewArrival);
+                }
+            } catch {
+                // ignore
+            }
+
             product = {
                 ...rawProduct,
+                isNewArrival,
                 // Prisma Decimal ko plain JavaScript Number me convert karo
                 basePrice: Number(rawProduct.basePrice),
                 
