@@ -98,6 +98,8 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
             result = result.filter((item) => item.isArchived);
         } else if (selectedStatus === "featured") {
             result = result.filter((item) => item.isFeatured);
+        } else if (selectedStatus === "newArrival") {
+            result = result.filter((item) => item.isNewArrival);
         }
 
         // 5. Price Filter & Sorting
@@ -295,6 +297,7 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                                         <SelectItem value="active">Active Only</SelectItem>
                                         <SelectItem value="archived">Archived Only</SelectItem>
                                         <SelectItem value="featured">Featured Only</SelectItem>
+                                        <SelectItem value="newArrival">New Arrivals Only</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

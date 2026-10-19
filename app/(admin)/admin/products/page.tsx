@@ -31,6 +31,7 @@ export default async function ProductsPage() {
         id: item.id,
         name: item.name,
         isFeatured: item.isFeatured,
+        isNewArrival: Boolean(item.isNewArrival),
         isArchived: item.isArchived,
         price: formatter.format(item.basePrice.toNumber()), // Use basePrice for list
         priceValue: item.basePrice.toNumber(),

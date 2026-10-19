@@ -3,10 +3,10 @@
 "use client";
 
 import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useParams, useRouter } from "next/navigation";
-import { Trash, Plus, X, Globe, Search, AlertCircle } from "lucide-react";
+import { Trash, Plus, X, Globe, Search, AlertCircle, Sparkles } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 import {
@@ -123,6 +123,7 @@ export default function ProductForm({
   const defaultValues: ProductFormValues = initialData
     ? {
       ...initialData,
+      isNewArrival: Boolean(initialData.isNewArrival),
       basePrice: parseFloat(String(initialData.basePrice)),
       collectionId: initialData.collectionId || "none",
       fulfillmentType: initialData.fulfillmentType || "Ready to ship",
@@ -166,6 +167,7 @@ export default function ProductForm({
       categoryId: "",
       collectionId: "none",
       isFeatured: false,
+      isNewArrival: false,
       isArchived: false,
       fulfillmentType: "Ready to ship",
       deliveryProcess: "",
@@ -547,7 +549,7 @@ export default function ProductForm({
                   control={form.control}
                   name="isFeatured"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1">
                       <FormControl>
                         <Checkbox
                           checked={field.value}
@@ -556,6 +558,32 @@ export default function ProductForm({
                       </FormControl>
                       <div className="space-y-1 leading-none">
                         <FormLabel>Featured</FormLabel>
+                        <FormDescription className="text-xs text-muted-foreground">
+                          Show in featured rugs
+                        </FormDescription>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="isNewArrival"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1 bg-amber-50/40 border-amber-200/80">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="flex items-center gap-1.5 font-semibold text-amber-950">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
+                          <span>New Arrival</span>
+                        </FormLabel>
+                        <FormDescription className="text-xs text-amber-800/80">
+                          Showcase in New Arrivals section
+                        </FormDescription>
                       </div>
                     </FormItem>
                   )}
@@ -564,7 +592,7 @@ export default function ProductForm({
                   control={form.control}
                   name="isArchived"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1">
                       <FormControl>
                         <Checkbox
                           checked={field.value}
@@ -573,11 +601,13 @@ export default function ProductForm({
                       </FormControl>
                       <div className="space-y-1 leading-none">
                         <FormLabel>Archived</FormLabel>
+                        <FormDescription className="text-xs text-muted-foreground">
+                          Hide from storefront
+                        </FormDescription>
                       </div>
                     </FormItem>
                   )}
                 />
-              
               </div>
 
             </div>

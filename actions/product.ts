@@ -19,6 +19,7 @@ type ProductData = {
   categoryId: string;
   collectionId: string | null;
   isFeatured: boolean;
+  isNewArrival?: boolean;
   isArchived: boolean;
 
   fulfillmentType?: string;
@@ -159,6 +160,7 @@ export async function createProduct(data: ProductData) {
         description: data.description,
         basePrice: data.basePrice,
         isFeatured: data.isFeatured,
+        isNewArrival: Boolean(data.isNewArrival),
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
@@ -321,6 +323,7 @@ export async function updateProduct(id: string, data: ProductData) {
         categoryId: data.categoryId,
         collectionId: data.collectionId || null,
         isFeatured: data.isFeatured,
+        isNewArrival: Boolean(data.isNewArrival),
         isArchived: data.isArchived,
         fulfillmentType: data.fulfillmentType || "Ready to ship",
         deliveryProcess: data.deliveryProcess || null,
@@ -535,6 +538,7 @@ export async function getProductsForReorder(filters?: { categoryId?: string; col
       price: Number(p.basePrice),
       sortOrder: p.sortOrder ?? 0,
       isFeatured: p.isFeatured,
+      isNewArrival: Boolean(p.isNewArrival),
       isArchived: p.isArchived,
       category: p.category?.name || "Uncategorized",
       categoryId: p.category?.id || "",
@@ -547,4 +551,23 @@ export async function getProductsForReorder(filters?: { categoryId?: string; col
     return [];
   }
 }
+
+export async function toggleNewArrival(id: string, isNewArrival: boolean) {
+  try {
+    await requireAdmin();
+    await (db.product as any).update({
+      where: { id },
+      data: { isNewArrival },
+    });
+
+    revalidatePath("/admin/products");
+    revalidatePath("/");
+    revalidatePath("/rugs");
+    return { success: true, isNewArrival };
+  } catch (error: any) {
+    console.error("Failed to toggle new arrival status:", error);
+    return { error: error.message || "Failed to update new arrival status" };
+  }
+}
+
 

@@ -70,32 +70,67 @@ export default async function Home() {
       slug: cat.slug,
     }));
 
-  // 👇 Cached new arrivals query (5 minutes for fresh content)
+  // 👇 Cached new arrivals query (prioritizes admin-selected isNewArrival products)
   const dbProducts = await unstable_cache(
-    async () => db.product.findMany({
-      take: 8,
-      orderBy: {
-        createdAt: "desc",
-      },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        images: {
-          select: {
-            url: true,
-          },
-          take: 2, // Get first 2 images for hover effect
+    async () => {
+      // 1. First fetch products explicitly flagged by admin as New Arrivals
+      const explicitNewArrivals = await (db.product as any).findMany({
+        where: {
+          isNewArrival: true,
+          isArchived: false,
         },
-      },
-    }),
+        take: 8,
+        orderBy: {
+          createdAt: "desc",
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          images: {
+            select: {
+              url: true,
+            },
+            take: 2, // Get first 2 images for hover effect
+          },
+        },
+      });
+
+      // 2. If admin has selected any New Arrivals, display only those
+      if (explicitNewArrivals && explicitNewArrivals.length > 0) {
+        return explicitNewArrivals;
+      }
+
+      // 3. Fallback: If no products have been flagged yet by admin, show newest unarchived products
+      return (db.product as any).findMany({
+        where: {
+          isArchived: false,
+        },
+        take: 8,
+        orderBy: {
+          createdAt: "desc",
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          images: {
+            select: {
+              url: true,
+            },
+            take: 2,
+          },
+        },
+      });
+    },
     ['homepage-new-arrivals'],
     { revalidate: 300, tags: ['products', 'new-arrivals'] }
   )();
 
   // Transform database products to match ArrivalItem interface
-  const newArrivals = dbProducts.map((product) => {
+  const newArrivals = dbProducts.map((product: any) => {
     // Truncate description to 10-15 words
     const words = product.description.split(" ");
     const truncatedDesc = words.slice(0, 12).join(" ") + (words.length > 12 ? "..." : "");

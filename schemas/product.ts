@@ -29,6 +29,7 @@ export const productFormSchema = z.object({
     collectionId: z.string().optional().nullable(),
     availableShapes: z.array(z.enum(ALL_SHAPES as unknown as [string, ...string[]])).default(["Rectangle", "Round", "Runner"]).optional(),
     isFeatured: z.boolean().default(false).optional(),
+    isNewArrival: z.boolean().default(false).optional(),
     isArchived: z.boolean().default(false).optional(),
 
     fulfillmentType: z.string().default("Ready to ship").optional(),

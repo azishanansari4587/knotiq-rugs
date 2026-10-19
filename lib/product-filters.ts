@@ -253,11 +253,15 @@ export function matchesStatus(
   }
 
   if (options.isNew) {
-    if (!product.createdAt) return false;
-    const createdDate = new Date(product.createdAt);
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    if (createdDate < thirtyDaysAgo) return false;
+    if (typeof product.isNewArrival === "boolean") {
+      if (!product.isNewArrival) return false;
+    } else {
+      if (!product.createdAt) return false;
+      const createdDate = new Date(product.createdAt);
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      if (createdDate < thirtyDaysAgo) return false;
+    }
   }
 
   return true;
