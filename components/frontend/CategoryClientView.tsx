@@ -29,88 +29,69 @@ interface CategoryClientViewProps {
     isRugCategory: boolean;
 }
 
+export function getProductCraftType(product: any): string | null {
+    const catSlug = (product.category?.slug || "").toLowerCase();
+    const catName = (product.category?.name || "").toLowerCase();
+    const construction = (product.construction || "").toLowerCase();
+    const specsConstruction = (
+        product.specs?.find((s: any) => /construction|technique|craft/i.test(s.name))?.value || ""
+    ).toLowerCase();
+    const nameLower = (product.name || "").toLowerCase();
+
+    // Direct check on category, explicit construction field, specs technique, and product title
+    const primary = [catSlug, catName, construction, specsConstruction, nameLower].join(" ");
+
+    if (primary.includes("tufted") || primary.includes("tuft")) return "Hand-Tufted";
+    if (primary.includes("knotted") || primary.includes("knot")) return "Hand-Knotted";
+    if (primary.includes("flat") || primary.includes("dhurrie") || primary.includes("kilim")) return "Flat-Weave";
+    if (primary.includes("loom")) return "Hand-Loom";
+    if (primary.includes("hook")) return "Hand-Hooked";
+
+    return null;
+}
+
 export function matchesCategory(product: any, tab: string): boolean {
     if (tab === "All Rugs") return true;
 
-    const nameLower = (product.name || "").toLowerCase();
-    const descLower = (product.description || "").toLowerCase();
-    const catName = (product.category?.name || "").toLowerCase();
-    const catSlug = (product.category?.slug || "").toLowerCase();
-    const specsConstruction = (
-        product.specs?.find((s: any) => /construction|technique|weave/i.test(s.name))?.value || ""
-    ).toLowerCase();
-    const allSpecsText = (product.specs || [])
-        .map((s: any) => `${s.name || ""} ${s.value || ""}`)
-        .join(" ")
-        .toLowerCase();
-
-    const allText = `${nameLower} ${descLower} ${catName} ${catSlug} ${specsConstruction} ${allSpecsText}`;
-
-    if (tab === "Hand-Knotted") {
-        return (
-            catSlug.includes("knotted") ||
-            catName.includes("knotted") ||
-            specsConstruction.includes("knot") ||
-            allText.includes("hand-knotted") ||
-            allText.includes("hand knotted") ||
-            allText.includes("knotted")
-        );
-    }
-    if (tab === "Hand-Tufted") {
-        return (
-            catSlug.includes("tufted") ||
-            catName.includes("tufted") ||
-            specsConstruction.includes("tuft") ||
-            allText.includes("hand-tufted") ||
-            allText.includes("hand tufted") ||
-            allText.includes("tufted")
-        );
-    }
-    if (tab === "Hand-Loom") {
-        return (
-            catSlug.includes("loom") ||
-            catName.includes("loom") ||
-            specsConstruction.includes("loom") ||
-            allText.includes("hand-loom") ||
-            allText.includes("hand loom") ||
-            allText.includes("handloom")
-        );
-    }
-    if (tab === "Flat-Weave") {
-        return (
-            catSlug.includes("flat") ||
-            catName.includes("flat") ||
-            specsConstruction.includes("flat") ||
-            allText.includes("flat-weave") ||
-            allText.includes("flat weave") ||
-            allText.includes("flatweave")
-        );
-    }
-    if (tab === "Hand-Hooked") {
-        return (
-            catSlug.includes("hook") ||
-            catName.includes("hook") ||
-            specsConstruction.includes("hook") ||
-            allText.includes("hand-hooked") ||
-            allText.includes("hand hooked")
-        );
-    }
     if (tab === "Runners") {
-        return (
-            allText.includes("runner") ||
-            product.variants?.some((v: any) => {
-                const s = (v.size || "").toLowerCase();
-                return (
-                    s.includes("runner") ||
-                    s.includes("2'-6\"") ||
-                    s.includes("2'6\"") ||
-                    s.includes("2.5x") ||
-                    s.includes("2'x")
-                );
-            })
-        );
+        const nameLower = (product.name || "").toLowerCase();
+        const catSlug = (product.category?.slug || "").toLowerCase();
+        const catName = (product.category?.name || "").toLowerCase();
+        const isExplicitRunner = catSlug.includes("runner") || catName.includes("runner") || nameLower.includes("runner");
+        const hasRunnerVariant = product.variants?.some((v: any) => {
+            const s = (v.size || "").toLowerCase();
+            return (
+                s.includes("runner") ||
+                s.includes("2'-6\"") ||
+                s.includes("2'6\"") ||
+                s.includes("2.5x") ||
+                s.includes("2'x")
+            );
+        });
+        return Boolean(isExplicitRunner || hasRunnerVariant);
     }
-    return true;
+
+    const craftType = getProductCraftType(product);
+    if (craftType) {
+        return craftType === tab;
+    }
+
+    // Fallback if craft type is not explicitly defined in category, construction, or title
+    const nameLower = (product.name || "").toLowerCase();
+    const catSlug = (product.category?.slug || "").toLowerCase();
+    const catName = (product.category?.name || "").toLowerCase();
+    const specsConstruction = (
+        product.specs?.find((s: any) => /construction|technique|craft/i.test(s.name))?.value || ""
+    ).toLowerCase();
+
+    const text = [nameLower, catName, catSlug, specsConstruction].join(" ");
+    if (tab === "Hand-Knotted") return text.includes("knot");
+    if (tab === "Hand-Tufted") return text.includes("tuft");
+    if (tab === "Hand-Loom") return text.includes("loom");
+    if (tab === "Flat-Weave") return text.includes("flat") || text.includes("dhurrie");
+    if (tab === "Hand-Hooked") return text.includes("hook");
+
+    return false;
 }
 
 function getTabFromSlug(slug?: string, name?: string): string {
@@ -118,7 +99,7 @@ function getTabFromSlug(slug?: string, name?: string): string {
     if (text.includes("knotted") || text.includes("knot")) return "Hand-Knotted";
     if (text.includes("tufted") || text.includes("tuft")) return "Hand-Tufted";
     if (text.includes("loom")) return "Hand-Loom";
-    if (text.includes("flat") || text.includes("weave")) return "Flat-Weave";
+    if (text.includes("flat") || text.includes("dhurrie") || text.includes("kilim")) return "Flat-Weave";
     if (text.includes("hook")) return "Hand-Hooked";
     if (text.includes("runner")) return "Runners";
     return "All Rugs";

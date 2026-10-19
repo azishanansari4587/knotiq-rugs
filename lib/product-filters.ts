@@ -212,16 +212,24 @@ export function matchesConstruction(product: any, selectedConstructions?: string
 
   const texts: string[] = [];
 
+  // 1. Explicit Product.construction field
+  if (product.construction) {
+    texts.push(String(product.construction).toLowerCase().replace(/-/g, " "));
+  }
+
+  // 2. Specifications matching construction / technique / craft
   if (Array.isArray(product.specs)) {
     product.specs.forEach((s: any) => {
-      if (s.name && s.name.toLowerCase().includes("construction") && s.value) {
+      if (s.name && /construction|technique|craft/i.test(s.name) && s.value) {
         texts.push(String(s.value).toLowerCase().replace(/-/g, " "));
       }
     });
   }
 
-  texts.push((product.description || "").toLowerCase().replace(/-/g, " "));
-  texts.push((product.name || "").toLowerCase().replace(/-/g, " "));
+  // 3. Product title & Category name
+  if (product.name) {
+    texts.push(String(product.name).toLowerCase().replace(/-/g, " "));
+  }
   if (product.category?.name) {
     texts.push(String(product.category.name).toLowerCase().replace(/-/g, " "));
   }
