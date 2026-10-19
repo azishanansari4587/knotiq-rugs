@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation"; // 👈 Added usePathname
-import { ShoppingCart, Heart, User, LogOut, Settings, ChartArea, FileText } from "lucide-react";
+import { ShoppingCart, Heart, User, LogOut, Settings, ChartArea, FileText, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -37,6 +37,7 @@ export default function UserNav({
 
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [userRole, setUserRole] = useState<string | null>(null);
+    const [tradeStatus, setTradeStatus] = useState<string | null>(null);
     const [userName, setUserName] = useState<string>("");
 
     // Use Cart Store instead of local state
@@ -64,6 +65,7 @@ export default function UserNav({
             if (result.success && result.data) {
                 setIsAuthenticated(true);
                 setUserRole(result.data.role);
+                setTradeStatus((result.data as any).tradeStatus || null);
                 setUserName(`${result.data.firstName} ${result.data.lastName}`);
             } else {
                 setIsAuthenticated(false);
@@ -81,6 +83,7 @@ export default function UserNav({
             toast.success("Logged out successfully");
             setIsAuthenticated(false);
             setUserRole(null);
+            setTradeStatus(null);
             setUserName("");
             router.push("/");
             router.refresh();
@@ -150,19 +153,61 @@ export default function UserNav({
                             variant="ghost"
                             size="icon"
                             className={`transition-all duration-200 ${textColor} 
-                            ${(isActive('/profile') || pathname.startsWith('/admin')) ? activeBoxStyle : "hover:bg-stone-100"}`}
+                            ${(isActive('/profile') || pathname.startsWith('/admin') || pathname.startsWith('/trade/portal')) ? activeBoxStyle : "hover:bg-stone-100"}`}
                         >
                             <User className="w-5 h-5" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 rounded-none border-2 border-stone-900 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <DropdownMenuContent align="end" className="w-60 rounded-none border-2 border-stone-900 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                         <DropdownMenuLabel>
                             <div className="flex flex-col space-y-1">
-                                <p className="text-sm font-bold">{userName}</p>
+                                <div className="flex items-center justify-between">
+                                    <p className="text-sm font-bold truncate">{userName}</p>
+                                    {tradeStatus === "APPROVED" && (
+                                        <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 rounded">
+                                            Partner
+                                        </span>
+                                    )}
+                                </div>
                                 <p className="text-[10px] text-stone-500 uppercase tracking-widest">{userRole}</p>
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator className="bg-stone-200" />
+
+                        {tradeStatus === "APPROVED" ? (
+                            <>
+                                <DropdownMenuItem
+                                    onClick={() => router.push("/trade/portal/dashboard")}
+                                    className="bg-amber-950 text-amber-50 focus:bg-amber-900 focus:text-white cursor-pointer rounded-none font-medium mb-1"
+                                >
+                                    <Briefcase className="mr-2 h-4 w-4 text-amber-400" />
+                                    <span>B2B Trade Portal</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="bg-stone-200" />
+                            </>
+                        ) : tradeStatus === "PENDING" ? (
+                            <>
+                                <DropdownMenuItem
+                                    onClick={() => router.push("/trade/portal/pending")}
+                                    className="bg-stone-100 text-stone-800 focus:bg-stone-200 cursor-pointer rounded-none mb-1 text-xs"
+                                >
+                                    <Briefcase className="mr-2 h-4 w-4 text-stone-600" />
+                                    <span>Trade App (In Review)</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="bg-stone-200" />
+                            </>
+                        ) : (
+                            <>
+                                <DropdownMenuItem
+                                    onClick={() => router.push("/trade")}
+                                    className="cursor-pointer text-stone-700 hover:text-stone-900"
+                                >
+                                    <Briefcase className="mr-2 h-4 w-4 text-amber-800" />
+                                    <span>Trade Program (B2B)</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="bg-stone-200" />
+                            </>
+                        )}
 
                         <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer">
                             <Settings className="mr-2 h-4 w-4" />

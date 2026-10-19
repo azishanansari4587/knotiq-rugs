@@ -291,9 +291,9 @@ export const navLinks: NavLinks = {
   secondary: [
     { text: "Contact", href: "/contact" },
     { text: "About Us", href: "/about" },
+    { text: "Trade Program", href: "/trade" },
     { text: "FAQ", href: "/faq" },
     // { text: "Showrooms", href: "/showrooms" },
-
   ],
   primary: [
     { text: "Rugs", href: "/rugs" },

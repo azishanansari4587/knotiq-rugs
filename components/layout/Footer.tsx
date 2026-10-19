@@ -121,6 +121,8 @@ export default function Footer({ settings }: { settings?: any }) {
                             <ChevronDown className={`w-4 h-4 md:hidden transition-transform duration-200 ${openSection === "support" ? "rotate-180" : ""}`} />
                         </button>
                         <ul className={`space-y-3 md:space-y-4 text-sm font-medium tracking-wide ${openSection === "support" ? "block" : "hidden md:block"}`}>
+                            <li><Link href="/trade" className="text-amber-300 hover:text-amber-200 transition-colors font-medium">Trade Program (B2B)</Link></li>
+                            <li><Link href="/trade/portal" className="text-stone-300 hover:text-white transition-colors">B2B Trade Portal</Link></li>
                             <li><Link href="/contact" className="text-stone-300 hover:text-white transition-colors">Contact Us</Link></li>
                             <li><Link href="/shipping" className="text-stone-300 hover:text-white transition-colors">Shipping Information</Link></li>
                             <li><Link href="/refund-policy" className="text-stone-300 hover:text-white transition-colors">Refund &amp; Return Policy</Link></li>

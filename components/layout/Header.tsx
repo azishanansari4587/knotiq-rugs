@@ -199,14 +199,20 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
             <div className="hidden md:flex items-center space-x-6">
               {links.secondary.map((link: NavLink, index: number) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                const isTrade = link.href === '/trade';
                 return (
                   <Link
                     key={index}
                     href={link.href}
                     prefetch={true}
-                    className={`${textColor} text-xs tracking-wide hover:opacity-70 transition-opacity font-light ${isActive ? 'border-b border-current' : ''}`}
+                    className={`${textColor} text-xs tracking-wide hover:opacity-70 transition-opacity font-light flex items-center gap-1.5 ${isActive ? 'border-b border-current font-medium' : ''}`}
                   >
-                    {link.text}
+                    <span>{link.text}</span>
+                    {isTrade && (
+                      <span className="text-[9px] uppercase tracking-wider font-semibold px-1 py-0.5 bg-amber-500/15 text-amber-600 border border-amber-500/30 rounded">
+                        B2B
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -346,16 +352,26 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
                         </div>
                         <Separator className="bg-stone-100" />
                         <div className="flex flex-col space-y-3">
-                          {links.secondary.map((link, idx) => (
-                            <SheetClose key={idx} asChild>
-                              <Link
-                                href={link.href}
-                                className="text-base text-stone-500 hover:text-stone-900 transition-colors font-light"
-                              >
-                                {link.text}
-                              </Link>
-                            </SheetClose>
-                          ))}
+                          {links.secondary.map((link, idx) => {
+                            const isTrade = link.href === "/trade";
+                            return (
+                              <SheetClose key={idx} asChild>
+                                <Link
+                                  href={link.href}
+                                  className={`text-base transition-colors font-light flex items-center justify-between ${
+                                    isTrade ? "text-amber-800 font-medium" : "text-stone-500 hover:text-stone-900"
+                                  }`}
+                                >
+                                  <span>{link.text}</span>
+                                  {isTrade && (
+                                    <span className="text-[10px] tracking-wider uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full font-semibold">
+                                      B2B
+                                    </span>
+                                  )}
+                                </Link>
+                              </SheetClose>
+                            );
+                          })}
                         </div>
                       </nav>
                     </div>
