@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Menu, ShoppingCart, Heart } from "lucide-react";
 import { navLinks } from "../data/mock";
 import Link from "next/link";
@@ -96,6 +96,42 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [lastScrollY, setLastScrollY] = useState<number>(0);
+
+  // Announcement Carousel State & Slides
+  const defaultAnnouncements = useMemo(
+    () => [
+      "✈️ Free Worldwide Insured Shipping • USA · UAE · UK · India",
+      "✨ Handcrafted in Bhadohi, India • Generational Artisan Legacy",
+      "🏛️ Dubai Concierge & Bespoke Custom Rugs Direct From Atelier",
+    ],
+    []
+  );
+
+  const announcements = useMemo(() => {
+    if (settings?.announcementEnabled && settings?.announcementText?.trim()) {
+      const raw = settings.announcementText.trim();
+      if (raw.includes("|") || raw.includes("\n")) {
+        const parts = raw
+          .split(/[|\n]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (parts.length > 0) return parts;
+      }
+      return [raw, defaultAnnouncements[1], defaultAnnouncements[2]];
+    }
+    return defaultAnnouncements;
+  }, [settings?.announcementEnabled, settings?.announcementText, defaultAnnouncements]);
+
+  const [announcementIdx, setAnnouncementIdx] = useState(0);
+  const [isAnnouncementPaused, setIsAnnouncementPaused] = useState(false);
+
+  useEffect(() => {
+    if (announcements.length <= 1 || isAnnouncementPaused) return;
+    const interval = setInterval(() => {
+      setAnnouncementIdx((prev) => (prev + 1) % announcements.length);
+    }, 4200);
+    return () => clearInterval(interval);
+  }, [announcements.length, isAnnouncementPaused]);
 
   // Search States
   const [searchQuery, setSearchQuery] = useState("");
@@ -218,13 +254,69 @@ const Header: React.FC<HeaderProps> = ({ settings }) => {
               })}
             </div>
 
-            {/* Center - Announcement */}
-            <div className="flex-1 flex justify-center text-center px-2">
-              <span className={`${textColor} text-xs font-medium tracking-[0.12em] uppercase truncate`}>
-                {settings?.announcementEnabled && settings?.announcementText
-                  ? settings.announcementText
-                  : "✈️ Free Worldwide Insured Shipping • USA · UAE · UK · India"}
-              </span>
+            {/* Center - Announcement Carousel */}
+            <div
+              className="flex-1 max-w-xl mx-auto flex items-center justify-center px-2 relative h-5 overflow-hidden select-none group"
+              onMouseEnter={() => setIsAnnouncementPaused(true)}
+              onMouseLeave={() => setIsAnnouncementPaused(false)}
+            >
+              {announcements.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAnnouncementIdx(
+                      (prev) => (prev - 1 + announcements.length) % announcements.length
+                    )
+                  }
+                  className={`hidden md:flex absolute left-0 z-10 p-0.5 opacity-0 group-hover:opacity-70 hover:opacity-100 transition-opacity ${textColor}`}
+                  aria-label="Previous announcement"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+              )}
+
+              {announcements.map((text, idx) => {
+                const isActive = idx === announcementIdx;
+                const isPrev =
+                  idx ===
+                  (announcementIdx - 1 + announcements.length) %
+                    announcements.length;
+                return (
+                  <div
+                    key={idx}
+                    className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out px-4 ${
+                      isActive
+                        ? "opacity-100 translate-y-0"
+                        : isPrev
+                        ? "opacity-0 -translate-y-4 pointer-events-none"
+                        : "opacity-0 translate-y-4 pointer-events-none"
+                    }`}
+                  >
+                    <span
+                      className={`${textColor} text-[11px] md:text-xs font-medium tracking-[0.12em] uppercase truncate text-center`}
+                    >
+                      {text}
+                    </span>
+                  </div>
+                );
+              })}
+
+              {announcements.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAnnouncementIdx((prev) => (prev + 1) % announcements.length)
+                  }
+                  className={`hidden md:flex absolute right-0 z-10 p-0.5 opacity-0 group-hover:opacity-70 hover:opacity-100 transition-opacity ${textColor}`}
+                  aria-label="Next announcement"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              )}
             </div>
 
             {/* Right - User Navigation & Currency Switcher */}

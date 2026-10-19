@@ -289,19 +289,21 @@ export const aboutData: AboutData = {
 
 export const navLinks: NavLinks = {
   secondary: [
-    { text: "Contact", href: "/contact" },
-    { text: "About Us", href: "/about" },
     { text: "Trade Program", href: "/trade" },
     { text: "FAQ", href: "/faq" },
+    // { text: "Contact", href: "/contact" },
+    // { text: "About Us", href: "/about" },
     // { text: "Showrooms", href: "/showrooms" },
   ],
   primary: [
     { text: "Rugs", href: "/rugs" },
-    // { text: "Artisans", href: "/artisans" },
-    { text: "Pillows", href: "/category/pillows" },
-    { text: "Throws", href: "/category/throws" },
-    { text: "Wall Arts", href: "/category/wall-arts" },
     { text: "Custom Rugs", href: "/customize-inquiry" },
+    { text: "About Us", href: "/about" },
+    { text: "Contact", href: "/contact" },
+    // { text: "Pillows", href: "/category/pillows" },
+    // { text: "Throws", href: "/category/throws" },
+    // { text: "Wall Arts", href: "/category/wall-arts" },
+    // { text: "Artisans", href: "/artisans" },
     // { text: "DoorMates", href: "/door-mates" },
     // { text: "Collaborations", href: "/collaborations" },
     // { text: "Inspiration", href: "/inspiration" },
