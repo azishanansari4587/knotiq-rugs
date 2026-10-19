@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { db, getTradeDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-session";
 import { revalidatePath } from "next/cache";
 import {
@@ -17,7 +17,15 @@ export async function getTradeApplications(statusFilter?: string) {
     whereClause.status = statusFilter;
   }
 
-  const applications = await (db as any).tradeApplication.findMany({
+  const prisma = getTradeDb() || db;
+  const tradeAppModel = (prisma as any).tradeApplication;
+
+  if (!tradeAppModel) {
+    console.warn("tradeApplication model not found on prisma instance");
+    return [];
+  }
+
+  const applications = await tradeAppModel.findMany({
     where: whereClause,
     orderBy: { createdAt: "desc" },
     include: {
@@ -63,7 +71,8 @@ export async function getTradeApplications(statusFilter?: string) {
 export async function getTradeApplicationDetails(id: string) {
   await requireAdmin();
 
-  const application = await (db as any).tradeApplication.findUnique({
+  const prisma = getTradeDb() || db;
+  const application = await (prisma as any).tradeApplication.findUnique({
     where: { id },
     include: {
       user: true,
@@ -74,7 +83,7 @@ export async function getTradeApplicationDetails(id: string) {
     throw new Error("Application not found.");
   }
 
-  const auditLogs = await (db as any).tradeAuditLog.findMany({
+  const auditLogs = await (prisma as any).tradeAuditLog.findMany({
     where: {
       entityType: "APPLICATION",
       entityId: id,
@@ -110,8 +119,9 @@ export async function approveTradeApplication(
   } = {}
 ) {
   const admin = await requireAdmin();
+  const prisma = getTradeDb() || db;
 
-  const application = await (db as any).tradeApplication.findUnique({
+  const application = await (prisma as any).tradeApplication.findUnique({
     where: { id: applicationId },
   });
 
@@ -125,7 +135,7 @@ export async function approveTradeApplication(
   const assignedManager = options.assignedManager || "Bhadohi Master Atelier";
 
   // Check if User already exists with contactEmail
-  let user = await (db as any).user.findUnique({
+  let user = await (prisma as any).user.findUnique({
     where: { email: application.contactEmail.toLowerCase().trim() },
   });
 
@@ -137,7 +147,7 @@ export async function approveTradeApplication(
     const firstName = names[0] || "Trade";
     const lastName = names.slice(1).join(" ") || "Partner";
 
-    user = await (db as any).user.create({
+    user = await (prisma as any).user.create({
       data: {
         email: application.contactEmail.toLowerCase().trim(),
         firstName,
@@ -150,7 +160,7 @@ export async function approveTradeApplication(
     });
   } else {
     // Update existing user
-    await (db as any).user.update({
+    await (prisma as any).user.update({
       where: { id: user.id },
       data: {
         tradeStatus: "APPROVED",
@@ -160,12 +170,12 @@ export async function approveTradeApplication(
   }
 
   // Check or create TradeAccount
-  let tradeAccount = await (db as any).tradeAccount.findUnique({
+  let tradeAccount = await (prisma as any).tradeAccount.findUnique({
     where: { userId: user.id },
   });
 
   if (!tradeAccount) {
-    tradeAccount = await (db as any).tradeAccount.create({
+    tradeAccount = await (prisma as any).tradeAccount.create({
       data: {
         userId: user.id,
         companyName: application.companyName,
@@ -186,7 +196,7 @@ export async function approveTradeApplication(
       },
     });
   } else {
-    tradeAccount = await (db as any).tradeAccount.update({
+    tradeAccount = await (prisma as any).tradeAccount.update({
       where: { id: tradeAccount.id },
       data: {
         tradeStatus: "APPROVED",
@@ -202,7 +212,7 @@ export async function approveTradeApplication(
   }
 
   // Update Application record
-  await (db as any).tradeApplication.update({
+  await (prisma as any).tradeApplication.update({
     where: { id: applicationId },
     data: {
       status: "APPROVED",
@@ -214,7 +224,7 @@ export async function approveTradeApplication(
   });
 
   // Audit log
-  await (db as any).tradeAuditLog.create({
+  await (prisma as any).tradeAuditLog.create({
     data: {
       entityType: "APPLICATION",
       entityId: applicationId,
@@ -252,8 +262,9 @@ export async function rejectTradeApplication(
   reason?: string
 ) {
   const admin = await requireAdmin();
+  const prisma = getTradeDb() || db;
 
-  const application = await (db as any).tradeApplication.findUnique({
+  const application = await (prisma as any).tradeApplication.findUnique({
     where: { id: applicationId },
   });
 
@@ -263,7 +274,7 @@ export async function rejectTradeApplication(
 
   const cleanReason = reason ? sanitizeText(reason, 1000) : null;
 
-  await (db as any).tradeApplication.update({
+  await (prisma as any).tradeApplication.update({
     where: { id: applicationId },
     data: {
       status: "REJECTED",
@@ -274,14 +285,14 @@ export async function rejectTradeApplication(
   });
 
   if (application.userId) {
-    await (db as any).user.update({
+    await (prisma as any).user.update({
       where: { id: application.userId },
       data: { tradeStatus: "REJECTED" },
     }).catch(() => {});
   }
 
   // Audit log
-  await (db as any).tradeAuditLog.create({
+  await (prisma as any).tradeAuditLog.create({
     data: {
       entityType: "APPLICATION",
       entityId: applicationId,
@@ -309,8 +320,9 @@ export async function rejectTradeApplication(
 
 export async function exportTradeApplicationsCSV(): Promise<string> {
   await requireAdmin();
+  const prisma = getTradeDb() || db;
 
-  const applications = await (db as any).tradeApplication.findMany({
+  const applications = await (prisma as any).tradeApplication.findMany({
     orderBy: { createdAt: "desc" },
   });
 

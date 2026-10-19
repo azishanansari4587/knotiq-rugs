@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { db, getTradeDb } from "@/lib/db";
 import { requireTradeApproved, calculateTradePrice } from "@/lib/trade-auth";
 import { sendRFQSubmittedEmails } from "@/lib/mail";
 import { sanitizeText } from "@/lib/sanitize";
@@ -85,8 +85,10 @@ export async function submitRFQ(rawInput: SubmitRFQInput) {
       };
     });
 
+    const prisma = getTradeDb() || db;
+
     // Create RFQ in database
-    const createdRFQ = await (db as any).rFQ.create({
+    const createdRFQ = await (prisma as any).rFQ.create({
       data: {
         rfqNumber,
         tradeAccountId: session.tradeAccount.id,
@@ -105,7 +107,7 @@ export async function submitRFQ(rawInput: SubmitRFQInput) {
     });
 
     // Audit log
-    await (db as any).tradeAuditLog.create({
+    await (prisma as any).tradeAuditLog.create({
       data: {
         entityType: "RFQ",
         entityId: createdRFQ.id,

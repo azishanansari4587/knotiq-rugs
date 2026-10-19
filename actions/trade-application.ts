@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { db, getTradeDb } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth-session";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
 import { sanitizeEmail, sanitizeText, sanitizePhone } from "@/lib/sanitize";
@@ -125,8 +125,10 @@ export async function submitTradeApplication(
         ? "DESIGNER"
         : "WHOLESALE";
 
+    const prisma = getTradeDb() || db;
+
     // 6. Save TradeApplication to DB
-    const application = await (db as any).tradeApplication.create({
+    const application = await (prisma as any).tradeApplication.create({
       data: {
         track: trackEnum,
         status: "PENDING",
@@ -154,7 +156,7 @@ export async function submitTradeApplication(
 
     // 7. Update User tradeStatus to PENDING if logged in
     if (loggedInUserId) {
-      await (db as any).user.update({
+      await (prisma as any).user.update({
         where: { id: loggedInUserId },
         data: {
           tradeStatus: "PENDING",
@@ -166,7 +168,7 @@ export async function submitTradeApplication(
     }
 
     // 8. Create Audit Log Entry
-    await (db as any).tradeAuditLog.create({
+    await (prisma as any).tradeAuditLog.create({
       data: {
         entityType: "APPLICATION",
         entityId: application.id,

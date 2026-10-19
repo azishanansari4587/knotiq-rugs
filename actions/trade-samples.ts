@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { db, getTradeDb } from "@/lib/db";
 import { requireTradeApproved } from "@/lib/trade-auth";
 import { sanitizeText, sanitizePhone } from "@/lib/sanitize";
 import { z } from "zod";
@@ -46,7 +46,9 @@ export async function submitSampleRequest(rawInput: SubmitSampleInput) {
     const randomHex = Math.random().toString(36).substring(2, 6).toUpperCase();
     const requestNumber = `SMP-${dateStr}-${randomHex}`;
 
-    const createdSample = await (db as any).sampleRequest.create({
+    const prisma = getTradeDb() || db;
+
+    const createdSample = await (prisma as any).sampleRequest.create({
       data: {
         requestNumber,
         tradeAccountId: session.tradeAccount.id,
@@ -63,7 +65,7 @@ export async function submitSampleRequest(rawInput: SubmitSampleInput) {
       },
     });
 
-    await (db as any).tradeAuditLog.create({
+    await (prisma as any).tradeAuditLog.create({
       data: {
         entityType: "SAMPLE",
         entityId: createdSample.id,
