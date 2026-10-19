@@ -20,6 +20,7 @@ import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
 import { matchesCategory } from "@/components/frontend/CategoryClientView";
 import Link from "next/link";
+import { getRugSizeDisplayLabel } from "@/lib/rug-sizes";
 
 interface RugsClientProps {
     initialProducts: any[];
@@ -132,7 +133,10 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
         colors.forEach((c) => list.push({ key: "color", label: `Color: ${c}`, value: c }));
 
         const sizes = searchParams.get("size")?.split(",").filter(Boolean) || [];
-        sizes.forEach((s) => list.push({ key: "size", label: `Size: ${s}`, value: s }));
+        sizes.forEach((s) => {
+            const displayLabel = getRugSizeDisplayLabel(s);
+            list.push({ key: "size", label: `Size: ${displayLabel}`, value: s });
+        });
 
         const materials = searchParams.get("material")?.split(",").filter(Boolean) || [];
         materials.forEach((m) => list.push({ key: "material", label: `Material: ${m}`, value: m }));

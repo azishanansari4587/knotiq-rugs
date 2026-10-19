@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Check, ChevronDown, Filter, Zap } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
 
 // --- Types & Data ---
 interface ColorOption { name: string; hex: string; border?: boolean; }
@@ -42,11 +43,7 @@ const filterOptions = {
     { name: "Lavender", hex: "#E6E6FA", border: true },
     { name: "Multi", hex: "linear-gradient(135deg, #ff0000, #00ff00, #0000ff)" }, 
   ],
-  shapeSizes: [
-    { shape: "Rectangular", sizes: ["2x3 ft", "3x5 ft", "4x6 ft", "5x8 ft", "8x10 ft", "9x12 ft"] },
-    { shape: "Round", sizes: ["6' Round", "8' Round"] },
-    { shape: "Runner & Accent", sizes: ["2.5x8 ft", "18\" x 18\""] },
-  ],
+  shapeSizes: RUG_FILTER_SHAPE_SIZES,
   construction: [
     "Hand Knotted", "Hand Tufted", "Flat Weave", "Hand Woven", "Hand Loomed", 
     "Hooked", "Power Loomed", "Braided", "Hand Stitched"
@@ -253,13 +250,13 @@ export default function FilterSidebar({ className }: { className?: string }) {
             </button>
             {openSections.dimensions && (
               <div className="space-y-5 mt-4">
-                {filterOptions.shapeSizes.map((group) => (
+                {RUG_FILTER_SHAPE_SIZES.map((group) => (
                   <div key={group.shape}>
                     <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2.5">{group.shape}</h4>
-                    {group.sizes.map((size) => {
-                      const active = isSelected("size", size);
+                    {group.sizes.map((item) => {
+                      const active = isSelected("size", item.value);
                       return (
-                        <label key={size} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+                        <label key={item.value} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
                           <div className={cn(
                             "w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0",
                             active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400"
@@ -270,10 +267,11 @@ export default function FilterSidebar({ className }: { className?: string }) {
                              type="checkbox" 
                              className="hidden" 
                              checked={active}
-                             onChange={() => handleFilterChange("size", size)}
+                             onChange={() => handleFilterChange("size", item.value)}
                           />
-                          <span className={cn("text-sm transition-colors", active ? "text-stone-900 font-medium" : "text-stone-600")}>
-                            {size}
+                          <span className={cn("text-sm transition-colors flex items-baseline gap-1.5 flex-wrap", active ? "text-stone-900 font-medium" : "text-stone-600")}>
+                            <span>{item.ft}</span>
+                            <span className="text-xs text-stone-400 font-normal">({item.cm})</span>
                           </span>
                         </label>
                       );

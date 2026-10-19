@@ -141,6 +141,33 @@ export function matchesSize(product: any, selectedSizes?: string[]): boolean {
         if (selNums[0] === psNums[0] && selNums[1] === psNums[1]) return true;
       }
 
+      // Check standard ft <-> cm equivalence
+      const SIZE_EQUIVALENTS: Record<string, string[]> = {
+        "2x3": ["60x90", "60x90cm"],
+        "60x90": ["2x3", "2x3ft"],
+        "3x5": ["90x150", "90x150cm"],
+        "90x150": ["3x5", "3x5ft"],
+        "4x6": ["120x180", "120x180cm"],
+        "120x180": ["4x6", "4x6ft"],
+        "5x8": ["150x240", "150x240cm"],
+        "150x240": ["5x8", "5x8ft"],
+        "8x10": ["240x300", "240x300cm"],
+        "240x300": ["8x10", "8x10ft"],
+        "9x12": ["270x360", "270x360cm"],
+        "270x360": ["9x12", "9x12ft"],
+        "6round": ["180round", "180cm", "180"],
+        "8round": ["240round", "240cm", "240"],
+        "2.5x8": ["75x240", "75x240cm"],
+        "75x240": ["2.5x8", "2.5x8ft"],
+      };
+
+      if (SIZE_EQUIVALENTS[normSelected]?.some((eq) => normPs.includes(eq) || eq.includes(normPs))) {
+        return true;
+      }
+      if (SIZE_EQUIVALENTS[normPs]?.some((eq) => normSelected.includes(eq) || eq.includes(normSelected))) {
+        return true;
+      }
+
       return false;
     });
   });

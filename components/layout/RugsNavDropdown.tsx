@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Compass, ShieldCheck, Ruler, ArrowUpRight } from "lucide-react";
 import { getCategories } from "@/actions/category";
+import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
 
 interface RugsNavDropdownProps {
   onClose?: () => void;
@@ -47,18 +48,6 @@ const FILTER_STYLES = [
   "Shag",
   "Indoor/Outdoor",
   "Machine Washable",
-];
-
-// Exact Shape & Sizes from FilterSidebar (filterOptions.shapeSizes)
-const FILTER_SHAPE_SIZES = [
-  {
-    shape: "Rectangular",
-    sizes: ["2x3 ft", "3x5 ft", "4x6 ft", "5x8 ft", "8x10 ft", "9x12 ft"],
-  },
-  {
-    shape: "Round",
-    sizes: ["6' Round", "8' Round"],
-  },
 ];
 
 // Popular Materials from FilterSidebar (filterOptions.materials)
@@ -180,18 +169,23 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               {/* Group 1: Rectangular */}
               <div>
                 <h5 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2">
-                  {FILTER_SHAPE_SIZES[0].shape}
+                  {RUG_FILTER_SHAPE_SIZES[0].shape}
                 </h5>
                 <ul className="space-y-1.5">
-                  {FILTER_SHAPE_SIZES[0].sizes.map((size) => (
-                    <li key={size}>
+                  {RUG_FILTER_SHAPE_SIZES[0].sizes.map((item) => (
+                    <li key={item.value}>
                       <Link
-                        href={`/rugs?size=${encodeURIComponent(size)}`}
+                        href={`/rugs?size=${encodeURIComponent(item.value)}`}
                         onClick={onClose}
-                        className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
+                        className="group flex items-baseline text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                       >
-                        <span className="inline-block group-hover:translate-x-1 transition-transform duration-200">
-                          {size}
+                        <span className="inline-flex items-baseline group-hover:translate-x-0.5 transition-transform duration-200">
+                          <span className="text-stone-700 group-hover:text-stone-950 font-medium">
+                            {item.ft}
+                          </span>
+                          <span className="text-[11px] text-stone-400 group-hover:text-stone-600 font-normal ml-1.5 whitespace-nowrap">
+                            ({item.cm})
+                          </span>
                         </span>
                       </Link>
                     </li>
@@ -203,18 +197,23 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               <div className="flex flex-col justify-between">
                 <div>
                   <h5 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2">
-                    {FILTER_SHAPE_SIZES[1].shape}
+                    {RUG_FILTER_SHAPE_SIZES[1].shape}
                   </h5>
                   <ul className="space-y-1.5">
-                    {FILTER_SHAPE_SIZES[1].sizes.map((size) => (
-                      <li key={size}>
+                    {RUG_FILTER_SHAPE_SIZES[1].sizes.map((item) => (
+                      <li key={item.value}>
                         <Link
-                          href={`/rugs?size=${encodeURIComponent(size)}`}
+                          href={`/rugs?size=${encodeURIComponent(item.value)}`}
                           onClick={onClose}
-                          className="group block text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
+                          className="group flex items-baseline text-[13px] text-stone-600 hover:text-stone-950 font-normal py-0.5 transition-colors"
                         >
-                          <span className="inline-block group-hover:translate-x-1 transition-transform duration-200">
-                            {size}
+                          <span className="inline-flex items-baseline group-hover:translate-x-0.5 transition-transform duration-200">
+                            <span className="text-stone-700 group-hover:text-stone-950 font-medium">
+                              {item.ft}
+                            </span>
+                            <span className="text-[11px] text-stone-400 group-hover:text-stone-600 font-normal ml-1.5 whitespace-nowrap">
+                              ({item.cm})
+                            </span>
                           </span>
                         </Link>
                       </li>

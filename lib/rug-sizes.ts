@@ -473,3 +473,58 @@ export function parseSelectedRugSizeFromDescription(
   return null;
 }
 
+export interface RugFilterSizeItem {
+  value: string;
+  ft: string;
+  cm: string;
+  fullLabel: string;
+}
+
+export interface RugFilterShapeGroup {
+  shape: string;
+  sizes: RugFilterSizeItem[];
+}
+
+export const RUG_FILTER_SHAPE_SIZES: RugFilterShapeGroup[] = [
+  {
+    shape: "Rectangular",
+    sizes: [
+      { value: "2x3 ft", ft: "2x3 ft", cm: "60x90 cm", fullLabel: "2x3 ft (60x90 cm)" },
+      { value: "3x5 ft", ft: "3x5 ft", cm: "90x150 cm", fullLabel: "3x5 ft (90x150 cm)" },
+      { value: "4x6 ft", ft: "4x6 ft", cm: "120x180 cm", fullLabel: "4x6 ft (120x180 cm)" },
+      { value: "5x8 ft", ft: "5x8 ft", cm: "150x240 cm", fullLabel: "5x8 ft (150x240 cm)" },
+      { value: "8x10 ft", ft: "8x10 ft", cm: "240x300 cm", fullLabel: "8x10 ft (240x300 cm)" },
+      { value: "9x12 ft", ft: "9x12 ft", cm: "270x360 cm", fullLabel: "9x12 ft (270x360 cm)" },
+    ],
+  },
+  {
+    shape: "Round",
+    sizes: [
+      { value: "6' Round", ft: "6' Round", cm: "180 cm", fullLabel: "6' Round (180 cm)" },
+      { value: "8' Round", ft: "8' Round", cm: "240 cm", fullLabel: "8' Round (240 cm)" },
+    ],
+  },
+  {
+    shape: "Runner & Accent",
+    sizes: [
+      { value: "2.5x8 ft", ft: "2.5x8 ft", cm: "75x240 cm", fullLabel: "2.5x8 ft (75x240 cm)" },
+      { value: '18" x 18"', ft: '18" x 18"', cm: "45x45 cm", fullLabel: '18" x 18" (45x45 cm)' },
+    ],
+  },
+];
+
+export function getRugSizeDisplayLabel(sizeValue: string): string {
+  if (!sizeValue) return "";
+  for (const group of RUG_FILTER_SHAPE_SIZES) {
+    const item = group.sizes.find(
+      (s) =>
+        s.value.toLowerCase() === sizeValue.toLowerCase() ||
+        s.ft.toLowerCase() === sizeValue.toLowerCase() ||
+        s.fullLabel.toLowerCase() === sizeValue.toLowerCase()
+    );
+    if (item) return item.fullLabel;
+  }
+  return sizeValue;
+}
+
+
