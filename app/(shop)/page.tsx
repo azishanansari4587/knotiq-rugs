@@ -5,7 +5,6 @@ import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ArtisanStory from "@/components/home/ArtisanStory";
 import ShopByRoom from "@/components/home/ShopByRoom";
-import Footer from "@/components/layout/Footer";
 import NewArrivals from "@/components/home/NewArrival";
 import CollectionsShowcase from "@/components/home/CollectionsShowcase";
 import dynamic from "next/dynamic";

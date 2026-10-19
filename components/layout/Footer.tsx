@@ -17,6 +17,7 @@ import { useState } from "react";
 import { getSocialUrl } from "@/lib/social-helpers";
 
 import { SITE_LINKS } from "@/lib/site-links";
+import { siteConfig } from "@/lib/siteConfig";
 
 export default function Footer({ settings }: { settings?: any }) {
     const [loading, setLoading] = useState(false);
@@ -76,8 +77,8 @@ export default function Footer({ settings }: { settings?: any }) {
                             Handcrafted luxury rugs for the modern home. Woven with generational passion in Bhadohi, India.
                         </p>
                         <div className="text-[11px] text-stone-400 space-y-1 font-sans">
-                            <p><strong>Atelier:</strong> Station Road, Bhadohi, UP 221401, India</p>
-                            <p><strong>Concierge:</strong> Dubai, UAE • info@knotiqrugs.com</p>
+                            <p><strong>Atelier:</strong> Bhadohi, Uttar Pradesh 221401, India</p>
+                            <p><strong>Concierge:</strong> Dubai, UAE • {settings?.supportEmail || siteConfig.contact.email} • {settings?.supportPhone || siteConfig.contact.phone}</p>
                         </div>
                         <div className="flex flex-wrap gap-2.5 sm:gap-3 w-fit pt-2">
                             {displaySocials.map((item) => (
@@ -170,16 +171,6 @@ export default function Footer({ settings }: { settings?: any }) {
                         <Link href="/cookies" className="text-stone-300 hover:text-white transition-colors">Cookie Policy</Link>
                         <Link href="/data-deletion" className="text-stone-300 hover:text-white transition-colors">Data Deletion</Link>
                         <Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link>
-                        <Link
-                            href="https://zishan-dev.vercel.app"
-                            target="_blank"
-                            className="group relative inline-flex items-center justify-center rounded-full p-px focus:outline-none"
-                        >
-                            <span className="absolute inset-0 rounded-full bg-linear-to-r from-pink-500 via-purple-500 to-cyan-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                            <span className="relative flex items-center rounded-full bg-stone-950 px-4 py-1 text-xs font-medium text-stone-300 transition-colors duration-200 group-hover:text-white">
-                                Designed ❤️ with Zishan Dev
-                            </span>
-                        </Link>
                     </div>
                 </div>
             </div>
