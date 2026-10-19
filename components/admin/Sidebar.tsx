@@ -127,6 +127,12 @@ const routes = [
         color: "text-emerald-600",
     },
     {
+        label: "Trade Program (B2B)",
+        icon: Briefcase,
+        href: "/admin/trade",
+        color: "text-amber-600",
+    },
+    {
         label: "Catalogues",
         icon: BookOpen,
         href: "/admin/catalogues",
