@@ -9,7 +9,7 @@ const exploreItems = [
     {
         title: "Request a Catalog",
         description: "Bring the showroom home. Browse our latest collections in print.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790774187/Catalog_Image_d5pvbh.png",
+        image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486516/KnotiqRugs/general/Catalog_Image_d5pvbh.png",
         link: "https://canva.link/tn8lubbsqlsczp3",
         cta: "Order Yours",
         icon: BookOpen
@@ -17,7 +17,7 @@ const exploreItems = [
     {
         title: "Company Profile",
         description: "Explore our manufacturing legacy, 5 crafts, and global export reach.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791113418/Knotiq_Rugs_ugn0v9.png",
+        image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486506/KnotiqRugs/general/Knotiq_Rugs_ugn0v9.png",
         link: "/company-profile",
         cta: "View Profile",
         icon: Building2
@@ -25,7 +25,7 @@ const exploreItems = [
     {
         title: "Journey of Knotiq",
         description: "From the looms of Bhadohi to your home. Discover our heritage.",
-        image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791094584/Journey_z2bbjm.png",
+        image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486507/KnotiqRugs/general/Journey_z2bbjm.png",
         link: "/journey",
         cta: "Read Our Story",
         icon: ScrollText
