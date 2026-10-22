@@ -17,6 +17,7 @@ import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
 import ConsentInitScript from "@/components/consent/ConsentInitScript";
 import ConsentBannerWrapper from "@/components/consent/ConsentBannerWrapper";
+import { Analytics as VercelAnalytics } from '@vercel/analytics/next';
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -138,6 +139,7 @@ export default function RootLayout({
         <AnalyticsTracker />
         <Analytics />
         {children}
+        <VercelAnalytics />
         <ConsentBannerWrapper />
       </body>
     </html>
