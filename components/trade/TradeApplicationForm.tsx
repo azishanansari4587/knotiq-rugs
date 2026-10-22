@@ -21,6 +21,7 @@ import {
   submitTradeApplication,
   TradeApplicationInput,
 } from "@/actions/trade-application";
+import { trackEnhancedConversionLead } from "@/lib/conversions";
 import { tradeConfig } from "@/lib/tradeConfig";
 
 const DRAFT_STORAGE_KEY = "knotiq_trade_application_draft_v1";
@@ -271,7 +272,22 @@ export function TradeApplicationForm() {
       const result = await submitTradeApplication(formData);
       if (result.success) {
         setSubmissionSuccess(true);
-        setSubmittedAppId(result.applicationId || "TRD-" + Date.now().toString().slice(-6));
+        const appId = result.applicationId || "TRD-" + Date.now().toString().slice(-6);
+        setSubmittedAppId(appId);
+
+        // Google Enhanced Conversions: send normalized email/phone if marketing consent granted
+        trackEnhancedConversionLead({
+          email: formData.contactEmail,
+          phone: formData.contactPhone,
+          formName: "trade_application",
+          countryCode: formData.country,
+          transactionId: appId,
+          additionalParams: {
+            business_type: formData.businessType,
+            track: formData.track,
+          },
+        });
+
         try {
           sessionStorage.removeItem(DRAFT_STORAGE_KEY);
         } catch {}
@@ -440,6 +456,7 @@ export function TradeApplicationForm() {
       {/* Main Form Container */}
       <form
         onSubmit={handleSubmit}
+        data-clarity-mask="True"
         className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm"
       >
         {/* Honeypot field (hidden from view and assistive tech) */}

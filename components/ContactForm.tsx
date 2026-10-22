@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/actions/contact";
+import { trackEnhancedConversionLead } from "@/lib/conversions";
 import PhoneNumber from "./PhoneNumber";
 import { Country, State } from "country-state-city";
 
@@ -94,6 +95,18 @@ const ContactForm = () => {
 
             if (result.success) {
                 toast.success(result.message);
+
+                // Google Enhanced Conversions: send normalized email/phone if marketing consent granted
+                trackEnhancedConversionLead({
+                    email: formData.email,
+                    phone: formData.phone,
+                    formName: "contact_inquiry",
+                    countryCode: selectedCountryIso,
+                    additionalParams: {
+                        inquiry_type: formData.inquiryType || "General Inquiry",
+                    },
+                });
+
                 // Reset form on success
                 setSelectedCountryIso("");
                 setSelectedStateIso("");
@@ -126,7 +139,7 @@ const ContactForm = () => {
     const inputStyle = "w-full bg-stone-50/50 border border-stone-200 p-4 text-stone-900 rounded-none focus:outline-none focus:border-stone-800 focus:bg-white transition-all duration-300 placeholder:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed";
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-10">
+        <form onSubmit={handleSubmit} data-clarity-mask="True" className="space-y-10">
             <div className="border-b border-stone-100 pb-4">
                 <h2 className="font-serif text-3xl font-normal text-stone-900">Send Us a Message</h2>
             </div>
@@ -141,6 +154,7 @@ const ContactForm = () => {
                         type="text"
                         id="firstName"
                         name="firstName"
+                        data-clarity-mask="True"
                         placeholder="Jane"
                         value={formData.firstName}
                         onChange={handleChange}
@@ -157,6 +171,7 @@ const ContactForm = () => {
                         type="text"
                         id="lastName"
                         name="lastName"
+                        data-clarity-mask="True"
                         placeholder="Doe"
                         value={formData.lastName}
                         onChange={handleChange}
@@ -176,6 +191,7 @@ const ContactForm = () => {
                     type="email"
                     id="email"
                     name="email"
+                    data-clarity-mask="True"
                     placeholder="jane@example.com"
                     value={formData.email}
                     onChange={handleChange}
@@ -195,6 +211,7 @@ const ContactForm = () => {
                         type="text"
                         id="companyName"
                         name="companyName"
+                        data-clarity-mask="True"
                         placeholder="Studio Design Inc."
                         value={formData.companyName}
                         onChange={handleChange}
@@ -407,6 +424,7 @@ const ContactForm = () => {
                 <textarea
                     id="message"
                     name="message"
+                    data-clarity-mask="True"
                     value={formData.message}
                     onChange={handleChange}
                     rows={6}

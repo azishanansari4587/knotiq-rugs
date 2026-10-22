@@ -193,6 +193,11 @@ export default function PrivacyPage() {
                       <td className="py-2.5 px-3">Aggregated clicks, scroll depth (PII strictly masked, opt-in consent)</td>
                     </tr>
                     <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Google Ads &amp; Enhanced Conversions</td>
+                      <td className="py-2.5 px-3">Lead attribution &amp; conversion modeling (strictly opt-in consent)</td>
+                      <td className="py-2.5 px-3">Inquiry form contact details (email and phone number in irreversible SHA-256 hashed form; never transmitted if marketing consent is denied)</td>
+                    </tr>
+                    <tr>
                       <td className="py-2.5 px-3 font-semibold text-stone-900">Hostinger SMTP</td>
                       <td className="py-2.5 px-3">Order confirmations &amp; dispatch notices</td>
                       <td className="py-2.5 px-3">Customer email address</td>
@@ -260,6 +265,33 @@ export default function PrivacyPage() {
                     <strong>Retention:</strong> Controlled by ad networks, strictly opt-in only.
                   </p>
                 </div>
+              </div>
+
+              {/* Google Enhanced Conversions for Leads Notice */}
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" />
+                  <h3 className="font-semibold text-sm sm:text-base text-stone-900">
+                    Google Enhanced Conversions for Inquiries &amp; Trade Leads
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  When you voluntarily submit an inquiry, request a bespoke carpet quote, or submit a B2B trade application on Knotiq Rugs, your contact details (email address and phone number) may be utilized to measure campaign effectiveness and lead attribution via Google Ads Enhanced Conversions:
+                </p>
+                <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-stone-600 marker:text-amber-800">
+                  <li>
+                    <strong>Client-Side Automated SHA-256 Hashing:</strong> Your email and phone are normalized and securely hashed using the irreversible SHA-256 algorithm by the Google tag directly in your browser prior to transmission. Raw, plaintext contact information is never stored or visible to Google Ads.
+                  </li>
+                  <li>
+                    <strong>Strictly Gated by Marketing Consent:</strong> The <code>user_data</code> object is transmitted <em>only</em> if you have explicitly granted Marketing Consent (<code>ad_user_data</code> and <code>ad_storage</code>) in our Cookie Settings banner.
+                  </li>
+                  <li>
+                    <strong>Zero Transmission on Denial:</strong> If you reject or withdraw marketing cookies, the <code>user_data</code> parameter is completely withheld and never dispatched.
+                  </li>
+                  <li>
+                    <strong>Clarity Form Field Masking:</strong> To safeguard your privacy during website interactions, all inquiry and contact form inputs are strictly masked in Microsoft Clarity session recordings (<code>data-clarity-mask=&quot;True&quot;</code>).
+                  </li>
+                </ul>
               </div>
 
               {/* Interactive Consent Management Card */}

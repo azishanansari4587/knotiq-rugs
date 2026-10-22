@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { submitCustomInquiry } from "@/actions/inquiry";
+import { trackEnhancedConversionLead } from "@/lib/conversions";
 import Image from "next/image";
 import PhoneNumber from "@/components/PhoneNumber";
 
@@ -134,6 +135,19 @@ function CustomizeInquiryContent() {
 
             if (result.success) {
                 toast.success(result.message);
+
+                // Google Enhanced Conversions: send normalized email/phone if marketing consent granted
+                trackEnhancedConversionLead({
+                    email: finalData.email,
+                    phone: finalData.phone,
+                    formName: "customize_inquiry",
+                    additionalParams: {
+                        client_type: finalData.clientType,
+                        dimension_type: finalData.dimensionType,
+                        timeline: finalData.timeline,
+                    },
+                });
+
                 // Optionally reset form or redirect
                 // reset();
             } else {
@@ -563,7 +577,7 @@ function CustomizeInquiryContent() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <form onSubmit={handleSubmit(onSubmit)} data-clarity-mask="True" className="space-y-8">
 
           {/* 01. PERSONAL DETAILS */}
           <section className="bg-white border border-stone-100 p-8 md:p-12 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow duration-500">
@@ -579,6 +593,7 @@ function CustomizeInquiryContent() {
                 <Label htmlFor="name" className="text-xs uppercase tracking-widest text-stone-500 font-medium">Full Name</Label>
                 <Input
                   id="name"
+                  data-clarity-mask="True"
                   {...register("name", { required: "Name is required" })}
                   className="rounded-none border-stone-200 focus-visible:ring-0 focus-visible:border-stone-800 h-12 bg-transparent text-stone-900 placeholder:text-stone-300 transition-colors"
                   placeholder="e.g. Eleanor Rigby"
@@ -591,6 +606,7 @@ function CustomizeInquiryContent() {
                 <Input
                   id="email"
                   type="email"
+                  data-clarity-mask="True"
                   {...register("email", { required: "Email is required" })}
                   className="rounded-none border-stone-200 focus-visible:ring-0 focus-visible:border-stone-800 h-12 bg-transparent text-stone-900 placeholder:text-stone-300 transition-colors"
                   placeholder="e.g. eleanor@design.com"

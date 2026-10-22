@@ -123,6 +123,7 @@ const NewsletterForm = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onSubmit={handleSubmit}
+          data-clarity-mask="True"
           className="flex flex-col sm:flex-row gap-4 w-full"
         >
           <div className="relative flex-1 group text-left">
@@ -130,6 +131,7 @@ const NewsletterForm = ({
               type="email"
               placeholder="Email Address"
               value={email}
+              data-clarity-mask="True"
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full bg-transparent border-b border-stone-400/50 text-stone-900 placeholder:text-stone-400 py-4 focus:outline-none focus:border-stone-900 transition-colors duration-300 font-light text-lg rounded-none text-center sm:text-left"

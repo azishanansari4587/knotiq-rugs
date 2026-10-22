@@ -183,6 +183,13 @@ export default function CookiePolicyPage() {
                     <td className="py-3 px-4">Identifies unique web browsers visiting Microsoft services and syncs partner telemetry.</td>
                   </tr>
                   <tr>
+                    <td className="py-3 px-4 font-mono text-stone-900">_gcl_*, user_data</td>
+                    <td className="py-3 px-4">Google Ads</td>
+                    <td className="py-3 px-4">Marketing / Enhanced Conversions</td>
+                    <td className="py-3 px-4">90 Days / Event-based</td>
+                    <td className="py-3 px-4">Measures lead conversion attribution via client-side SHA-256 hashed inquiry details. Strictly disabled unless marketing consent is granted.</td>
+                  </tr>
+                  <tr>
                     <td className="py-3 px-4 font-mono text-stone-900">__stripe_mid, __stripe_sid</td>
                     <td className="py-3 px-4">Stripe</td>
                     <td className="py-3 px-4">Security</td>

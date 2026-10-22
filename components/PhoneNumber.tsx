@@ -10,10 +10,13 @@ interface PhoneNumberProps {
 
 const PhoneNumber: React.FC<PhoneNumberProps> = ({ value, onChange, className }) => {
   return (
-    <div className={className}>
+    <div className={className} data-clarity-mask="True">
       <PhoneInput
         country={"us"}
         value={value}
+        inputProps={{
+          "data-clarity-mask": "True",
+        }}
         onChange={(phone) => {
           // React Hook Form expects an event-like object or direct value
           // Since your interface expects target.value:
