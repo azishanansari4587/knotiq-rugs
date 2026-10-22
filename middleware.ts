@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth-session';
+import { buildCspPolicy } from '@/lib/csp';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -20,9 +21,23 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
+  // 2. GENERATE CRYPTOGRAPHIC NONCE & CSP HEADER
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
 
-  // 2. VISITOR TRACKING COOKIE
+  // Build unified CSP policy
+  const { policy: cspPolicy } = buildCspPolicy(nonce);
+  requestHeaders.set('content-security-policy', cspPolicy);
+
+  // Create response with modified request headers so Next.js can pass nonce to layout/scripts
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // 3. VISITOR TRACKING COOKIE
   const visitorId = request.cookies.get('visitor_id')?.value;
   if (!visitorId) {
     const newVisitorId = uuidv4();
@@ -35,7 +50,7 @@ export async function middleware(request: NextRequest) {
     });
   }
 
-  // 3. CORE SECURITY HEADERS
+  // 4. CORE SECURITY HEADERS & CSP
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -43,7 +58,14 @@ export async function middleware(request: NextRequest) {
   response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
-  // 4. USER COUNTRY COOKIE (from x-vercel-ip-country)
+  // Enforce CSP (or Report-Only if CSP_REPORT_ONLY=true is set in environment)
+  const isReportOnly = process.env.CSP_REPORT_ONLY === 'true';
+  response.headers.set(
+    isReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
+    cspPolicy
+  );
+
+  // 5. USER COUNTRY COOKIE (from x-vercel-ip-country)
   const userCountry = request.cookies.get('user-country')?.value;
   if (!userCountry) {
     const detectedCountry =

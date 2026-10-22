@@ -83,12 +83,16 @@ export const metadata: Metadata = {
 
 import { SITE_URL } from "@/lib/seo";
 import { getSameAsUrls } from "@/lib/site-links";
+import { headers } from "next/headers";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const nonce = headersList.get("x-nonce") ?? undefined;
+
   const orgWebsiteSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -125,7 +129,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ConsentInitScript />
+        <ConsentInitScript nonce={nonce} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
@@ -133,10 +137,11 @@ export default function RootLayout({
       >
         <script
           type="application/ld+json"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: schemaJsonString }}
         />
         <AnalyticsTracker />
-        <Analytics />
+        <Analytics nonce={nonce} />
         {children}
         <ConsentBannerWrapper />
       </body>

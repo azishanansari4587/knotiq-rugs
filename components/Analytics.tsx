@@ -11,7 +11,7 @@ const CLARITY_PROJECT_ID =
     process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ||
     "z1lp1q9x3h";
 
-export default function Analytics() {
+export default function Analytics({ nonce }: { nonce?: string } = {}) {
     return (
         <>
             {/* --- Google Analytics 4 --- */}
@@ -20,8 +20,9 @@ export default function Analytics() {
                     <Script
                         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
                         strategy="afterInteractive"
+                        nonce={nonce}
                     />
-                    <Script id="google-analytics" strategy="afterInteractive">
+                    <Script id="google-analytics" strategy="afterInteractive" nonce={nonce}>
                         {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
@@ -36,7 +37,7 @@ export default function Analytics() {
 
             {/* --- Microsoft Clarity --- */}
             {CLARITY_PROJECT_ID && (
-                <Script id="microsoft-clarity" strategy="afterInteractive">
+                <Script id="microsoft-clarity" strategy="afterInteractive" nonce={nonce}>
                     {`
             (function(c,l,a,r,i,t,y){
               c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

@@ -10,7 +10,7 @@ import { CONSENT_COOKIE_KEY, CONSENT_VERSION } from "@/lib/consent-config";
  * 3. Immediate update if a returning user has saved consent in localStorage.
  * 4. Privacy redactions (ads_data_redaction, url_passthrough).
  */
-export default function ConsentInitScript() {
+export default function ConsentInitScript({ nonce }: { nonce?: string } = {}) {
   const initScript = `
     // --- 1. Google Consent Mode v2 Setup ---
     window.dataLayer = window.dataLayer || [];
@@ -77,6 +77,7 @@ export default function ConsentInitScript() {
   return (
     <script
       id="google-and-clarity-consent-mode-init"
+      nonce={nonce}
       dangerouslySetInnerHTML={{ __html: initScript }}
     />
   );
