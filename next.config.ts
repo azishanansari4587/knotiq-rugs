@@ -122,6 +122,8 @@ const nextConfig: NextConfig = {
       { source: "/policies/refund-policy", destination: "/returns", permanent: true },
       { source: "/policies/privacy-policy", destination: "/privacy", permanent: true },
       { source: "/policies/terms-of-service", destination: "/terms", permanent: true },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/cookie-policy", destination: "/cookies", permanent: true },
     ];
   },
   poweredByHeader: false,

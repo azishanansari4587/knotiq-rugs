@@ -1,7 +1,8 @@
-import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail, ShieldAlert, ArrowRight, UserX, Building2 } from "lucide-react";
+import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail, ShieldAlert, ArrowRight, UserX, Building2, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCanonicalUrl } from "@/lib/seo";
+import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | GDPR, CCPA & DPDP Data Protection | Knotiq Rugs",
@@ -187,6 +188,11 @@ export default function PrivacyPage() {
                       <td className="py-2.5 px-3">Anonymized IP, browser type (opt-out available)</td>
                     </tr>
                     <tr>
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">Microsoft Clarity</td>
+                      <td className="py-2.5 px-3">Heatmaps, session replay &amp; behavioral insights</td>
+                      <td className="py-2.5 px-3">Aggregated clicks, scroll depth (PII strictly masked, opt-in consent)</td>
+                    </tr>
+                    <tr>
                       <td className="py-2.5 px-3 font-semibold text-stone-900">Hostinger SMTP</td>
                       <td className="py-2.5 px-3">Order confirmations &amp; dispatch notices</td>
                       <td className="py-2.5 px-3">Customer email address</td>
@@ -204,18 +210,73 @@ export default function PrivacyPage() {
 
           <hr className="border-stone-100" />
 
-          {/* 6. Cookie Governance */}
-          <section className="flex gap-5">
+          {/* 6. Cookie Governance, Google Consent Mode v2 & Microsoft Clarity */}
+          <section className="flex gap-5" id="cookies">
             <div className="hidden md:block">
               <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                 <Cookie className="h-5 w-5 text-stone-600" />
               </div>
             </div>
-            <div className="space-y-3 flex-1">
-              <h2 className="text-2xl font-serif text-stone-900 font-medium">6. Cookies &amp; Tracking Controls</h2>
+            <div className="space-y-4 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">6. Cookies, Google Consent Mode v2 &amp; Microsoft Clarity</h2>
               <p className="text-sm sm:text-base leading-relaxed">
-                We respect your choices regarding cookies. We offer clear consent controls without deceptive dark patterns.
-                Review our comprehensive breakdown of essential, analytical, and preference cookies in our dedicated{" "}
+                We respect your autonomy over tracking technologies and deploy synchronized <strong>Google Consent Mode v2</strong> and <strong>Microsoft Clarity Consent v2</strong>.
+                Before any analytical, behavioral, or advertising tags fire, default consent states (<code>analytics_storage</code>, <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>) remain strictly <strong>denied</strong> for all visitors.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <div className="font-semibold text-stone-900">Analytics (Google Analytics 4)</div>
+                  <p className="text-stone-600">
+                    <strong>Purpose:</strong> Understand navigation flows, identify popular handmade rug collections, and measure page load speed.
+                  </p>
+                  <p className="text-stone-500 font-mono text-[11px]">
+                    <strong>Retention:</strong> 14-month retention, IP redaction enabled.
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <div className="font-semibold text-stone-900">Heatmaps (Microsoft Clarity)</div>
+                  <p className="text-stone-600">
+                    <strong>Purpose:</strong> Aggregate heatmaps, scroll depth, and anonymous session replay to optimize mobile browsing. All form fields (email, phone, cards) are strictly masked.
+                  </p>
+                  <p className="text-stone-500 font-mono text-[11px]">
+                    <strong>Cookies:</strong> <code>_clck</code> (1 yr), <code>_clsk</code> (session), <code>CLID</code>, <code>MUID</code>.
+                  </p>
+                  <a
+                    href="https://privacy.microsoft.com/en-us/privacystatement"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-800 underline text-[11px] block pt-1"
+                  >
+                    Microsoft Privacy Statement &rarr;
+                  </a>
+                </div>
+                <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <div className="font-semibold text-stone-900">Marketing &amp; Personalization</div>
+                  <p className="text-stone-600">
+                    <strong>Purpose:</strong> Measure ad campaign effectiveness and show relevant carpet recommendations.
+                  </p>
+                  <p className="text-stone-500 font-mono text-[11px]">
+                    <strong>Retention:</strong> Controlled by ad networks, strictly opt-in only.
+                  </p>
+                </div>
+              </div>
+
+              {/* Interactive Consent Management Card */}
+              <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="font-semibold text-sm text-stone-900">Manage or Withdraw Cookie Consent</div>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    You can inspect, alter, or completely revoke your cookie permissions at any time. When you reject or turn off analytics, Clarity cookies (<code>_clck</code>, <code>_clsk</code>) are immediately deleted.
+                  </p>
+                </div>
+                <CookieSettingsButton variant="primary">
+                  Cookie Settings
+                </CookieSettingsButton>
+              </div>
+
+              <p className="text-xs sm:text-sm text-stone-600">
+                For a complete technical inventory of all strictly necessary, functional, and security tokens (including Stripe and session cookies), review our dedicated{" "}
                 <Link href="/cookies" className="text-amber-800 font-semibold underline underline-offset-2 hover:text-amber-900">
                   Cookie Policy
                 </Link>.

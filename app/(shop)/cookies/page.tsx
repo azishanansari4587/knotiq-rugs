@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cookie, ShieldCheck, Settings, Eye, Info, CheckCircle2, Lock, ArrowRight } from "lucide-react";
 import { getCanonicalUrl } from "@/lib/seo";
+import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | Transparency & Tracking Controls | Knotiq Rugs",
@@ -168,6 +169,20 @@ export default function CookiePolicyPage() {
                     <td className="py-3 px-4">Collects anonymized traffic metrics to evaluate website performance.</td>
                   </tr>
                   <tr>
+                    <td className="py-3 px-4 font-mono text-stone-900">_clck, _clsk</td>
+                    <td className="py-3 px-4">Microsoft Clarity</td>
+                    <td className="py-3 px-4">Analytics &amp; Heatmaps</td>
+                    <td className="py-3 px-4">1 Year / 1 Day</td>
+                    <td className="py-3 px-4">Preserves anonymous user ID and session recording state for UI heatmaps and dead-click detection.</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-mono text-stone-900">CLID, MUID</td>
+                    <td className="py-3 px-4">Microsoft</td>
+                    <td className="py-3 px-4">Marketing / Telemetry</td>
+                    <td className="py-3 px-4">1 Year</td>
+                    <td className="py-3 px-4">Identifies unique web browsers visiting Microsoft services and syncs partner telemetry.</td>
+                  </tr>
+                  <tr>
                     <td className="py-3 px-4 font-mono text-stone-900">__stripe_mid, __stripe_sid</td>
                     <td className="py-3 px-4">Stripe</td>
                     <td className="py-3 px-4">Security</td>
@@ -183,8 +198,22 @@ export default function CookiePolicyPage() {
           <section className="space-y-4">
             <h2 className="font-serif text-2xl font-medium text-stone-900">4. How to Control &amp; Withdraw Consent</h2>
             <p className="text-sm sm:text-base leading-relaxed">
-              You maintain full control over cookie usage at all times:
+              You maintain full control over cookie usage at all times. Under Google Consent Mode v2, you can update your preferences or revoke consent instantly:
             </p>
+
+            {/* Interactive Settings Card */}
+            <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 my-2">
+              <div className="space-y-1">
+                <div className="font-semibold text-sm text-stone-900">Customize Cookie Preferences</div>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Open our interactive preferences dialog to toggle analytics and marketing permissions.
+                </p>
+              </div>
+              <CookieSettingsButton variant="primary">
+                Open Cookie Settings
+              </CookieSettingsButton>
+            </div>
+
             <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base marker:text-amber-800">
               <li>
                 <strong>Browser Settings:</strong> You can configure your browser to block all cookies, alert you when a cookie is being sent, or delete existing cookies. Visit your browser&apos;s &quot;Settings&quot; or &quot;Privacy&quot; section.

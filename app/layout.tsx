@@ -15,6 +15,8 @@ const geistMono = Geist_Mono({
 import { Playfair_Display } from "next/font/google";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
+import ConsentInitScript from "@/components/consent/ConsentInitScript";
+import ConsentBannerWrapper from "@/components/consent/ConsentBannerWrapper";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -122,6 +124,9 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <ConsentInitScript />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
         suppressHydrationWarning
@@ -133,6 +138,7 @@ export default function RootLayout({
         <AnalyticsTracker />
         <Analytics />
         {children}
+        <ConsentBannerWrapper />
       </body>
     </html>
   );

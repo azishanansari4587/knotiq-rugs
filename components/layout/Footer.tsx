@@ -18,6 +18,7 @@ import { getSocialUrl } from "@/lib/social-helpers";
 
 import { SITE_LINKS } from "@/lib/site-links";
 import { siteConfig } from "@/lib/siteConfig";
+import { openCookieSettings } from "@/lib/consent-config";
 
 export default function Footer({ settings }: { settings?: any }) {
     const [loading, setLoading] = useState(false);
@@ -127,6 +128,15 @@ export default function Footer({ settings }: { settings?: any }) {
                             <li><Link href="/shipping" className="text-stone-300 hover:text-white transition-colors">Shipping Information</Link></li>
                             <li><Link href="/refund-policy" className="text-stone-300 hover:text-white transition-colors">Refund &amp; Return Policy</Link></li>
                             <li><Link href="/cookies" className="text-stone-300 hover:text-white transition-colors">Cookie Policy</Link></li>
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={openCookieSettings}
+                                    className="text-stone-300 hover:text-white transition-colors cursor-pointer text-left"
+                                >
+                                    Cookie Settings
+                                </button>
+                            </li>
                             <li><Link href="/faq" className="text-stone-300 hover:text-white transition-colors">FAQs</Link></li>
                             <li><Link href="/care-guide" className="text-stone-300 hover:text-white transition-colors">Rug Care Guide</Link></li>
                             <li><Link href="/data-deletion" className="text-stone-300 hover:text-white transition-colors">Data Deletion Request</Link></li>
@@ -171,6 +181,13 @@ export default function Footer({ settings }: { settings?: any }) {
                         <Link href="/privacy" className="text-stone-300 hover:text-white transition-colors">Privacy Policy</Link>
                         <Link href="/refund-policy" className="text-stone-300 hover:text-white transition-colors">Refund Policy</Link>
                         <Link href="/cookies" className="text-stone-300 hover:text-white transition-colors">Cookie Policy</Link>
+                        <button
+                            type="button"
+                            onClick={openCookieSettings}
+                            className="text-stone-300 hover:text-white transition-colors cursor-pointer"
+                        >
+                            Cookie Settings
+                        </button>
                         <Link href="/data-deletion" className="text-stone-300 hover:text-white transition-colors">Data Deletion</Link>
                         <Link href="/sitemap" className="text-stone-300 hover:text-white transition-colors">HTML Sitemap</Link>
                     </div>
