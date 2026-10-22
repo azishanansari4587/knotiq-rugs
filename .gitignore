@@ -45,3 +45,5 @@ next-env.d.ts
 migration-*.json
 cleanup-plan.json
 used-assets.json
+delete-old-plan.json
+optimize-*.json

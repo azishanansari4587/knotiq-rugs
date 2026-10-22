@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 
 export default function ClarityPage() {
-    const clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
+    const clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "z1lp1q9x3h";
 
     const features = [
         {
