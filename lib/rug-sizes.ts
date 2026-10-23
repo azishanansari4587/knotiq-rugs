@@ -489,26 +489,28 @@ export const RUG_FILTER_SHAPE_SIZES: RugFilterShapeGroup[] = [
   {
     shape: "Rectangular",
     sizes: [
-      { value: "2x3 ft", ft: "2x3 ft", cm: "60x90 cm", fullLabel: "2x3 ft (60x90 cm)" },
-      { value: "3x5 ft", ft: "3x5 ft", cm: "90x150 cm", fullLabel: "3x5 ft (90x150 cm)" },
-      { value: "4x6 ft", ft: "4x6 ft", cm: "120x180 cm", fullLabel: "4x6 ft (120x180 cm)" },
-      { value: "5x8 ft", ft: "5x8 ft", cm: "150x240 cm", fullLabel: "5x8 ft (150x240 cm)" },
-      { value: "8x10 ft", ft: "8x10 ft", cm: "240x300 cm", fullLabel: "8x10 ft (240x300 cm)" },
-      { value: "9x12 ft", ft: "9x12 ft", cm: "270x360 cm", fullLabel: "9x12 ft (270x360 cm)" },
+      { value: "2x3 ft", ft: "2 × 3 ft", cm: "60 × 90 cm", fullLabel: "2 × 3 ft (60 × 90 cm)" },
+      { value: "3x5 ft", ft: "3 × 5 ft", cm: "90 × 150 cm", fullLabel: "3 × 5 ft (90 × 150 cm)" },
+      { value: "4x6 ft", ft: "4 × 6 ft", cm: "120 × 180 cm", fullLabel: "4 × 6 ft (120 × 180 cm)" },
+      { value: "5x8 ft", ft: "5 × 8 ft", cm: "150 × 240 cm", fullLabel: "5 × 8 ft (150 × 240 cm)" },
+      { value: "8x10 ft", ft: "8 × 10 ft", cm: "240 × 300 cm", fullLabel: "8 × 10 ft (240 × 300 cm)" },
+      { value: "9x12 ft", ft: "9 × 12 ft", cm: "270 × 360 cm", fullLabel: "9 × 12 ft (270 × 360 cm)" },
+      { value: "10x14 ft", ft: "10 × 14 ft", cm: "300 × 420 cm", fullLabel: "10 × 14 ft (300 × 420 cm)" },
     ],
   },
   {
     shape: "Round",
     sizes: [
-      { value: "6' Round", ft: "6' Round", cm: "180 cm", fullLabel: "6' Round (180 cm)" },
-      { value: "8' Round", ft: "8' Round", cm: "240 cm", fullLabel: "8' Round (240 cm)" },
+      { value: "6' Round", ft: "6 ft Round", cm: "180 cm", fullLabel: "6 ft Round (180 cm)" },
+      { value: "8' Round", ft: "8 ft Round", cm: "240 cm", fullLabel: "8 ft Round (240 cm)" },
     ],
   },
   {
-    shape: "Runner & Accent",
+    shape: "Runners",
     sizes: [
-      { value: "2.5x8 ft", ft: "2.5x8 ft", cm: "75x240 cm", fullLabel: "2.5x8 ft (75x240 cm)" },
-      { value: '18" x 18"', ft: '18" x 18"', cm: "45x45 cm", fullLabel: '18" x 18" (45x45 cm)' },
+      { value: "2.5x8 ft", ft: "2.5 × 8 ft", cm: "75 × 240 cm", fullLabel: "2.5 × 8 ft (75 × 240 cm)" },
+      { value: "2.5x10 ft", ft: "2.5 × 10 ft", cm: "75 × 300 cm", fullLabel: "2.5 × 10 ft (75 × 300 cm)" },
+      { value: "2.5x12 ft", ft: "2.5 × 12 ft", cm: "75 × 360 cm", fullLabel: "2.5 × 12 ft (75 × 360 cm)" },
     ],
   },
 ];
@@ -520,11 +522,88 @@ export function getRugSizeDisplayLabel(sizeValue: string): string {
       (s) =>
         s.value.toLowerCase() === sizeValue.toLowerCase() ||
         s.ft.toLowerCase() === sizeValue.toLowerCase() ||
-        s.fullLabel.toLowerCase() === sizeValue.toLowerCase()
+        s.fullLabel.toLowerCase() === sizeValue.toLowerCase() ||
+        s.value.replace(/['"’“”\s]/g, "").toLowerCase() === sizeValue.replace(/['"’“”\s]/g, "").toLowerCase()
     );
     if (item) return item.fullLabel;
   }
   return sizeValue;
+}
+
+/**
+ * Extracts a real room size from a product's variants, filtering out swatch sample sizes.
+ * Never returns '18" x 18"' or '1.5 x 1.5' sample swatch sizes on room cards.
+ */
+export function getRepresentativeRoomSize(variants?: any[]): string {
+  if (!Array.isArray(variants) || variants.length === 0) {
+    return "Standard & Custom Room Sizes";
+  }
+
+  // Filter out swatch samples
+  const roomVariants = variants.filter((v: any) => {
+    const s = String(v?.size || "").toLowerCase();
+    if (!s) return false;
+    if (s.includes("sample") || s.includes("swatch")) return false;
+    if (s.includes("18") && (s.includes("x 18") || s.includes("x18") || s.includes("in") || s.includes('"'))) return false;
+    if (s.includes("1.5") && s.includes("1.5")) return false;
+    if (s.includes("45") && s.includes("45")) return false;
+    return true;
+  });
+
+  if (roomVariants.length === 0) {
+    return "5 × 8 ft · Custom Sizes";
+  }
+
+  // Prefer standard flagship room size: 5x8, 8x10, or 6x9 if present
+  const flagship = roomVariants.find((v: any) => {
+    const s = String(v?.size || "").toLowerCase();
+    return s.includes("5x8") || s.includes("5 x 8") || s.includes("8x10") || s.includes("8 x 10");
+  });
+
+  if (flagship) {
+    return `From ${cleanRoomSizeLabel(flagship.size)} · Custom sizes`;
+  }
+
+  return `From ${cleanRoomSizeLabel(roomVariants[0].size)} · Custom sizes`;
+}
+
+function cleanRoomSizeLabel(rawSize: string): string {
+  if (!rawSize) return "5 × 8 ft (150 × 240 cm)";
+  let s = rawSize.replace(/\bft\b/gi, "").trim();
+  s = s.replace(/\s*x\s*/gi, " × ");
+  if (!s.includes("×") && !s.includes("Round")) {
+    return `${s} ft`;
+  }
+  return `${s} ft`;
+}
+
+/**
+ * Returns a 1-line luxury spec summary for listing product cards:
+ * e.g. "Hand-Knotted · New Zealand Wool"
+ */
+export function getProductCardSpec(product: any): string {
+  // Technique
+  let technique = product.specs?.find((s: any) => /construction|technique|weave|craft/i.test(s.name))?.value;
+  if (!technique) {
+    const cat = product.category?.name || "";
+    if (/knotted/i.test(cat) || /knotted/i.test(product.name || "")) technique = "Hand-Knotted";
+    else if (/tufted/i.test(cat) || /tufted/i.test(product.name || "")) technique = "Hand-Tufted";
+    else if (/loom/i.test(cat) || /loom/i.test(product.name || "")) technique = "Hand-Loom";
+    else if (/flat|dhurrie|kilim/i.test(cat) || /flat|dhurrie/i.test(product.name || "")) technique = "Flat-Weave";
+    else technique = "Handcrafted";
+  }
+
+  // Material
+  let material = product.specs?.find((s: any) => /material/i.test(s.name))?.value;
+  if (!material) {
+    const desc = `${product.name || ""} ${product.description || ""}`.toLowerCase();
+    if (desc.includes("jute")) material = "Natural Jute";
+    else if (desc.includes("cotton")) material = "Pure Cotton";
+    else if (desc.includes("silk")) material = "Wool & Silk Blend";
+    else material = "New Zealand Wool";
+  }
+
+  return `${technique} · ${material}`;
 }
 
 

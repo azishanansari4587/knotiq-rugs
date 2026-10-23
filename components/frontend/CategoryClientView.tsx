@@ -261,14 +261,14 @@ export default function CategoryClientView({
                                         id="sort-mobile"
                                         value={currentSort}
                                         onChange={(e) => handleSortChange(e.target.value)}
-                                        className="appearance-none bg-stone-100 border border-stone-200 text-stone-900 text-xs rounded-full px-3 py-1.5 pr-7 font-medium focus:outline-none cursor-pointer"
+                                        className="appearance-none bg-surface border border-line text-ink text-xs rounded-xs px-3 py-1.5 pr-7 font-medium focus:border-ink focus:outline-none cursor-pointer"
                                     >
                                         <option value="newest">Newest Arrivals</option>
-                                        <option value="price-asc">Price: Low to High</option>
-                                        <option value="price-desc">Price: High to Low</option>
+                                        <option value="featured">Curated Featured</option>
                                         <option value="popularity">Best Sellers</option>
+                                        <option value="name-asc">Alphabetical (A–Z)</option>
                                     </select>
-                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-500 pointer-events-none" />
+                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-muted pointer-events-none" />
                                 </div>
                             </div>
 
@@ -276,22 +276,22 @@ export default function CategoryClientView({
                             <div className="flex items-center gap-2 lg:hidden">
                                 <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
                                     <SheetTrigger asChild>
-                                        <button className="flex-1 flex items-center justify-center gap-2 text-xs font-bold text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-300 py-2.5 rounded-full transition-colors active:scale-98 cursor-pointer">
+                                        <button className="flex-1 flex items-center justify-center gap-2 text-xs font-medium text-ink bg-surface hover:bg-surface-elevated border border-line py-2.5 rounded-xs transition-colors active:scale-98 cursor-pointer">
                                             <SlidersHorizontal className="w-4 h-4" /> Filters & Specs
                                             {activeFiltersList.length > 0 && (
-                                                <span className="ml-1 bg-stone-900 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px]">
+                                                <span className="ml-1 bg-ink text-bg rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-semibold">
                                                     {activeFiltersList.length}
                                                 </span>
                                             )}
                                         </button>
                                     </SheetTrigger>
-                                    <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-2xl bg-white border-t-0">
-                                        <SheetHeader className="p-4 border-b border-stone-200 flex flex-row items-center justify-between">
-                                            <SheetTitle className="font-serif text-lg text-stone-900">
+                                    <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-lg bg-bg border-t-0">
+                                        <SheetHeader className="p-4 border-b border-line flex flex-row items-center justify-between">
+                                            <SheetTitle className="font-serif text-lg text-ink">
                                                 Filter Products
                                             </SheetTitle>
                                             <SheetClose asChild>
-                                                <button className="p-1 rounded-full text-stone-500 hover:bg-stone-100 cursor-pointer">
+                                                <button className="p-1 rounded-xs text-ink-muted hover:bg-surface cursor-pointer">
                                                     <X className="w-5 h-5" />
                                                 </button>
                                             </SheetClose>
@@ -299,9 +299,9 @@ export default function CategoryClientView({
                                         <div className="overflow-y-auto h-[calc(85vh-7rem)] p-4 scrollbar-hide">
                                             <FilterSidebar />
                                         </div>
-                                        <div className="p-4 border-t border-stone-200 bg-white sticky bottom-0 flex gap-3">
+                                        <div className="p-4 border-t border-line bg-bg sticky bottom-0 flex gap-3">
                                             <SheetClose asChild>
-                                                <button className="w-full py-3 bg-stone-900 text-white font-bold uppercase text-xs tracking-wider rounded-full shadow-md cursor-pointer">
+                                                <button className="w-full py-3 bg-ink text-bg font-medium uppercase text-xs tracking-wider rounded-xs shadow-xs hover:bg-ink/90 transition-colors cursor-pointer">
                                                     Apply Filters ({displayProducts.length})
                                                 </button>
                                             </SheetClose>
@@ -312,20 +312,20 @@ export default function CategoryClientView({
 
                             {/* Sort Dropdown Desktop */}
                             <div className="hidden lg:flex items-center gap-3">
-                                <label htmlFor="sort-desktop" className="text-xs text-stone-500 uppercase font-medium">Sort by:</label>
+                                <label htmlFor="sort-desktop" className="text-xs text-ink-muted uppercase tracking-wider font-medium">Sort by:</label>
                                 <div className="relative">
                                     <select
                                         id="sort-desktop"
                                         value={currentSort}
                                         onChange={(e) => handleSortChange(e.target.value)}
-                                        className="appearance-none bg-white border border-stone-200 text-stone-900 text-xs font-medium rounded-full px-4 py-2 pr-9 focus:outline-none focus:ring-1 focus:ring-stone-900 cursor-pointer min-w-[160px]"
+                                        className="appearance-none bg-surface border border-line text-ink text-xs font-medium rounded-xs px-4 py-2 pr-9 focus:outline-none focus:border-ink cursor-pointer min-w-[170px]"
                                     >
                                         <option value="newest">Newest Arrivals</option>
-                                        <option value="price-asc">Price: Low to High</option>
-                                        <option value="price-desc">Price: High to Low</option>
+                                        <option value="featured">Curated Featured</option>
                                         <option value="popularity">Best Sellers</option>
+                                        <option value="name-asc">Alphabetical (A–Z)</option>
                                     </select>
-                                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
+                                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted pointer-events-none" />
                                 </div>
                             </div>
                         </div>

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { hasPrice } from "@/lib/pricing";
+import { getProductCardSpec, getRepresentativeRoomSize } from "@/lib/rug-sizes";
 
 const QuickViewModal = dynamic(
     () => import("@/components/shop/QuickViewModal").then((mod) => mod.QuickViewModal),
@@ -24,8 +25,10 @@ interface ProductCardProps {
         slug: string;
         basePrice: any;
         images: { url: string; color?: string | null }[];
-        variants?: { color?: string | null }[];
+        variants?: { color?: string | null; size?: string | null; price?: any }[];
         specs?: { name: string; value: string }[];
+        category?: { name: string };
+        shortDesc?: string | null;
     };
     isPriceVisible: boolean;
 }
@@ -35,10 +38,13 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
     const [isWishlisted, setIsWishlisted] = useState(false);
     const [isWishlistLoading, setIsWishlistLoading] = useState(false);
 
-    const mainImage = getOptimizedImageUrl(data.images?.[0]?.url, { width: 600 });
+    const mainImage = getOptimizedImageUrl(data.images?.[0]?.url, { width: 700 });
     const hoverImage = data.images?.[1]?.url
-        ? getOptimizedImageUrl(data.images[1].url, { width: 600 })
+        ? getOptimizedImageUrl(data.images[1].url, { width: 700 })
         : null;
+
+    const cardSpec = getProductCardSpec(data);
+    const roomSizeText = getRepresentativeRoomSize(data.variants);
 
     const handleQuickView = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -68,33 +74,33 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
     };
 
     return (
-        <div className="group relative flex flex-col h-full bg-white rounded-xl overflow-hidden border border-stone-100 shadow-2xs hover:shadow-md transition-all duration-300">
+        <div className="group relative flex flex-col h-full bg-surface rounded-xs overflow-hidden border border-line transition-all duration-300 hover:border-ink/40">
             {/* Wishlist Floating Button */}
             <button
                 onClick={handleWishlistToggle}
                 disabled={isWishlistLoading}
-                className="absolute top-2.5 right-2.5 z-20 min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/85 backdrop-blur-xs text-stone-700 hover:text-red-500 hover:bg-white transition-all shadow-xs group-hover:scale-105 active:scale-95 cursor-pointer"
+                className="absolute top-2.5 right-2.5 z-20 w-9 h-9 flex items-center justify-center rounded-xs bg-white/85 backdrop-blur-xs text-ink-muted hover:text-red-500 hover:bg-white transition-all shadow-xs cursor-pointer"
                 title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
                 aria-label={isWishlisted ? `Remove ${data.name} from Wishlist` : `Add ${data.name} to Wishlist`}
             >
-                <Heart className={cn("w-4 h-4 transition-colors", isWishlisted ? "fill-red-500 text-red-500" : "text-stone-600 hover:text-red-500")} />
+                <Heart className={cn("w-3.5 h-3.5 transition-colors", isWishlisted ? "fill-red-500 text-red-500" : "text-stone-600 hover:text-red-500")} />
             </button>
 
-            {/* Image Container (Aria hidden to avoid duplicate link announced to assistive tech) */}
+            {/* Image Container with Uniform 4:5 Aspect Ratio */}
             <Link
                 href={`/product/${data.slug}`}
                 aria-hidden="true"
                 tabIndex={-1}
-                className="block relative overflow-hidden"
+                className="block relative overflow-hidden bg-stone-100"
             >
-                <div className="relative aspect-3/4 bg-stone-100 overflow-hidden">
+                <div className="relative aspect-[4/5] overflow-hidden">
                     <Image
                         src={mainImage}
                         alt=""
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         loading="lazy"
-                        className="object-cover transition-all duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
 
                     {hoverImage && (
@@ -108,12 +114,12 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                         />
                     )}
 
-                    {/* Quick View Overlay (Desktop & Mobile) */}
+                    {/* Quick View Overlay (Desktop) */}
                     <div
                         onClick={handleQuickView}
-                        className="hidden md:flex min-h-11 items-center justify-center absolute bottom-0 left-0 right-0 bg-stone-900/90 backdrop-blur-xs text-white text-center py-2.5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
+                        className="hidden md:flex min-h-10 items-center justify-center absolute bottom-0 left-0 right-0 bg-ink/90 backdrop-blur-xs text-white text-center py-2 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
                     >
-                        <span className="text-[10px] font-bold uppercase tracking-widest">
+                        <span className="text-[10px] font-medium uppercase tracking-[0.15em]">
                             Quick View
                         </span>
                     </div>
@@ -130,59 +136,44 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                 />
             )}
 
-            {/* Details */}
-            <div className="flex flex-col flex-1 p-3 sm:p-4 text-center justify-between">
+            {/* Product Details */}
+            <div className="flex flex-col flex-1 p-3.5 sm:p-4 text-center justify-between">
                 <div>
                     <Link
                         href={`/product/${data.slug}`}
-                        className="block py-1"
+                        className="block"
                     >
-                        <h3 className="font-serif text-xs sm:text-sm md:text-base font-medium tracking-wide text-stone-900 hover:text-stone-600 transition-colors line-clamp-2 md:line-clamp-1 leading-snug">
+                        <h3 className="font-serif text-sm sm:text-base font-medium tracking-wide text-ink hover:text-ink-muted transition-colors line-clamp-1 leading-snug mb-1">
                             {data.name}
                         </h3>
                     </Link>
-                    {(data as any).shortDesc && (
-                        <p className="text-[11px] sm:text-xs text-stone-500 font-light line-clamp-1 mt-1 tracking-normal">
-                            {(data as any).shortDesc}
-                        </p>
-                    )}
-                    <p className="text-[11px] text-stone-500 font-normal tracking-wide mt-1">
-                        Available in custom sizes
+
+                    {/* 1-Line Concrete Spec */}
+                    <p className="text-[11px] sm:text-xs text-ink-muted font-normal line-clamp-1 tracking-normal mb-1">
+                        {cardSpec}
+                    </p>
+
+                    {/* Real Room Size Availability (No Swatch 18x18) */}
+                    <p className="text-[10px] sm:text-[11px] text-stone-500 font-light line-clamp-1">
+                        {roomSizeText}
                     </p>
                 </div>
 
-                <div className="mt-2 space-y-1">
+                <div className="mt-2.5 pt-2 border-t border-line/60">
                     {/* Price Display */}
                     <div>
                         {hasPrice(data.basePrice, isPriceVisible) ? (
                             <ClientSafePrice
                                 amount={Number(data.basePrice)}
                                 isPriceVisible={true}
-                                className="text-xs sm:text-sm font-semibold text-stone-900"
+                                className="text-xs sm:text-sm font-semibold text-ink"
                             />
                         ) : (
-                            <span className="text-xs text-stone-600 font-medium">
+                            <span className="text-xs text-ink-muted font-medium">
                                 Price on Request
                             </span>
                         )}
                     </div>
-
-                    {/* Color Swatches */}
-
-                    {/* {colors.length > 0 && (
-                        <div className="flex justify-center gap-1.5 pt-1">
-                            {colors.slice(0, 5).map((color: any, i) => (
-                                <div
-                                    key={i}
-                                    className="w-2.5 h-2.5 rounded-full border border-stone-300 shadow-2xs shrink-0"
-                                    style={{ backgroundColor: color || "#ccc" }}
-                                />
-                            ))}
-                            {colors.length > 5 && (
-                                <span className="text-[10px] text-stone-400 font-mono">+{colors.length - 5}</span>
-                            )}
-                        </div>
-                    )} */}
                 </div>
             </div>
         </div>

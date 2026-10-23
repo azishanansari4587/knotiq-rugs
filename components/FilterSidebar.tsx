@@ -7,61 +7,48 @@ import { cn } from "@/lib/utils";
 import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
 
 // --- Types & Data ---
-interface ColorOption { name: string; hex: string; border?: boolean; }
+interface ColorOption {
+  name: string;
+  label: string;
+  hex: string;
+  border?: boolean;
+}
 
 const filterOptions = {
   colors: [
-    { name: "Beige", hex: "#F5F5DC", border: true },
-    { name: "Ivory", hex: "#FFFFF0", border: true },
-    { name: "Cream", hex: "#FFFDD0", border: true },
-    { name: "White", hex: "#FFFFFF", border: true },
-    { name: "Grey", hex: "#808080" },
-    { name: "Charcoal", hex: "#36454F" },
-    { name: "Silver", hex: "#C0C0C0" },
-    { name: "Black", hex: "#000000" },
-    { name: "Taupe", hex: "#483C32" },
-    { name: "Brown", hex: "#8B4513" },
-    { name: "Tan", hex: "#D2B48C" },
-    { name: "Red", hex: "#EF4444" },
-    { name: "Rust", hex: "#B7410E" },
-    { name: "Burgundy", hex: "#800020" },
-    { name: "Pink", hex: "#FFC0CB", border: true },
-    { name: "Blush", hex: "#FFE4E1", border: true },
-    { name: "Orange", hex: "#FFA500" },
-    { name: "Terracotta", hex: "#E2725B" },
-    { name: "Gold", hex: "#FFD700" },
-    { name: "Yellow", hex: "#FACC15" },
-    { name: "Mustard", hex: "#FFDB58" },
-    { name: "Blue", hex: "#3B82F6" },
-    { name: "Navy", hex: "#000080" },
-    { name: "Teal", hex: "#008080" },
-    { name: "Aqua", hex: "#00FFFF" },
-    { name: "Green", hex: "#10B981" },
-    { name: "Olive", hex: "#808000" },
-    { name: "Sage", hex: "#9DC183" },
-    { name: "Purple", hex: "#800080" },
-    { name: "Lavender", hex: "#E6E6FA", border: true },
-    { name: "Multi", hex: "linear-gradient(135deg, #ff0000, #00ff00, #0000ff)" }, 
+    { name: "Ivory", label: "Ivory & Cream", hex: "#FAF7F2", border: true },
+    { name: "Beige", label: "Natural Beige", hex: "#E5DAC9", border: true },
+    { name: "Taupe", label: "Warm Taupe", hex: "#A89B8C" },
+    { name: "Charcoal", label: "Charcoal & Slate", hex: "#2C2B29" },
+    { name: "Navy", label: "Navy & Indigo", hex: "#1B2A41" },
+    { name: "Rust", label: "Rust & Terracotta", hex: "#B5573A" },
+    { name: "Sage", label: "Sage & Olive", hex: "#737B68" },
+    { name: "Gold", label: "Ochre & Amber", hex: "#C8963E" },
+    { name: "Blush", label: "Blush & Rose", hex: "#D8B4A6" },
+    { name: "Brown", label: "Espresso & Earth", hex: "#4A3728" },
+    { name: "Black", label: "Pure Obsidian", hex: "#111111" },
+    { name: "Multi", label: "Multi & Accent", hex: "linear-gradient(135deg, #1F1B16 50%, #FAF7F2 50%)", border: true },
   ],
   shapeSizes: RUG_FILTER_SHAPE_SIZES,
   construction: [
-    "Hand Knotted", "Hand Tufted", "Flat Weave", "Hand Woven", "Hand Loomed", 
-    "Hooked", "Power Loomed", "Braided", "Hand Stitched"
+    "Hand-Knotted",
+    "Hand-Tufted",
+    "Hand-Loom",
+    "Flat-Weave",
   ],
   styles: [
-    "Contemporary", "Traditional", "Transitional", "Modern", 
-    "Bohemian", "Vintage", "Shag", "Indoor/Outdoor", "Machine Washable"
+    "Contemporary",
+    "Abstract",
+    "Minimalist",
+    "Traditional",
+    "Textured",
   ],
   materials: [
-    "Wool", "Wool Blend", "Wool / Cotton",
-    "Jute", "Jute Blend", "Jute / Cotton",
-    "Cotton", "Cotton Blend",
-    "Viscose", "Viscose Blend",
-    "Polyester", "Polyester Blend", "Polyester Pile",
-    "Polypropylene", "Polypropylene Blend", "Polypropylene / Polyester",
-    "Rayon", "Rayon Blend",
-    "Acrylic Blend"
-  ]
+    "New Zealand Wool",
+    "Wool & Botanical Blend",
+    "Organic Cotton",
+    "Hand-Spun Jute",
+  ],
 };
 
 const statusFilters = [
@@ -234,7 +221,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                         "text-xs font-medium truncate",
                         active ? "text-stone-900" : "text-stone-600 group-hover:text-stone-900"
                       )}>
-                        {color.name}
+                        {color.label || color.name}
                       </span>
                     </label>
                   );

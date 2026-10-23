@@ -10,7 +10,7 @@ export interface FilterParams {
   isNew?: boolean;
   isFeatured?: boolean;
   search?: string;
-  sortBy?: "newest" | "price-asc" | "price-desc" | "popularity";
+  sortBy?: "newest" | "featured" | "popularity" | "name-asc" | "price-asc" | "price-desc";
 }
 
 /**
@@ -23,7 +23,7 @@ export function normalizeSize(s: string): string {
     .toLowerCase()
     .replace(/['"’“”\s]/g, "")
     .replace(/ft|feet|in|inch|inches/g, "")
-    .replace(/x/g, "x");
+    .replace(/[x×]/g, "x");
 }
 
 /**
@@ -369,6 +369,12 @@ export function filterProducts(products: any[], filters: FilterParams): any[] {
       const dateB = new Date(b.createdAt || 0).getTime();
 
       switch (filters.sortBy) {
+        case "featured":
+          if (a.isFeatured && !b.isFeatured) return -1;
+          if (!a.isFeatured && b.isFeatured) return 1;
+          return dateB - dateA;
+        case "name-asc":
+          return (a.name || "").localeCompare(b.name || "");
         case "price-asc":
           return priceA - priceB;
         case "price-desc":
@@ -413,7 +419,9 @@ export function parseFiltersFromSearchParams(
   let sortBy: FilterParams["sortBy"] = undefined;
   if (sortByParam) {
     const s = sortByParam.toLowerCase();
-    if (s.includes("low") || s === "price-asc") sortBy = "price-asc";
+    if (s === "featured") sortBy = "featured";
+    else if (s === "name-asc" || s === "alphabetical") sortBy = "name-asc";
+    else if (s.includes("low") || s === "price-asc") sortBy = "price-asc";
     else if (s.includes("high") || s === "price-desc") sortBy = "price-desc";
     else if (s.includes("pop") || s.includes("best") || s === "popularity") sortBy = "popularity";
     else if (s.includes("new") || s === "newest") sortBy = "newest";
