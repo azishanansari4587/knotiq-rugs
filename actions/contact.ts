@@ -167,3 +167,67 @@ export async function updateContactStatus(
         };
     }
 }
+
+// Action for on-site Catalog / Lookbook download request
+export async function requestCatalogDownload(data: {
+    name: string;
+    email: string;
+    country: string;
+    phone?: string;
+}) {
+    try {
+        const cleanName = sanitizeText(data.name, 100);
+        const cleanEmail = sanitizeEmail(data.email);
+        const cleanCountry = sanitizeText(data.country || "Global", 80);
+        const cleanPhone = data.phone ? sanitizePhone(data.phone) : null;
+
+        if (!cleanName || !cleanEmail) {
+            return {
+                success: false,
+                message: "Please provide your name and email address.",
+            };
+        }
+
+        const rateLimit = checkRateLimit(`catalog_download_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        if (!rateLimit.success) {
+            return {
+                success: false,
+                message: `Too many requests. Please wait ${rateLimit.resetSeconds}s.`,
+            };
+        }
+
+        const names = cleanName.trim().split(" ");
+        const firstName = names[0] || cleanName;
+        const lastName = names.slice(1).join(" ") || "Client";
+
+        await db.contactInquiry.create({
+            data: {
+                firstName,
+                lastName,
+                email: cleanEmail,
+                phone: cleanPhone,
+                inquiryType: "CATALOG_REQUEST",
+                city: cleanCountry,
+                state: cleanCountry,
+                message: "Requested Knotiq Rugs Atelier Digital Lookbook & Catalog.",
+                status: "UNREAD",
+            },
+        });
+
+        // Knotiq lookbook URL (hosted on domain / Cloudinary CDN)
+        const downloadUrl = "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486516/KnotiqRugs/general/Catalog_Image_d5pvbh.png";
+
+        return {
+            success: true,
+            message: "Thank you. Your catalog request has been received.",
+            downloadUrl,
+        };
+    } catch (error) {
+        console.error("Error in requestCatalogDownload:", error);
+        return {
+            success: false,
+            message: "Unable to process request. Please try again.",
+        };
+    }
+}
+

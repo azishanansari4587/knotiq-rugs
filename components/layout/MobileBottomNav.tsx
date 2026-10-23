@@ -65,8 +65,8 @@ export default function MobileBottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] lg:hidden">
-        <div className="flex items-center justify-around h-16 px-2">
+      <nav className="fixed bottom-0 left-0 right-0 z-35 bg-bg/95 backdrop-blur-md border-t border-line shadow-xs lg:hidden">
+        <div className="flex items-center justify-around h-15 px-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -75,14 +75,14 @@ export default function MobileBottomNav() {
                 href={item.href}
                 className={`relative flex flex-col items-center justify-center flex-1 h-full transition-colors ${
                   item.isActive
-                    ? "text-stone-900 font-semibold"
-                    : "text-stone-500 hover:text-stone-900"
+                    ? "text-ink font-semibold"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 <div className="relative">
-                  <Icon className={`w-5 h-5 transition-transform ${item.isActive ? "scale-110" : ""}`} />
+                  <Icon className={`w-4.5 h-4.5 transition-transform ${item.isActive ? "scale-105" : ""}`} />
                   {item.badge && (
-                    <span className="absolute -top-1.5 -right-2.5 h-4 min-w-[16px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-stone-900 rounded-full border border-white">
+                    <span className="absolute -top-1.5 -right-2.5 h-3.5 min-w-[14px] px-1 flex items-center justify-center text-[9px] font-bold text-bg bg-accent-navy rounded-full">
                       {item.badge}
                     </span>
                   )}
@@ -91,7 +91,7 @@ export default function MobileBottomNav() {
                   {item.label}
                 </span>
                 {item.isActive && (
-                  <span className="absolute bottom-1 w-1 h-1 bg-stone-900 rounded-full" />
+                  <span className="absolute bottom-1 w-1 h-1 bg-accent-navy rounded-full" />
                 )}
               </Link>
             );
@@ -103,24 +103,24 @@ export default function MobileBottomNav() {
               href="/profile"
               className={`relative flex flex-col items-center justify-center flex-1 h-full transition-colors ${
                 pathname.startsWith("/profile") || pathname.startsWith("/admin")
-                  ? "text-stone-900 font-semibold"
-                  : "text-stone-500 hover:text-stone-900"
+                  ? "text-ink font-semibold"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
-              <User className={`w-5 h-5 ${pathname.startsWith("/profile") ? "scale-110" : ""}`} />
+              <User className={`w-4.5 h-4.5 ${pathname.startsWith("/profile") ? "scale-105" : ""}`} />
               <span className="text-[10px] tracking-tight mt-1 font-sans">
                 Account
               </span>
               {(pathname.startsWith("/profile") || pathname.startsWith("/admin")) && (
-                <span className="absolute bottom-1 w-1 h-1 bg-stone-900 rounded-full" />
+                <span className="absolute bottom-1 w-1 h-1 bg-accent-navy rounded-full" />
               )}
             </Link>
           ) : (
             <button
               onClick={() => setIsSignInOpen(true)}
-              className="relative flex flex-col items-center justify-center flex-1 h-full text-stone-500 hover:text-stone-900 transition-colors"
+              className="relative flex flex-col items-center justify-center flex-1 h-full text-ink-muted hover:text-ink transition-colors cursor-pointer"
             >
-              <User className="w-5 h-5" />
+              <User className="w-4.5 h-4.5" />
               <span className="text-[10px] tracking-tight mt-1 font-sans">
                 Sign In
               </span>

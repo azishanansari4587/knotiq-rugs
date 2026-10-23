@@ -1,5 +1,5 @@
-import BrandLoader from "@/components/BrandLoader";
+import CatalogSkeleton from "@/components/shop/CatalogSkeleton";
 
 export default function CategoryLoading() {
-  return <BrandLoader />;
+  return <CatalogSkeleton />;
 }

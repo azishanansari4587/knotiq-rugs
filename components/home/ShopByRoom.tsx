@@ -1,110 +1,153 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import CatalogRequestModal from "@/components/modals/CatalogRequestModal";
 
-const exploreItems = [
+interface ExploreItem {
+    id: string;
+    title: string;
+    description: string;
+    image: string;
+    link?: string;
+    cta: string;
+    icon: typeof BookOpen;
+    isModal?: boolean;
+}
+
+const exploreItems: ExploreItem[] = [
     {
+        id: "catalog",
         title: "Request a Catalog",
-        description: "Bring the showroom home. Browse our latest collections in print.",
+        description: "Bring the showroom home. Explore our complete handcrafted collection in print & digital.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486516/KnotiqRugs/general/Catalog_Image_d5pvbh.png",
-        link: "https://canva.link/tn8lubbsqlsczp3",
-        cta: "Order Yours",
-        icon: BookOpen
+        cta: "Receive Lookbook",
+        icon: BookOpen,
+        isModal: true,
     },
     {
+        id: "company-profile",
         title: "Company Profile",
-        description: "Explore our manufacturing legacy, 5 crafts, and global export reach.",
+        description: "Explore our manufacturing legacy, five heritage weaves, and global export reach.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486506/KnotiqRugs/general/Knotiq_Rugs_ugn0v9.png",
         link: "/company-profile",
         cta: "View Profile",
-        icon: Building2
+        icon: Building2,
     },
     {
+        id: "journey",
         title: "Journey of Knotiq",
-        description: "From the looms of Bhadohi to your home. Discover our heritage.",
+        description: "From the looms of Bhadohi to world-class interiors. Discover our heritage.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486507/KnotiqRugs/general/Journey_z2bbjm.png",
         link: "/journey",
         cta: "Read Our Story",
-        icon: ScrollText
+        icon: ScrollText,
     },
 ];
 
 export default function MoreWaysToExplore() {
+    const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
+
     return (
-        <section className="py-24 bg-white border-t border-stone-100">
-            <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+        <section className="py-20 lg:py-28 bg-bg border-t border-line">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
 
                 {/* --- HEADER --- */}
-                <div className="mb-16 max-w-7xl mx-auto">
-                    <span className="text-amber-700 text-xs font-bold tracking-[0.25em] uppercase block mb-3">
+                <div className="mb-14 text-center max-w-2xl mx-auto">
+                    <span className="text-eyebrow text-ink-muted block mb-2.5">
                         Beyond the Rug
                     </span>
-                    <h2 className="font-serif text-4xl md:text-5xl text-stone-900 leading-tight mb-4">
+                    <h2 className="text-display-2 text-ink font-serif font-medium leading-tight mb-3">
                         More Ways to Explore
                     </h2>
-                    <p className="text-stone-600 font-light text-lg">
-                        Dive deeper into the world of artistry, heritage, and tactile luxury.
+                    <p className="text-body text-ink-muted mx-auto">
+                        Dive deeper into our artisanal heritage, manufacturing atelier, and tactile craft.
                     </p>
                 </div>
 
                 {/* --- 3 CARD GRID (Full Box Cover) --- */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {exploreItems.map((item, i) => (
-                        <Link
-                            key={i}
-                            href={item.link}
-                            target={item.link.startsWith("http") ? "_blank" : undefined}
-                            className="group relative block w-full h-[500px] sm:h-[540px] rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5"
-                        >
-                            {/* Complete Box Cover Image */}
-                            <Image
-                                src={getOptimizedImageUrl(item.image, { width: 1000, quality: "auto:good" })}
-                                alt={item.title}
-                                fill
-                                loading="lazy"
-                                sizes="(max-width: 768px) 100vw, 33vw"
-                                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                            />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    {exploreItems.map((item) => {
+                        const cardInner = (
+                            <>
+                                {/* Complete Box Cover Image */}
+                                <Image
+                                    src={getOptimizedImageUrl(item.image, { width: 1000, quality: "auto:good" })}
+                                    alt={item.title}
+                                    fill
+                                    loading="lazy"
+                                    sizes="(max-width: 768px) 100vw, 33vw"
+                                    className="object-cover object-top transition-transform duration-700 group-hover:scale-103"
+                                />
 
-                            {/* Luxury Gradient Overlay for complete visual depth & readability */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/10 group-hover:from-stone-950 group-hover:via-stone-950/50 transition-colors duration-500" />
+                                {/* Luxury Gradient Overlay for complete visual depth & readability */}
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 group-hover:from-black/95 transition-colors duration-500" />
 
-                            {/* Top Right Floating Badge */}
-                            <div className="absolute top-6 right-6 z-10 w-11 h-11 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg group-hover:bg-white group-hover:text-stone-950 group-hover:border-white transition-all duration-300">
-                                <item.icon className="w-5 h-5" />
-                            </div>
+                                {/* Top Right Floating Badge */}
+                                <div className="absolute top-5 right-5 z-10 w-10 h-10 rounded-xs bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-sm group-hover:bg-white group-hover:text-ink group-hover:border-white transition-all duration-300">
+                                    <item.icon className="w-4 h-4" />
+                                </div>
 
-                            {/* Content Overlay */}
-                            <div className="absolute inset-0 p-7 sm:p-8 flex flex-col justify-end text-white z-10">
-                                <div className="transform transition-transform duration-300">
-                                    <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-2.5 leading-tight drop-shadow-sm text-white">
-                                        {item.title}
-                                    </h3>
-                                    <p className="text-stone-300 text-sm font-light leading-relaxed mb-6 line-clamp-2 max-w-[95%] drop-shadow-sm">
-                                        {item.description}
-                                    </p>
+                                {/* Content Overlay */}
+                                <div className="absolute inset-0 p-6 sm:p-7 flex flex-col justify-end text-white z-10">
+                                    <div>
+                                        <h3 className="font-serif text-2xl font-medium mb-2 leading-tight text-white">
+                                            {item.title}
+                                        </h3>
+                                        <p className="text-stone-300 text-sm font-normal leading-relaxed mb-5 line-clamp-2">
+                                            {item.description}
+                                        </p>
 
-                                    {/* Action CTA */}
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300 group-hover:text-white transition-colors">
-                                            {item.cta}
-                                        </span>
-                                        <div className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white group-hover:bg-white group-hover:text-stone-950 group-hover:border-white transition-all duration-300">
-                                            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                        {/* Action CTA */}
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/90 group-hover:text-white transition-colors">
+                                                {item.cta}
+                                            </span>
+                                            <div className="w-8 h-8 rounded-xs bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white group-hover:bg-white group-hover:text-ink group-hover:border-white transition-all duration-300">
+                                                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Subtle Inner Border Frame */}
-                            <div className="absolute inset-0 rounded-2xl border border-white/10 pointer-events-none group-hover:border-white/25 transition-colors duration-500" />
-                        </Link>
-                    ))}
+                                {/* Subtle Inner Border Frame */}
+                                <div className="absolute inset-0 rounded-xs border border-white/10 pointer-events-none group-hover:border-white/25 transition-colors duration-500" />
+                            </>
+                        );
+
+                        if (item.isModal) {
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setIsCatalogModalOpen(true)}
+                                    className="group relative block w-full h-[460px] sm:h-[500px] rounded-xs overflow-hidden border border-line text-left cursor-pointer transition-all duration-300 hover:shadow-lg"
+                                >
+                                    {cardInner}
+                                </button>
+                            );
+                        }
+
+                        return (
+                            <Link
+                                key={item.id}
+                                href={item.link || "#"}
+                                className="group relative block w-full h-[460px] sm:h-[500px] rounded-xs overflow-hidden border border-line transition-all duration-300 hover:shadow-lg"
+                            >
+                                {cardInner}
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
+
+            <CatalogRequestModal
+                isOpen={isCatalogModalOpen}
+                onClose={() => setIsCatalogModalOpen(false)}
+            />
         </section>
     );
 }

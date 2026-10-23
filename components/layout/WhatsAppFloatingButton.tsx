@@ -52,7 +52,7 @@ export default function WhatsAppFloatingButton({
     return (
         <aside
             aria-label="WhatsApp Support"
-            className={`fixed right-4 sm:right-6 ${bottomClass} z-[90] flex items-center gap-2.5 group select-none print:hidden transition-[bottom] duration-200`}
+            className={`fixed right-4 sm:right-6 ${bottomClass} z-40 flex items-center gap-2.5 group select-none print:hidden transition-[bottom] duration-200`}
         >
             {/* Floating WhatsApp Button */}
             <a
