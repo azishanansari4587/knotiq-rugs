@@ -134,14 +134,15 @@ const ContactForm = () => {
         }
     };
 
-    // Reusable styles for consistency
-    const labelStyle = "block text-xs uppercase tracking-widest font-bold text-stone-500 mb-2";
-    const inputStyle = "w-full bg-stone-50/50 border border-stone-200 p-4 text-stone-900 rounded-none focus:outline-none focus:border-stone-800 focus:bg-white transition-all duration-300 placeholder:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed";
+    // Reusable styles for consistency with Phase 1 Luxury Tokens
+    const labelStyle = "block text-xs uppercase tracking-wider font-medium text-ink mb-2";
+    const inputStyle = "w-full bg-surface-raised border border-line p-3.5 text-sm text-ink rounded-xs focus:outline-none focus:border-accent-navy focus:ring-1 focus:ring-accent-navy transition-colors placeholder:text-ink-muted/50 disabled:opacity-50 disabled:cursor-not-allowed";
 
     return (
-        <form onSubmit={handleSubmit} data-clarity-mask="True" className="space-y-10">
-            <div className="border-b border-stone-100 pb-4">
-                <h2 className="font-serif text-3xl font-normal text-stone-900">Send Us a Message</h2>
+        <form onSubmit={handleSubmit} data-clarity-mask="True" className="space-y-8">
+            <div className="border-b border-line pb-4">
+                <span className="text-eyebrow text-accent-terracotta block mb-1">Direct Consultation</span>
+                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-ink tracking-tight">Send Us a Message</h2>
             </div>
 
             {/* Name Row */}
@@ -256,35 +257,35 @@ const ContactForm = () => {
                     />
                 </div>
 
-                {/* Local CSS to force UI match without changing component */}
+                {/* Local CSS to match Phase 1 luxury tokens */}
                 <style jsx global>{`
                     .contact-phone-override .react-tel-input .form-control {
-                    height: 58px !important; /* Matches p-4 padding */
+                    height: 52px !important;
                     width: 100% !important;
-                    background-color: rgba(250, 250, 249, 0.5) !important; /* bg-stone-50/50 */
-                    border: 1px solid #e7e5e4 !important; /* border-stone-200 */
-                    border-radius: 0px !important;
-                    color: #1c1917 !important; /* text-stone-900 */
-                    font-size: 16px !important;
-                    transition: all 300ms !important;
+                    background-color: var(--surface-raised, #FAF7F2) !important;
+                    border: 1px solid var(--line, #E2D9CB) !important;
+                    border-radius: 2px !important;
+                    color: var(--ink, #1F1B16) !important;
+                    font-size: 14px !important;
+                    transition: border-color 200ms !important;
                     }
                     
                     /* Focus State */
                     .contact-phone-override .react-tel-input .form-control:focus {
                     background-color: #ffffff !important;
-                    border-color: #1c1917 !important; /* focus:border-stone-800 */
+                    border-color: var(--accent-navy, #1B2A41) !important;
                     box-shadow: none !important;
                     }
 
                     /* Flag Button Style */
                     .contact-phone-override .react-tel-input .flag-dropdown {
                     background-color: transparent !important;
-                    border: 1px solid #e7e5e4 !important;
+                    border: 1px solid var(--line, #E2D9CB) !important;
                     border-right: none !important;
-                    border-radius: 0px !important;
+                    border-radius: 2px 0 0 2px !important;
                     }
                     .contact-phone-override .react-tel-input .form-control:focus + .flag-dropdown {
-                    border-color: #1c1917 !important;
+                    border-color: var(--accent-navy, #1B2A41) !important;
                     }
                 `}</style>
                 </div>
@@ -463,22 +464,22 @@ const ContactForm = () => {
             </div>
 
             {/* Submit Button & Consent */}
-            <div className="pt-8 space-y-4">
+            <div className="pt-6 space-y-4">
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="group relative w-full md:w-auto bg-stone-900 text-white px-10 py-5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-900 focus:ring-offset-2 transition-all duration-300 flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="group relative w-full sm:w-auto bg-accent-navy hover:bg-accent-navy-hover text-bg px-8 py-3.5 text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                    <span>{isSubmitting ? "Sending..." : "Submit Inquiry"}</span>
+                    <span>{isSubmitting ? "Dispatching..." : "Submit Inquiry"}</span>
                     {!isSubmitting && (
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     )}
                 </button>
-                <div className="flex items-start gap-2 text-xs text-stone-600 max-w-xl">
-                    <Lock className="w-4 h-4 text-stone-400 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 text-xs text-ink-muted max-w-xl font-light">
+                    <Lock className="w-3.5 h-3.5 text-accent-terracotta shrink-0 mt-0.5" />
                     <p className="leading-relaxed">
                         By submitting this inquiry, you confirm you are at least 18 years old and consent to Knotiq Rugs processing your contact details solely to respond to your request pursuant to our{" "}
-                        <Link href="/privacy" className="underline font-medium text-stone-900 hover:text-stone-700">Privacy Policy</Link>. 
+                        <Link href="/privacy" className="underline font-medium text-ink hover:text-accent-terracotta">Privacy Policy</Link>. 
                         We never sell personal data or share your details with unauthorized third parties.
                     </p>
                 </div>

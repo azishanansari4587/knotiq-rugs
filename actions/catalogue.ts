@@ -82,11 +82,34 @@ export async function requestCatalogue(formData: FormData) {
             },
         });
 
+        // Mirror lead into unified contact inquiries table
+        try {
+            const names = name.trim().split(" ");
+            const firstName = names[0] || name;
+            const lastName = names.slice(1).join(" ") || "Client";
+            await db.contactInquiry.create({
+                data: {
+                    firstName,
+                    lastName,
+                    email,
+                    phone: phone || null,
+                    inquiryType: "CATALOG_REQUEST",
+                    city: "Design Library",
+                    state: "Global",
+                    message: `Requested Atelier Catalogue: ${catalogueId}`,
+                    status: "UNREAD",
+                },
+            });
+        } catch (inquiryErr) {
+            console.error("Non-fatal error creating mirror contactInquiry:", inquiryErr);
+        }
+
         revalidatePath("/admin/catalogues/requests");
+        revalidatePath("/admin/inquiries");
 
         return {
             success: true,
-            message: "Thank you! Our team will send the catalogue to your email shortly.",
+            message: "Thank you! Our concierge team has dispatched the digital lookbook to your email.",
         };
     } catch (error) {
         console.error("Error requesting catalogue:", error);

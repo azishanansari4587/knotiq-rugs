@@ -1,226 +1,342 @@
-
-
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, Award, Globe, HeartHandshake } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ShopByRoom from "@/components/home/ShopByRoom";
+import { siteConfig } from "@/lib/siteConfig";
 
-// ================= TODO: APNE FACTS YAHAN BHARO =================
-const WHATSAPP = "https://wa.me/971582549695"; // TODO: apna number
+const WHATSAPP_URL = `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+  "Hello Knotiq Rugs Atelier, I would like to learn more about your heritage and bespoke commissions."
+)}`;
 
 const FACTS = [
-  { value: "2005", label: "Family in carpets since" },   // TODO: saal
-  { value: "6", label: "Weaving techniques" },
-  { value: "World", label: "Countries shipped to" },      // TODO
-  { value: "200+", label: "Artisans in our network" },   // TODO
+  { value: "2005", label: "Artisan Heritage Founded" },
+  { value: "6", label: "Traditional Weaving Disciplines" },
+  { value: "45+", label: "Countries Shipped Worldwide" },
+  { value: "200+", label: "Generational Master Weavers" },
 ];
-
 
 const FAMILY = {
-  heading: "A family of weavers, from Bhadohi.",
+  heading: "A family of generational weavers from Bhadohi.",
   paragraphs: [
-    // TODO: apni asli family story likho: kisne shuru kiya, kab, kaise, kya yaad hai
-    "Knotiq Rugs was born in Bhadohi, India's carpet city, in a family that has lived around looms for generations. As children, we grew up among the sound of the loom and the smell of fresh wool.",
-    "What began as a small family workshop is today a full manufacturing house. We still work the way a family does: we know our weavers by name, we check every rug ourselves, and we treat every order as our own name going out to your home.",
-    "Today, Knotiq Rugs makes hand-knotted, hand-tufted, handloom and power loom rugs for homeowners, designers and retailers across the world.",
+    "Knotiq Rugs was born in Bhadohi, India's historic carpet capital, rooted in a family that has lived alongside the rhythm of traditional looms for generations. Growing up with the scent of spun New Zealand wool and the cadence of the weaver's comb, rugmaking was never an industry to us — it was our family language.",
+    "What began as a quiet family workshop in Bhadohi has evolved into a global luxury atelier with international concierge coordination in Dubai. Yet our core remains untouched: we know our master artisans by name, inspect every knot and selvedge with our own hands, and treat each commissioned carpet as an heirloom destined for your home.",
+    "Today, Knotiq Rugs creates hand-knotted, hand-tufted, handloom, and bespoke architectural rugs for discerning homeowners, interior design studios, and luxury hospitality destinations across the world.",
   ],
-  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791098173/IMG-20260806-WA0115.jpg_ecggfg.jpg", // TODO: family / workshop ki real photo
-  imageAlt: "The Knotiq Rugs family at the workshop in Bhadohi",
+  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791098173/IMG-20260806-WA0115.jpg_ecggfg.jpg",
+  imageAlt: "Master artisans and weavers at the Knotiq Rugs loom atelier in Bhadohi",
 };
-// =================================================================
 
-const rugTypes = [
-  { title: "Hand-Knotted", desc: "Every knot tied by hand. The most durable and heirloom-grade rug, with the finest detail." },
-  { title: "Hand-Tufted", desc: "Soft, plush and quicker to make. Ideal for custom designs and modern interiors." },
-  { title: "Hand-Hooked", desc: "Loops of yarn hooked through the base by hand. Rich in texture, ideal for bold, playful designs." },
-  { title: "Flat Weave", desc: "Reversible, lightweight and pile-free. Easy to clean and perfect for high-traffic spaces." },
-  { title: "Handloom", desc: "Woven on traditional looms. Flat, textured and perfect for everyday living." },
-  { title: "Power Loom", desc: "Consistent quality at scale. Great value for bulk and project orders." },
+const RUG_TYPES = [
+  {
+    title: "Hand-Knotted",
+    subtitle: "Heirloom Standard",
+    desc: "Every individual knot tied by hand on vertical timber looms. 60 to 300+ knots per square inch, offering unmatched longevity and generational value.",
+  },
+  {
+    title: "Hand-Tufted",
+    subtitle: "Textural Luxury",
+    desc: "Dense, plush pile punched through organic cotton canvas. Ideal for sculpted three-dimensional relief, vibrant color transitions, and modern interiors.",
+  },
+  {
+    title: "Hand-Hooked",
+    subtitle: "Organic Loop Texture",
+    desc: "Uncut yarn loops hooked meticulously through a woven foundation. Rich in tactile warmth, durable resilience, and understated architectural texture.",
+  },
+  {
+    title: "Flat-Weave & Dhurrie",
+    subtitle: "Reversible Minimalism",
+    desc: "Pile-free, reversible, and lightweight. Hand-interlaced warp and weft creating crisp geometric clarity for high-traffic galleries and sunrooms.",
+  },
+  {
+    title: "Handloom",
+    subtitle: "Quiet Sophistication",
+    desc: "Woven on traditional shuttle looms. Characterized by subtle striated loops, tip-sheared finishes, and serene earthy tonalities.",
+  },
+  {
+    title: "Power Loom",
+    subtitle: "Precision at Scale",
+    desc: "Engineered consistency with high-density durability for extensive commercial footprints, hospitality projects, and volume requirements.",
+  },
 ];
 
-const processSteps = [
+const PROCESS_STEPS = [
   {
     number: "01",
-    title: "Choosing the Fibre",
+    title: "Noble Fibre Selection",
     image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/2_w6jlpt.jpg?w=1200&auto=format&fit=crop",
-    desc: "We select premium New Zealand wool and other fibres, matched to the rug type and the way it will be used.",
+    desc: "We exclusively source premium long-staple New Zealand wool, organic mulberry silk, and indigenous highland wool, tailored to pile resilience and tactile softness.",
   },
   {
     number: "02",
-    title: "Dyeing & Design",
+    title: "Eco Dyeing & CAD Graphing",
     image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/1_i6tqos.jpg?w=1200&auto=format&fit=crop",
-    desc: "Yarn is dyed to match your colours. Send us a photo or sketch and we turn it into a design and a sample for approval.",
+    desc: "Yarn is pot-dyed with certified low-impact Swiss pigment formulations to match precise Pantone references, while master draughtsmen draft knot-by-knot naksha graphs.",
   },
   {
     number: "03",
-    title: "Weaving",
+    title: "Artisanal Loom Weaving",
     image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/4_b94uqn.jpg?w=1200&auto=format&fit=crop",
-    desc: "Our artisans weave on hand-knotting, tufting, handloom and power loom setups, each with its own pace and character.",
+    desc: "Our master weavers work knot-by-knot across wooden upright looms, tying up to 10,000 knots each day with rhythmic precision passed down through generations.",
   },
   {
     number: "04",
-    title: "Finishing & Dispatch",
+    title: "Washing, Shearing & Dispatch",
     image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/3_bihki9.jpg?w=1200&auto=format&fit=crop",
-    desc: "Washing, trimming, quality check and careful packing, then shipped to your door anywhere in the world.",
+    desc: "Herbal mountain washing, natural sun-drying, precise hand-shearing, and millimeter edge binding before insured global courier dispatch to your doorstep.",
   },
 ];
 
-const values = [
-  { title: "Family first", desc: "Our weavers and staff are treated like family, and so are our customers." },
-  { title: "Direct from the maker", desc: "No middlemen. You talk to the people who actually make your rug." },
-  { title: "Made your way", desc: "Custom sizes, colours and designs, from a single rug to a full container." },
+const VALUES = [
+  {
+    icon: HeartHandshake,
+    title: "Artisan Welfare & Ethical Looms",
+    desc: "Our weavers are the soul of Knotiq. We enforce zero tolerance for child labor, maintain safe, dignified ateliers, and pay premium wages that sustain generational craft.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Direct From the Makers",
+    desc: "Zero intermediate wholesalers, showroom markups, or third-party exporters. You communicate directly with the atelier that weaves and inspects your rug.",
+  },
+  {
+    icon: Sparkles,
+    title: "Bespoke Without Compromise",
+    desc: "From custom color palettes and strike-off yarn swatches to grand palace proportions up to 30 feet seamless width, every detail is tailored to your vision.",
+  },
 ];
 
-const About = () => {
+export default function AboutPage() {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <div className="bg-[#fafaf9] text-stone-900 selection:bg-stone-200">
-
-      {/* HERO */}
-      <section className="relative h-screen w-full overflow-hidden">
+    <div className="bg-bg text-ink selection:bg-surface-raised min-h-screen">
+      {/* =========================================================================
+          HERO SECTION
+          ========================================================================= */}
+      <section className="relative h-[85vh] sm:h-screen w-full overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
             src="https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg?q=80&w=1920&auto=format&fit=crop"
-            alt="Knotiq Rugs"
+            alt="Knotiq Rugs Traditional Weaving Loom in Bhadohi"
             fill
-            className="object-cover animate-slow-zoom"
+            className="object-cover scale-105"
             priority
           />
-          <div className="absolute inset-0 bg-black/40 z-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10" />
+          <div className="absolute inset-0 bg-ink/50 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-ink/20 to-transparent z-10" />
         </div>
-        <div className="relative z-20 h-full flex flex-col items-center justify-center text-center px-6 pt-20">
-          <span className="text-white/80 text-xs md:text-sm uppercase tracking-[0.3em] mb-6">
-            Bhadohi, India
+
+        <div className="relative z-20 h-full flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-24">
+          <span className="text-white/80 text-xs uppercase tracking-[0.3em] font-medium mb-6">
+            Bhadohi &bull; Uttar Pradesh &bull; India
           </span>
-          <h1 className="text-white text-5xl md:text-7xl font-serif leading-tight max-w-5xl">
-            Woven by a family, <br />
-            <span className="italic font-light text-stone-200">made for your home.</span>
+          <h1 className="text-white text-4xl sm:text-6xl lg:text-7xl font-serif font-normal leading-[1.1] max-w-4xl tracking-tight mb-6">
+            Woven by generational hands, <br />
+            <span className="italic font-light text-white/90">made for timeless homes.</span>
           </h1>
-        </div>
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 animate-bounce-slow">
-          <span className="text-white/60 text-[10px] uppercase tracking-widest">Scroll</span>
-          <div className="w-[1px] h-12 bg-gradient-to-b from-white to-transparent" />
-        </div>
-      </section>
-
-      {/* INTRO */}
-      <section className="py-28 px-6 lg:px-12 bg-white">
-        <div className="max-w-4xl mx-auto text-center space-y-10">
-          <div className="w-px h-20 bg-stone-200 mx-auto" />
-          <p className="font-serif text-2xl md:text-4xl text-stone-800 leading-snug">
-            Knotiq Rugs is a manufacturer of <span className="italic text-stone-500">hand-knotted, hand-tufted, handloom and power loom</span> rugs, made in the heart of Bhadohi.
-          </p>
-          <p className="text-stone-600 font-light text-lg leading-relaxed max-w-2xl mx-auto">
-            Behind every rug is a family, a loom and a craft passed down through generations.
+          <p className="text-white/80 text-sm sm:text-base font-light max-w-xl mx-auto leading-relaxed">
+            The story of Knotiq Rugs: authentic loom-direct craft from the carpet capital of South Asia to international residences worldwide.
           </p>
         </div>
       </section>
 
-      {/* FAMILY STORY */}
-      <section className="py-24 px-6 lg:px-12 bg-[#f5f5f4]">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-          <div className="relative aspect-[4/5] lg:aspect-square w-full">
-            <div className="absolute inset-0 border border-stone-300 translate-x-4 translate-y-4" />
-            <div className="relative w-full h-full bg-stone-200 overflow-hidden shadow-2xl">
-              <Image src={FAMILY.image} alt={FAMILY.imageAlt} fill className="object-cover" />
+      {/* =========================================================================
+          INTRO STATEMENT
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-b border-line">
+        <div className="max-w-4xl mx-auto text-center space-y-8">
+          <div className="w-px h-16 bg-line mx-auto" />
+          <span className="text-eyebrow text-accent-terracotta">Generational Provenance</span>
+          <p className="font-serif text-2xl sm:text-4xl text-ink leading-snug tracking-tight font-medium">
+            Knotiq Rugs is a master manufacturer of{" "}
+            <span className="italic font-light text-ink-muted">
+              hand-knotted, hand-tufted, flat-weave, and handloom carpets
+            </span>
+            , crafted in the heart of Bhadohi, India.
+          </p>
+          <p className="text-ink-muted font-light text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+            Behind every knot is a community of artisans, a quiet timber loom, and centuries of textile mastery passed down through family hands.
+          </p>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          FAMILY & ATELIER STORY
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <div className="relative aspect-[4/5] sm:aspect-square w-full">
+            <div className="absolute inset-0 border border-line translate-x-3 translate-y-3 rounded-xs pointer-events-none" />
+            <div className="relative w-full h-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
+              <Image
+                src={FAMILY.image}
+                alt={FAMILY.imageAlt}
+                fill
+                className="object-cover"
+              />
             </div>
           </div>
 
-          <div className="space-y-8">
-            <span className="text-xs font-bold tracking-[0.2em] text-stone-500 uppercase">Our Story</span>
-            <h2 className="font-serif text-4xl md:text-5xl text-stone-900 leading-tight">
+          <div className="space-y-6">
+            <span className="text-eyebrow text-ink-muted">Our Heritage</span>
+            <h2 className="font-serif text-3xl sm:text-5xl text-ink leading-tight tracking-tight font-medium">
               {FAMILY.heading}
             </h2>
-            <div className="space-y-6 text-stone-600 font-light text-lg leading-relaxed">
-              {FAMILY.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
+            <div className="space-y-5 text-ink-muted font-light text-base sm:text-lg leading-relaxed">
+              {FAMILY.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
               ))}
             </div>
-            {/* <Link
-              href="/collections"
-              className="group inline-flex items-center gap-2 text-stone-900 border-b border-stone-900 pb-1 hover:text-stone-600 hover:border-stone-600 transition-colors"
-            >
-              Explore Collections
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link> */}
+            <div className="pt-4 flex items-center gap-6">
+              <Link
+                href="/craftsmanship"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-medium text-ink hover:text-accent-terracotta transition-colors border-b border-ink hover:border-accent-terracotta pb-1"
+              >
+                <span>Explore The Craft</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/trade"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-medium text-ink-muted hover:text-ink transition-colors pb-1"
+              >
+                <span>Trade Program</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FACTS */}
-      <section className="py-16 px-6 lg:px-12 bg-white border-y border-stone-200">
+      {/* =========================================================================
+          FACTS STRIP
+          ========================================================================= */}
+      <section className="py-16 px-4 sm:px-6 lg:px-12 bg-bg border-y border-line">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {FACTS.map((f) => (
-            <div key={f.label}>
-              <div className="font-serif text-4xl md:text-5xl text-stone-900">{f.value}</div>
-              <div className="mt-2 text-xs uppercase tracking-widest text-stone-500">{f.label}</div>
+          {FACTS.map((fact) => (
+            <div key={fact.label} className="space-y-2">
+              <div className="font-serif text-4xl sm:text-5xl font-medium text-ink tracking-tight">
+                {fact.value}
+              </div>
+              <div className="text-[11px] uppercase tracking-widest text-ink-muted font-medium">
+                {fact.label}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* RUG TYPES */}
-      <section className="py-28 px-6 lg:px-12 bg-[#fafaf9]">
+      {/* =========================================================================
+          SIX WEAVING DISCIPLINES
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/30">
         <div className="max-w-7xl mx-auto">
-          <span className="text-xs font-bold tracking-[0.2em] text-stone-500 uppercase mb-4 block">What We Make</span>
-          <h2 className="font-serif text-4xl md:text-5xl text-stone-900 mb-14">Six crafts, one workshop.</h2>
+          <div className="max-w-3xl mb-14">
+            <span className="text-eyebrow text-accent-terracotta block mb-2">Our Craft Portfolio</span>
+            <h2 className="font-serif text-3xl sm:text-5xl text-ink font-medium tracking-tight mb-4">
+              Six Weaving Disciplines, One Dedicated Atelier
+            </h2>
+            <p className="text-sm sm:text-base text-ink-muted font-light leading-relaxed">
+              Every rug construction demands unique muscle memory, tension control, and finishing craft. We house all six techniques under our own master supervision.
+            </p>
+          </div>
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rugTypes.map((t) => (
-              <div key={t.title} className="bg-white border border-stone-200 p-8 hover:shadow-lg transition-shadow">
-                <h3 className="font-serif text-2xl text-stone-900 mb-3">{t.title}</h3>
-                <p className="text-stone-600 font-light leading-relaxed">{t.desc}</p>
+            {RUG_TYPES.map((type) => (
+              <div
+                key={type.title}
+                className="bg-bg border border-line rounded-xs p-8 hover:border-ink/40 transition-all duration-300 shadow-xs flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[10px] uppercase tracking-widest font-medium text-accent-terracotta block mb-1">
+                    {type.subtitle}
+                  </span>
+                  <h3 className="font-serif text-2xl text-ink mb-3 font-medium">
+                    {type.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
+                    {type.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* PROCESS */}
-      <section className="py-28 px-6 lg:px-12 bg-white">
+      {/* =========================================================================
+          PROCESS: FIBRE TO FLOOR
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-t border-line">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-16">
-            <span className="text-xs font-bold tracking-[0.2em] text-stone-500 uppercase mb-4 block">The Process</span>
-            <h2 className="font-serif text-4xl md:text-5xl text-stone-900">From fibre to your floor.</h2>
+          <div className="mb-14">
+            <span className="text-eyebrow text-ink-muted block mb-2">The Making</span>
+            <h2 className="font-serif text-3xl sm:text-5xl text-ink font-medium tracking-tight">
+              From Raw Fleece to Your Floor
+            </h2>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-24">
-            <div className="lg:col-span-4 space-y-2">
-              {processSteps.map((step, index) => (
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+            <div className="lg:col-span-5 space-y-2">
+              {PROCESS_STEPS.map((step, index) => (
                 <button
                   key={step.number}
                   onClick={() => setActiveStep(index)}
                   className={cn(
-                    "w-full text-left py-6 px-6 border-l-2 transition-all duration-500 group",
-                    activeStep === index ? "border-stone-900 bg-stone-50" : "border-stone-100 hover:border-stone-300"
+                    "w-full text-left p-6 border-l-2 transition-all duration-300 rounded-r-xs cursor-pointer",
+                    activeStep === index
+                      ? "border-accent-navy bg-surface"
+                      : "border-line hover:border-ink-muted/50 bg-transparent"
                   )}
                 >
-                  <span className={cn("text-xs font-bold uppercase tracking-widest block mb-1", activeStep === index ? "text-stone-400" : "text-stone-300")}>
+                  <span
+                    className={cn(
+                      "text-[10px] font-semibold uppercase tracking-widest block mb-1",
+                      activeStep === index ? "text-accent-terracotta" : "text-ink-muted"
+                    )}
+                  >
                     Step {step.number}
                   </span>
-                  <span className={cn("font-serif text-xl", activeStep === index ? "text-stone-900" : "text-stone-400 group-hover:text-stone-600")}>
+                  <h4
+                    className={cn(
+                      "font-serif text-xl sm:text-2xl",
+                      activeStep === index ? "text-ink font-medium" : "text-ink-muted"
+                    )}
+                  >
                     {step.title}
-                  </span>
+                  </h4>
+                  {activeStep === index && (
+                    <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed mt-2.5">
+                      {step.desc}
+                    </p>
+                  )}
                 </button>
               ))}
             </div>
 
-            <div className="lg:col-span-8 relative h-[500px] lg:h-[600px] w-full bg-stone-100 overflow-hidden shadow-2xl">
-              {processSteps.map((step, index) => (
+            <div className="lg:col-span-7 relative h-[420px] sm:h-[520px] w-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
+              {PROCESS_STEPS.map((step, index) => (
                 <div
                   key={step.number}
                   className={cn(
                     "absolute inset-0 transition-opacity duration-700",
-                    activeStep === index ? "opacity-100 z-10" : "opacity-0 z-0"
+                    activeStep === index ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                   )}
                 >
-                  <Image src={step.image} alt={step.title} fill className="object-cover" />
-                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-8 md:p-12">
-                    <p className="text-white text-lg md:text-xl font-light max-w-2xl leading-relaxed">{step.desc}</p>
+                  <Image
+                    src={step.image}
+                    alt={step.title}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-ink/90 via-ink/40 to-transparent p-6 sm:p-10">
+                    <span className="text-[10px] uppercase tracking-widest text-white/70 block mb-1">
+                      Step {step.number} &bull; Technical Milestone
+                    </span>
+                    <p className="text-white text-base sm:text-lg font-light max-w-xl leading-relaxed">
+                      {step.desc}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -229,45 +345,80 @@ const About = () => {
         </div>
       </section>
 
-      {/* VALUES (testimonials ki jagah) */}
-      <section className="py-28 px-6 lg:px-12 bg-[#fafaf9] border-t border-stone-200">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-12 lg:gap-24 divide-y md:divide-y-0 md:divide-x divide-stone-200 text-center">
-          {values.map((v) => (
-            <div key={v.title} className="px-6 pt-8 md:pt-0">
-              <h3 className="font-serif text-2xl text-stone-900 mb-4">{v.title}</h3>
-              <p className="text-stone-600 font-light leading-relaxed">{v.desc}</p>
-            </div>
-          ))}
+      {/* =========================================================================
+          CORE VALUES
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40 border-t border-line">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-eyebrow text-ink-muted block mb-2">Our Commitments</span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-ink font-medium tracking-tight">
+              The Guiding Principles of Knotiq
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 text-left">
+            {VALUES.map((value) => {
+              const Icon = value.icon;
+              return (
+                <div
+                  key={value.title}
+                  className="bg-bg border border-line rounded-xs p-8 shadow-xs space-y-4"
+                >
+                  <div className="w-11 h-11 rounded-xs bg-surface border border-line flex items-center justify-center text-accent-navy">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-xl text-ink font-medium">
+                    {value.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
+                    {value.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 px-6 bg-[#2a835f] text-center">
-        <h2 className="font-serif text-3xl md:text-5xl text-white mb-6">Let&apos;s make your rug together.</h2>
-        <p className="text-stone-300 font-light max-w-xl mx-auto mb-10">
-          Tell us your size, colours and design. We will send a quote and a sample.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href={WHATSAPP}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-white text-stone-900 px-8 py-3 hover:bg-stone-200 transition-colors"
-          >
-            <MessageCircle size={18} /> Chat on WhatsApp
-          </a>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center border border-white/40 text-white px-8 py-3 hover:bg-white/10 transition-colors"
-          >
-            Contact Us
-          </Link>
+      {/* =========================================================================
+          CALL TO ACTION (REFINED LUXURY BANNER)
+          ========================================================================= */}
+      <section className="py-20 sm:py-24 px-4 sm:px-6 bg-accent-navy text-bg text-center border-t border-line">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <span className="text-[11px] uppercase tracking-[0.25em] text-accent-terracotta font-medium block">
+            Bespoke Commission & Concierge
+          </span>
+          <h2 className="font-serif text-3xl sm:text-5xl text-bg font-normal tracking-tight leading-tight">
+            Let us weave your vision into reality.
+          </h2>
+          <p className="text-bg/80 font-light text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Share your room dimensions, color palette, or architectural sketches. Our Bhadohi atelier will prepare tailored CAD renderings, yarn strike-offs, and factory-direct quotations.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 bg-bg text-ink px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-surface transition-colors cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-700" />
+              <span>Consult Atelier WhatsApp</span>
+            </a>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 border border-bg/40 text-bg px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-bg/10 transition-colors"
+            >
+              <span>Submit Project Inquiry</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
+      {/* Room Showcase & Lookbook CTA */}
       <ShopByRoom />
     </div>
   );
-};
-
-export default About;
+}

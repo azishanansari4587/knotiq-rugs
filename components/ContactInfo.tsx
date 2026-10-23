@@ -38,17 +38,17 @@ export default function ContactInfo({ settings }: { settings?: any }) {
   }).filter(Boolean) as { key: string; label: string; icon: any; url: string }[];
 
   return (
-    <div className="space-y-12 h-full">
+    <div className="space-y-10 h-full">
       {/* Call Section */}
       <div className="group">
-        <div className="flex items-center gap-3 mb-3">
-          <Phone className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
-          <h3 className="font-serif text-xl text-stone-900">Call / WhatsApp</h3>
+        <div className="flex items-center gap-3 mb-2.5">
+          <Phone className="w-4 h-4 text-accent-terracotta" />
+          <h3 className="font-serif text-lg text-ink font-medium">Direct Line / WhatsApp</h3>
         </div>
-        <div className="pl-8">
+        <div className="pl-7">
           <a
             href={`tel:${phone.replace(/\s+/g, "")}`}
-            className="text-lg font-medium text-stone-900 hover:text-stone-600 transition-colors border-b border-transparent hover:border-stone-600 inline-block"
+            className="text-base font-medium text-ink hover:text-accent-terracotta transition-colors inline-block"
           >
             {phone}
           </a>
@@ -57,13 +57,13 @@ export default function ContactInfo({ settings }: { settings?: any }) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-900 hover:underline"
             >
-              Direct Concierge WhatsApp →
+              Direct Concierge WhatsApp &rarr;
             </a>
           </div>
           {siteConfig.contact.hours && (
-            <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
+            <p className="text-xs text-ink-muted mt-2 font-light">
               {siteConfig.contact.hours}
             </p>
           )}
@@ -72,18 +72,18 @@ export default function ContactInfo({ settings }: { settings?: any }) {
 
       {/* Email Section */}
       <div className="group">
-        <div className="flex items-center gap-3 mb-3">
-          <Mail className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
-          <h3 className="font-serif text-xl text-stone-900">Email Us</h3>
+        <div className="flex items-center gap-3 mb-2.5">
+          <Mail className="w-4 h-4 text-accent-terracotta" />
+          <h3 className="font-serif text-lg text-ink font-medium">Email Consultation</h3>
         </div>
-        <div className="pl-8">
+        <div className="pl-7">
           <a
             href={`mailto:${email}`}
-            className="text-lg font-medium text-stone-900 hover:text-stone-600 transition-colors border-b border-transparent hover:border-stone-600 inline-block"
+            className="text-base font-medium text-ink hover:text-accent-terracotta transition-colors inline-block"
           >
             {email}
           </a>
-          <p className="text-sm text-stone-500 mt-2 font-light tracking-wide">
+          <p className="text-xs text-ink-muted mt-1.5 font-light">
             Direct responses within 24 business hours.
           </p>
         </div>
@@ -91,28 +91,26 @@ export default function ContactInfo({ settings }: { settings?: any }) {
 
       {/* Atelier & Concierge Locations */}
       <div className="group">
-        <div className="flex items-center gap-3 mb-3">
-          <MapPin className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
-          <h3 className="font-serif text-xl text-stone-900">Locations</h3>
+        <div className="flex items-center gap-3 mb-2.5">
+          <MapPin className="w-4 h-4 text-accent-terracotta" />
+          <h3 className="font-serif text-lg text-ink font-medium">Atelier &amp; Concierge</h3>
         </div>
-        <address className="pl-8 not-italic text-stone-600 leading-relaxed font-light text-sm space-y-2">
+        <address className="pl-7 not-italic text-ink-muted leading-relaxed font-light text-xs sm:text-sm space-y-3">
           <div>
-            <strong className="font-medium text-stone-800">Concierge & Client Services:</strong>
-            <br />
+            <strong className="font-medium text-ink block mb-0.5">Global Concierge:</strong>
             Dubai, United Arab Emirates
           </div>
           <div>
-            <strong className="font-medium text-stone-800">Master Manufacturing Atelier:</strong>
-            <br />
-            Bhadohi, Uttar Pradesh, India (Carpet City)
+            <strong className="font-medium text-ink block mb-0.5">Master Weaving Atelier:</strong>
+            Station Road, Bhadohi, Uttar Pradesh 221401, India (Carpet City)
           </div>
         </address>
       </div>
 
       {/* Social Links */}
-      <div className="pt-8 border-t border-stone-200">
-        <h3 className="font-serif text-xl text-stone-900 mb-6">Follow Us</h3>
-        <div className="grid grid-cols-4 gap-4 w-fit">
+      <div className="pt-8 border-t border-line">
+        <h4 className="text-xs uppercase tracking-wider font-semibold text-ink mb-4">Follow Knotiq Ateliers</h4>
+        <div className="flex flex-wrap gap-2.5">
           {displaySocials.map((item) => (
             <SocialLink key={item.key} href={item.url} icon={item.icon} label={item.label} />
           ))}
@@ -130,7 +128,7 @@ function SocialLink({ href, icon: Icon, label }: { href: string; icon: any; labe
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label || "Social link"}
-      className="w-10 h-10 flex items-center justify-center rounded-full border border-stone-200 text-stone-500 hover:text-white hover:bg-stone-900 hover:border-stone-900 transition-all duration-300"
+      className="w-9 h-9 flex items-center justify-center rounded-xs border border-line bg-surface-raised text-ink-muted hover:text-bg hover:bg-accent-navy hover:border-accent-navy transition-colors"
     >
       <Icon className="w-4 h-4" />
     </a>
