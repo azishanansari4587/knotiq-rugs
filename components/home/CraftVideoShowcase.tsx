@@ -151,25 +151,24 @@ export default function CraftVideoShowcase() {
   };
 
   return (
-    <section className="relative py-20 lg:py-28 bg-[#0b0a09] text-white overflow-hidden">
+    <section className="relative py-20 lg:py-28 bg-[#0E0C0A] text-white overflow-hidden">
       {/* Background Decorative Ambient Glows */}
-      <div className="absolute top-1/4 -left-40 w-96 h-96 bg-amber-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 -right-40 w-96 h-96 bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/20 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-1/4 -left-40 w-96 h-96 bg-amber-700/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-10 -right-40 w-96 h-96 bg-amber-600/10 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 lg:mb-14 gap-6">
           <div className="max-w-2xl">
-            {/* Golden Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-[0.2em] uppercase mb-4 shadow-[0_0_20px_rgba(245,158,11,0.15)]">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse motion-reduce:animate-none" />
+            {/* Subtle Eyebrow Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-white/5 border border-white/10 text-stone-300 text-xs font-medium tracking-[0.2em] uppercase mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-gold" />
               <span>The Art of Hand-Knotting</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-normal text-stone-100 leading-[1.15] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal text-stone-100 leading-[1.15] tracking-tight">
               Where Millions of Knots <br className="hidden sm:block" />
-              <span className="italic font-light text-amber-200/90 font-serif">
+              <span className="italic font-light text-stone-300 font-serif">
                 Become Timeless Art
               </span>
             </h2>
@@ -177,14 +176,14 @@ export default function CraftVideoShowcase() {
 
           <div className="max-w-md">
             <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed mb-4">
-              Step inside the sacred rhythm of our master artisans. Every strand of highland wool and pure silk is hand-tied with generations of preserved heritage.
+              Step inside our Bhadohi atelier. Every strand of New Zealand wool, organic cotton, and hand-spun jute is knotted by master weavers honoring two centuries of living heritage.
             </p>
-            <div className="flex items-center gap-6 text-xs tracking-wider uppercase text-amber-300/80">
+            <div className="flex items-center gap-6 text-xs tracking-wider uppercase text-stone-400">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> 100% Handcrafted
+                <CheckCircle2 className="w-3.5 h-3.5 text-accent-gold" /> 100% Handcrafted
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> Pure Heirloom Quality
+                <CheckCircle2 className="w-3.5 h-3.5 text-accent-gold" /> New Zealand Wool
               </span>
             </div>
           </div>
@@ -195,9 +194,9 @@ export default function CraftVideoShowcase() {
           ref={containerRef}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => isPlaying && setShowControls(false)}
-          className="group relative w-full rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-stone-800/80 bg-stone-950 aspect-[16/9] max-h-[720px]"
+          className="group relative w-full rounded-xs overflow-hidden shadow-2xl border border-stone-800 bg-stone-950 aspect-[16/9] max-h-[720px]"
         >
-          {/* High-Resolution Poster Image (Loads in milliseconds, zero video bandwidth) */}
+          {/* High-Resolution Poster Image */}
           <div
             className={`absolute inset-0 transition-opacity duration-700 pointer-events-none z-0 ${
               isLoaded && isPlaying ? "opacity-0" : "opacity-100"
@@ -207,14 +206,14 @@ export default function CraftVideoShowcase() {
               src={posterUrl}
               alt="The Art of Hand-Knotting - Knotiq Rugs Master Weavers"
               fill
-              sizes="(max-width: 768px) 100vw, 676px"
+              sizes="(max-width: 768px) 100vw, 1280px"
               className="object-cover"
               priority={false}
               loading="lazy"
             />
           </div>
 
-          {/* Video Element (Preload none, lazy mounted source streams) */}
+          {/* Video Element */}
           <video
             ref={videoRef}
             poster={posterUrl}
@@ -251,70 +250,59 @@ export default function CraftVideoShowcase() {
           {/* Fallback Loader Placeholder */}
           {!isLoaded && (
             <div className="absolute inset-0 bg-stone-950 flex flex-col items-center justify-center gap-3">
-              <div className="w-12 h-12 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin motion-reduce:animate-none" />
-              <p className="text-xs uppercase tracking-[0.25em] text-stone-400 font-light">
-                Loading Craftsmanship Film...
-              </p>
+              <div className="w-8 h-8 border border-white/20 border-t-accent-gold rounded-full animate-spin motion-reduce:animate-none" />
             </div>
           )}
 
           {/* Subtle Top & Bottom Gradient Shadows */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
-          {/* Center Play/Pause Indicator (shown on hover or when paused) */}
+          {/* Center Play/Pause Indicator */}
           <button
             onClick={togglePlay}
-            aria-label={isPlaying ? "Pause video" : "Play video"}
-            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all duration-300 hover:scale-110 hover:bg-amber-500 hover:border-amber-400 hover:text-stone-950 shadow-2xl ${
+            aria-label={isPlaying ? "Pause craftsmanship film" : "Play craftsmanship film"}
+            className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all duration-300 hover:scale-105 hover:bg-white hover:text-ink shadow-2xl ${
               isPlaying && !showControls
                 ? "opacity-0 scale-75 pointer-events-none"
                 : "opacity-100 scale-100"
             }`}
           >
             {isPlaying ? (
-              <Pause className="w-6 h-6 sm:w-8 sm:h-8" />
+              <Pause className="w-6 h-6 sm:w-7 sm:h-7" />
             ) : (
-              <Play className="w-6 h-6 sm:w-8 sm:h-8 fill-current ml-1" />
+              <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-1" />
             )}
           </button>
 
-          {/* Top Left Watermark / Tag */}
+          {/* Top Left Atelier Label */}
           <div
             className={`absolute top-4 left-4 sm:top-6 sm:left-6 transition-opacity duration-300 pointer-events-none ${
               showControls ? "opacity-100" : "opacity-0 md:opacity-100"
             }`}
           >
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-medium tracking-widest uppercase text-stone-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
-              <span>Cinema Reel • Knotiq Rugs</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xs bg-black/50 backdrop-blur-md border border-white/10 text-[11px] font-medium tracking-widest uppercase text-stone-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-gold" />
+              <span>Atelier Loom &bull; Bhadohi, India</span>
             </div>
           </div>
 
-          {/* Top Right Sound Toggle Pill (Very Accessible & Eye-catching) */}
+          {/* Top Right Sound Toggle */}
           <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
             <button
               onClick={toggleMute}
-              className={`flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full backdrop-blur-md border transition-all duration-300 shadow-xl ${
-                isMuted
-                  ? "bg-amber-500/20 border-amber-400/40 text-amber-200 hover:bg-amber-500 hover:text-stone-950"
-                  : "bg-white/20 border-white/30 text-white hover:bg-white hover:text-stone-950"
-              }`}
-              title={isMuted ? "Click to enable sound" : "Mute audio"}
+              className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xs backdrop-blur-md border border-white/20 bg-black/40 text-stone-200 hover:bg-white hover:text-ink transition-all duration-300 text-xs tracking-wider uppercase"
+              aria-label={isMuted ? "Unmute video audio" : "Mute video audio"}
             >
               {isMuted ? (
                 <>
-                  <VolumeX className="w-4 h-4 text-amber-300" />
-                  <span className="text-xs font-semibold tracking-wider uppercase">
-                    Sound Off
-                  </span>
+                  <VolumeX className="w-3.5 h-3.5" />
+                  <span>Muted</span>
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-4 h-4 text-emerald-300 animate-pulse" />
-                  <span className="text-xs font-semibold tracking-wider uppercase">
-                    Sound On
-                  </span>
+                  <Volume2 className="w-3.5 h-3.5 text-accent-gold" />
+                  <span>Sound On</span>
                 </>
               )}
             </button>
@@ -331,15 +319,13 @@ export default function CraftVideoShowcase() {
             {/* Interactive Progress Bar */}
             <div
               onClick={handleProgressClick}
-              className="group/progress relative h-1.5 sm:h-2 w-full bg-white/20 hover:h-2.5 rounded-full cursor-pointer transition-all duration-200 mb-3 overflow-hidden backdrop-blur-sm"
-              title="Click to seek"
+              className="group/progress relative h-1 sm:h-1.5 w-full bg-white/20 hover:h-2 rounded-none cursor-pointer transition-all duration-200 mb-3 overflow-hidden backdrop-blur-sm"
+              title="Seek film"
             >
               <div
-                className="h-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-200 rounded-full relative transition-[width] duration-100"
+                className="h-full bg-white rounded-none relative transition-[width] duration-100"
                 style={{ width: `${progress}%` }}
-              >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-md opacity-0 group-hover/progress:opacity-100 transition-opacity" />
-              </div>
+              />
             </div>
 
             {/* Bottom Controls Row */}
@@ -348,13 +334,13 @@ export default function CraftVideoShowcase() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <button
                   onClick={togglePlay}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
+                  className="w-8 h-8 rounded-xs bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
                   aria-label={isPlaying ? "Pause" : "Play"}
                 >
                   {isPlaying ? (
-                    <Pause className="w-4 h-4" />
+                    <Pause className="w-3.5 h-3.5" />
                   ) : (
-                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                   )}
                 </button>
 
@@ -366,48 +352,36 @@ export default function CraftVideoShowcase() {
                       setIsPlaying(true);
                     }
                   }}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
-                  title="Replay from start"
+                  className="w-8 h-8 rounded-xs bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
+                  aria-label="Replay film from beginning"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
 
-                <button
-                  onClick={toggleMute}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
-                  aria-label={isMuted ? "Unmute" : "Mute"}
-                >
-                  {isMuted ? (
-                    <VolumeX className="w-4 h-4 text-stone-300" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-amber-300" />
-                  )}
-                </button>
-
-                <span className="hidden sm:inline-block text-xs font-mono text-stone-300 tracking-wider ml-1">
-                  Master Knotting in Motion
+                <span className="hidden sm:inline-block text-xs font-mono text-stone-400 tracking-wider ml-2">
+                  Tibetan &amp; Persian Loom Technique
                 </span>
               </div>
 
-              {/* Right Buttons: Fullscreen & Quick Link */}
+              {/* Right Buttons: Fullscreen & Link */}
               <div className="flex items-center gap-3">
                 <Link
-                  href="/artisans"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium tracking-wider uppercase text-stone-200 transition-colors"
+                  href="/journey"
+                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-xs bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium tracking-wider uppercase text-stone-200 transition-colors"
                 >
-                  <span>Meet Artisans</span>
+                  <span>Our Heritage</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 
                 <button
                   onClick={toggleFullscreen}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
+                  className="w-8 h-8 rounded-xs bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
                   aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                 >
                   {isFullscreen ? (
-                    <Minimize2 className="w-4 h-4" />
+                    <Minimize2 className="w-3.5 h-3.5" />
                   ) : (
-                    <Maximize2 className="w-4 h-4" />
+                    <Maximize2 className="w-3.5 h-3.5" />
                   )}
                 </button>
               </div>
@@ -415,76 +389,75 @@ export default function CraftVideoShowcase() {
           </div>
         </div>
 
-        {/* Feature Highlights Grid Below Video */}
-        
-        {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-10 pt-10 border-t border-stone-800/80">
-          <div className="p-4 rounded-xl bg-stone-900/50 border border-stone-800/60 backdrop-blur-sm">
-            <span className="text-amber-400 font-serif text-2xl sm:text-3xl font-normal block mb-1">
+        {/* Feature Highlights Grid Below Video - Truthful Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-10 pt-10 border-t border-stone-800">
+          <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
+            <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
               300+
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
               Knots Per Sq. Inch
             </span>
-            <p className="text-[11px] text-stone-400 mt-1 font-light">
-              Unrivaled structural precision
+            <p className="text-[12px] text-stone-500 mt-1 font-light">
+              High-density structural knotting
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-stone-900/50 border border-stone-800/60 backdrop-blur-sm">
-            <span className="text-amber-400 font-serif text-2xl sm:text-3xl font-normal block mb-1">
+          <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
+            <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
               180+
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Days Per Rug
+              Days on Loom
             </span>
-            <p className="text-[11px] text-stone-400 mt-1 font-light">
-              Meticulously tied by master weavers
+            <p className="text-[12px] text-stone-500 mt-1 font-light">
+              Tied knot by knot by master artisans
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-stone-900/50 border border-stone-800/60 backdrop-blur-sm">
-            <span className="text-amber-400 font-serif text-2xl sm:text-3xl font-normal block mb-1">
+          <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
+            <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
               100%
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Pure Silk & Wool
+              Natural Fibres
             </span>
-            <p className="text-[11px] text-stone-400 mt-1 font-light">
-              Ethically sourced natural fibres
+            <p className="text-[12px] text-stone-500 mt-1 font-light">
+              New Zealand wool, cotton &amp; jute
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-stone-900/50 border border-stone-800/60 backdrop-blur-sm">
-            <span className="text-amber-400 font-serif text-2xl sm:text-3xl font-normal block mb-1">
+          <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
+            <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
               Heirloom
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Crafted To Last
+              Built to Endure
             </span>
-            <p className="text-[11px] text-stone-400 mt-1 font-light">
-              Passed through generations
+            <p className="text-[12px] text-stone-500 mt-1 font-light">
+              Engineered to age gracefully across generations
             </p>
           </div>
-        </div> */}
+        </div>
 
-        {/* Bottom CTA Row */}
+        {/* Bottom Editorial Callout */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mt-10">
           <p className="text-stone-300 text-xs sm:text-sm font-light text-center sm:text-left">
-            Have a custom space in mind? Our master looms can weave bespoke sizes, hues, and motifs.
+            Have a custom space in mind? Our master looms weave bespoke dimensions, color palettes, and geometric silhouettes.
           </p>
 
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/customize-inquiry"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold tracking-[0.15em] uppercase transition-all duration-300 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xs bg-white text-ink text-xs font-medium tracking-[0.15em] uppercase transition-colors hover:bg-stone-200"
             >
               <span>Custom Rug Inquiry</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
 
             <Link
-              href="/collections"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-transparent hover:bg-white/10 border border-stone-700 text-stone-200 text-xs font-medium tracking-[0.15em] uppercase transition-all duration-300"
+              href="/rugs"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xs bg-transparent hover:bg-white/10 border border-stone-700 text-stone-200 text-xs font-medium tracking-[0.15em] uppercase transition-colors"
             >
               <span>Browse All Rugs</span>
             </Link>

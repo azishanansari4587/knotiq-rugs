@@ -18,12 +18,12 @@ interface CategoryGridProps {
   categories: Category[];
 }
 
-const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
+export default function CategoryGrid({ categories }: CategoryGridProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const scrollAmount = 400;
+      const scrollAmount = 360;
       scrollRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",
@@ -31,101 +31,120 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
     }
   };
 
+  // Curate 4 core construction weaves
+  const constructionCategories = categories.length > 0 ? categories.slice(0, 4) : [
+    {
+      id: "1",
+      name: "Hand-Knotted Rugs",
+      slug: "hand-knotted-rugs",
+      imageUrl: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=800&auto=format&fit=crop",
+    },
+    {
+      id: "2",
+      name: "Hand-Tufted Rugs",
+      slug: "hand-tufted-rugs",
+      imageUrl: "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?q=80&w=800&auto=format&fit=crop",
+    },
+    {
+      id: "3",
+      name: "Hand-Loom Rugs",
+      slug: "hand-loom-rugs",
+      imageUrl: "https://images.unsplash.com/photo-1594040226829-7f251ab46d80?q=80&w=800&auto=format&fit=crop",
+    },
+    {
+      id: "4",
+      name: "Flat-Weave Rugs",
+      slug: "flat-weave-rugs",
+      imageUrl: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800&auto=format&fit=crop",
+    },
+  ];
+
   return (
-    <section className="py-18 bg-stone-50">
-      <div className="max-w-350 mx-auto px-6 lg:px-12">
+    <section className="py-16 sm:py-24 bg-bg border-b border-line">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
         
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-14 gap-4">
           <div className="max-w-xl">
-            <span className="text-amber-700 text-xs font-bold tracking-[0.2em] uppercase mb-2 block">
-              Curated Collections
+            <span className="text-eyebrow text-ink-muted block mb-2">
+              Atelier Constructions
             </span>
-            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
-              Shop by Category
+            <h2 className="text-display-2 font-serif text-ink leading-tight">
+              Shop by Construction
             </h2>
+            <p className="text-body text-ink-muted mt-2">
+              From heirloom hand-knotted weaves to plush hand-tufted wool, explore our four artisanal techniques.
+            </p>
           </div>
           
-          {/* 🔥 ATTRACTIVE NAVIGATION BUTTONS */}
-          <div className="hidden lg:flex gap-4">
-            
-            {/* Left Button */}
+          {/* Arrow Navigation (Desktop only) */}
+          <div className="hidden lg:flex gap-2.5">
             <button
               onClick={() => scroll("left")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
-              aria-label="Scroll left"
+              className="w-11 h-11 rounded-xs border border-line bg-surface hover:border-ink hover:bg-surface-raised flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Previous construction"
             >
-              <ArrowLeft className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:-translate-x-1" />
+              <ArrowLeft className="w-4 h-4 text-ink" />
             </button>
-
-            {/* Right Button */}
             <button
               onClick={() => scroll("right")}
-              className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
-              aria-label="Scroll right"
+              className="w-11 h-11 rounded-xs border border-line bg-surface hover:border-ink hover:bg-surface-raised flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Next construction"
             >
-              <ArrowRight className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 text-ink" />
             </button>
-
           </div>
         </div>
 
-        {/* Scrollable Container */}
-        <div className="relative group/slider">
+        {/* 4-Column Grid on Desktop / Smooth snap scroll on mobile */}
+        <div className="relative">
           <div
             ref={scrollRef}
-            className="flex gap-6 overflow-x-auto scrollbar-hide pb-10 snap-x snap-mandatory"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory"
           >
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/category/${category.slug}`}
-                className="group relative shrink-0 snap-start w-[65vw] sm:w-[45vw] md:w-[350px] lg:w-[400px]"
-              >
-                {/* Image Container */}
-                <div className="relative aspect-5/4 overflow-hidden rounded-lg bg-stone-200">
-                  <Image
-                    src={getOptimizedImageUrl(category.imageUrl, { width: 800 })}
-                    alt={category.name}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 640px) 65vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
-                    quality={75}
-                    className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                  />
-                  
-                  {/* Gradients & Overlays */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
-                  <div className="absolute inset-4 border border-white/20 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700 scale-95 group-hover:scale-100" />
-                </div>
+            {constructionCategories.map((category) => {
+              // Ensure clean single title text without duplication
+              const cleanTitle = category.name.replace(/\s+rugs?$/i, "") + " Rugs";
 
-                {/* Text Content */}
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white translate-y-0 group-hover:translate-y-0 transition-transform duration-500">
-                  <h3 className="text-xl md:text-3xl font-serif font-medium mb-1 md:mb-2 tracking-wide">
-                    {category.name}
-                  </h3>
-                  
-                  <div className="flex items-center gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500">
-                    <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-amber-200">
-                      Explore
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-amber-200" />
+              return (
+                <Link
+                  key={category.id}
+                  href={`/category/${category.slug}`}
+                  className="group relative shrink-0 snap-start w-[72vw] sm:w-[45vw] lg:w-auto block rounded-xs overflow-hidden border border-line bg-surface transition-all duration-300 hover:shadow-md"
+                >
+                  {/* Image Container with 4:5 Aspect Ratio */}
+                  <div className="relative aspect-[4/5] overflow-hidden bg-stone-200">
+                    <Image
+                      src={getOptimizedImageUrl(category.imageUrl, { width: 800, quality: 80 })}
+                      alt={cleanTitle}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 640px) 72vw, (max-width: 1024px) 45vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-103"
+                    />
+                    
+                    {/* Consistent Luxury Vignette */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent group-hover:from-black/90 transition-colors duration-300" />
                   </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
 
-        {/* Mobile / Tablet Navigation Hint */}
-        <div className="flex lg:hidden justify-center mt-4 text-stone-600 text-sm animate-pulse motion-reduce:animate-none">
-           <span>Swipe to explore &rarr;</span>
+                  {/* Clean Text Content (Single Title, One Subtle Arrow) */}
+                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white z-10">
+                    <h3 className="text-xl sm:text-2xl font-serif font-medium text-white mb-2 leading-snug">
+                      {cleanTitle}
+                    </h3>
+                    
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/90 group-hover:text-white transition-colors">
+                      <span>Explore Weave</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
       </div>
     </section>
   );
-};
-
-export default CategoryGrid;
+}

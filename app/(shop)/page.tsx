@@ -3,24 +3,19 @@ import Hero from "@/components/home/Hero";
 import TrustIndicators from "@/components/home/TrustIndicators";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
-import ArtisanStory from "@/components/home/ArtisanStory";
 import ShopByRoom from "@/components/home/ShopByRoom";
 import NewArrivals from "@/components/home/NewArrival";
 import CollectionsShowcase from "@/components/home/CollectionsShowcase";
+import CustomRugCtaBand from "@/components/home/CustomRugCtaBand";
+import AtelierProcessBand from "@/components/home/AtelierProcessBand";
 import dynamic from "next/dynamic";
 
 const CraftVideoShowcase = dynamic(() => import("@/components/home/CraftVideoShowcase"), {
-  loading: () => <div className="w-full bg-[#0b0a09] min-h-[480px] md:min-h-[640px]" />,
+  loading: () => <div className="w-full bg-[#0E0C0A] min-h-[480px] md:min-h-[640px]" />,
 });
 import { db } from "@/lib/db";
-import { getAllCollections } from "@/lib/data";
-import Projects from "@/components/home/Projects";
-import ReviewsSection from "@/components/trust/ReviewsSection";
-import CertificationsBadges from "@/components/trust/CertificationsBadges";
-import PastProjects from "@/components/trust/PastProjects";
 import { getCollections } from "@/actions/collection";
-import Header from "@/components/layout/Header";
-import { getGlobalSettings, isPriceVisible } from "@/actions/global-settings";
+import { getGlobalSettings } from "@/actions/global-settings";
 import { unstable_cache } from "next/cache";
 
 import type { Metadata } from "next";
@@ -35,63 +30,134 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-
   const settings = await getGlobalSettings();
   const isPriceVisible = settings?.isPriceVisible ?? true;
 
-  // 👇 Cached collections query
+  // 1. Cached collections query
   const collections = await getCollections();
 
-  // 👇 Cached categories query (1 hour revalidation)
+  // 2. Cached categories query (Shop by Construction)
   const dbCategories = await unstable_cache(
-    async () => (db.category as any).findMany({
-      select: {
-        id: true,
-        name: true,
-        imageUrl: true,
-        slug: true,
-      },
-      orderBy: [
-        { sortOrder: "asc" },
-        { createdAt: "asc" },
-      ],
-    }),
+    async () => {
+      try {
+        const cats = await (db.category as any).findMany({
+          select: {
+            id: true,
+            name: true,
+            imageUrl: true,
+            slug: true,
+          },
+          orderBy: [
+            { sortOrder: "asc" },
+            { createdAt: "asc" },
+          ],
+        });
+        return cats || [];
+      } catch (err) {
+        console.error("Failed to query categories from database:", err);
+        return [];
+      }
+    },
     ['homepage-categories'],
     { revalidate: 3600, tags: ['categories'] }
   )();
 
-  // Filter out categories without images and map to required format
-  const categories = dbCategories
+  const categories = (dbCategories || [])
     .filter((cat: any) => cat.imageUrl !== null)
     .map((cat: any) => ({
       id: cat.id,
       name: cat.name,
-      imageUrl: cat.imageUrl as string, // Safe because we filtered nulls
+      imageUrl: cat.imageUrl as string,
       slug: cat.slug,
     }));
 
-  // 👇 Cached new arrivals query (prioritizes admin-selected isNewArrival products)
+  // 3. Cached Featured Masterpieces query (Primary Curated Edit)
+  const rawFeatured = await unstable_cache(
+    async () => {
+      try {
+        const prods = await (db.product as any).findMany({
+          where: {
+            isFeatured: true,
+            isArchived: false,
+          },
+          take: 8,
+          include: {
+            images: true,
+            category: true,
+            specs: true,
+            variants: true,
+          },
+          orderBy: [
+            { sortOrder: 'asc' },
+            { createdAt: 'desc' },
+          ],
+        });
+        return prods || [];
+      } catch (err) {
+        console.error("Failed to query featured products from database:", err);
+        return [];
+      }
+    },
+    ['homepage-featured-products-v3'],
+    { revalidate: 60, tags: ['products', 'featured'] }
+  )();
+
+  // Extract featured IDs to guarantee 100% deduplication against New Arrivals
+  const featuredIds: string[] = (rawFeatured || []).map((p: any) => p.id).filter(Boolean);
+
+  // 4. Cached New Arrivals query (Strictly deduplicated from Featured Masterpieces)
   const dbProducts = await unstable_cache(
     async () => {
-      // 1. First fetch product IDs explicitly flagged by admin via raw SQL (bypasses Prisma schema validation)
-      let explicitIds: string[] = [];
       try {
-        const rows: any = await db.$queryRawUnsafe(
-          `SELECT id FROM \`Product\` WHERE \`isNewArrival\` = 1 AND \`isArchived\` = 0 ORDER BY \`createdAt\` DESC LIMIT 8`
-        );
-        if (Array.isArray(rows)) {
-          explicitIds = rows.map((r: any) => r.id).filter(Boolean);
+        // Step 4A: Check for explicit admin-selected New Arrivals not in Featured
+        let explicitIds: string[] = [];
+        try {
+          const rows: any = await db.$queryRawUnsafe(
+            `SELECT id FROM \`Product\` WHERE \`isNewArrival\` = 1 AND \`isArchived\` = 0 ORDER BY \`createdAt\` DESC LIMIT 16`
+          );
+          if (Array.isArray(rows)) {
+            explicitIds = rows
+              .map((r: any) => r.id)
+              .filter((id: string) => id && !featuredIds.includes(id));
+          }
+        } catch (err) {
+          console.error("Failed to query explicit new arrivals from MySQL:", err);
         }
-      } catch (err) {
-        console.error("Failed to query explicit new arrivals from MySQL:", err);
-      }
 
-      // 2. If admin has selected any New Arrivals, display only those
-      if (explicitIds.length > 0) {
-        const explicitProducts = await db.product.findMany({
+        if (explicitIds.length > 0) {
+          const explicitProducts = await db.product.findMany({
+            where: {
+              id: { in: explicitIds.slice(0, 8) },
+              isArchived: false,
+            },
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              description: true,
+              images: {
+                select: {
+                  url: true,
+                },
+                take: 2,
+              },
+            },
+          });
+
+          if (explicitProducts && explicitProducts.length > 0) {
+            return explicitProducts;
+          }
+        }
+
+        // Step 4B: Fallback to newest unarchived products EXCLUDING all featured IDs
+        return await db.product.findMany({
           where: {
-            id: { in: explicitIds },
+            id: { notIn: featuredIds },
             isArchived: false,
+          },
+          take: 8,
+          orderBy: {
+            createdAt: "desc",
           },
           select: {
             id: true,
@@ -102,47 +168,22 @@ export default async function Home() {
               select: {
                 url: true,
               },
-              take: 2, // Get first 2 images for hover effect
+              take: 2,
             },
           },
         });
-
-        if (explicitProducts && explicitProducts.length > 0) {
-          return explicitProducts;
-        }
+      } catch (err) {
+        console.error("Failed to query new arrivals from database:", err);
+        return [];
       }
-
-      // 3. Fallback: If no products have been flagged yet by admin, show newest unarchived products
-      return db.product.findMany({
-        where: {
-          isArchived: false,
-        },
-        take: 8,
-        orderBy: {
-          createdAt: "desc",
-        },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          description: true,
-          images: {
-            select: {
-              url: true,
-            },
-            take: 2,
-          },
-        },
-      });
     },
-    ['homepage-new-arrivals'],
+    [`homepage-new-arrivals-deduped-${featuredIds.slice(0, 4).join('-')}`],
     { revalidate: 300, tags: ['products', 'new-arrivals'] }
   )();
 
-  // Transform database products to match ArrivalItem interface
-  const newArrivals = dbProducts.map((product: any) => {
-    // Truncate description to 10-15 words
-    const words = product.description.split(" ");
+  // Transform new arrivals
+  const newArrivals = (dbProducts || []).map((product: any) => {
+    const words = (product.description || "").split(" ");
     const truncatedDesc = words.slice(0, 12).join(" ") + (words.length > 12 ? "..." : "");
 
     return {
@@ -150,64 +191,52 @@ export default async function Home() {
       title: product.name,
       description: truncatedDesc,
       link: `/product/${product.slug}`,
-      image: product.images[0]?.url || "/placeholder.jpg",
-      hoverImage: product.images[1]?.url || product.images[0]?.url || "/placeholder.jpg",
+      image: product.images?.[0]?.url || "/placeholder.jpg",
+      hoverImage: product.images?.[1]?.url || product.images?.[0]?.url || "/placeholder.jpg",
     };
   });
 
-  // Fetch collections from mock data
-  // const collections = getAllCollections();
-
-  // 👇 Cached featured products query (15 minutes revalidation)
-  const rawFeatured = await unstable_cache(
-    async () => (db.product as any).findMany({
-      where: {
-        isFeatured: true,
-        isArchived: false
-      },
-      take: 8,
-      include: {
-        images: true,
-        category: true,
-        specs: true,
-        variants: true,
-      },
-      orderBy: [
-        { sortOrder: 'asc' },
-        { createdAt: 'desc' },
-      ],
-    }),
-    ['homepage-featured-products-v2'],
-    { revalidate: 60, tags: ['products', 'featured'] }
-  )();
-
-  // 6. Serialize Data (Decimal to Number)
+  // Serialize featured products
   const serializedFeatured = (rawFeatured as any[]).map((p: any) => ({
     ...p,
     basePrice: Number(p.basePrice),
-    // Dates ko string me convert kar rahe hain taaki client component me warning na aaye
     createdAt: new Date(p.createdAt).toISOString(),
     updatedAt: new Date(p.updatedAt).toISOString(),
   }));
 
   return (
-    <main className="bg-white">
-
+    <main className="bg-bg">
+      {/* 1. Hero: Full-bleed interior photograph, refined H1 line, dual CTAs */}
       <Hero />
+
+      {/* 2. Trust Indicators: Slim quiet luxury strip */}
       <TrustIndicators />
+
+      {/* 3. Shop by Construction: 4 uniform 4:5 tiles */}
       <CategoryGrid categories={categories} />
-      <NewArrivals items={newArrivals} />
-      <CollectionsShowcase collections={collections} />
-      <CraftVideoShowcase />
-      {/* <Projects /> */}
+
+      {/* 4. Featured Collection: Editorial split with room photo */}
       <FeaturedProducts
         products={serializedFeatured}
         isPriceVisible={isPriceVisible}
       />
-      <PastProjects />
-      <ReviewsSection />
-      <CertificationsBadges />
-      {/* <ArtisanStory /> */}
+
+      {/* 5. New Arrivals: 8 fresh rugs strictly deduplicated from Featured */}
+      <NewArrivals items={newArrivals} />
+
+      {/* 6. Craftsmanship Film Section: Atelier process, truth in materials */}
+      <CraftVideoShowcase />
+
+      {/* 7. Custom Rug CTA Band: Bespoke sizing, shapes, and concierge inquiry */}
+      <CustomRugCtaBand />
+
+      {/* 8. Collections Grid: Editorial style tiles (no repetitive 'Collections' word) */}
+      <CollectionsShowcase collections={collections} />
+
+      {/* 9. Authentic Proof Band: 4-step verified artisan atelier provenance */}
+      <AtelierProcessBand />
+
+      {/* 10. Journal & Trade Teasers: Lookbook request, Trade program, Atelier journey */}
       <ShopByRoom />
     </main>
   );

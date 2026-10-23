@@ -1,50 +1,57 @@
-"use strict";
 "use client";
 
-import { Star, Truck, ShieldCheck, Palette } from "lucide-react";
+import React from "react";
+import { Compass, Palette, ShieldCheck, Truck } from "lucide-react";
 
 export default function TrustIndicators() {
-    const features = [
-        {
-            icon: Star,
-            title: "Authentic Handmade",
-            desc: "Woven by master artisans in Bhadohi, India's rug-weaving capital",
-        },
-        {
-            icon: ShieldCheck,
-            title: "Direct from Manufacturer",
-            desc: "Factory-direct pricing with no middlemen",
-        },
-        {
-            icon: Truck,
-            title: "Free Worldwide Shipping",
-            desc: "Fast air express to USA, UAE, UK, EU, India & 50+ countries with door-to-door tracking",
-        },
-        {
-            icon: Palette,
-            title: "Custom Sizes & Designs",
-            desc: "Made to order in your size, colour and pattern",
-        },
-    ];
+  const features = [
+    {
+      icon: Compass,
+      title: "Made in Bhadohi",
+      desc: "India's historic hand-weaving capital",
+    },
+    {
+      icon: Palette,
+      title: "Bespoke Custom Sizes",
+      desc: "Any scale, shape & palette made to order",
+    },
+    {
+      icon: Truck,
+      title: "Insured Worldwide Delivery",
+      desc: "Complimentary air express to USA, UAE & UK",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Factory Direct Atelier",
+      desc: "Generational craftsmanship, no middlemen",
+    },
+  ];
 
-    return (
-        <section className="py-20 bg-white border-b border-gray-50">
-            <div className="container mx-auto px-4">
-                <h2 className="sr-only">Why Choose Knotiq Rugs</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
-                    {features.map((f, i) => (
-                        <div key={i} className="flex flex-col items-center space-y-4">
-                            <div className="p-4 rounded-full bg-gray-50 text-black">
-                                <f.icon className="w-6 h-6 stroke-[1.5px]" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold uppercase tracking-widest mb-1">{f.title}</h3>
-                                <p className="text-xs text-stone-600 font-medium tracking-wide">{f.desc}</p>
-                            </div>
-                        </div>
-                    ))}
+  return (
+    <section className="py-6 sm:py-7 bg-surface border-b border-line">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
+        <h2 className="sr-only">Knotiq Rugs Atelier Highlights</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {features.map((f, i) => {
+            const Icon = f.icon;
+            return (
+              <div key={i} className="flex items-center gap-3 py-1">
+                <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink">
+                  <Icon className="w-4 h-4 text-accent-navy" strokeWidth={1.5} />
                 </div>
-            </div>
-        </section>
-    );
+                <div className="min-w-0">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
+                    {f.title}
+                  </h3>
+                  <p className="text-[11px] text-ink-muted font-normal font-sans truncate">
+                    {f.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 }

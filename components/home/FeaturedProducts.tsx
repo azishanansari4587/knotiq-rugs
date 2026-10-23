@@ -33,25 +33,18 @@ interface FeaturedProductsProps {
 function getProductSpecSummary(product: Product): string {
     const tech = product.specs?.find((s: any) => /construction|technique|weave/i.test(s.name))?.value
         || product.category?.name?.replace(/ Rugs?$/i, "")
-        || "Handcrafted Rug";
-    const mat = product.specs?.find((s: any) => /material/i.test(s.name))?.value || "Premium Natural Fibres";
-    const pile = product.specs?.find((s: any) => /pile\s*height|thickness/i.test(s.name))?.value;
-    
-    const parts = [tech, mat];
-    if (pile) parts.push(`Pile: ${pile}`);
-    parts.push("Available in custom sizes");
-    return parts.join(" · ");
+        || "Handcrafted";
+    const mat = product.specs?.find((s: any) => /material/i.test(s.name))?.value || "New Zealand Wool";
+    return `${tech} · ${mat}`;
 }
 
 export default function FeaturedProducts({ products, isPriceVisible }: FeaturedProductsProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
-
-    // 👇 FIX 1: State ab product object hold karega, boolean nahi
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const scroll = (direction: "left" | "right") => {
         if (scrollRef.current) {
-            const scrollAmount = 400;
+            const scrollAmount = 420;
             scrollRef.current.scrollBy({
                 left: direction === "left" ? -scrollAmount : scrollAmount,
                 behavior: "smooth",
@@ -61,137 +54,163 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
 
     const handleQuickView = (e: React.MouseEvent, product: Product) => {
         e.preventDefault(); 
-        e.stopPropagation(); // Link click hone se rokega
+        e.stopPropagation();
         setSelectedProduct(product);
     };
 
     if (!products || products.length === 0) return null;
 
     return (
-        <section className="py-20 bg-white relative">
-            <div className="max-w-350 mx-auto px-6 lg:px-12">
+        <section className="py-20 lg:py-24 bg-bg relative border-t border-line">
+            <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
 
                 {/* Header Section */}
-                <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+                <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
                     <div className="max-w-xl">
-                        <div className="flex items-center gap-2 mb-2">
-                             <Star className="w-4 h-4 text-amber-500 fill-current" />
-                             <span className="text-amber-700 text-xs font-bold tracking-[0.2em] uppercase">
-                                Handpicked For You
-                            </span>
-                        </div>
+                        <span className="text-eyebrow text-ink-muted block mb-2 font-sans">
+                            Curated Masterpieces
+                        </span>
                        
-                        <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
-                            Featured Masterpieces
+                        <h2 className="text-display-2 font-serif text-ink font-medium leading-tight">
+                            Featured Collection
                         </h2>
-                        <p className="mt-3 text-stone-600 font-light max-w-md">
-                            Our most loved and exclusive designs, curated to transform your living space.
+                        <p className="mt-2.5 text-body text-ink-muted max-w-md">
+                            Selected heirloom rugs hand-knotted on vertical looms in Bhadohi, ready for architectural interiors.
                         </p>
                     </div>
 
                     {/* Navigation Buttons */}
-                    <div className="hidden md:flex gap-4">
+                    <div className="hidden md:flex gap-3">
                         <button
                             onClick={() => scroll("left")}
-                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
-                            aria-label="Scroll left"
+                            className="w-11 h-11 rounded-xs border border-line bg-surface flex items-center justify-center transition-colors hover:bg-ink hover:text-white hover:border-ink cursor-pointer"
+                            aria-label="Scroll featured collection left"
                         >
-                            <ArrowLeft className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:-translate-x-1" />
+                            <ArrowLeft className="w-4 h-4" />
                         </button>
 
                         <button
                             onClick={() => scroll("right")}
-                            className="group relative w-14 h-14 rounded-full border border-stone-300 bg-transparent flex items-center justify-center transition-all duration-500 hover:bg-stone-900 hover:border-stone-900 hover:shadow-xl cursor-pointer"
-                            aria-label="Scroll right"
+                            className="w-11 h-11 rounded-xs border border-line bg-surface flex items-center justify-center transition-colors hover:bg-ink hover:text-white hover:border-ink cursor-pointer"
+                            aria-label="Scroll featured collection right"
                         >
-                            <ArrowRight className="w-5 h-5 text-stone-900 transition-all duration-500 group-hover:text-white group-hover:translate-x-1" />
+                            <ArrowRight className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
 
-                {/* Slider Container */}
+                {/* Slider Container with Editorial Split Feature */}
                 <div className="relative group/slider">
                     <div
                         ref={scrollRef}
-                        className="flex gap-6 overflow-x-auto scrollbar-hide pb-10 snap-x snap-mandatory"
+                        className="flex gap-6 overflow-x-auto scrollbar-hide pb-6 snap-x snap-mandatory"
                         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                     >
+                        {/* 0. Editorial In Situ Room Feature Tile */}
+                        <div className="group relative shrink-0 snap-start w-[85vw] sm:w-[60vw] md:w-87.5 lg:w-96 rounded-xs overflow-hidden bg-surface border border-line flex flex-col justify-between aspect-[4/5]">
+                            <div className="relative w-full h-full">
+                                <Image
+                                    src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=85&w=1000&auto=format&fit=crop"
+                                    alt="Interior Room in Situ featuring Knotiq handcrafted rug"
+                                    fill
+                                    sizes="(max-width: 640px) 85vw, 384px"
+                                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                    loading="lazy"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
+                                <div className="absolute inset-0 p-6 sm:p-7 flex flex-col justify-between text-white z-10">
+                                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent-gold">
+                                        Room in Situ &bull; 01
+                                    </span>
+                                    <div>
+                                        <h3 className="font-serif text-2xl font-medium leading-tight mb-2 text-white">
+                                            The Modern Pavilion
+                                        </h3>
+                                        <p className="text-xs text-stone-200 leading-relaxed font-light mb-4 line-clamp-3">
+                                            Custom hand-knotted New Zealand wool tailored to architectural dimensions, bringing grounded warmth to expansive living spaces.
+                                        </p>
+                                        <Link
+                                            href="/rugs"
+                                            className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase text-white hover:text-stone-300 border-b border-white/60 pb-1"
+                                        >
+                                            <span>Explore All Masterpieces</span>
+                                            <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Product Cards */}
                         {products.map((product) => {
-                             // Image Logic
                              const rawUrl = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url;
                              const mainImage = getOptimizedImageUrl(rawUrl, { width: 800 });
 
                              return (
                                 <div
                                     key={product.id}
-                                    className="group relative shrink-0 snap-start w-[70vw] sm:w-[45vw] md:w-87.5 lg:w-100 cursor-pointer"
+                                    className="group relative shrink-0 snap-start w-[80vw] sm:w-[50vw] md:w-80 lg:w-87.5 cursor-pointer rounded-xs overflow-hidden border border-line bg-surface"
                                 >
-                                    {/* 1. Image Area (Aria hidden to prevent duplicate link) */}
+                                    {/* 1. Image Area */}
                                     <Link
                                         href={`/product/${product.slug}`}
                                         aria-hidden="true"
                                         tabIndex={-1}
-                                        className="block relative aspect-3/4 overflow-hidden rounded-lg bg-stone-200"
+                                        className="block relative aspect-[4/5] overflow-hidden bg-stone-100"
                                     >
                                         <Image
                                             src={mainImage}
-                                            alt=""
+                                            alt={product.name}
                                             fill
                                             loading="lazy"
-                                            sizes="(max-width: 640px) 70vw, (max-width: 768px) 45vw, (max-width: 1024px) 350px, 400px"
-                                            quality={75}
-                                            className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                                            sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 350px"
+                                            quality={80}
+                                            className="object-cover transition-transform duration-700 group-hover:scale-105"
                                         />
 
-                                        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent opacity-70 group-hover:opacity-85 transition-opacity duration-500" />
-                                        <div className="absolute inset-4 border border-white/20 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700 scale-95 group-hover:scale-100 pointer-events-none" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-75 transition-opacity duration-300" />
                                         
                                         {product.category && (
-                                            <div className="absolute top-3 left-3 md:top-4 md:left-4 bg-white/90 backdrop-blur text-stone-900 text-[9px] md:text-[10px] font-bold px-2.5 py-1 rounded-sm uppercase tracking-widest shadow-xs">
-                                                {product.category.name}
+                                            <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-ink text-[10px] font-medium px-2 py-0.5 rounded-xs uppercase tracking-wider shadow-xs">
+                                                {product.category.name.replace(/ Rugs?$/i, "")}
                                             </div>
                                         )}
                                     </Link>
 
                                     {/* 2. Text Content & Actions */}
-                                    <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white translate-y-0 transition-transform duration-500 pointer-events-none">
-                                        {/* Title Link */}
+                                    <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10 pointer-events-none">
                                         <Link
                                             href={`/product/${product.slug}`}
                                             className="pointer-events-auto block"
                                         >
-                                            <h3 className="text-lg md:text-2xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-amber-200 transition-colors">
+                                            <h3 className="text-lg md:text-xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-stone-200 transition-colors">
                                                 {product.name}
                                             </h3>
                                         </Link>
                                         
-                                        <p className="text-stone-200 text-xs md:text-sm line-clamp-1 mb-2 opacity-95 font-light tracking-wide">
+                                        {/* 1-Line Clean Spec */}
+                                        <p className="text-stone-200 text-xs line-clamp-1 mb-3 font-normal">
                                             {getProductSpecSummary(product)}
                                         </p>
 
-                                        {/* ACTION BAR (Always visible on mobile, hover-animated on desktop) */}
-                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:pt-4 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 transform md:translate-y-4 md:group-hover:translate-y-0 pointer-events-auto gap-3">
-                                            
+                                        {/* Action Bar */}
+                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:opacity-0 md:group-hover:opacity-100 transition-all duration-300 pointer-events-auto gap-3">
                                             <button 
                                                 onClick={(e) => handleQuickView(e, product)} 
                                                 aria-label={`Quick view ${product.name}`}
-                                                className="min-h-11 min-w-11 flex items-center gap-1.5 text-white hover:text-amber-200 transition-colors group/btn py-2 pr-3 cursor-pointer"
+                                                className="flex items-center gap-1.5 text-stone-200 hover:text-white transition-colors cursor-pointer text-[11px] font-medium uppercase tracking-wider"
                                             >
-                                                <Eye className="w-4 h-4" />
-                                                <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-widest border-b border-transparent group-hover/btn:border-amber-200 pb-0.5">
-                                                    Quick View
-                                                </span>
+                                                <Eye className="w-3.5 h-3.5" />
+                                                <span>Quick View</span>
                                             </button>
 
                                             <Link
                                                 href={`/product/${product.slug}`}
-                                                aria-label={`Shop Now - ${product.name}`}
-                                                className="min-h-11 min-w-11 flex items-center gap-1.5 py-2 pl-3 cursor-pointer"
+                                                aria-label={`View details for ${product.name}`}
+                                                className="flex items-center gap-1 text-[11px] font-medium tracking-wider uppercase text-white hover:text-stone-300 cursor-pointer"
                                             >
-                                                <span className="text-[10px] md:text-[11px] font-bold tracking-[0.2em] uppercase text-amber-200">
-                                                    Shop Now
-                                                </span>
-                                                <ArrowRight className="w-4 h-4 text-amber-200" />
+                                                <span>View Rug</span>
+                                                <ArrowRight className="w-3.5 h-3.5" />
                                             </Link>
                                         </div>
                                     </div>
@@ -201,12 +220,13 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                     </div>
                 </div>
 
-                <div className="flex md:hidden justify-center mt-4 text-stone-600 text-sm animate-pulse motion-reduce:animate-none">
+                {/* Touch Cue (Hidden on desktop pointer devices) */}
+                <div className="flex md:hidden justify-center mt-3 text-ink-muted text-xs">
                     <span>Swipe to discover &rarr;</span>
                 </div>
             </div>
 
-            {/* 👇 FIX 4: MODAL RENDERED OUTSIDE LOOP */}
+            {/* QuickView Modal */}
             {selectedProduct && (
                 <QuickViewModal
                     isOpen={!!selectedProduct}
