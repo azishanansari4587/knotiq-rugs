@@ -20,6 +20,12 @@ import {
     ChevronDown,
     AlertCircle,
     MessageSquare,
+    ShieldCheck,
+    Truck,
+    Clock,
+    RotateCcw,
+    Ruler,
+    Layers,
 } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { toast } from "sonner";
@@ -52,6 +58,7 @@ import CustomSizeModal from "../admin/product/CustomSizeModal";
 import RugCustomizer from "@/components/customizer/RugCustomizer";
 import ArtisanCard from "@/components/frontend/ArtisanCard";
 import SeeInRoomCard from "@/components/frontend/SeeInRoomCard";
+import OrderSwatchModal from "@/components/modals/OrderSwatchModal";
 
 // Server Actions
 import { addToCartAction } from "@/actions/cart";
@@ -136,6 +143,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
     const [inWishlist, setInWishlist] = useState(isInWishlist);
     const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+    const [isSwatchModalOpen, setIsSwatchModalOpen] = useState(false);
 
     // 1. Color Logic - Extract unique colors from variants
     const uniqueColors: ColorOption[] = Array.from(
@@ -388,23 +396,29 @@ export default function ProductView({ product, otherColors = [], similarProducts
     }, [product.specs, product.variants, product.id]);
 
     // Overview Specifications
+    const cleanPileHeight = (val: string) => {
+        if (!val) return "10–14 mm";
+        return val.replace(/~/g, "–").replace(/(\d+)\s*[-–]\s*(\d+)\s*mm/gi, "$1–$2 mm");
+    };
+
     const constructionValue =
         product.specs?.find(s => /construction|technique|weave/i.test(s.name))?.value
         || product.category?.name?.replace(/ Rugs?$/i, "")
         || "Handcrafted";
     const materialValue =
-        product.specs?.find(s => /material/i.test(s.name))?.value || "100% Wool New Zealand";
-    const pileHeightValue =
-        product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value || "Standard";
+        product.specs?.find(s => /material/i.test(s.name))?.value || "100% Pure New Zealand Wool";
+    const rawPileHeight =
+        product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value || "10–14 mm";
+    const pileHeightValue = cleanPileHeight(rawPileHeight);
     const originValue =
-        product.specs?.find(s => /origin/i.test(s.name))?.value || "Made In India";
+        product.specs?.find(s => /origin/i.test(s.name))?.value || "Bhadohi, Uttar Pradesh, India";
 
-    // Overview Specifications List (Pehle jitne 4 items: Technique, Material, Pile Height, Origin)
+    // Overview Specifications List (Technique, Material, Pile Height, Origin)
     const overviewSpecs = useMemo(() => [
         { id: "spec-technique", name: "Technique", value: constructionValue },
         { id: "spec-material", name: "Material", value: materialValue },
         { id: "spec-pile", name: "Pile Height", value: pileHeightValue },
-        { id: "spec-origin", name: "Origin", value: originValue },
+        { id: "spec-origin", name: "Artisan Origin", value: originValue },
     ], [constructionValue, materialValue, pileHeightValue, originValue]);
 
     // Dynamic Image Alt Text helper resolving from product.images[] data
@@ -761,6 +775,30 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             enableDrag={false}
                             enableSwipe={true}
                         />
+
+                        {/* Physical Swatch Strike-Off Banner */}
+                        <div className="mt-4 p-4 bg-surface border border-line rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                            <div className="flex items-start gap-3">
+                                <div className="w-8 h-8 rounded-full bg-accent-navy/10 text-accent-navy flex items-center justify-center shrink-0 mt-0.5">
+                                    <Sparkles className="w-4 h-4" />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-ink">
+                                        Feel the natural wool texture in your room lighting
+                                    </p>
+                                    <p className="text-[11px] text-ink-muted mt-0.5">
+                                        Order an authentic 18″ × 18″ physical strike-off swatch ($25 · 100% credited toward your rug)
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsSwatchModalOpen(true)}
+                                className="px-4 py-2 bg-ink text-bg text-[11px] font-medium uppercase tracking-wider rounded-xs hover:bg-ink/90 transition-colors shrink-0 cursor-pointer shadow-xs self-start sm:self-auto"
+                            >
+                                Order Swatch
+                            </button>
+                        </div>
                     </div>
 
                     {/* --- RIGHT: PRODUCT INFO (40% Area -> col-span-2) --- */}
@@ -802,34 +840,36 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </div>
 
                             {/* Free Worldwide Shipping & Export Lead Time Clarity */}
-                            <div className="mt-4 p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 flex flex-col gap-2.5 text-xs">
+                            <div className="mt-4 p-4 rounded-xs bg-surface border border-line flex flex-col gap-2.5 text-xs">
                                 <div className="flex items-center justify-between">
-                                    <span className="inline-flex items-center gap-1.5 font-semibold text-stone-900">
-                                        <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                                        100% Free Worldwide Shipping
+                                    <span className="inline-flex items-center gap-2 font-medium text-ink">
+                                        <Truck className="w-4 h-4 text-accent-navy" />
+                                        100% Free Worldwide Express Shipping
                                     </span>
-                                    <span className="text-[11px] font-medium text-stone-600 bg-white px-2 py-0.5 rounded-md border border-stone-200">
+                                    <span className="text-[11px] font-medium text-ink-muted bg-bg px-2.5 py-0.5 rounded-xs border border-line">
                                         All Countries
                                     </span>
                                 </div>
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-600 border-t border-stone-200/70 pt-2">
-                                    <span className="font-medium text-stone-800">
-                                        ⏱️ Lead Time:{" "}
-                                        <span className="font-normal text-stone-600">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-ink-muted border-t border-line/70 pt-2">
+                                    <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                                        <Clock className="w-3.5 h-3.5 text-accent-navy shrink-0" />
+                                        <span>Production &amp; Lead Time:</span>
+                                        <span className="font-normal text-ink-muted">
                                             {product.fulfillmentType === "Ready to ship"
-                                                ? "5–7 Days Doorstep Delivery"
-                                                : `${product.deliveryProcess || "3–5 Weeks"} ${getLeadTimeProcess(constructionValue)}`}
+                                                ? "5–7 Days Doorstep Express"
+                                                : `${product.deliveryProcess || "8–12 Weeks"} ${getLeadTimeProcess(constructionValue)}`}
                                         </span>
                                     </span>
-                                    <span className="text-stone-500">
-                                        DHL / FedEx Insured
+                                    <span className="text-ink-muted">
+                                        DHL / FedEx Insured Transit
                                     </span>
                                 </div>
                                 {siteConfig.homeTrial.enabled && siteConfig.homeTrial.regions.length > 0 && (
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-600 border-t border-stone-200/70 pt-2">
-                                        <span className="font-medium text-stone-800">
-                                            🏡 Home Trial:{" "}
-                                            <span className="font-semibold text-emerald-800">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-ink-muted border-t border-line/70 pt-2">
+                                        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                                            <Sparkles className="w-3.5 h-3.5 text-accent-terracotta shrink-0" />
+                                            <span>Home Trial:</span>
+                                            <span className="font-medium text-ink">
                                                 Available in {siteConfig.homeTrial.regions.join(", ")}
                                             </span>
                                         </span>
@@ -837,9 +877,9 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             href={`https://wa.me/971582549695?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a home trial for: ${product.name}${selectedSizeDescription ? ` (${selectedSizeDescription})` : ""}`)}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                                            className="inline-flex items-center gap-1 font-medium text-accent-navy hover:underline"
                                         >
-                                            Inquire via WhatsApp →
+                                            Inquire via Concierge →
                                         </a>
                                     </div>
                                 )}
@@ -944,66 +984,66 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </div>
                         )}
 
-                        {/* Action Buttons Row */}
-                        {isPriced ? (
-                            <div className="grid grid-cols-4 gap-3">
-                                {/* Add to Cart (Takes 3/4 space) */}
-                                <Button
-                                    size="lg"
-                                    className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 rounded-md transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer"
-                                    onClick={handleAddToCart}
-                                    disabled={!isSizeReady || isOutOfStock || isAddingToCart}
-                                >
-                                    {isAddingToCart ? (
-                                        <>
-                                            <Loader2 className="h-5 w-5 animate-spin" />
-                                            ADDING...
-                                        </>
-                                    ) : !isSizeReady ? (
-                                        "CHOOSE A SIZE TO ADD TO CART"
-                                    ) : isOutOfStock ? (
-                                        "OUT OF STOCK"
-                                    ) : (
-                                        <>
-                                            <ShoppingCart className="h-5 w-5" />
-                                            ADD TO CART
-                                        </>
-                                    )}
-                                </Button>
+                        {/* Unified Action Suite */}
+                        <div className="space-y-3 pt-1">
+                            {isPriced ? (
+                                <div className="grid grid-cols-4 gap-3">
+                                    {/* Add to Cart (Takes 3/4 space) */}
+                                    <Button
+                                        size="lg"
+                                        className="col-span-3 w-full h-14 text-xs sm:text-sm uppercase tracking-wider font-medium bg-ink hover:bg-ink/90 text-bg rounded-xs transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                                        onClick={handleAddToCart}
+                                        disabled={!isSizeReady || isOutOfStock || isAddingToCart}
+                                    >
+                                        {isAddingToCart ? (
+                                            <>
+                                                <Loader2 className="h-5 w-5 animate-spin" />
+                                                ADDING...
+                                            </>
+                                        ) : !isSizeReady ? (
+                                            "CHOOSE A SIZE TO ADD TO CART"
+                                        ) : isOutOfStock ? (
+                                            "OUT OF STOCK"
+                                        ) : (
+                                            <>
+                                                <ShoppingCart className="h-5 w-5" />
+                                                ADD TO CART
+                                            </>
+                                        )}
+                                    </Button>
 
-                                {/* Wishlist (Takes 1/4 space) */}
-                                <Button
-                                    size="lg"
-                                    variant="outline"
-                                    className={cn(
-                                        "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center cursor-pointer",
-                                        inWishlist
-                                            ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
-                                            : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
-                                    )}
-                                    onClick={handleAddToWishlist}
-                                    disabled={isTogglingWishlist}
-                                    title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
-                                >
-                                    {isTogglingWishlist ? (
-                                        <Loader2 className="h-6 w-6 animate-spin" />
-                                    ) : (
-                                        <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
-                                    )}
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
+                                    {/* Wishlist */}
+                                    <Button
+                                        size="lg"
+                                        variant="outline"
+                                        className={cn(
+                                            "col-span-1 w-full h-14 border-line bg-surface hover:bg-surface-elevated rounded-xs transition-all flex items-center justify-center cursor-pointer",
+                                            inWishlist
+                                                ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                                : "text-ink hover:text-red-600 hover:border-red-200"
+                                        )}
+                                        onClick={handleAddToWishlist}
+                                        disabled={isTogglingWishlist}
+                                        title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                                    >
+                                        {isTogglingWishlist ? (
+                                            <Loader2 className="h-5 w-5 animate-spin" />
+                                        ) : (
+                                            <Heart className={cn("h-5 w-5", inWishlist && "fill-current text-red-600")} />
+                                        )}
+                                    </Button>
+                                </div>
+                            ) : (
                                 <div className="grid grid-cols-4 gap-3">
                                     {/* Primary CTA: Request a Quote (WhatsApp) */}
                                     <a
                                         href={whatsAppQuoteUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="col-span-3 w-full h-14 text-sm sm:text-base bg-stone-900 hover:bg-stone-800 text-white font-medium rounded-md transition-all flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] cursor-pointer"
+                                        className="col-span-3 w-full h-14 text-xs sm:text-sm bg-ink hover:bg-ink/90 text-bg font-medium uppercase tracking-wider rounded-xs transition-all flex items-center justify-center gap-2.5 shadow-xs active:scale-[0.99] cursor-pointer"
                                     >
-                                        <MessageSquare className="w-5 h-5 text-emerald-400" />
-                                        <span>REQUEST A QUOTE</span>
+                                        <MessageSquare className="w-4 h-4 text-emerald-400" />
+                                        <span>INQUIRE &amp; REQUEST QUOTE</span>
                                     </a>
 
                                     {/* Wishlist */}
@@ -1011,34 +1051,50 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         size="lg"
                                         variant="outline"
                                         className={cn(
-                                            "col-span-1 w-full h-14 border-stone-300 rounded-md transition-all flex items-center justify-center cursor-pointer",
+                                            "col-span-1 w-full h-14 border-line bg-surface hover:bg-surface-elevated rounded-xs transition-all flex items-center justify-center cursor-pointer",
                                             inWishlist
                                                 ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
-                                                : "text-stone-900 hover:bg-stone-50 hover:text-red-600 hover:border-red-200"
+                                                : "text-ink hover:text-red-600 hover:border-red-200"
                                         )}
                                         onClick={handleAddToWishlist}
                                         disabled={isTogglingWishlist}
                                         title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
                                     >
                                         {isTogglingWishlist ? (
-                                            <Loader2 className="h-6 w-6 animate-spin" />
+                                            <Loader2 className="h-5 w-5 animate-spin" />
                                         ) : (
-                                            <Heart className={cn("h-6 w-6", inWishlist && "fill-current")} />
+                                            <Heart className={cn("h-5 w-5", inWishlist && "fill-current text-red-600")} />
                                         )}
                                     </Button>
                                 </div>
+                            )}
 
-                                {/* Secondary link to /customize-inquiry */}
-                                <div className="pt-1 text-center">
-                                    <Link
-                                        href={customizeInquiryUrl}
-                                        className="text-xs text-stone-600 hover:text-stone-900 font-medium underline underline-offset-4 transition-colors inline-flex items-center gap-1"
-                                    >
-                                        Prefer an online form? Submit a bespoke inquiry &rarr;
-                                    </Link>
-                                </div>
+                            {/* Secondary Actions: Order Swatch ($25 Refundable) + Bespoke Sizing Inquiry */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsSwatchModalOpen(true)}
+                                    className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
+                                    <span>Order Swatch ($25 · Refundable)</span>
+                                </button>
+
+                                <Link
+                                    href={customizeInquiryUrl}
+                                    className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 text-center shadow-2xs"
+                                >
+                                    <Ruler className="w-3.5 h-3.5 text-ink-muted" />
+                                    <span>Bespoke Size Inquiry (Up to 30 ft)</span>
+                                </Link>
                             </div>
-                        )}
+
+                            <div className="text-center pt-0.5">
+                                <p className="text-[11px] text-ink-muted">
+                                    100% Free Worldwide Express Transit via DHL/FedEx · Bespoke sizes woven made-to-order
+                                </p>
+                            </div>
+                        </div>
 
                         {/* See This Rug In Your Room WhatsApp Feature */}
 
@@ -1162,14 +1218,14 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         </div>
                                     ) : (
                                         <>
-                                            <p>• <strong>100% Free Worldwide Shipping:</strong> Every order qualifies for free insured door-to-door express delivery with zero handling fees.</p>
+                                            <p>• <strong>100% Free Worldwide Express:</strong> Every order qualifies for fully insured door-to-door express delivery with zero handling fees.</p>
                                             <p>• <strong>Export Destinations:</strong> We ship directly to the USA, UAE (Dubai), UK, European Union, Australia, Canada, India, and 50+ countries worldwide.</p>
-                                            <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke and custom-sized rugs are meticulously handwoven in 3–5 weeks before air express dispatch.</p>
+                                            <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke made-to-order rugs are meticulously handwoven in 8–12 weeks before insured air express dispatch.</p>
                                             <p>• <strong>Door-to-Door Insurance:</strong> Full transit insurance and real-time tracking number provided upon dispatch.</p>
-                                            <p>• <strong>Returns:</strong> 7-day return window on standard unused rugs. Custom bespoke sizes are made to order.</p>
+                                            <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees ($25) are 100% credited toward your full rug purchase.</p>
                                             <p className="pt-1 text-xs">
-                                                <Link href="/shipping" className="underline hover:text-stone-900 transition-colors font-medium">
-                                                    Read complete international shipping policy →
+                                                <Link href="/refund-policy" className="underline hover:text-ink transition-colors font-medium">
+                                                    Read complete inspection &amp; refund policy →
                                                 </Link>
                                             </p>
                                         </>
@@ -1179,35 +1235,35 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         </Accordion>
 
                         {/* Authentic Brand Trust Strip */}
-                        <div className="mt-8 pt-6 border-t border-stone-200">
+                        <div className="mt-8 pt-6 border-t border-line">
                             <div className="grid grid-cols-2 gap-3 text-left">
-                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
-                                    <span className="text-base">🛡️</span>
+                                <div className="flex items-start gap-2.5 p-3.5 rounded-xs bg-surface border border-line">
+                                    <ShieldCheck className="w-4 h-4 text-accent-navy shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="text-xs font-semibold text-stone-900">100% Insured Delivery</p>
-                                        <p className="text-[11px] text-stone-500 font-light">Via DHL Express &amp; FedEx</p>
+                                        <p className="text-xs font-semibold text-ink">100% Insured Delivery</p>
+                                        <p className="text-[11px] text-ink-muted font-light">Via DHL Express &amp; FedEx</p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
-                                    <span className="text-base">✨</span>
+                                <div className="flex items-start gap-2.5 p-3.5 rounded-xs bg-surface border border-line">
+                                    <Ruler className="w-4 h-4 text-accent-navy shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="text-xs font-semibold text-stone-900">Bespoke Custom Sizes</p>
-                                        <p className="text-[11px] text-stone-500 font-light">Custom sizes &amp; shapes crafted</p>
+                                        <p className="text-xs font-semibold text-ink">Bespoke Custom Sizes</p>
+                                        <p className="text-[11px] text-ink-muted font-light">Looms up to 30 ft (900 cm)</p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
-                                    <span className="text-base">🧶</span>
+                                <div className="flex items-start gap-2.5 p-3.5 rounded-xs bg-surface border border-line">
+                                    <Layers className="w-4 h-4 text-accent-navy shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="text-xs font-semibold text-stone-900">Direct From Bhadohi</p>
-                                        <p className="text-[11px] text-stone-500 font-light">Master weaver artisan atelier</p>
+                                        <p className="text-xs font-semibold text-ink">Direct From Bhadohi</p>
+                                        <p className="text-[11px] text-ink-muted font-light">Master weaver artisan atelier</p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200/70">
-                                    <span className="text-base">🔄</span>
+                                <div className="flex items-start gap-2.5 p-3.5 rounded-xs bg-surface border border-line">
+                                    <RotateCcw className="w-4 h-4 text-accent-navy shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="text-xs font-semibold text-stone-900">Catalog Returns</p>
-                                        <Link href="/refund-policy" className="text-[11px] text-stone-600 hover:text-stone-900 underline font-light">
-                                            14-day policy terms &rarr;
+                                        <p className="text-xs font-semibold text-ink">7-Day Inspection Guarantee</p>
+                                        <Link href="/refund-policy" className="text-[11px] text-ink-muted hover:text-ink underline font-light">
+                                            Read policy terms &rarr;
                                         </Link>
                                     </div>
                                 </div>
@@ -1353,49 +1409,72 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 )}
             </div>
 
+            {/* Order Swatch Modal */}
+            <OrderSwatchModal
+                isOpen={isSwatchModalOpen}
+                onClose={() => setIsSwatchModalOpen(false)}
+                product={{
+                    id: product.id,
+                    name: product.name,
+                    category: product.category,
+                    specs: product.specs,
+                }}
+                selectedColor={selectedColor}
+            />
+
             {/* Sticky Mobile Bar */}
-            <div className="fixed bottom-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:hidden">
+            <div className="fixed bottom-16 left-0 right-0 z-40 bg-bg/95 backdrop-blur-md border-t border-line px-4 py-3 flex items-center justify-between gap-3 shadow-md md:hidden">
                 <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-xs font-serif font-medium text-stone-900 truncate">
+                    <span className="text-xs font-serif font-medium text-ink truncate">
                         {product.name}
                     </span>
                     {isPriced ? (
                         <ClientSafePrice
                             amount={price}
                             isPriceVisible={true}
-                            className="text-xs font-bold text-stone-900"
+                            className="text-xs font-semibold text-ink"
                         />
                     ) : (
-                        <span className="text-xs font-semibold text-stone-900">
+                        <span className="text-xs font-medium text-ink-muted">
                             Price on Request
                         </span>
                     )}
                 </div>
 
-                {isPriced ? (
-                    <Button
-                        size="sm"
-                        className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2 px-4 rounded-full shrink-0 shadow-sm cursor-pointer"
-                        onClick={handleAddToCart}
-                        disabled={isOutOfStock || isAddingToCart}
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setIsSwatchModalOpen(true)}
+                        className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
                     >
-                        {isAddingToCart ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
-                        )}
-                    </Button>
-                ) : (
-                    <a
-                        href={whatsAppQuoteUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-full shrink-0 shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Request Quote</span>
-                    </a>
-                )}
+                        Swatch
+                    </button>
+
+                    {isPriced ? (
+                        <Button
+                            size="sm"
+                            className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs cursor-pointer"
+                            onClick={handleAddToCart}
+                            disabled={isOutOfStock || isAddingToCart}
+                        >
+                            {isAddingToCart ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
+                            )}
+                        </Button>
+                    ) : (
+                        <a
+                            href={whatsAppQuoteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Quote</span>
+                        </a>
+                    )}
+                </div>
             </div>
         </div>
     );

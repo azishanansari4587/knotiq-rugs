@@ -231,3 +231,100 @@ export async function requestCatalogDownload(data: {
     }
 }
 
+export interface SampleSwatchOrderData {
+    productId?: string;
+    productName: string;
+    color?: string;
+    clientName: string;
+    email: string;
+    phone?: string;
+    address: string;
+    city: string;
+    state?: string;
+    postalCode: string;
+    country: string;
+    notes?: string;
+}
+
+// Action for PDP 18" x 18" Sample Swatch Orders ($25 refundable credit)
+export async function requestSampleSwatchOrder(data: SampleSwatchOrderData) {
+    try {
+        const cleanProductName = sanitizeText(data.productName, 120);
+        const cleanClientName = sanitizeText(data.clientName, 100);
+        const cleanEmail = sanitizeEmail(data.email);
+        const cleanPhone = data.phone ? sanitizePhone(data.phone) : null;
+        const cleanAddress = sanitizeText(data.address, 200);
+        const cleanCity = sanitizeText(data.city, 80);
+        const cleanState = data.state ? sanitizeText(data.state, 80) : "";
+        const cleanPostalCode = sanitizeText(data.postalCode, 40);
+        const cleanCountry = sanitizeText(data.country || "United States", 80);
+        const cleanColor = data.color ? sanitizeText(data.color, 80) : "Default Colorway";
+        const cleanNotes = data.notes ? sanitizeText(data.notes, 500) : "";
+
+        if (!cleanProductName || !cleanClientName || !cleanEmail || !cleanAddress || !cleanCity || !cleanPostalCode) {
+            return {
+                success: false,
+                message: "Please fill in all required shipping and contact fields.",
+            };
+        }
+
+        const rateLimit = checkRateLimit(`swatch_order_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        if (!rateLimit.success) {
+            return {
+                success: false,
+                message: `Too many requests. Please wait ${rateLimit.resetSeconds}s.`,
+            };
+        }
+
+        const names = cleanClientName.trim().split(" ");
+        const firstName = names[0] || cleanClientName;
+        const lastName = names.slice(1).join(" ") || "Client";
+
+        const orderDetails = `
+SAMPLE SWATCH ORDER (18" x 18" Physical Strike-off)
+Product: ${cleanProductName}
+Colorway: ${cleanColor}
+Product ID: ${data.productId || "N/A"}
+Courier Fee: $25 USD (100% credited against bespoke rug purchase)
+
+Delivery Address:
+${cleanAddress}
+${cleanCity}, ${cleanState} ${cleanPostalCode}
+${cleanCountry}
+Phone: ${cleanPhone || "Not provided"}
+
+Client Notes: ${cleanNotes || "None"}
+        `.trim();
+
+        await db.contactInquiry.create({
+            data: {
+                firstName,
+                lastName,
+                email: cleanEmail,
+                phone: cleanPhone,
+                inquiryType: "SWATCH_ORDER",
+                city: cleanCity,
+                state: `${cleanState}, ${cleanCountry}`.trim(),
+                message: orderDetails,
+                status: "UNREAD",
+            },
+        });
+
+        return {
+            success: true,
+            message: "Your sample swatch order has been received by our Bhadohi atelier.",
+            orderSummary: {
+                productName: cleanProductName,
+                color: cleanColor,
+                address: `${cleanAddress}, ${cleanCity}, ${cleanCountry}`,
+            },
+        };
+    } catch (error) {
+        console.error("Error in requestSampleSwatchOrder:", error);
+        return {
+            success: false,
+            message: "Unable to submit swatch order. Please try again or WhatsApp our concierge.",
+        };
+    }
+}
+

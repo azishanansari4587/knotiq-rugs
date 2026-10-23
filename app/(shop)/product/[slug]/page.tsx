@@ -270,8 +270,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       shippingDays: 6,
       shipsTo: ["IN", "AE", "US", "GB", "CA", "AU"],
       freeShipping: true,
-      returnWindowDays: 14,
-      returnPolicyText: "14-day returns on standard catalog sizes in original condition.",
+      returnWindowDays: 7,
+      returnPolicyText: "7-day doorstep inspection guarantee on standard catalog sizes in original condition.",
     }
   );
 
@@ -368,7 +368,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
             <div className="mt-6 pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
               <span className="font-medium text-stone-800">
-                ✨ <strong>Custom sizes available:</strong> Handwoven to your measurements up to 30 ft (900 cm).
+                <strong>Bespoke custom dimensions:</strong> Handwoven to your architectural measurements up to 30 ft (900 cm).
               </span>
               <Link
                 href={`/customize-inquiry?productId=${product.id}&productName=${encodeURIComponent(product.name)}`}
@@ -439,7 +439,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   • <strong>Handling & Transit:</strong> {shippingDetails.handlingDays || 2} days dispatch + {shippingDetails.shippingDays || 5}–7 days international delivery.
                 </p>
                 <p>
-                  • <strong>Return Policy:</strong> {shippingDetails.returnWindowDays || 7}-day return window on standard catalog sizes.
+                  • <strong>Return Policy:</strong> {shippingDetails.returnWindowDays || 7}-day doorstep inspection window on standard catalog sizes in original condition.
                 </p>
                 <p className="pt-2 text-xs">
                   <Link href="/contact" className="text-[#8a5a2b] font-medium hover:underline">
