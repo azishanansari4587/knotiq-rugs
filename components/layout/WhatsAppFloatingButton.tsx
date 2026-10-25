@@ -60,12 +60,12 @@ export default function WhatsAppFloatingButton({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with Knotiq Rugs on WhatsApp"
-                className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-200 hover:bg-[#20bd5a] cursor-pointer motion-reduce:transition-none"
+                className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl hover:scale-[1.025] active:scale-95 transition-transform duration-200 hover:bg-[#20bd5a] cursor-pointer motion-reduce:transition-none"
             >
 
                 {/* Official Crisp WhatsApp SVG Icon */}
                 <svg
-                    className="w-7 h-7 sm:w-8 sm:h-8 fill-current relative z-10 transition-transform duration-300 group-hover:scale-105"
+                    className="w-7 h-7 sm:w-8 sm:h-8 fill-current relative z-10 transition-transform duration-300 group-hover:scale-[1.025] motion-reduce:transition-none"
                     viewBox="0 0 24 24"
                     xmlns="http://www.w3.org/2000/svg"
                 >

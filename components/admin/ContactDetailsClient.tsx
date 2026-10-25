@@ -18,8 +18,8 @@ import {
 import { toast } from "sonner";
 
 import { updateContactStatus } from "@/actions/updateContactStatus";
+import { StatusBadge } from "@/components/admin/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -72,208 +72,178 @@ export default function ContactDetailsClient({ inquiry }: ContactDetailsClientPr
         });
     };
 
-    const getStatusBadge = (status: string) => {
-        switch (status) {
-            case "UNREAD":
-                return "bg-red-100 text-red-700 border-red-200";
-            case "READ":
-                return "bg-blue-100 text-blue-700 border-blue-200";
-            case "REPLIED":
-                return "bg-green-100 text-green-700 border-green-200";
-            default:
-                return "bg-stone-100 text-stone-700 border-stone-200";
-        }
-    };
-
     return (
-        <div className="flex-col">
-            <div className="flex-1 space-y-6 p-8 pt-6">
-                {/* Header */}
-                <div className="flex items-center gap-4">
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
                     <Link href="/admin/contact">
-                        <Button variant="outline" size="icon" className="border-stone-300">
+                        <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-foreground">
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                     </Link>
-                    <div className="flex-1">
-                        <h2 className="text-3xl font-serif font-medium text-stone-900">Inquiry Details</h2>
-                        <p className="text-stone-500 mt-1">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Inquiry Details</h1>
+                        <p className="text-sm text-muted-foreground mt-1">
                             From {inquiry.firstName} {inquiry.lastName}
                         </p>
                     </div>
-                    <Badge variant="outline" className={`text-sm font-medium ${getStatusBadge(currentStatus)}`}>
-                        {currentStatus}
-                    </Badge>
                 </div>
+                <StatusBadge status={currentStatus} />
+            </div>
 
-                <Separator className="bg-stone-200" />
+            <Separator className="bg-border" />
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Main Content */}
-                    <div className="lg:col-span-2 space-y-6">
-                        {/* Message Card */}
-                        <Card className="border-stone-200 shadow-sm">
-                            <CardHeader>
-                                <CardTitle className="text-stone-900 flex items-center gap-2">
-                                    <MessageSquare className="h-5 w-5" />
-                                    Message
-                                </CardTitle>
-                                <CardDescription className="text-stone-500">
-                                    Inquiry Type: {inquiry.inquiryType}
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="p-4 bg-stone-50 rounded-lg border border-stone-200">
-                                    <p className="text-stone-700 leading-relaxed whitespace-pre-wrap">
-                                        {inquiry.message}
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Main Content */}
+                <div className="lg:col-span-2 space-y-6">
+                    {/* Message Card */}
+                    <Card className="border-border bg-card rounded-[var(--radius-card,0.5rem)] shadow-none">
+                        <CardHeader>
+                            <CardTitle className="text-foreground flex items-center gap-2 text-base">
+                                <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                                Message
+                            </CardTitle>
+                            <CardDescription className="text-muted-foreground text-xs">
+                                Inquiry Type: {inquiry.inquiryType}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="p-4 bg-muted/20 rounded-md border border-border">
+                                <p className="text-foreground/90 text-sm leading-relaxed whitespace-pre-wrap">
+                                    {inquiry.message}
+                                </p>
+                            </div>
+                        </CardContent>
+                    </Card>
 
-                        {/* Status Management */}
-                        <Card className="border-stone-200 shadow-sm">
-                            <CardHeader>
-                                <CardTitle className="text-stone-900">Update Status</CardTitle>
-                                <CardDescription className="text-stone-500">
-                                    Change the inquiry status to track your response progress.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="flex items-center gap-4">
-                                    <Select
-                                        value={currentStatus}
-                                        onValueChange={(value) => handleStatusChange(value as "UNREAD" | "READ" | "REPLIED")}
-                                        disabled={isPending}
-                                    >
-                                        <SelectTrigger className="w-48 border-stone-200">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="UNREAD">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-2 h-2 rounded-full bg-red-500" />
-                                                    Unread
-                                                </div>
-                                            </SelectItem>
-                                            <SelectItem value="READ">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                                    Read
-                                                </div>
-                                            </SelectItem>
-                                            <SelectItem value="REPLIED">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-2 h-2 rounded-full bg-green-500" />
-                                                    Replied
-                                                </div>
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                    {/* Status Management */}
+                    <Card className="border-border bg-card rounded-[var(--radius-card,0.5rem)] shadow-none">
+                        <CardHeader>
+                            <CardTitle className="text-foreground text-base">Update Status</CardTitle>
+                            <CardDescription className="text-muted-foreground text-xs">
+                                Change the inquiry status to track your response progress.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="flex items-center gap-4">
+                                <Select
+                                    value={currentStatus}
+                                    onValueChange={(value) => handleStatusChange(value as "UNREAD" | "READ" | "REPLIED")}
+                                    disabled={isPending}
+                                >
+                                    <SelectTrigger className="w-48 border-border bg-card h-9 rounded-md text-sm">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="UNREAD">Unread</SelectItem>
+                                        <SelectItem value="READ">Read</SelectItem>
+                                        <SelectItem value="REPLIED">Replied</SelectItem>
+                                    </SelectContent>
+                                </Select>
 
-                                    {isPending && <Loader2 className="h-4 w-4 animate-spin text-stone-400" />}
-                                </div>
+                                {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                            </div>
 
-                                <div className="flex items-center gap-4 pt-2">
-                                    <a href={`mailto:${inquiry.email}`}>
-                                        <Button className="bg-stone-900 hover:bg-stone-800 text-white">
-                                            <Mail className="mr-2 h-4 w-4" />
-                                            Reply via Email
+                            <div className="flex items-center gap-3 pt-2">
+                                <a href={`mailto:${inquiry.email}`}>
+                                    <Button className="bg-primary hover:bg-primary/90 text-primary-foreground h-9 text-xs rounded-md">
+                                        <Mail className="mr-2 h-3.5 w-3.5" />
+                                        Reply via Email
+                                    </Button>
+                                </a>
+                                {inquiry.phone && (
+                                    <a href={`tel:${inquiry.phone}`}>
+                                        <Button variant="outline" className="border-border text-foreground hover:bg-muted/50 h-9 text-xs rounded-md">
+                                            <Phone className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
+                                            Call
                                         </Button>
                                     </a>
-                                    {inquiry.phone && (
-                                        <a href={`tel:${inquiry.phone}`}>
-                                            <Button variant="outline" className="border-stone-300">
-                                                <Phone className="mr-2 h-4 w-4" />
-                                                Call
-                                            </Button>
-                                        </a>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
 
-                    {/* Sidebar - Contact Information */}
-                    <div className="space-y-6">
-                        {/* Contact Details */}
-                        <Card className="border-stone-200 shadow-sm">
-                            <CardHeader>
-                                <CardTitle className="text-stone-900 text-lg">Contact Information</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
+                {/* Sidebar - Contact Information */}
+                <div className="space-y-6">
+                    {/* Contact Details */}
+                    <Card className="border-border bg-card rounded-[var(--radius-card,0.5rem)] shadow-none">
+                        <CardHeader>
+                            <CardTitle className="text-foreground text-base">Contact Information</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="flex items-start gap-3">
+                                <Mail className="h-4 w-4 text-muted-foreground mt-0.5" />
+                                <div className="flex-1">
+                                    <p className="text-xs text-muted-foreground mb-1">Email</p>
+                                    <a
+                                        href={`mailto:${inquiry.email}`}
+                                        className="text-sm text-foreground/90 hover:underline transition-colors"
+                                    >
+                                        {inquiry.email}
+                                    </a>
+                                </div>
+                            </div>
+
+                            {inquiry.phone && (
                                 <div className="flex items-start gap-3">
-                                    <Mail className="h-4 w-4 text-stone-400 mt-0.5" />
+                                    <Phone className="h-4 w-4 text-muted-foreground mt-0.5" />
                                     <div className="flex-1">
-                                        <p className="text-xs text-stone-500 mb-1">Email</p>
+                                        <p className="text-xs text-muted-foreground mb-1">Phone</p>
                                         <a
-                                            href={`mailto:${inquiry.email}`}
-                                            className="text-sm text-stone-900 hover:text-stone-600 transition-colors"
+                                            href={`tel:${inquiry.phone}`}
+                                            className="text-sm text-foreground/90 hover:underline transition-colors num"
                                         >
-                                            {inquiry.email}
+                                            {inquiry.phone}
                                         </a>
                                     </div>
                                 </div>
+                            )}
 
-                                {inquiry.phone && (
-                                    <div className="flex items-start gap-3">
-                                        <Phone className="h-4 w-4 text-stone-400 mt-0.5" />
-                                        <div className="flex-1">
-                                            <p className="text-xs text-stone-500 mb-1">Phone</p>
-                                            <a
-                                                href={`tel:${inquiry.phone}`}
-                                                className="text-sm text-stone-900 hover:text-stone-600 transition-colors"
-                                            >
-                                                {inquiry.phone}
-                                            </a>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {inquiry.companyName && (
-                                    <div className="flex items-start gap-3">
-                                        <Building2 className="h-4 w-4 text-stone-400 mt-0.5" />
-                                        <div className="flex-1">
-                                            <p className="text-xs text-stone-500 mb-1">Company</p>
-                                            <p className="text-sm text-stone-900">{inquiry.companyName}</p>
-                                        </div>
-                                    </div>
-                                )}
-
+                            {inquiry.companyName && (
                                 <div className="flex items-start gap-3">
-                                    <MapPin className="h-4 w-4 text-stone-400 mt-0.5" />
+                                    <Building2 className="h-4 w-4 text-muted-foreground mt-0.5" />
                                     <div className="flex-1">
-                                        <p className="text-xs text-stone-500 mb-1">Location</p>
-                                        <p className="text-sm text-stone-900">
-                                            {inquiry.city}, {inquiry.state}
-                                        </p>
+                                        <p className="text-xs text-muted-foreground mb-1">Company</p>
+                                        <p className="text-sm text-foreground">{inquiry.companyName}</p>
                                     </div>
                                 </div>
+                            )}
 
-                                <div className="flex items-start gap-3">
-                                    <Calendar className="h-4 w-4 text-stone-400 mt-0.5" />
-                                    <div className="flex-1">
-                                        <p className="text-xs text-stone-500 mb-1">Submitted</p>
-                                        <p className="text-sm text-stone-900">
-                                            {format(inquiry.createdAt, "PPP 'at' p")}
-                                        </p>
-                                    </div>
+                            <div className="flex items-start gap-3">
+                                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
+                                <div className="flex-1">
+                                    <p className="text-xs text-muted-foreground mb-1">Location</p>
+                                    <p className="text-sm text-foreground">
+                                        {inquiry.city}, {inquiry.state}
+                                    </p>
                                 </div>
+                            </div>
+
+                            <div className="flex items-start gap-3">
+                                <Calendar className="h-4 w-4 text-muted-foreground mt-0.5" />
+                                <div className="flex-1">
+                                    <p className="text-xs text-muted-foreground mb-1">Submitted</p>
+                                    <p className="text-sm text-muted-foreground num">
+                                        {format(inquiry.createdAt, "PPP 'at' p")}
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Additional Info */}
+                    {inquiry.hearAboutUs && (
+                        <Card className="border-border bg-card rounded-[var(--radius-card,0.5rem)] shadow-none">
+                            <CardHeader>
+                                <CardTitle className="text-foreground text-base">How They Found Us</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-sm text-muted-foreground">{inquiry.hearAboutUs}</p>
                             </CardContent>
                         </Card>
-
-                        {/* Additional Info */}
-                        {inquiry.hearAboutUs && (
-                            <Card className="border-stone-200 shadow-sm">
-                                <CardHeader>
-                                    <CardTitle className="text-stone-900 text-lg">How They Found Us</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <p className="text-sm text-stone-600">{inquiry.hearAboutUs}</p>
-                                </CardContent>
-                            </Card>
-                        )}
-                    </div>
+                    )}
                 </div>
             </div>
         </div>

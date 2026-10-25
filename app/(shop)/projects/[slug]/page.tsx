@@ -106,7 +106,7 @@ export default function ProjectDetailPage() {
                      <img 
                         src={img} 
                         alt={`Gallery ${idx}`} 
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out min-h-[400px]"
+                        className="w-full h-full object-cover hover:scale-[1.025] transition-transform duration-500 ease-out min-h-[400px] motion-reduce:transition-none"
                      />
                  </motion.div>
              ))}

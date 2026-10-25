@@ -1,11 +1,9 @@
-import Sidebar from "@/components/admin/Sidebar";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import type { Metadata } from "next";
 import { getCurrentSession } from "@/lib/auth-session";
 import { redirect } from "next/navigation";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+import { headers } from "next/headers";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
     title: "Knotiq Rugs Admin",
@@ -30,20 +28,29 @@ export default async function AdminLayout({
 }: {
     children: React.ReactNode;
 }) {
+    const headerList = await headers();
+    const pathname = headerList.get("x-pathname") || "";
+    const isLoginPage = pathname === "/admin/login";
+
+    if (isLoginPage) {
+        return (
+            <div className="min-h-screen bg-background text-foreground font-sans flex items-center justify-center p-4">
+                <ToastProvider />
+                {children}
+            </div>
+        );
+    }
+
     const session = await getCurrentSession();
 
     if (!session || session.role !== "ADMIN") {
-        redirect("/login?callbackUrl=/admin/dashboard");
+        redirect("/admin/login?callbackUrl=/admin/dashboard");
     }
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <>
             <ToastProvider />
-            <Sidebar />
-            <main className="md:pl-64 min-h-screen transition-all duration-200">
-                <div className="p-4 md:p-8 lg:p-12 mt-10 md:mt-0">{children}</div>
-            </main>
-        </div>
+            <AdminShell user={session}>{children}</AdminShell>
+        </>
     );
 }
-

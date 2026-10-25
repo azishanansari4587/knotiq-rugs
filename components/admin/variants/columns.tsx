@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export type VariantColumn = {
     id: string;
@@ -38,10 +39,13 @@ export const columns: ColumnDef<VariantColumn>[] = [
         cell: ({ row }) => (
             <div className="flex items-center gap-x-2">
                 {row.original.productImage && (
-                    <img
+                    <Image
                         src={row.original.productImage}
                         alt={row.original.productName}
+                        width={32}
+                        height={32}
                         className="w-8 h-8 rounded-md object-cover"
+                        unoptimized
                     />
                 )}
                 <span>{row.original.productName}</span>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Edit, MoreHorizontal, Trash } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import { deleteCategory } from "@/actions/category";
 interface CellActionProps {
     data: {
         id: string;
+        name?: string;
     };
 }
 
@@ -64,10 +65,11 @@ export function CellAction({ data }: CellActionProps) {
             <AlertDialog open={open} onOpenChange={setOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>Delete Category</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete your
-                            category and remove it from our servers.
+                            Are you sure you want to permanently delete{" "}
+                            {data.name ? <strong className="text-foreground">"{data.name}"</strong> : "this category"}?
+                            This action cannot be undone.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -80,8 +82,12 @@ export function CellAction({ data }: CellActionProps) {
             </AlertDialog>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
+                    <Button
+                        variant="ghost"
+                        className="h-8 w-8 p-0"
+                        aria-label={`Actions for category ${data.name}`}
+                    >
+                        <span className="sr-only">Open menu for {data.name}</span>
                         <MoreHorizontal className="h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>

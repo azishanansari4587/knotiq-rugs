@@ -106,7 +106,7 @@ export default function ArtisanNavDropdown({ onClose }: ArtisanNavDropdownProps)
                     src={artisan.imageUrl}
                     alt={artisan.name}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover group-hover:scale-[1.025] transition-transform duration-500 ease-out motion-reduce:transition-none"
                     sizes="150px"
                     unoptimized
                   />

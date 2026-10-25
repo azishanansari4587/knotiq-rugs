@@ -95,12 +95,18 @@ export async function createProduct(data: ProductData) {
 
     // Images for this color
     if (group.images) {
-      group.images.forEach((url) => {
-        flatImages.push({
-          url,
-          color: group.color,
-          isMain: false,
-        });
+      group.images.forEach((img: any) => {
+        const url = typeof img === "string" ? img : img?.url;
+        const altText = typeof img === "object" ? (img?.altText || null) : null;
+        const isMain = typeof img === "object" ? Boolean(img?.isMain) : false;
+        if (url) {
+          flatImages.push({
+            url,
+            color: group.color,
+            isMain,
+            altText,
+          });
+        }
       });
     }
 
@@ -248,11 +254,18 @@ export async function updateProduct(id: string, data: ProductData) {
     if (!distinctColors.includes(group.color)) distinctColors.push(group.color);
 
     if (group.images) {
-      group.images.forEach((url) => {
-        flatImages.push({
-          url,
-          color: group.color,
-        });
+      group.images.forEach((img: any) => {
+        const url = typeof img === "string" ? img : img?.url;
+        const altText = typeof img === "object" ? (img?.altText || null) : null;
+        const isMain = typeof img === "object" ? Boolean(img?.isMain) : false;
+        if (url) {
+          flatImages.push({
+            url,
+            color: group.color,
+            isMain,
+            altText,
+          });
+        }
       });
     }
 

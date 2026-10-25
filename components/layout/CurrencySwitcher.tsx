@@ -65,9 +65,6 @@ export default function CurrencySwitcher({
             </span>
           )}
         </DropdownMenuLabel>
-        <div className="px-3 py-1.5 mb-1.5 text-[11px] text-stone-700 bg-stone-50 rounded-lg border border-stone-200 flex items-center gap-1.5 font-medium">
-          <span className="text-emerald-600 text-xs font-bold">✓</span> Free Worldwide Shipping on All Orders
-        </div>
         <DropdownMenuSeparator className="bg-stone-100" />
 
         {Object.values(CURRENCIES).map((curr) => {

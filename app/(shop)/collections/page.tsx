@@ -52,7 +52,7 @@ export default async function CollectionsPage() {
                     alt={item.name}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-stone-400">

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Loader2, Lock, Mail, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { loginUser } from "@/actions/auth";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 interface SignInModalProps {

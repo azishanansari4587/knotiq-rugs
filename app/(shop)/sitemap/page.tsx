@@ -45,8 +45,12 @@ export default async function SitemapPage() {
       select: { name: true, slug: true },
       orderBy: { name: "asc" },
     }),
-    (db as any).blogPost.findMany({
-      where: { isPublished: true, noindex: false },
+    db.blogPost.findMany({
+      where: {
+        isPublished: true,
+        publishedAt: { lte: now },
+        noindex: false,
+      },
       select: { title: true, slug: true },
       orderBy: { publishedAt: "desc" },
     }).catch(() => []),
@@ -96,7 +100,7 @@ export default async function SitemapPage() {
               <li><Link href="/rugs" className="hover:text-[#8a5a2b] hover:underline">All Rugs</Link></li>
               <li><Link href="/category/hand-knotted-rugs" className="hover:text-[#8a5a2b] hover:underline">Hand-Knotted Rugs</Link></li>
               <li><Link href="/category/hand-tufted-rugs" className="hover:text-[#8a5a2b] hover:underline">Hand-Tufted Rugs</Link></li>
-              <li><Link href="/category/hand-loom-rugs" className="hover:text-[#8a5a2b] hover:underline">Handloom Rugs</Link></li>
+              <li><Link href="/category/hand-loom-rugs" className="hover:text-[#8a5a2b] hover:underline">Hand-Loom Rugs</Link></li>
               <li><Link href="/category/flat-weave-rugs" className="hover:text-[#8a5a2b] hover:underline">Flat-Weave Rugs</Link></li>
               <li><Link href="/rugs?category=Hand-Hooked" className="hover:text-[#8a5a2b] hover:underline">Hand-Hooked Rugs</Link></li>
               <li><Link href="/rugs?sizes=runner" className="hover:text-[#8a5a2b] hover:underline">Runner Rugs</Link></li>

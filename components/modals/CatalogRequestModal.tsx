@@ -126,16 +126,17 @@ export default function CatalogRequestModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {errorMessage && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xs">
+                <div role="alert" aria-live="assertive" className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xs">
                   {errorMessage}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
+                <label htmlFor="catalog-request-name" className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
                   Full Name <span className="text-accent-terracotta">*</span>
                 </label>
                 <input
+                  id="catalog-request-name"
                   type="text"
                   required
                   value={name}
@@ -146,10 +147,11 @@ export default function CatalogRequestModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
+                <label htmlFor="catalog-request-email" className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
                   Email Address <span className="text-accent-terracotta">*</span>
                 </label>
                 <input
+                  id="catalog-request-email"
                   type="email"
                   required
                   value={email}
@@ -161,10 +163,11 @@ export default function CatalogRequestModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
+                  <label htmlFor="catalog-request-country" className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
                     Country / Region
                   </label>
                   <select
+                    id="catalog-request-country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="w-full h-12 px-3 bg-surface-raised border border-line focus:border-accent-navy focus:ring-1 focus:ring-accent-navy text-sm text-ink outline-none transition-colors rounded-xs"
@@ -183,10 +186,11 @@ export default function CatalogRequestModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
+                  <label htmlFor="catalog-request-phone" className="block text-xs font-medium text-ink uppercase tracking-wider mb-1.5 font-sans">
                     WhatsApp / Phone (Optional)
                   </label>
                   <input
+                    id="catalog-request-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -209,7 +213,7 @@ export default function CatalogRequestModal({
                     </>
                   ) : (
                     <>
-                      <span>Receive Digital Catalog</span>
+                      <span>Receive digital catalog</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

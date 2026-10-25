@@ -1,7 +1,17 @@
 "use client";
 
-import { Toaster } from "react-hot-toast";
+import { Toaster } from "sonner";
 
 export const ToastProvider = () => {
-    return <Toaster />;
+    return (
+        <Toaster
+            richColors
+            position="top-right"
+            closeButton
+            theme="system"
+            toastOptions={{
+                duration: 4000,
+            }}
+        />
+    );
 };

@@ -1,10 +1,21 @@
 "use client";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Ruler, X, Loader2 } from "lucide-react";
 import { submitCustomRequest } from "@/actions/custom-request";
 import { toast } from "sonner";
 import PhoneNumber from "@/components/PhoneNumber";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface CustomSizeModalProps {
   productId: string;
@@ -14,8 +25,8 @@ interface CustomSizeModalProps {
 export default function CustomSizeModal({ productId, productName }: CustomSizeModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  // 1. Phone ke liye State banaya kyunki custom component hai
   const [phone, setPhone] = useState("");
+  const [unit, setUnit] = useState("ft");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,6 +35,7 @@ export default function CustomSizeModal({ productId, productName }: CustomSizeMo
     formData.append("productId", productId);
     formData.append("productName", productName);
     formData.set("phone", phone);
+    formData.set("unit", unit);
 
     const res = await submitCustomRequest(formData);
     setLoading(false);
@@ -38,22 +50,27 @@ export default function CustomSizeModal({ productId, productName }: CustomSizeMo
 
   return (
     <>
-      {/* --- TRIGGER BUTTON (Isse Size Selector ke paas lagana) --- */}
-      <button
+      {/* Trigger Button */}
+      <Button
+        type="button"
+        variant="ghost"
         onClick={() => setIsOpen(true)}
-        className="text-sm font-medium text-stone-500 underline decoration-stone-300 underline-offset-4 hover:text-stone-900 transition-colors flex items-center gap-2 mt-3"
+        className="text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors flex items-center gap-2 mt-3 p-0 h-auto hover:bg-transparent"
       >
-        <Ruler className="w-4 h-4" />
-        Need a custom size? <span className="text-blue-900 hover:underline ">Click Here</span>
-      </button>
+        <Ruler className="w-4 h-4 text-stone-600" />
+        <span>Need a custom size?</span>
+        <span className="text-blue-900 underline underline-offset-4 font-semibold">Click Here</span>
+      </Button>
 
-      {/* --- MODAL --- */}
+      {/* Modal */}
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
               className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
             />
@@ -63,61 +80,109 @@ export default function CustomSizeModal({ productId, productName }: CustomSizeMo
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white w-full max-w-md p-6 rounded-xl shadow-2xl relative z-10 overflow-hidden"
+              className="bg-white w-full max-w-md p-6 rounded-2xl shadow-2xl relative z-10 overflow-hidden border border-stone-200"
             >
-              <button onClick={() => setIsOpen(false)} className="absolute top-4 right-4 text-stone-400 hover:text-stone-900">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsOpen(false)}
+                className="absolute top-4 right-4 text-stone-400 hover:text-stone-900 h-8 w-8"
+              >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
 
               <h3 className="font-serif text-2xl text-stone-900 mb-1">Custom Size Request</h3>
-              <p className="text-sm text-stone-500 mb-6">
-                Get a quote for <strong>{productName}</strong> in your specific dimensions.
+              <p className="text-xs text-stone-500 mb-6">
+                Get an artisan quote for <strong>{productName}</strong> in your specific room dimensions.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                
                 {/* Dimensions Row */}
-                <div className="flex gap-4">
-                  <div className="flex-1">
-                    <label className="text-xs font-bold uppercase text-stone-400">Width</label>
-                    <input name="width" required type="number" step="0.1" className="w-full border-b border-stone-200 py-2 focus:outline-none focus:border-stone-900" placeholder="e.g. 8" />
+                <div className="flex gap-3">
+                  <div className="flex-1 space-y-1">
+                    <Label className="text-[11px] font-bold uppercase text-stone-500">Width</Label>
+                    <Input
+                      name="width"
+                      required
+                      type="number"
+                      step="0.1"
+                      placeholder="e.g. 8"
+                      className="h-9 text-xs"
+                    />
                   </div>
-                  <div className="flex-1">
-                    <label className="text-xs font-bold uppercase text-stone-400">Length</label>
-                    <input name="length" required type="number" step="0.1" className="w-full border-b border-stone-200 py-2 focus:outline-none focus:border-stone-900" placeholder="e.g. 10" />
+                  <div className="flex-1 space-y-1">
+                    <Label className="text-[11px] font-bold uppercase text-stone-500">Length</Label>
+                    <Input
+                      name="length"
+                      required
+                      type="number"
+                      step="0.1"
+                      placeholder="e.g. 10"
+                      className="h-9 text-xs"
+                    />
                   </div>
-                  <div className="w-20">
-                    <label className="text-xs font-bold uppercase text-stone-400">Unit</label>
-                    <select name="unit" className="w-full border-b border-stone-200 py-2 bg-transparent focus:outline-none">
-                      <option value="ft">Feet</option>
-                      <option value="cm">CM</option>
-                    </select>
+                  <div className="w-24 space-y-1">
+                    <Label className="text-[11px] font-bold uppercase text-stone-500">Unit</Label>
+                    <Select value={unit} onValueChange={setUnit}>
+                      <SelectTrigger className="h-9 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ft">Feet</SelectItem>
+                        <SelectItem value="cm">CM</SelectItem>
+                        <SelectItem value="in">Inches</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
                 {/* Contact Info */}
-                <div>
-                   <label className="text-xs font-bold uppercase text-stone-400">Your Name</label>
-                   <input name="name" required type="text" className="w-full border-b border-stone-200 py-2 focus:outline-none focus:border-stone-900" placeholder="John Doe" />
-                </div>
-                <div>
-                   <label className="text-xs font-bold uppercase text-stone-400">Email Address</label>
-                   <input name="email" required type="email" className="w-full border-b border-stone-200 py-2 focus:outline-none focus:border-stone-900" placeholder="john@example.com" />
-                </div>
-                {/* Fixed Phone Number Component */}
-                <div>
-                    <label className="text-xs font-bold uppercase text-stone-400 block mb-1">Phone Number</label>
-                    <PhoneNumber
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="w-full border-b border-stone-200 py-2 focus:outline-none focus:border-stone-900"
-                    />
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-bold uppercase text-stone-500">Your Name</Label>
+                  <Input
+                    name="name"
+                    required
+                    type="text"
+                    placeholder="John Doe"
+                    className="h-9 text-xs"
+                  />
                 </div>
 
-                <button disabled={loading} className="w-full bg-stone-900 text-white py-3 mt-4 rounded-lg font-bold uppercase tracking-wide hover:bg-stone-800 flex justify-center">
-                  {loading ? <Loader2 className="animate-spin" /> : "Request Quote"}
-                </button>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-bold uppercase text-stone-500">Email Address</Label>
+                  <Input
+                    name="email"
+                    required
+                    type="email"
+                    placeholder="john@example.com"
+                    className="h-9 text-xs"
+                  />
+                </div>
 
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-bold uppercase text-stone-500">Phone Number</Label>
+                  <PhoneNumber
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full border rounded-md px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-stone-900 border-stone-200"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-stone-900 text-white py-2.5 mt-2 rounded-lg font-semibold hover:bg-stone-800 flex justify-center"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Requesting Quote...
+                    </>
+                  ) : (
+                    "Request Quote"
+                  )}
+                </Button>
               </form>
             </motion.div>
           </div>

@@ -34,7 +34,7 @@ export default async function ArtisansDirectoryPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-ink-muted max-w-2xl mx-auto font-light leading-relaxed">
-            Behind every knot lies a legacy of dedication. Discover the story, passion, and decades of mastery that transform natural wool and pure mulberry silk into timeless hand-knotted heirlooms.
+            Every rug represents skilled handcraft. Meet the weavers in Bhadohi who spin, dye, and weave pure New Zealand wool and mulberry silk into hand-knotted, hand-tufted, and hand-loomed rugs.
           </p>
         </div>
       </section>
@@ -63,7 +63,7 @@ export default async function ArtisansDirectoryPage() {
                           src={artisan.imageUrl}
                           alt={artisan.name}
                           fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="object-cover group-hover:scale-[1.025] transition-transform duration-500 ease-out motion-reduce:transition-none"
                           sizes="80px"
                           unoptimized
                         />

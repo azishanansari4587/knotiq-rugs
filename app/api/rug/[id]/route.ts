@@ -9,7 +9,7 @@ export async function GET(
 ) {
   try {
     const ip = getClientIp(req.headers);
-    const rateLimit = checkRateLimit(`rug_get_${ip}`, { maxRequests: 60, windowSeconds: 60 });
+    const rateLimit = await checkRateLimit(`rug_get_${ip}`, { maxRequests: 60, windowSeconds: 60 });
     if (!rateLimit.success) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }

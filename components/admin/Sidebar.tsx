@@ -1,223 +1,334 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-    LayoutDashboard,
-    ShoppingBag,
-    Tags,
-    Palette,
-    ShoppingCart,
-    Users,
-    UserCheck,
-    Settings,
-    Menu,
-    X,
-    FolderTree,
-    Image as ImageIcon,
-    Layers,
-    Package,
-    Briefcase,
-    Mail,
-    MessageSquare,
-    ScrollText,
-    BookOpen,
-    FileText,
-    DollarSign,
-    BarChart3,
-    MousePointerClick,
+  LayoutDashboard,
+  BarChart3,
+  Activity,
+  ShoppingBag,
+  Tags,
+  Layers,
+  SlidersHorizontal,
+  Package,
+  BookOpen,
+  ShoppingCart,
+  Users,
+  Inbox,
+  Mail,
+  Paintbrush,
+  Building2,
+  Handshake,
+  FileText,
+  Bell,
+  UserCheck,
+  Briefcase,
+  Settings,
+  CreditCard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+  ExternalLink,
+  Newspaper,
+  FolderTree,
+  Hash,
+  PenTool,
+  Share2,
 } from "lucide-react";
-import { useState } from "react";
 
-const routes = [
-    {
-        label: "Dashboard",
-        icon: LayoutDashboard,
-        href: "/admin/dashboard",
-        color: "text-sky-500",
-    },
-    {
-        label: "Website Analytics",
-        icon: BarChart3,
-        href: "/admin/analytics",
-        color: "text-indigo-500",
-    },
-    {
-        label: "Microsoft Clarity",
-        icon: MousePointerClick,
-        href: "/admin/clarity",
-        color: "text-violet-500",
-    },
-    {
-        label: "Products",
-        icon: ShoppingBag,
-        href: "/admin/products",
-        color: "text-violet-500",
-    },
-    {
-        label: "Categories",
-        icon: Tags,
-        href: "/admin/categories",
-        color: "text-pink-700",
-    },
-    {
-        label: "Collections",
-        icon: Palette,
-        href: "/admin/collections",
-        color: "text-amber-500",
-    },
-    {
-        label: "Colors / Sizes",
-        icon: Palette,
-        href: "/admin/variants",
-        color: "text-orange-700",
-    },
-    {
-        label: "Inventory",
-        icon: Package,
-        href: "/admin/inventory",
-        color: "text-teal-600",
-    },
-    {
-        label: "Orders",
-        icon: ShoppingCart,
-        href: "/admin/orders",
-        color: "text-emerald-500",
-    },
-    {
-        label: "Customers",
-        icon: Users,
-        href: "/admin/customers",
-        color: "text-indigo-700",
-    },
-    {
-        label: "Artisans",
-        icon: UserCheck,
-        href: "/admin/artisans",
-        color: "text-amber-400",
-    },
-    {
-        label: "Projects",
-        icon: Briefcase,
-        href: "/admin/projects",
-        color: "text-purple-600",
-    },
-    {
-        label: "Subscribers",
-        icon: Mail,
-        href: "/admin/subscribers",
-        color: "text-indigo-700",
-    },
-    {
-        label: "Inquiries",
-        icon: MessageSquare,
-        href: "/admin/contact",
-        color: "text-rose-600",
-    },
-    {
-        label: "Custom Orders",
-        icon: ScrollText,
-        href: "/admin/custom-inquiries",
-        color: "text-amber-600",
-    },
-    {
-        label: "Wholesale Inquiries",
-        icon: DollarSign,
-        href: "/admin/wholesale-inquiries",
-        color: "text-emerald-600",
-    },
-    {
-        label: "Trade Program (B2B)",
-        icon: Briefcase,
-        href: "/admin/trade",
-        color: "text-amber-600",
-    },
-    {
-        label: "Catalogues",
-        icon: BookOpen,
-        href: "/admin/catalogues",
-        color: "text-cyan-600",
-    },
-    {
-        label: "Catalogue Requests",
-        icon: FileText,
-        href: "/admin/catalogues/requests",
-        color: "text-sky-600",
-    },
-    {
-        label: "Settings",
-        icon: Settings,
-        href: "/admin/settings",
-        color: "text-gray-500",
-    },
-    {
-        label: "Payment Settings",
-        icon: DollarSign,
-        href: "/admin/settings/payment",
-        color: "text-gray-500",
-    },
+export interface NavGroup {
+  title: string;
+  items: {
+    label: string;
+    icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+    href: string;
+  }[];
+}
+
+export const navigationGroups: NavGroup[] = [
+  {
+    title: "Overview",
+    items: [
+      { label: "Dashboard", icon: LayoutDashboard, href: "/admin/dashboard" },
+      { label: "Analytics", icon: BarChart3, href: "/admin/analytics" },
+      { label: "Clarity", icon: Activity, href: "/admin/clarity" },
+    ],
+  },
+  {
+    title: "Catalog",
+    items: [
+      { label: "Products", icon: ShoppingBag, href: "/admin/products" },
+      { label: "Categories", icon: Tags, href: "/admin/categories" },
+      { label: "Collections", icon: Layers, href: "/admin/collections" },
+      { label: "Colors / Sizes", icon: SlidersHorizontal, href: "/admin/variants" },
+      { label: "Inventory", icon: Package, href: "/admin/inventory" },
+      { label: "Catalogues", icon: BookOpen, href: "/admin/catalogues" },
+    ],
+  },
+  {
+    title: "Sales",
+    items: [
+      { label: "Orders", icon: ShoppingCart, href: "/admin/orders" },
+      { label: "Customers", icon: Users, href: "/admin/customers" },
+    ],
+  },
+  {
+    title: "Leads",
+    items: [
+      { label: "Inbox (CRM)", icon: Inbox, href: "/admin/leads" },
+      { label: "Inquiries", icon: Mail, href: "/admin/leads?type=inquiry" },
+      { label: "Custom orders", icon: Paintbrush, href: "/admin/leads?type=custom_order" },
+      { label: "Wholesale", icon: Building2, href: "/admin/leads?type=wholesale" },
+      { label: "Trade program", icon: Handshake, href: "/admin/trade" },
+      { label: "Catalogue requests", icon: FileText, href: "/admin/leads?type=catalogue_request" },
+      { label: "Subscribers", icon: Bell, href: "/admin/subscribers" },
+    ],
+  },
+  {
+    title: "Blog",
+    items: [
+      { label: "Posts", icon: Newspaper, href: "/admin/blog" },
+      { label: "Categories", icon: FolderTree, href: "/admin/blog/categories" },
+      { label: "Tags", icon: Hash, href: "/admin/blog/tags" },
+      { label: "Authors", icon: PenTool, href: "/admin/blog/authors" },
+      { label: "Distribution", icon: Share2, href: "/admin/blog/distribution" },
+    ],
+  },
+  {
+    title: "Content",
+    items: [
+      { label: "Artisans", icon: UserCheck, href: "/admin/artisans" },
+      { label: "Projects", icon: Briefcase, href: "/admin/projects" },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      { label: "General", icon: Settings, href: "/admin/settings" },
+      { label: "Payments", icon: CreditCard, href: "/admin/settings/payment" },
+    ],
+  },
 ];
 
-export default function Sidebar() {
-    const pathname = usePathname();
-    const [isOpen, setIsOpen] = useState(false);
+interface SidebarProps {
+  isMobileOpen: boolean;
+  onCloseMobile: () => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+}
 
-    return (
-        <>
-            {/* Mobile Trigger */}
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="md:hidden fixed top-4 left-4 z-50 p-2 bg-black text-white rounded-md"
-            >
-                {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+export default function Sidebar({
+  isMobileOpen,
+  onCloseMobile,
+  isCollapsed,
+  onToggleCollapse,
+}: SidebarProps) {
+  const pathname = usePathname();
+  const [tradePendingCount, setTradePendingCount] = useState<number>(0);
 
-            {/* Sidebar Container */}
-            <div
-                className={`
-        fixed inset-y-0 left-0 z-40 w-64 bg-gray-900 text-white transform transition-transform duration-200 ease-in-out md:translate-x-0
-        ${isOpen ? "translate-x-0" : "-translate-x-full"}
-      `}
-            >
-                <div className="flex flex-col h-full">
-                    <div className="px-6 py-8 flex items-center justify-center">
-                        <h1 className="text-2xl font-bold tracking-wider">KNOTIQ</h1>
-                    </div>
+  useEffect(() => {
+    let isMounted = true;
+    async function checkPending() {
+      try {
+        const res = await fetch("/api/admin/trade/pending-count");
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && typeof data.pendingCount === "number") {
+            setTradePendingCount(data.pendingCount);
+          }
+        }
+      } catch {
+        // Ignore network failure
+      }
+    }
+    checkPending();
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname]);
 
-                    <div className="flex-1 flex flex-col px-4 space-y-2 overflow-y-auto">
-                        {routes.map((route) => (
-                            <Link
-                                key={route.href}
-                                href={route.href}
-                                onClick={() => setIsOpen(false)}
-                                className={`flex items-center gap-x-3 px-4 py-3 rounded-lg transition-colors hover:bg-white/10 ${pathname === route.href
-                                    ? "bg-white/10 text-white"
-                                    : "text-gray-400"
-                                    }`}
-                            >
-                                <route.icon
-                                    className={`h-5 w-5 ${pathname === route.href ? route.color : ""}`}
-                                />
-                                <span className="font-medium text-sm">{route.label}</span>
-                            </Link>
-                        ))}
-                    </div>
+  return (
+    <>
+      {/* Mobile Backdrop */}
+      {isMobileOpen && (
+        <div
+          onClick={onCloseMobile}
+          aria-hidden="true"
+          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        />
+      )}
 
-                    <div className="p-4 border-t border-gray-800">
-                        <div className="px-4 py-3 text-xs text-gray-500 text-center">
-                            &copy; 2026 Knotiq Admin
-                        </div>
-                    </div>
-                </div>
+      {/* Sidebar Container */}
+      <aside
+        aria-label="Admin Navigation"
+        className={`
+          fixed inset-y-0 left-0 z-50 flex flex-col bg-[var(--sidebar)] text-[var(--sidebar-foreground)] border-r border-[var(--sidebar-border)] transition-all duration-300 ease-in-out
+          ${/* Mobile Drawer positioning */ ""}
+          ${isMobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"}
+          ${/* Desktop Collapsible Width */ ""}
+          ${isCollapsed ? "md:w-16" : "md:w-64"}
+          w-72
+        `}
+      >
+        {/* Brand Header */}
+        <div className="h-16 px-3.5 flex items-center justify-between border-b border-[var(--sidebar-border)] bg-black/10">
+          <Link
+            href="/admin/dashboard"
+            onClick={onCloseMobile}
+            className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] p-1"
+            title="Knotiq Rugs Atelier Admin"
+          >
+            <div className="relative h-8 w-8 shrink-0 rounded-md overflow-hidden bg-white/10 p-0.5 border border-white/15">
+              <Image
+                src="/icon.png"
+                alt="Knotiq Rugs Logo"
+                width={32}
+                height={32}
+                className="h-full w-full object-contain"
+                priority
+              />
             </div>
-
-            {/* Overlay for mobile */}
-            {isOpen && (
-                <div
-                    onClick={() => setIsOpen(false)}
-                    className="md:hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-sm"
-                />
+            {!isCollapsed && (
+              <div className="flex flex-col min-w-0 overflow-hidden text-left">
+                <span className="text-sm font-semibold tracking-wide text-white leading-none truncate">
+                  Knotiq Rugs
+                </span>
+                <span className="text-[10px] text-[#A5ACB8] uppercase tracking-wider font-medium mt-1">
+                  Atelier Admin
+                </span>
+              </div>
             )}
-        </>
-    );
+          </Link>
+
+          {/* Mobile Close Button */}
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close administrative navigation drawer"
+            className="md:hidden p-1.5 rounded-md text-[#A5ACB8] hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {/* Desktop Collapse Toggle */}
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? "Expand sidebar navigation" : "Collapse sidebar navigation to icons only"}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="hidden md:inline-flex p-1.5 rounded-md text-[#A5ACB8] hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors"
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Scrollable Navigation Groups */}
+        <nav
+          className="flex-1 px-2.5 py-3 space-y-4 overflow-y-auto custom-scrollbar"
+          aria-label="Sidebar Sections"
+        >
+          {navigationGroups.map((group) => (
+            <div key={group.title} className="space-y-0.5">
+              {/* Group Heading (Hidden when collapsed on desktop) */}
+              {!isCollapsed ? (
+                <div className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7B8494]">
+                  {group.title}
+                </div>
+              ) : (
+                <div
+                  className="hidden md:block my-2 mx-1 border-t border-[var(--sidebar-border)]/60"
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Group Items */}
+              {group.items.map((item) => {
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== "/admin/dashboard" && pathname.startsWith(item.href + "/"));
+                const IconComponent = item.icon;
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onCloseMobile}
+                    aria-current={isActive ? "page" : undefined}
+                    title={isCollapsed ? item.label : undefined}
+                    className={`
+                      group relative flex items-center gap-x-3 rounded-md text-[13px] font-medium transition-colors
+                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]
+                      ${isCollapsed ? "justify-center p-2.5" : "px-3 py-2"}
+                      ${
+                        isActive
+                          ? "bg-[var(--sidebar-accent)] text-white shadow-xs font-semibold"
+                          : "text-[#A5ACB8] hover:text-white hover:bg-white/5"
+                      }
+                    `}
+                  >
+                    <IconComponent
+                      className={`h-4 w-4 shrink-0 transition-colors ${
+                        isActive ? "text-white" : "text-[#7B8494] group-hover:text-white"
+                      }`}
+                      aria-hidden="true"
+                    />
+
+                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+
+                    {/* In-app Notification Badge for Trade Program */}
+                    {item.href === "/admin/trade" && tradePendingCount > 0 && (
+                      <>
+                        {!isCollapsed ? (
+                          <span className="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            {tradePendingCount}
+                          </span>
+                        ) : (
+                          <span
+                            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-stone-900 animate-pulse"
+                            title={`${tradePendingCount} pending applications`}
+                          />
+                        )}
+                      </>
+                    )}
+
+                    {/* Active Indicator bar */}
+                    {isActive && (
+                      <span
+                        className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[var(--sidebar-primary)] rounded-r"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Footer Quick Link: View Storefront */}
+        <div className="p-2.5 border-t border-[var(--sidebar-border)] bg-black/15">
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View live storefront in new tab"
+            className={`
+              flex items-center gap-2 rounded-md text-xs font-medium text-[#A5ACB8] hover:text-white hover:bg-white/5 transition-colors
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]
+              ${isCollapsed ? "justify-center p-2" : "px-3 py-2"}
+            `}
+          >
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!isCollapsed && <span>View storefront</span>}
+          </Link>
+        </div>
+      </aside>
+    </>
+  );
 }

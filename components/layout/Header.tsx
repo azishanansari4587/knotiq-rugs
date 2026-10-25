@@ -19,9 +19,7 @@ import {
 import dynamic from "next/dynamic";
 import RugsNavDropdown from "./RugsNavDropdown";
 
-const SignInModal = dynamic(() => import("./SignInModal"), { ssr: false });
-const SignUpModal = dynamic(() => import("./SignUpModal"), { ssr: false });
-const ForgotPasswordModal = dynamic(() => import("./ForgotPasswordModal"), { ssr: false });
+const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), { ssr: false });
 
 interface HeaderProps {
   settings: {
@@ -196,7 +194,10 @@ export default function Header({ settings }: HeaderProps) {
       </div>
 
       {/* 2. MAIN NAVIGATION BAR */}
-      <nav className={`transition-all duration-300 ${isScrolled ? "py-2.5 sm:py-3" : "py-3.5 sm:py-4.5"}`}>
+      <nav
+        aria-label="Main navigation"
+        className={`transition-all duration-300 ${isScrolled ? "py-2.5 sm:py-3" : "py-3.5 sm:py-4.5"}`}
+      >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between">
           
           {/* Left: Mobile Menu Trigger + Brand Logo */}
@@ -245,7 +246,7 @@ export default function Header({ settings }: HeaderProps) {
                         >
                           <div className="flex items-center gap-2">
                             <ShoppingCart className="w-4 h-4 text-ink" />
-                            <span className="text-xs font-semibold text-ink">Cart</span>
+                            <span className="text-xs font-semibold text-ink">Quote List</span>
                           </div>
                           {cartCount > 0 && (
                             <span className="text-[10px] font-bold px-1.5 py-0.5 bg-accent-navy text-bg rounded-xs">
@@ -428,7 +429,7 @@ export default function Header({ settings }: HeaderProps) {
               type="button"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className={`p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor} flex items-center gap-1.5 text-sm`}
-              aria-label="Search Catalog"
+              aria-label="Search catalog"
             >
               <Search className="w-4 h-4" />
               <span className="hidden xl:inline text-xs tracking-wide">Search</span>
@@ -438,16 +439,17 @@ export default function Header({ settings }: HeaderProps) {
             <Link
               href="/wishlist"
               className={`p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
-              aria-label="Wishlist"
+              aria-label="View wishlist"
             >
               <Heart className="w-4 h-4" />
             </Link>
 
-            {/* Cart Link */}
+            {/* Quote List Link */}
             <Link
               href="/cart"
+              title="Quote List (Inquire Items)"
               className={`relative p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
-              aria-label="Shopping Cart"
+              aria-label={cartCount > 0 ? `Quote list, ${cartCount} items` : "Quote list (Inquire Items)"}
             >
               <ShoppingCart className="w-4 h-4" />
               {cartCount > 0 && (
@@ -493,6 +495,8 @@ export default function Header({ settings }: HeaderProps) {
                 <Search className="absolute left-0 top-3.5 w-5 h-5 text-ink-muted" />
                 <input
                   type="text"
+                  id="header-search-input"
+                  aria-label="Search by collection, construction, or fiber"
                   placeholder="Search by collection, construction, or fiber..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -608,35 +612,14 @@ export default function Header({ settings }: HeaderProps) {
         </div>
       )}
 
-      {/* Auth Modals */}
-      <SignInModal
-        isOpen={isSignInOpen}
-        onClose={() => setIsSignInOpen(false)}
-        onSwitchToSignUp={() => {
+      {/* Unified Auth Modal */}
+      <AuthModal
+        isOpen={isSignInOpen || isSignUpOpen || isForgotOpen}
+        initialTab={isSignUpOpen ? "register" : isForgotOpen ? "forgot" : "signin"}
+        onClose={() => {
           setIsSignInOpen(false);
-          setTimeout(() => setIsSignUpOpen(true), 250);
-        }}
-        onSwitchToForgot={() => {
-          setIsSignInOpen(false);
-          setIsForgotOpen(true);
-        }}
-      />
-
-      <SignUpModal
-        isOpen={isSignUpOpen}
-        onClose={() => setIsSignUpOpen(false)}
-        onSwitchToSignIn={() => {
           setIsSignUpOpen(false);
-          setTimeout(() => setIsSignInOpen(true), 250);
-        }}
-      />
-
-      <ForgotPasswordModal
-        isOpen={isForgotOpen}
-        onClose={() => setIsForgotOpen(false)}
-        onBackToSignIn={() => {
           setIsForgotOpen(false);
-          setIsSignInOpen(true);
         }}
       />
     </header>

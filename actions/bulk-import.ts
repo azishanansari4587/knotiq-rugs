@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-session";
+import { pingIndexNow } from "@/lib/seo/indexnow";
 
 export interface CSVProductRow {
     name: string;
@@ -175,6 +176,17 @@ export async function importProducts(csvData: CSVProductRow[]): Promise<ImportRe
         // Revalidate product pages
         revalidatePath("/admin/products");
         revalidatePath("/admin/inventory");
+        revalidatePath("/rugs");
+        revalidatePath("/sitemap.xml");
+
+        // Auto-ping IndexNow with all successfully created/updated products
+        const successfulSlugs = Object.keys(productGroups).filter(
+            (slug) => !errors.some((err) => err.includes(slug))
+        );
+        if (successfulSlugs.length > 0) {
+            const urlsToPing = successfulSlugs.map((s) => `/product/${s}`);
+            await pingIndexNow(urlsToPing);
+        }
 
         return {
             success: errors.length === 0,

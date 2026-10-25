@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
     inlineCss: true,
     optimizePackageImports: [
       "lucide-react",
-      "@tabler/icons-react",
       "date-fns",
       "framer-motion",
     ],
@@ -124,6 +123,16 @@ const nextConfig: NextConfig = {
       { source: "/policies/terms-of-service", destination: "/terms", permanent: true },
       { source: "/privacy-policy", destination: "/privacy", permanent: true },
       { source: "/cookie-policy", destination: "/cookies", permanent: true },
+      // CRM Route Unification Redirects
+      { source: "/admin/contact", destination: "/admin/leads?type=inquiry", permanent: true },
+      { source: "/admin/contact/:id", destination: "/admin/leads/:id?type=inquiry", permanent: true },
+      { source: "/admin/custom-inquiries", destination: "/admin/leads?type=custom_order", permanent: true },
+      { source: "/admin/custom-inquiries/:id", destination: "/admin/leads/:id?type=custom_order", permanent: true },
+      { source: "/admin/wholesale-inquiries", destination: "/admin/leads?type=wholesale", permanent: true },
+      { source: "/admin/wholesale-inquiries/:id", destination: "/admin/leads/:id?type=wholesale", permanent: true },
+      { source: "/admin/catalogues/requests", destination: "/admin/leads?type=catalogue_request", permanent: true },
+      { source: "/admin/trade/applications", destination: "/admin/leads?type=trade_application", permanent: true },
+      { source: "/admin/trade/applications/:id", destination: "/admin/leads/:id?type=trade_application", permanent: true },
     ];
   },
   poweredByHeader: false,

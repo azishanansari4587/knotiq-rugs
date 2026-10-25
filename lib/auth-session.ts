@@ -4,24 +4,37 @@
  */
 
 import { cookies } from "next/headers";
+import { db } from "@/lib/db";
 
 export interface SessionPayload {
   userId: string;
   role: "ADMIN" | "CUSTOMER";
+  sessionVersion?: number;
+  lastActive?: number; // Unix timestamp in seconds
   exp: number; // Unix timestamp in seconds
 }
 
 export const SESSION_COOKIE_NAME = "auth_session";
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 Days
+export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12 Hours
+export const CUSTOMER_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 Days
+export const ADMIN_IDLE_TIMEOUT_SECONDS = 60 * 30; // 30 Minutes
 
-// Fallback secret for development if SESSION_SECRET is not configured
+/**
+ * Returns the cryptographic secret key.
+ * Throws in production if missing or shorter than 32 characters.
+ */
 function getSecretKey(): string {
   const secret = process.env.SESSION_SECRET;
-  if (!secret) {
+  if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {
-      console.warn("⚠️ [SECURITY WARNING]: SESSION_SECRET is not defined in environment variables! Using fallback secret.");
+      throw new Error(
+        "FATAL [SECURITY]: SESSION_SECRET is missing or insecure (must be at least 32 characters). Admin authentication halted."
+      );
     }
-    return "knotiq-rugs-production-super-secret-crypto-key-2026";
+    // In dev, warn or check .env
+    throw new Error(
+      "FATAL [SECURITY]: SESSION_SECRET must be configured in .env with at least 32 characters."
+    );
   }
   return secret;
 }
@@ -67,14 +80,22 @@ async function getCryptoKey(): Promise<CryptoKey> {
 /**
  * Creates a signed JWT-like session token: header.payload.signature
  */
-export async function createSessionToken(userId: string, role: "ADMIN" | "CUSTOMER"): Promise<string> {
+export async function createSessionToken(
+  userId: string,
+  role: "ADMIN" | "CUSTOMER",
+  sessionVersion = 1
+): Promise<string> {
   const key = await getCryptoKey();
   const encoder = new TextEncoder();
+  const now = Math.floor(Date.now() / 1000);
+  const maxAge = role === "ADMIN" ? ADMIN_SESSION_MAX_AGE_SECONDS : CUSTOMER_SESSION_MAX_AGE_SECONDS;
 
   const payload: SessionPayload = {
     userId,
     role,
-    exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
+    sessionVersion,
+    lastActive: now,
+    exp: now + maxAge,
   };
 
   const payloadString = JSON.stringify(payload);
@@ -91,7 +112,7 @@ export async function createSessionToken(userId: string, role: "ADMIN" | "CUSTOM
 }
 
 /**
- * Verifies the authenticity and expiration of a session token.
+ * Verifies the authenticity, expiration, and idle timeout of a session token.
  */
 export async function verifySessionToken(token: string | undefined | null): Promise<SessionPayload | null> {
   if (!token || typeof token !== "string") return null;
@@ -120,10 +141,18 @@ export async function verifySessionToken(token: string | undefined | null): Prom
     const payloadJson = decoder.decode(payloadBytes);
     const payload = JSON.parse(payloadJson) as SessionPayload;
 
-    // Check expiration
     const now = Math.floor(Date.now() / 1000);
+
+    // Check absolute expiration
     if (!payload.exp || payload.exp < now) {
       return null;
+    }
+
+    // Check idle timeout for ADMIN sessions (30 minutes)
+    if (payload.role === "ADMIN" && payload.lastActive) {
+      if (now - payload.lastActive > ADMIN_IDLE_TIMEOUT_SECONDS) {
+        return null;
+      }
     }
 
     return payload;
@@ -136,24 +165,28 @@ export async function verifySessionToken(token: string | undefined | null): Prom
 /**
  * Sets cryptographically signed session cookie in Next.js Server Actions / Route Handlers.
  */
-export async function setSessionCookie(userId: string, role: "ADMIN" | "CUSTOMER"): Promise<void> {
-  const token = await createSessionToken(userId, role);
+export async function setSessionCookie(
+  userId: string,
+  role: "ADMIN" | "CUSTOMER",
+  sessionVersion = 1
+): Promise<void> {
+  const token = await createSessionToken(userId, role, sessionVersion);
   const cookieStore = await cookies();
+  const maxAge = role === "ADMIN" ? ADMIN_SESSION_MAX_AGE_SECONDS : CUSTOMER_SESSION_MAX_AGE_SECONDS;
 
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge,
     path: "/",
   });
 
-  // Backward compatibility cookies (mirrored, but session cookie is verified)
   cookieStore.set("userId", userId, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge,
     path: "/",
   });
 
@@ -161,9 +194,23 @@ export async function setSessionCookie(userId: string, role: "ADMIN" | "CUSTOMER
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge,
     path: "/",
   });
+}
+
+/**
+ * Invalidates all active sessions for a user by incrementing their sessionVersion in the database.
+ */
+export async function invalidateUserSessions(userId: string): Promise<void> {
+  try {
+    await db.user.update({
+      where: { id: userId },
+      data: { sessionVersion: { increment: 1 } },
+    });
+  } catch (err) {
+    console.error("Error invalidating user sessions:", err);
+  }
 }
 
 /**
@@ -178,6 +225,7 @@ export async function clearSessionCookie(): Promise<void> {
 
 /**
  * Returns current authenticated user session if valid, or null.
+ * Re-validates against database sessionVersion for ADMIN roles to ensure instant revocation.
  */
 export async function getCurrentSession(): Promise<SessionPayload | null> {
   try {
@@ -186,10 +234,28 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
 
     if (sessionToken) {
       const verified = await verifySessionToken(sessionToken);
-      if (verified) return verified;
+      if (!verified) return null;
+
+      // Verify sessionVersion against database for instant session revocation upon suspension
+      if (verified.userId) {
+        const user = await db.user.findUnique({
+          where: { id: verified.userId },
+          select: { sessionVersion: true, role: true, tradeStatus: true },
+        }).catch(() => null);
+
+        if (user) {
+          if (verified.role === "ADMIN" && user.role !== "ADMIN") return null;
+          if (verified.sessionVersion !== undefined && user.sessionVersion !== verified.sessionVersion) {
+            return null; // Session has been revoked!
+          }
+        } else if (verified.role === "ADMIN") {
+          return null;
+        }
+      }
+
+      return verified;
     }
 
-    // In dev or edge cases if only legacy cookies exist, do not grant ADMIN unless signed
     return null;
   } catch {
     return null;
@@ -208,12 +274,6 @@ export async function requireAuth(): Promise<SessionPayload> {
 }
 
 /**
- * Asserts that the requester is an authorized ADMIN.
+ * Re-export requireAdmin for backward compatibility.
  */
-export async function requireAdmin(): Promise<SessionPayload> {
-  const session = await getCurrentSession();
-  if (!session || session.role !== "ADMIN") {
-    throw new Error("Forbidden: Administrator access required.");
-  }
-  return session;
-}
+export { requireAdmin } from "@/lib/require-admin";

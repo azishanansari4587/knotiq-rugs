@@ -55,14 +55,16 @@ export default function SmartImageUpload({
                     >
                         <div className="relative w-50 h-50 rounded-md overflow-hidden border">
                             <div className="z-10 absolute top-2 right-2">
-                                <button
+                                <Button
                                     type="button"
+                                    variant="destructive"
+                                    size="icon"
                                     onClick={() => onRemove(item.url)}
-                                    className="bg-red-500 hover:bg-red-600 text-white p-1 rounded-md transition-colors"
+                                    className="h-7 w-7"
                                     disabled={disabled}
                                 >
-                                    <Trash className="h-4 w-4" />
-                                </button>
+                                    <Trash className="h-3.5 w-3.5" />
+                                </Button>
                             </div>
                             <Image fill className="object-cover" alt="Image" src={item.url} />
                         </div>

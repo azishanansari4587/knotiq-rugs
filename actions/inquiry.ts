@@ -39,7 +39,7 @@ export async function submitCustomInquiry(data: InquiryData) {
         }
 
         // Rate limit submissions per email (max 5 per 10 mins)
-        const rateLimit = checkRateLimit(`inquiry_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        const rateLimit = await checkRateLimit(`inquiry_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
         if (!rateLimit.success) {
             return {
                 success: false,

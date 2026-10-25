@@ -53,7 +53,7 @@ const CRAFT_DISCIPLINES = [
     materials: "Pure New Zealand Wool • Organic Cotton Canvas • Odorless Natural Latex",
   },
   {
-    name: "Flat-Weave & Dhurrie",
+    name: "Flat-weave",
     origin: "Horizontal Pit & Frame Looms",
     knotDensity: "Interlaced Warp & Weft (Zero Pile)",
     pileHeight: "4–6 mm (Low-Profile Reversible)",
@@ -63,7 +63,7 @@ const CRAFT_DISCIPLINES = [
     materials: "Hand-Spun Indigenous Highland Wool • Natural Jute • Organic Cotton",
   },
   {
-    name: "Handloom",
+    name: "Hand-loom",
     origin: "Traditional Shuttle Looms",
     knotDensity: "Striated Warp Loops with Tip-Sheared Finishes",
     pileHeight: "8–10 mm (Subtle Ribbed)",

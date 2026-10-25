@@ -120,7 +120,7 @@ export default function CartItem({ item, isPriceVisible }: CartItemProps) {
                     fill
                     sizes="96px"
                     loading="lazy"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                 />
             </Link>
 

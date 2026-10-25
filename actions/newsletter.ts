@@ -15,7 +15,7 @@ export async function subscribeToNewsletter(formData: FormData) {
   }
 
   // Rate limiting to prevent spamming newsletter signups
-  const rateLimit = checkRateLimit(`newsletter_${email}`, { maxRequests: 3, windowSeconds: 300 });
+  const rateLimit = await checkRateLimit(`newsletter_${email}`, { maxRequests: 3, windowSeconds: 300 });
   if (!rateLimit.success) {
     return { success: false, message: `Please wait ${rateLimit.resetSeconds}s before trying again.` };
   }
@@ -63,5 +63,20 @@ export async function deleteSubscriber(formData: FormData): Promise<void> {
   } catch (error: any) {
     console.error("Failed to delete subscriber:", error);
     throw new Error(error?.message || "Failed to delete subscriber");
+  }
+}
+
+export async function deleteSubscribers(ids: string[]): Promise<{ success: boolean; message?: string }> {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) return { success: false, message: "No subscribers selected" };
+    await db.subscriber.deleteMany({
+      where: { id: { in: ids } },
+    });
+    revalidatePath("/admin/subscribers");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to delete subscribers:", error);
+    return { success: false, message: error?.message || "Failed to delete subscribers" };
   }
 }

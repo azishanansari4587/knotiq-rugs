@@ -12,12 +12,22 @@ export async function middleware(request: NextRequest) {
     const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
     const session = await verifySessionToken(sessionToken);
 
-    if (!session || session.role !== 'ADMIN') {
-      const loginUrl = new URL('/login', request.url);
-      // Prevent open redirect: only store valid relative paths
-      const safeCallback = pathname.startsWith('/') && !pathname.startsWith('//') ? pathname : '/admin/dashboard';
-      loginUrl.searchParams.set('callbackUrl', safeCallback);
-      return NextResponse.redirect(loginUrl);
+    if (pathname === '/admin/login') {
+      // If already authenticated as ADMIN, redirect straight to dashboard
+      if (session && session.role === 'ADMIN') {
+        return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+      }
+      // Allow unauthenticated staff to reach /admin/login
+    } else {
+      if (!session || session.role !== 'ADMIN') {
+        const loginUrl = new URL('/admin/login', request.url);
+        // Prevent open redirect: only store valid relative paths starting with /
+        const safeCallback = pathname.startsWith('/') && !pathname.startsWith('//') && !pathname.startsWith('/\\')
+          ? pathname
+          : '/admin/dashboard';
+        loginUrl.searchParams.set('callbackUrl', safeCallback);
+        return NextResponse.redirect(loginUrl);
+      }
     }
   }
 
@@ -25,6 +35,7 @@ export async function middleware(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('x-pathname', pathname);
 
   // Build unified CSP policy
   const { policy: cspPolicy } = buildCspPolicy(nonce);

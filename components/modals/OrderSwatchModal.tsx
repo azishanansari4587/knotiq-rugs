@@ -177,7 +177,7 @@ export default function OrderSwatchModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {errorMessage && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-xs text-xs text-red-800">
+                <div role="alert" aria-live="assertive" className="p-3 bg-red-50 border border-red-200 rounded-xs text-xs text-red-800">
                   {errorMessage}
                 </div>
               )}
@@ -194,10 +194,11 @@ export default function OrderSwatchModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-client-name" className="block text-xs font-medium text-ink mb-1">
                     Your Name <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="swatch-client-name"
                     type="text"
                     required
                     value={clientName}
@@ -208,10 +209,11 @@ export default function OrderSwatchModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-email" className="block text-xs font-medium text-ink mb-1">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="swatch-email"
                     type="email"
                     required
                     value={email}
@@ -224,10 +226,11 @@ export default function OrderSwatchModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-phone" className="block text-xs font-medium text-ink mb-1">
                     Phone / WhatsApp (for courier delivery)
                   </label>
                   <input
+                    id="swatch-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -237,10 +240,11 @@ export default function OrderSwatchModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-country" className="block text-xs font-medium text-ink mb-1">
                     Country <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="swatch-country"
                     type="text"
                     required
                     value={country}
@@ -252,10 +256,11 @@ export default function OrderSwatchModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">
+                <label htmlFor="swatch-address" className="block text-xs font-medium text-ink mb-1">
                   Street Address <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="swatch-address"
                   type="text"
                   required
                   value={address}
@@ -267,10 +272,11 @@ export default function OrderSwatchModal({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-city" className="block text-xs font-medium text-ink mb-1">
                     City <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="swatch-city"
                     type="text"
                     required
                     value={city}
@@ -280,10 +286,11 @@ export default function OrderSwatchModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-state" className="block text-xs font-medium text-ink mb-1">
                     State / Region
                   </label>
                   <input
+                    id="swatch-state"
                     type="text"
                     value={state}
                     onChange={(e) => setState(e.target.value)}
@@ -292,10 +299,11 @@ export default function OrderSwatchModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
+                  <label htmlFor="swatch-postal-code" className="block text-xs font-medium text-ink mb-1">
                     Postal Code <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="swatch-postal-code"
                     type="text"
                     required
                     value={postalCode}
@@ -307,10 +315,11 @@ export default function OrderSwatchModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">
+                <label htmlFor="swatch-notes" className="block text-xs font-medium text-ink mb-1">
                   Design Notes or Specific Color Preferences (Optional)
                 </label>
                 <textarea
+                  id="swatch-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

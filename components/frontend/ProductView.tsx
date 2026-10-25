@@ -64,6 +64,7 @@ import OrderSwatchModal from "@/components/modals/OrderSwatchModal";
 import { addToCartAction } from "@/actions/cart";
 import { toggleWishlistAction } from "@/actions/wishlist";
 import { useCartStore } from "@/store/cart-store";
+import { GuestStorage } from "@/lib/guest-storage";
 
 // Types - Custom serialized types for Client Component
 import { Product, ProductImage, ProductVariant, ProductSpecification, Category, Collection } from "@prisma/client";
@@ -144,6 +145,17 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const [inWishlist, setInWishlist] = useState(isInWishlist);
     const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
     const [isSwatchModalOpen, setIsSwatchModalOpen] = useState(false);
+
+    useEffect(() => {
+        if (typeof window !== "undefined" && GuestStorage.isInWishlist(product.id)) {
+            setInWishlist(true);
+        }
+        const handler = () => {
+            setInWishlist(GuestStorage.isInWishlist(product.id));
+        };
+        window.addEventListener("knotiq_wishlist_updated", handler);
+        return () => window.removeEventListener("knotiq_wishlist_updated", handler);
+    }, [product.id]);
 
     // 1. Color Logic - Extract unique colors from variants
     const uniqueColors: ColorOption[] = Array.from(
@@ -485,26 +497,40 @@ export default function ProductView({ product, otherColors = [], similarProducts
             });
 
             if (result.success) {
-                toast.success(result.message || "Added to cart successfully!");
-                // Sync global cart count
+                toast.success(result.message || "Added to quote list successfully!");
                 useCartStore.getState().syncCartCount();
-                // Reset quantity after successful add
+                setQuantity(1);
+            } else if (result.requiresAuth) {
+                // Seamlessly save to guest quote list
+                GuestStorage.addToQuoteList({
+                    productId: product.id,
+                    name: product.name,
+                    slug: product.slug,
+                    image: product.images?.[0]?.url,
+                    price: Number(product.basePrice),
+                    size: selectedSizeDescription || "Standard",
+                    color: selectedColor || "Default",
+                    quantity: quantity,
+                });
+                toast.success("Added to your Quote List!");
                 setQuantity(1);
             } else {
-                if (result.requiresAuth) {
-                    toast.error(result.error || "Please login to add items to cart", {
-                        action: {
-                            label: "Login",
-                            onClick: () => window.location.href = "/login",
-                        },
-                    });
-                } else {
-                    toast.error(result.error || "Failed to add to cart");
-                }
+                toast.error(result.error || "Failed to add to quote list");
             }
         } catch (error) {
-            console.error("Add to cart error:", error);
-            toast.error("Something went wrong. Please try again.");
+            // Guest fallback
+            GuestStorage.addToQuoteList({
+                productId: product.id,
+                name: product.name,
+                slug: product.slug,
+                image: product.images?.[0]?.url,
+                price: Number(product.basePrice),
+                size: selectedSizeDescription || "Standard",
+                color: selectedColor || "Default",
+                quantity: quantity,
+            });
+            toast.success("Added to your Quote List!");
+            setQuantity(1);
         } finally {
             setIsAddingToCart(false);
         }
@@ -513,7 +539,6 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const handleAddToWishlist = async () => {
         setIsTogglingWishlist(true);
 
-        // Optimistic UI update
         const previousState = inWishlist;
         setInWishlist(!inWishlist);
 
@@ -523,30 +548,34 @@ export default function ProductView({ product, otherColors = [], similarProducts
             if (result.success) {
                 toast.success(result.message || "Wishlist updated");
                 setInWishlist(result.isAdded || false);
+            } else if (result.requiresAuth) {
+                const isNowAdded = GuestStorage.toggleWishlist({
+                    productId: product.id,
+                    name: product.name,
+                    slug: product.slug,
+                    image: product.images?.[0]?.url,
+                    price: Number(product.basePrice),
+                });
+                setInWishlist(isNowAdded);
+                toast.success(isNowAdded ? "Added to your Wishlist" : "Removed from your Wishlist");
             } else {
-                // Revert optimistic update
                 setInWishlist(previousState);
-
-                if (result.requiresAuth) {
-                    toast.error(result.error || "Please login to manage wishlist", {
-                        action: {
-                            label: "Login",
-                            onClick: () => window.location.href = "/login",
-                        },
-                    });
-                } else {
-                    toast.error(result.error || "Failed to update wishlist");
-                }
+                toast.error(result.error || "Failed to update wishlist");
             }
         } catch (error) {
-            // Revert optimistic update
-            setInWishlist(previousState);
-            console.error("Wishlist error:", error);
-            toast.error("Something went wrong. Please try again.");
+            const isNowAdded = GuestStorage.toggleWishlist({
+                productId: product.id,
+                name: product.name,
+                slug: product.slug,
+                image: product.images?.[0]?.url,
+                price: Number(product.basePrice),
+            });
+            setInWishlist(isNowAdded);
+            toast.success(isNowAdded ? "Added to your Wishlist" : "Removed from your Wishlist");
         } finally {
             setIsTogglingWishlist(false);
         }
-    }
+    };
 
     return (
         <div className=" bg-white">
@@ -712,7 +741,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 fill
                                                 sizes="96px"
                                                 loading="lazy"
-                                                className="object-cover select-none group-hover/thumb:scale-105 transition-transform duration-300"
+                                                className="object-cover select-none group-hover/thumb:scale-[1.025] transition-transform duration-300 ease-out motion-reduce:transition-none"
                                                 draggable={false}
                                             />
                                         </button>
@@ -742,7 +771,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     alt={getImageAltText(currentImages[selectedImageIndex] || "", selectedImageIndex)}
                                     fill
                                     sizes="60vw"
-                                    className="object-cover transition-transform duration-700 group-hover:scale-105 select-none"
+                                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none select-none"
                                     priority
                                     draggable={false}
                                 />
@@ -828,12 +857,12 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         </span>
                                     </>
                                 ) : (
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-2xl font-serif font-medium text-stone-900">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-2xl font-serif font-medium text-ink">
                                             Price on Request
                                         </span>
-                                        <span className="text-[11px] font-sans font-medium text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-full">
-                                            Bespoke Quote
+                                        <span className="text-xs text-ink-muted">
+                                            &bull; Bespoke quote
                                         </span>
                                     </div>
                                 )}
@@ -930,21 +959,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         />
 
                         {/* Quantity Selector */}
-                        <div className="flex items-center justify-between p-3.5 bg-stone-50/70 border border-stone-200 rounded-xl">
-                            <div>
-                                <span className="text-sm font-semibold text-stone-900 block">
-                                    Quantity
-                                </span>
-                                <span className="text-xs text-stone-500">
-                                    Number of rugs to order
-                                </span>
-                            </div>
+                        <div className="flex items-center justify-between p-3.5 bg-surface border border-line rounded-xs">
+                            <label htmlFor="pdp-quantity" className="text-xs font-medium uppercase tracking-wider text-ink">
+                                Quantity
+                            </label>
                             <div className="w-24">
                                 <Select
                                     value={String(quantity)}
                                     onValueChange={(val) => setQuantity(Number(val))}
                                 >
-                                    <SelectTrigger className="w-full h-11 bg-white border-stone-300 font-medium">
+                                    <SelectTrigger id="pdp-quantity" aria-label="Select quantity" className="w-full h-10 bg-bg border-line text-xs font-medium">
                                         <SelectValue placeholder="1" />
                                     </SelectTrigger>
                                     <SelectContent className="max-h-60">
@@ -998,16 +1022,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         {isAddingToCart ? (
                                             <>
                                                 <Loader2 className="h-5 w-5 animate-spin" />
-                                                ADDING...
+                                                Adding...
                                             </>
                                         ) : !isSizeReady ? (
-                                            "CHOOSE A SIZE TO ADD TO CART"
+                                            "Choose a size to add to cart"
                                         ) : isOutOfStock ? (
-                                            "OUT OF STOCK"
+                                            "Out of stock"
                                         ) : (
                                             <>
                                                 <ShoppingCart className="h-5 w-5" />
-                                                ADD TO CART
+                                                Add to cart
                                             </>
                                         )}
                                     </Button>
@@ -1043,7 +1067,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         className="col-span-3 w-full h-14 text-xs sm:text-sm bg-ink hover:bg-ink/90 text-bg font-medium uppercase tracking-wider rounded-xs transition-all flex items-center justify-center gap-2.5 shadow-xs active:scale-[0.99] cursor-pointer"
                                     >
                                         <MessageSquare className="w-4 h-4 text-emerald-400" />
-                                        <span>INQUIRE &amp; REQUEST QUOTE</span>
+                                        <span>Request a quote</span>
                                     </a>
 
                                     {/* Wishlist */}
@@ -1077,7 +1101,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                                 >
                                     <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                    <span>Order Swatch ($25 · Refundable)</span>
+                                    <span>Order a swatch ($25, refundable)</span>
                                 </button>
 
                                 <Link
@@ -1085,13 +1109,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 text-center shadow-2xs"
                                 >
                                     <Ruler className="w-3.5 h-3.5 text-ink-muted" />
-                                    <span>Bespoke Size Inquiry (Up to 30 ft)</span>
+                                    <span>Inquire for bespoke sizing</span>
                                 </Link>
                             </div>
 
                             <div className="text-center pt-0.5">
                                 <p className="text-[11px] text-ink-muted">
-                                    100% Free Worldwide Express Transit via DHL/FedEx · Bespoke sizes woven made-to-order
+                                    Bespoke dimensions and custom palettes handcrafted to order in Bhadohi
                                 </p>
                             </div>
                         </div>
@@ -1182,20 +1206,29 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
                                 </AccordionTrigger>
 
-                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2 text-xs sm:text-sm">
                                     {product.careInstructions ? (
                                         <div className="whitespace-pre-line">
                                             {product.careInstructions}
                                         </div>
                                     ) : (
                                         <>
-                                            <p>• Professional cleaning recommended for deep stains</p>
-                                            <p>• Vacuum regularly without beater bar to maintain texture</p>
-                                            <p>• Blot spills immediately with a clean, dry cloth</p>
-                                            <p>• Rotate rug periodically to ensure even wear</p>
-                                            <p>• Keep away from direct sunlight to prevent fading</p>
+                                            <p>• Professional cleaning recommended for deep stains every 3–5 years</p>
+                                            <p>• Vacuum regularly using suction-only nozzle without a rotating beater bar</p>
+                                            <p>• Blot spills immediately with a clean, un-dyed cotton cloth (do not rub)</p>
+                                            <p>• Rotate rug 180° periodically to ensure even wear across footpaths</p>
+                                            <p>• Use a premium non-slip rug pad to cushion and protect backing</p>
                                         </>
                                     )}
+                                    <div className="pt-2">
+                                        <Link 
+                                            href="/care-guide" 
+                                            className="inline-flex items-center gap-1 text-xs text-ink font-medium underline underline-offset-4 hover:text-accent-terracotta transition-colors"
+                                        >
+                                            <span>Explore per-construction care guide &amp; emergency stain SOS</span>
+                                            <span>&rarr;</span>
+                                        </Link>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
 
@@ -1380,7 +1413,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                     alt={similarProduct.name || "Product Image"}
                                                     fill
                                                     loading="lazy"
-                                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                                                 />
                                             ) : (
@@ -1447,7 +1480,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         onClick={() => setIsSwatchModalOpen(true)}
                         className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
                     >
-                        Swatch
+                        Order swatch
                     </button>
 
                     {isPriced ? (
@@ -1460,7 +1493,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             {isAddingToCart ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                                isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"
+                                isOutOfStock ? "Out of stock" : "Add to cart"
                             )}
                         </Button>
                     ) : (
@@ -1471,7 +1504,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
                         >
                             <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Quote</span>
+                            <span>Request quote</span>
                         </a>
                     )}
                 </div>

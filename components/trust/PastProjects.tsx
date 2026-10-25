@@ -42,7 +42,7 @@ export default function PastProjects() {
                   src={p.imageUrl}
                   alt={p.title}
                   fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                 />
               </div>
               <div className="p-6">

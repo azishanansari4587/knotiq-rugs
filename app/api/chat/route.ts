@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   try {
     // 1. IP-based rate limiting (max 15 chat messages per minute per IP)
     const ip = getClientIp(req.headers);
-    const rateLimit = checkRateLimit(`chat_${ip}`, { maxRequests: 15, windowSeconds: 60 });
+    const rateLimit = await checkRateLimit(`chat_${ip}`, { maxRequests: 15, windowSeconds: 60 });
 
     if (!rateLimit.success) {
       return NextResponse.json(

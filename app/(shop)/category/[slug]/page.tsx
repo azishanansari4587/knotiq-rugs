@@ -289,7 +289,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                             priority
                             sizes="100vw"
                             quality={85}
-                            className="object-cover transition-transform duration-1000 hover:scale-105"
+                            className="object-cover transition-transform duration-500 ease-out hover:scale-[1.025] motion-reduce:transition-none"
                         />
                     ) : (
                         <div className="w-full h-full bg-stone-900" />

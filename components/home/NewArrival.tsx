@@ -95,7 +95,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
                     loading="lazy"
                     sizes="(max-width: 640px) 80vw, (max-width: 768px) 48vw, 350px"
                     quality={80}
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                   />
 
                   {/* Gradient Overlay */}
@@ -119,7 +119,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
                   
                   {/* Reveal View Action */}
                   <div className="flex items-center gap-1.5 pt-3 border-t border-white/20 text-[11px] font-medium tracking-wider uppercase text-white group-hover:text-stone-300 transition-colors">
-                    <span>Explore Rug</span>
+                    <span>View rug</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -135,7 +135,7 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
             href="/rugs"
             className="inline-flex items-center justify-center h-11 px-7 border border-line bg-bg text-ink text-xs font-medium uppercase tracking-wider rounded-xs hover:bg-ink hover:text-white transition-colors"
           >
-            View All Arrivals
+            View all arrivals
           </Link>
         </div>
 

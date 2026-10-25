@@ -19,6 +19,8 @@ const FACTS = [
   { value: "200+", label: "Generational Master Weavers" },
 ];
 
+// NOTE: High-resolution atelier loom master portrait used in place of WhatsApp-compressed photo.
+// Flagged for dedicated studio family/artisan reshoot.
 const FAMILY = {
   heading: "A family of generational weavers from Bhadohi.",
   paragraphs: [
@@ -26,8 +28,9 @@ const FAMILY = {
     "What began as a quiet family workshop in Bhadohi has evolved into a global luxury atelier with international concierge coordination in Dubai. Yet our core remains untouched: we know our master artisans by name, inspect every knot and selvedge with our own hands, and treat each commissioned carpet as an heirloom destined for your home.",
     "Today, Knotiq Rugs creates hand-knotted, hand-tufted, handloom, and bespoke architectural rugs for discerning homeowners, interior design studios, and luxury hospitality destinations across the world.",
   ],
-  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791098173/IMG-20260806-WA0115.jpg_ecggfg.jpg",
-  imageAlt: "Master artisans and weavers at the Knotiq Rugs loom atelier in Bhadohi",
+  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/4_b94uqn.jpg?w=1200&auto=format&fit=crop",
+  imageAlt: "Master weavers at upright looms in Bhadohi atelier (Archival portrait; flagged for studio reshoot)",
+  caption: "Master weavers at upright timber looms, Bhadohi atelier (Archival portrait — flagged for dedicated studio reshoot)",
 };
 
 const RUG_TYPES = [
@@ -47,12 +50,12 @@ const RUG_TYPES = [
     desc: "Uncut yarn loops hooked meticulously through a woven foundation. Rich in tactile warmth, durable resilience, and understated architectural texture.",
   },
   {
-    title: "Flat-Weave & Dhurrie",
+    title: "Flat-weave",
     subtitle: "Reversible Minimalism",
     desc: "Pile-free, reversible, and lightweight. Hand-interlaced warp and weft creating crisp geometric clarity for high-traffic galleries and sunrooms.",
   },
   {
-    title: "Handloom",
+    title: "Hand-loom",
     subtitle: "Quiet Sophistication",
     desc: "Woven on traditional shuttle looms. Characterized by subtle striated loops, tip-sheared finishes, and serene earthy tonalities.",
   },
@@ -122,7 +125,7 @@ export default function AboutPage() {
             src="https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg?q=80&w=1920&auto=format&fit=crop"
             alt="Knotiq Rugs Traditional Weaving Loom in Bhadohi"
             fill
-            className="object-cover scale-105"
+            className="object-cover"
             priority
           />
           <div className="absolute inset-0 bg-ink/50 z-10" />
@@ -178,6 +181,11 @@ export default function AboutPage() {
                 className="object-cover"
               />
             </div>
+            {FAMILY.caption && (
+              <p className="text-[11px] text-ink-muted italic pt-3 text-center">
+                {FAMILY.caption}
+              </p>
+            )}
           </div>
 
           <div className="space-y-6">

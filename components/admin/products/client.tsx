@@ -125,7 +125,7 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
             {/* Header with Title and Action Buttons */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight text-stone-900">Products ({data.length})</h2>
+                    <h1 className="text-3xl font-bold tracking-tight text-stone-900">Products ({data.length})</h1>
                     <p className="text-sm text-stone-500">
                         Manage products, filters, and custom storefront positioning
                     </p>
@@ -133,30 +133,34 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                 <div className="flex items-center gap-2.5 flex-wrap">
                     {/* View Switcher Toggle */}
                     <div className="inline-flex items-center p-1 bg-stone-100 rounded-lg border border-stone-200 text-xs font-medium">
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setViewMode("table")}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                            className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
                                 viewMode === "table"
-                                    ? "bg-white text-stone-900 shadow-xs font-semibold"
+                                    ? "bg-white text-stone-900 shadow-2xs font-semibold"
                                     : "text-stone-600 hover:text-stone-900"
                             }`}
                         >
                             <ListFilter className="w-3.5 h-3.5" />
                             <span>Table View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setViewMode("reorder")}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                            className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
                                 viewMode === "reorder"
-                                    ? "bg-white text-stone-900 shadow-xs font-semibold"
+                                    ? "bg-white text-stone-900 shadow-2xs font-semibold"
                                     : "text-stone-600 hover:text-stone-900"
                             }`}
                         >
                             <ArrowDownUp className="w-3.5 h-3.5 text-amber-600" />
                             <span>Drag & Drop Reorder</span>
-                        </button>
+                        </Button>
                     </div>
 
                     {/* Bulk Import */}
@@ -193,14 +197,16 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                                 <span>Filter & Sort Products</span>
                             </div>
                             {isFiltered && (
-                                <button
+                                <Button
                                     type="button"
+                                    variant="link"
+                                    size="sm"
                                     onClick={resetFilters}
-                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 hover:underline transition-colors cursor-pointer"
+                                    className="h-auto p-0 inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 hover:underline transition-colors"
                                 >
                                     <RotateCcw className="w-3.5 h-3.5" />
                                     <span>Reset Filters</span>
-                                </button>
+                                </Button>
                             )}
                         </div>
 
@@ -215,13 +221,15 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                                     className="pl-9 pr-8 bg-white h-9 text-sm border-stone-200 rounded-lg focus-visible:ring-stone-400"
                                 />
                                 {searchQuery && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => setSearchQuery("")}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-transparent"
                                     >
                                         <X className="w-3.5 h-3.5" />
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
 

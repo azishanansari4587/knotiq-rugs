@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { OrderStatus } from "@prisma/client";
 import { getCurrentSession } from "@/lib/auth-session";
+import { requireAdmin } from "@/lib/require-admin";
 
 /**
  * Get current user from cryptographically verified session
@@ -148,11 +149,8 @@ export async function updateOrderTracking(
         estimatedDelivery?: Date;
     }
 ) {
+    await requireAdmin();
     try {
-        const { userId, userRole } = await getCurrentUser();
-        if (!userId || userRole !== "ADMIN") {
-            return { success: false, error: "Unauthorized" };
-        }
 
         const order = await db.order.update({
             where: { id: orderId },
@@ -180,11 +178,8 @@ export async function updateOrderTracking(
  * Update order status (Admin only)
  */
 export async function updateOrderStatus(orderId: string, status: OrderStatus) {
+    await requireAdmin();
     try {
-        const { userId, userRole } = await getCurrentUser();
-        if (!userId || userRole !== "ADMIN") {
-            return { success: false, error: "Unauthorized" };
-        }
 
         // Validate status transition
         const order = await db.order.findUnique({
@@ -224,11 +219,8 @@ export async function getOrdersForAdmin(filters?: {
     page?: number;
     limit?: number;
 }) {
+    await requireAdmin();
     try {
-        const { userId, userRole } = await getCurrentUser();
-        if (!userId || userRole !== "ADMIN") {
-            return { success: false, error: "Unauthorized" };
-        }
 
         const page = filters?.page || 1;
         const limit = filters?.limit || 20;

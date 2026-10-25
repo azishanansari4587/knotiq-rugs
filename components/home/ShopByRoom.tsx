@@ -24,7 +24,7 @@ const exploreItems: ExploreItem[] = [
         title: "Request a Catalog",
         description: "Bring the showroom to your desk. Explore our complete handcrafted collection in print & digital.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486516/KnotiqRugs/general/Catalog_Image_d5pvbh.png",
-        cta: "Receive Lookbook",
+        cta: "Request lookbook",
         icon: BookOpen,
         isModal: true,
     },
@@ -34,7 +34,7 @@ const exploreItems: ExploreItem[] = [
         description: "Exclusive trade tiers, custom studio strike-offs, and dedicated concierge for interior design practices.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486506/KnotiqRugs/general/Knotiq_Rugs_ugn0v9.png",
         link: "/trade",
-        cta: "Join Trade Program",
+        cta: "Join trade program",
         icon: Building2,
     },
     {
@@ -43,7 +43,7 @@ const exploreItems: ExploreItem[] = [
         description: "From the generational looms of Bhadohi to global architectural residences. Explore our two-century story.",
         image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486507/KnotiqRugs/general/Journey_z2bbjm.png",
         link: "/journey",
-        cta: "Read Our Story",
+        cta: "Read our story",
         icon: ScrollText,
     },
 ];

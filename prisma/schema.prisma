@@ -29,6 +29,10 @@ model User {
   tradeTrack         TradeTrack?
   tradeAccount       TradeAccount?
   tradeApplications  TradeApplication[]
+  tradeMembers       TradeMember[]
+  sessionVersion     Int                 @default(1)
+  mfaSecret          String?
+  mfaEnabled         Boolean             @default(false)
 }
 
 model VerificationToken {
@@ -542,25 +546,148 @@ model Artisan {
   products    Product[]
 }
 
-model BlogPost {
-  id           String    @id @default(uuid())
-  title        String
-  slug         String    @unique
-  excerpt      String?   @db.Text
-  content      String    @db.LongText
-  coverImage   String?
-  author       String    @default("Knotiq Editorial")
-  tags         Json?     // Array of string tags
-  metaTitle    String?
-  metaDesc     String?
-  canonicalUrl String?
-  noindex      Boolean   @default(false)
-  isPublished  Boolean   @default(true)
-  publishedAt  DateTime  @default(now())
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+enum BlogPostStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
 
+enum BlogDistributionStatus {
+  DRAFTED
+  POSTED
+  SKIPPED
+}
+
+model BlogCategory {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  description String?    @db.Text
+  sortOrder   Int        @default(0)
+  metaTitle   String?
+  metaDesc    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  posts       BlogPost[]
+
+  @@index([sortOrder])
+}
+
+model BlogAuthor {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  role        String?
+  bio         String?    @db.Text
+  avatar      String?
+  credentials String?    @db.Text
+  links       Json?
+  isPublic    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  posts       BlogPost[]
+}
+
+model BlogTag {
+  id        String        @id @default(uuid())
+  name      String
+  slug      String        @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  posts     BlogPostTag[]
+}
+
+model BlogPostTag {
+  id        String   @id @default(uuid())
+  postId    String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag       BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, tagId])
+  @@index([postId])
+  @@index([tagId])
+}
+
+model BlogPost {
+  id                  String             @id @default(uuid())
+  title               String
+  slug                String             @unique
+  excerpt             String?            @db.Text
+  content             String             @db.LongText
+  coverImage          String?
+  coverImageAlt       String?
+  ogImage             String?
+  status              BlogPostStatus     @default(DRAFT)
+  author              String             @default("Knotiq Editorial")
+  authorId            String?
+  authorRef           BlogAuthor?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  categoryId          String?
+  category            BlogCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags                Json?              // Legacy tags array retained alongside normalised join
+  postTags            BlogPostTag[]
+  readingTimeMin      Int                @default(0)
+  wordCount           Int                @default(0)
+  focusKeyword        String?
+  seoScore            Int?
+  faq                 Json?              // Array of { q: string, a: string }
+  keyTakeaways        Json?              // Array of summary bullets
+  relatedProductIds   Json?              // Array of product IDs / slugs
+  relatedCollectionIds Json?             // Array of collection IDs / slugs
+  metaTitle           String?
+  metaDesc            String?
+  canonicalUrl        String?
+  noindex             Boolean            @default(false)
+  isPublished         Boolean            @default(false)
+  publishedAt         DateTime           @default(now())
+  scheduledAt         DateTime?
+  lastReviewedAt      DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  revisions           BlogRevision[]
+  distributions       BlogDistribution[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId, publishedAt])
   @@index([isPublished, publishedAt])
+  @@index([authorId])
+}
+
+model BlogRevision {
+  id        String   @id @default(uuid())
+  postId    String
+  title     String
+  excerpt   String?  @db.Text
+  content   String   @db.LongText
+  savedBy   String?
+  createdAt DateTime @default(now())
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model BlogDistribution {
+  id        String                 @id @default(uuid())
+  postId    String
+  platform  String
+  url       String?
+  status    BlogDistributionStatus @default(DRAFTED)
+  postedAt  DateTime?
+  utm       String?
+  notes     String?                @db.Text
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  post      BlogPost               @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, platform])
+  @@index([postId])
+  @@index([platform, status])
 }
 
 model Offer {
@@ -615,67 +742,347 @@ enum TradeTrack {
   DESIGNER
 }
 
-model TradeAccount {
-  id              String          @id @default(uuid())
-  userId          String          @unique
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyName     String
-  businessType    String
-  tradeStatus     TradeStatus     @default(APPROVED)
-  track           TradeTrack      @default(WHOLESALE)
-  taxId           String?
-  website         String?
-  country         String
-  city            String
-  currency        String          @default("USD")
-  discountPercent Decimal         @default(0.00) @db.Decimal(5, 2)
-  priceMultiplier Decimal         @default(1.0000) @db.Decimal(6, 4)
-  assignedManager String?
-  notes           String?         @db.Text
-  approvedAt      DateTime?
-  approvedBy      String?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  rfqs            RFQ[]
-  sampleRequests  SampleRequest[]
+enum TradeAccountStatus {
+  APPLIED
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
 
+enum TradeMemberRole {
+  OWNER
+  BUYER
+  FINANCE
+  VIEWER
+}
+
+enum TradeMemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum TradeApplicationStatus {
+  EMAIL_UNVERIFIED
+  PENDING
+  UNDER_REVIEW
+  INFO_REQUESTED
+  WAITLISTED
+  APPROVED
+  REJECTED
+}
+
+enum TradeAppDocType {
+  BUSINESS_REGISTRATION
+  TAX_CERTIFICATE
+  RESALE_CERTIFICATE
+  TRADE_LICENSE
+  PORTFOLIO
+  OTHER
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  REVISION_REQUESTED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum TradeOrderStatus {
+  CONFIRMED
+  IN_PRODUCTION
+  QC_INSPECTION
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderMilestoneStage {
+  YARN_DYEING
+  LOOM_SETUP
+  WEAVING
+  WASHING_FINISHING
+  STRIKE_OFF_APPROVAL
+  QC_INSPECTION
+  PACKAGING
+}
+
+enum InvoiceType {
+  PROFORMA
+  COMMERCIAL
+  TAX_INVOICE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING_VERIFICATION
+  CONFIRMED
+  REJECTED
+}
+
+enum TradeHoldStatus {
+  ACTIVE
+  EXPIRED
+  CONVERTED_TO_ORDER
+  RELEASED
+}
+
+enum TradeMemoStatus {
+  DISPATCHED
+  ACTIVE_LOAN
+  RETURN_REQUESTED
+  RETURNED
+  CONVERTED_TO_PURCHASE
+  OVERDUE
+}
+
+model TradeAccount {
+  id                       String                     @id @default(uuid())
+  userId                   String?                    @unique
+  user                     User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  companyName              String
+  tradingName              String?
+  businessType             String
+  status                   TradeAccountStatus         @default(ACTIVE)
+  tradeStatus              TradeStatus                @default(APPROVED) // Backwards compatibility
+  track                    TradeTrack                 @default(WHOLESALE)
+  tierId                   String?
+  tier                     TradeTier?                 @relation(fields: [tierId], references: [id])
+  currency                 String                     @default("USD")
+  discountPercent          Decimal                    @default(0.00) @db.Decimal(5, 2)
+  priceMultiplier          Decimal                    @default(1.0000) @db.Decimal(6, 4)
+  paymentTermsText         String?
+  creditLimit              Decimal?                   @db.Decimal(12, 2)
+  moq                      String?
+  assignedManager          String?
+  assignedManagerId        String?
+  taxId                    String?
+  taxIds                   Json?
+  website                  String?
+  country                  String
+  city                     String
+  billingAddress           Json?
+  portalModules            Json?
+  agreementVersionAccepted String?
+  agreementAcceptedAt      DateTime?
+  agreementAcceptedBy      String?
+  notes                    String?                    @db.Text
+  approvedAt               DateTime?
+  approvedBy               String?
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+
+  members                  TradeMember[]
+  invites                  TradeInvite[]
+  addresses                TradeAddress[]
+  rfqs                     RFQ[]
+  quotes                   Quote[]
+  orders                   TradeOrder[]
+  invoices                 Invoice[]
+  sampleRequests           SampleRequest[]
+  holds                    TradeHold[]
+  memos                    TradeMemo[]
+  projects                 TradeProject[]
+  messages                 TradeMessage[]
+  acceptances              TradeAgreementAcceptance[]
+  notifications            TradeNotification[]
+
+  @@index([status])
   @@index([tradeStatus])
   @@index([track])
+  @@index([tierId])
+}
+
+model TradeMember {
+  id               String                     @id @default(uuid())
+  tradeAccountId   String
+  tradeAccount     TradeAccount               @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role             TradeMemberRole            @default(BUYER)
+  status           TradeMemberStatus          @default(ACTIVE)
+  title            String?
+  phone            String?
+  canApproveOrders Boolean                    @default(false)
+  spendingLimit    Decimal?                   @db.Decimal(10, 2)
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+  acceptances      TradeAgreementAcceptance[]
+
+  @@unique([tradeAccountId, userId])
+  @@index([userId])
+  @@index([tradeAccountId])
+}
+
+model TradeInvite {
+  id             String          @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount    @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  email          String
+  role           TradeMemberRole @default(BUYER)
+  tokenHash      String          @unique
+  invitedBy      String?
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime        @default(now())
+
+  @@index([email])
+  @@index([tokenHash])
+}
+
+model TradeAddress {
+  id             String       @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  label          String
+  recipientName  String
+  companyName    String?
+  streetAddress  String
+  apartment      String?
+  city           String
+  state          String?
+  postalCode     String
+  country        String
+  phone          String
+  isDefault      Boolean      @default(false)
+  deliveryNotes  String?      @db.Text
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([tradeAccountId])
+}
+
+model TradeTier {
+  id              String                 @id @default(uuid())
+  name            String                 @unique
+  track           TradeTrack
+  discountPercent Decimal                @db.Decimal(5, 2)
+  priceMultiplier Decimal                @db.Decimal(6, 4)
+  description     String?                @db.Text
+  moqText         String?
+  isActive        Boolean                @default(true)
+  volumeBreaks    TradeTierVolumeBreak[]
+  tradeAccounts   TradeAccount[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+}
+
+model TradeTierVolumeBreak {
+  id              String    @id @default(uuid())
+  tradeTierId     String
+  tradeTier       TradeTier @relation(fields: [tradeTierId], references: [id], onDelete: Cascade)
+  minQuantity     Int
+  discountPercent Decimal   @db.Decimal(5, 2)
+  priceMultiplier Decimal   @db.Decimal(6, 4)
+  createdAt       DateTime  @default(now())
+
+  @@index([tradeTierId])
 }
 
 model TradeApplication {
-  id                   String      @id @default(uuid())
-  track                TradeTrack  @default(WHOLESALE)
-  status               TradeStatus @default(PENDING)
-  companyName          String
-  businessType         String
-  website              String?
-  country              String
-  city                 String
-  yearsInBusiness      String?
-  taxId                String?
-  contactName          String
-  contactRole          String
-  contactEmail         String
-  contactPhone         String
-  categoriesOfInterest Json
-  estimatedVolume      String
-  preferredStyles      Json?
-  customNeeds          Boolean     @default(false)
-  targetMarkets        String?
-  hearAboutUs          String?
-  notes                String?     @db.Text
-  adminNotes           String?     @db.Text
-  reviewedBy           String?
-  reviewedAt           DateTime?
-  userId               String?
-  user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  createdAt            DateTime    @default(now())
-  updatedAt            DateTime    @updatedAt
+  id                    String                     @id @default(uuid())
+  applicationNumber     String?                    @unique
+  track                 TradeTrack                 @default(WHOLESALE)
+  status                TradeStatus                @default(PENDING) // Backwards compatible
+  appStatus             TradeApplicationStatus     @default(PENDING)
+  companyName           String
+  tradingName           String?
+  businessType          String
+  registrationNumber    String?
+  website               String?
+  instagram             String?
+  portfolioUrl          String?
+  country               String
+  city                  String
+  streetAddress         String?
+  postalCode            String?
+  yearsInBusiness       String?
+  taxId                 String?
+  contactName           String
+  contactRole           String
+  contactEmail          String
+  contactPhone          String
+  emailVerifiedAt       DateTime?
+  verificationTokenHash String?
+  categoriesOfInterest  Json
+  estimatedVolume       String
+  preferredStyles       Json?
+  customNeeds           Boolean                    @default(false)
+  targetMarkets         String?
+  hearAboutUs           String?
+  notes                 String?                    @db.Text
+  internalNotes         String?                    @db.Text
+  checklist             Json?
+  assignedReviewerId    String?
+  adminNotes            String?                    @db.Text
+  reviewedBy            String?
+  reviewedAt            DateTime?
+  userId                String?
+  user                  User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  documents             TradeApplicationDocument[]
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
 
   @@index([status])
+  @@index([appStatus])
   @@index([contactEmail])
   @@index([track])
+}
+
+model TradeApplicationDocument {
+  id            String           @id @default(uuid())
+  applicationId String
+  application   TradeApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  documentType  TradeAppDocType  @default(BUSINESS_REGISTRATION)
+  fileName      String
+  fileUrl       String
+  fileSize      Int
+  mimeType      String
+  status        String           @default("UPLOADED")
+  uploadedAt    DateTime         @default(now())
+
+  @@index([applicationId])
+}
+
+model TradeAgreement {
+  id              String                     @id @default(uuid())
+  version         String                     @unique
+  title           String
+  contentMarkdown String                     @db.LongText
+  effectiveDate   DateTime
+  isActive        Boolean                    @default(true)
+  createdAt       DateTime                   @default(now())
+  acceptances     TradeAgreementAcceptance[]
+}
+
+model TradeAgreementAcceptance {
+  id              String         @id @default(uuid())
+  agreementId     String
+  agreement       TradeAgreement @relation(fields: [agreementId], references: [id])
+  tradeAccountId  String
+  tradeAccount    TradeAccount   @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  memberId        String?
+  member          TradeMember?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  acceptedByEmail  String
+  agreementVersion String?        @default("v2026.1")
+  acceptedAt       DateTime       @default(now())
+  ipAddress        String?
+  userAgent        String?
+
+  @@index([tradeAccountId])
+  @@index([agreementId])
 }
 
 model RFQ {
@@ -690,6 +1097,7 @@ model RFQ {
   notes                String?       @db.Text
   adminNotes           String?       @db.Text
   shippingAddress      Json?
+  quote                Quote?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
@@ -714,6 +1122,303 @@ model RFQItem {
   createdAt    DateTime @default(now())
 
   @@index([rfqId])
+}
+
+model Quote {
+  id              String         @id @default(uuid())
+  quoteNumber     String         @unique
+  tradeAccountId  String
+  tradeAccount    TradeAccount   @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  rfqId           String?        @unique
+  rfq             RFQ?           @relation(fields: [rfqId], references: [id])
+  status          QuoteStatus    @default(DRAFT)
+  version         Int            @default(1)
+  currency        String         @default("USD")
+  incoterm        String         @default("FOB")
+  shippingMethod  String?
+  paymentTerms    String?
+  subtotalAmount  Decimal        @db.Decimal(12, 2)
+  shippingAmount  Decimal        @default(0.00) @db.Decimal(10, 2)
+  insuranceAmount Decimal        @default(0.00) @db.Decimal(10, 2)
+  totalAmount     Decimal        @db.Decimal(12, 2)
+  leadTimeWeeks   String?
+  validUntil      DateTime
+  notes           String?        @db.Text
+  internalNotes   String?        @db.Text
+  pdfUrl          String?
+  createdBy       String
+  acceptedAt      DateTime?
+  declinedAt      DateTime?
+  declineReason   String?        @db.Text
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  items           QuoteItem[]
+  versions        QuoteVersion[]
+  order           TradeOrder?
+
+  @@index([tradeAccountId])
+  @@index([status])
+}
+
+model QuoteItem {
+  id              String   @id @default(uuid())
+  quoteId         String
+  quote           Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId       String?
+  productName     String
+  sku             String?
+  craft           String?
+  material        String?
+  size            String
+  shape           String?
+  color           String?
+  customSpecs     Json?
+  quantity        Int      @default(1)
+  unitRetailPrice Decimal? @db.Decimal(10, 2)
+  unitTradePrice  Decimal  @db.Decimal(10, 2)
+  totalPrice      Decimal  @db.Decimal(12, 2)
+  leadTimeWeeks   String?
+  notes           String?  @db.Text
+
+  @@index([quoteId])
+}
+
+model QuoteVersion {
+  id            String   @id @default(uuid())
+  quoteId       String
+  quote         Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  snapshotData  Json
+  createdReason String?
+  createdAt     DateTime @default(now())
+
+  @@index([quoteId])
+}
+
+model TradeOrder {
+  id                String                @id @default(uuid())
+  orderNumber       String                @unique
+  buyerPoNumber     String?
+  tradeAccountId    String
+  tradeAccount      TradeAccount          @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  quoteId           String?               @unique
+  quote             Quote?                @relation(fields: [quoteId], references: [id])
+  status            TradeOrderStatus      @default(CONFIRMED)
+  currency          String                @default("USD")
+  incoterm          String                @default("FOB")
+  subtotalAmount    Decimal               @db.Decimal(12, 2)
+  shippingAmount    Decimal               @default(0.00) @db.Decimal(10, 2)
+  totalAmount       Decimal               @db.Decimal(12, 2)
+  paidAmount        Decimal               @default(0.00) @db.Decimal(12, 2)
+  shippingAddress   Json
+  billingAddress    Json?
+  strikeOffRequired Boolean               @default(false)
+  strikeOffApproved Boolean               @default(false)
+  strikeOffNotes    String?               @db.Text
+  targetDispatch    DateTime?
+  confirmedAt       DateTime              @default(now())
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  items             TradeOrderItem[]
+  milestones        TradeOrderMilestone[]
+  shipments         TradeShipment[]
+  invoices          Invoice[]
+
+  @@index([tradeAccountId])
+  @@index([status])
+}
+
+model TradeOrderItem {
+  id          String     @id @default(uuid())
+  orderId     String
+  order       TradeOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  productName String
+  sku         String?
+  size        String
+  shape       String?
+  color       String?
+  craft       String?
+  material    String?
+  customSpecs Json?
+  quantity    Int
+  unitPrice   Decimal    @db.Decimal(10, 2)
+  totalPrice  Decimal    @db.Decimal(12, 2)
+
+  @@index([orderId])
+}
+
+model TradeOrderMilestone {
+  id          String              @id @default(uuid())
+  orderId     String
+  order       TradeOrder          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stage       OrderMilestoneStage
+  title       String
+  description String?             @db.Text
+  mediaUrls   Json?
+  completedAt DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@index([orderId])
+}
+
+model TradeShipment {
+  id               String     @id @default(uuid())
+  orderId          String
+  order            TradeOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrier          String
+  trackingNumber   String
+  trackingUrl      String?
+  shippingType     String     @default("AIR_EXPRESS")
+  billOfLading     String?
+  dispatchedAt     DateTime
+  estimatedArrival DateTime?
+  deliveredAt      DateTime?
+  documents        Json?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@index([orderId])
+}
+
+model Invoice {
+  id             String        @id @default(uuid())
+  invoiceNumber  String        @unique
+  tradeAccountId String
+  tradeAccount   TradeAccount  @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  orderId        String?
+  order          TradeOrder?   @relation(fields: [orderId], references: [id])
+  type           InvoiceType   @default(PROFORMA)
+  status         InvoiceStatus @default(ISSUED)
+  currency       String        @default("USD")
+  subtotalAmount Decimal       @db.Decimal(12, 2)
+  taxAmount      Decimal       @default(0.00) @db.Decimal(10, 2)
+  shippingAmount Decimal       @default(0.00) @db.Decimal(10, 2)
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  amountPaid     Decimal       @default(0.00) @db.Decimal(12, 2)
+  balanceDue     Decimal       @db.Decimal(12, 2)
+  bankDetails    Json?
+  dueDate        DateTime
+  issuedDate     DateTime      @default(now())
+  pdfUrl         String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  payments       Payment[]
+
+  @@index([tradeAccountId])
+  @@index([orderId])
+  @@index([status])
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  invoiceId       String
+  invoice         Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount          Decimal       @db.Decimal(12, 2)
+  currency        String        @default("USD")
+  paymentMethod   String        @default("WIRE_TRANSFER")
+  referenceNumber String
+  proofFileUrl    String?
+  status          PaymentStatus @default(PENDING_VERIFICATION)
+  confirmedBy     String?
+  confirmedAt     DateTime?
+  notes           String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([invoiceId])
+  @@index([status])
+}
+
+model TradeHold {
+  id             String          @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount    @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  productId      String
+  variantId      String?
+  clientLabel    String?
+  status         TradeHoldStatus @default(ACTIVE)
+  expiresAt      DateTime
+  notes          String?         @db.Text
+  createdAt      DateTime        @default(now())
+
+  @@index([tradeAccountId])
+  @@index([status])
+}
+
+model TradeMemo {
+  id             String          @id @default(uuid())
+  memoNumber     String          @unique
+  tradeAccountId String
+  tradeAccount   TradeAccount    @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  productId      String
+  variantId      String?
+  rugDetails     Json
+  status         TradeMemoStatus @default(ACTIVE_LOAN)
+  dispatchDate   DateTime        @default(now())
+  returnDueDate  DateTime
+  returnedDate   DateTime?
+  trackingNumber String?
+  courier        String?
+  conditionNotes String?         @db.Text
+  depositAmount  Decimal?        @db.Decimal(10, 2)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([tradeAccountId])
+  @@index([status])
+}
+
+model TradeProject {
+  id             String             @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount       @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  name           String
+  clientName     String?
+  notes          String?            @db.Text
+  shareToken     String?            @unique
+  isShareable    Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  items          TradeProjectItem[]
+
+  @@index([tradeAccountId])
+}
+
+model TradeProjectItem {
+  id        String       @id @default(uuid())
+  projectId String
+  project   TradeProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  productId String
+  variantId String?
+  roomLabel String?
+  notes     String?      @db.Text
+  createdAt DateTime     @default(now())
+
+  @@index([projectId])
+}
+
+model TradeMessage {
+  id             String       @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  senderId       String
+  senderRole     String
+  subject        String?
+  content        String       @db.Text
+  attachments    Json?
+  quoteId        String?
+  orderId        String?
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([tradeAccountId])
+  @@index([quoteId])
+  @@index([orderId])
 }
 
 model SampleRequest {
@@ -758,7 +1463,7 @@ model TradeDocument {
 
 model TradeAuditLog {
   id            String   @id @default(uuid())
-  entityType    String   // APPLICATION | ACCOUNT | RFQ | SAMPLE
+  entityType    String   // APPLICATION | ACCOUNT | RFQ | SAMPLE | QUOTE | ORDER
   entityId      String
   action        String   // STATUS_CHANGE | APPROVE | REJECT | NOTE_ADDED
   previousState Json?
@@ -769,5 +1474,36 @@ model TradeAuditLog {
 
   @@index([entityType, entityId])
 }
+
+model RateLimit {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  count     Int      @default(1)
+  resetAt   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([key, resetAt])
+}
+
+model TradeNotification {
+  id             String       @id @default(uuid())
+  tradeAccountId String
+  tradeAccount   TradeAccount @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
+  userId         String?
+  title          String
+  message        String       @db.Text
+  category       String       // APPLICATION | QUOTE | ORDER | INVOICE | MEMO | HOLD | MESSAGE | MILESTONE | ADMIN
+  actionUrl      String?
+  isRead         Boolean      @default(false)
+  readAt         DateTime?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([tradeAccountId, isRead])
+  @@index([tradeAccountId, createdAt])
+}
+
 
 

@@ -11,7 +11,18 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getAnalyticsData } from "@/actions/visitor-analytics";
-import VisitorChart from "./VisitorChart";
+import dynamicImport from "next/dynamic";
+
+const VisitorChart = dynamicImport(
+  () => import("./VisitorChart"),
+  {
+    loading: () => (
+      <div className="h-[300px] rounded-xl border border-stone-200 bg-stone-50/50 animate-pulse flex items-center justify-center text-sm text-stone-400">
+        Loading analytics charts...
+      </div>
+    ),
+  }
+);
 import Link from "next/link";
 
 export default async function AnalyticsPage() {
@@ -193,7 +204,7 @@ export default async function AnalyticsPage() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-stone-50">
-                                {data.recentVisitors.map((visitor) => (
+                                {data.recentVisitors.map((visitor: any) => (
                                     <tr key={visitor.id} className="hover:bg-stone-50/60 transition-colors">
                                         <td className="px-4 py-3.5 text-sm text-stone-700">{visitor.device}</td>
                                         <td className="px-4 py-3.5 text-sm text-stone-700">{visitor.browser}</td>

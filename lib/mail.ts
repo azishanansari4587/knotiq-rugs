@@ -933,6 +933,8 @@ export async function sendCatalogLeadEmail(customerName: string, customerEmail: 
 
 export interface TradeApplicationEmailData {
   applicationId: string;
+  applicationNumber?: string;
+  trackingUrl?: string;
   track: string;
   companyName: string;
   businessType: string;
@@ -984,7 +986,7 @@ export async function sendTradeApplicationSubmittedEmails(data: TradeApplication
             </p>
 
             <div style="background: #f5f5f4; border: 1px solid #e7e5e4; padding: 20px; margin: 24px 0; border-radius: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6;">
-              <div style="margin-bottom: 6px;"><strong>Application Reference:</strong> <span style="font-family: monospace;">#${data.applicationId.substring(0, 8).toUpperCase()}</span></div>
+              <div style="margin-bottom: 6px;"><strong>Application Reference:</strong> <span style="font-family: monospace; font-weight: bold;">${data.applicationNumber || "#" + data.applicationId.substring(0, 8).toUpperCase()}</span></div>
               <div style="margin-bottom: 6px;"><strong>Company:</strong> ${data.companyName}</div>
               <div style="margin-bottom: 6px;"><strong>Track:</strong> ${data.track.toUpperCase()}</div>
               <div style="margin-bottom: 6px;"><strong>Location:</strong> ${data.city}, ${data.country}</div>
@@ -995,15 +997,22 @@ export async function sendTradeApplicationSubmittedEmails(data: TradeApplication
               Our trade credential committee is reviewing your business profile and tax documentation. We will revert with account credentials and trade access within <strong>24 to 48 business hours</strong>.
             </p>
 
-            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+            ${
+              data.trackingUrl
+                ? `
+            <div style="text-align: center; margin: 28px 0;">
+              <a href="${data.trackingUrl}" style="display: inline-block; background: #1c1917; color: #ffffff; padding: 12px 28px; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, sans-serif; border-radius: 3px;">
+                Track Application Status
+              </a>
+              <p style="font-size: 11px; color: #78716c; margin-top: 8px;">(No login required &bull; Keep this secure link for your reference)</p>
+            </div>
+            `
+                : ""
+            }
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.65; color: #57534e;">
               Should you require urgent project assistance or bespoke architectural sizing in the interim, feel free to reply directly to this email or connect with our Dubai concierge lounge on WhatsApp at <strong>+971 58 254 9695</strong>.
             </p>
-
-            <div style="text-align: center; margin: 32px 0 16px;">
-              <a href="${portalUrl}" style="display: inline-block; background: #1c1917; color: #ffffff; padding: 12px 28px; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, sans-serif; border-radius: 3px;">
-                Visit Trade Portal
-              </a>
-            </div>
 
             ${getEmailLegalFooterHtml(data.contactEmail)}
           </div>
@@ -1107,10 +1116,10 @@ export async function sendTradeApplicationApprovedEmail(params: {
 
             <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 20px; margin: 24px 0; border-radius: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6; color: #166534;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 8px;">✓ Trade Privileges Activated</div>
-              <div>• Access to factory-direct wholesale pricing across all weaving crafts</div>
-              <div>• Digital RFQ quote submission & live loom reservation tracking</div>
-              <div>• Material swatch swatch requests (pure wool, silk, bamboo viscose)</div>
-              <div>• Downloadable high-resolution trade catalogs and tear sheets</div>
+              <div>• Access to negotiated trade pricing across all weaving crafts</div>
+              <div>• Digital Request for Quotation (RFQ) submission</div>
+              <div>• Material swatch sample requests (pure wool, silk, bamboo viscose)</div>
+              <div>• Verified trade catalogs and technical specifications</div>
             </div>
 
             <div style="text-align: center; margin: 32px 0 20px;">
@@ -1120,7 +1129,7 @@ export async function sendTradeApplicationApprovedEmail(params: {
             </div>
 
             <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; color: #78716c; text-align: center;">
-              Log in with your registered email: <strong>${params.applicantEmail}</strong>
+              Access your account with your registered business email: <strong>${params.applicantEmail}</strong>
             </p>
 
             ${getEmailLegalFooterHtml(params.applicantEmail)}
@@ -1135,6 +1144,343 @@ export async function sendTradeApplicationApprovedEmail(params: {
     return { success: true, info };
   } catch (error: any) {
     console.error("❌ Failed to send trade approval email:", error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * Sends notification when trade committee requests supplementary information from applicant
+ */
+export async function sendTradeInfoRequestedEmail(params: {
+  applicantEmail: string;
+  applicantName: string;
+  companyName: string;
+  applicationNumber: string;
+  trackingUrl: string;
+  committeeMessage: string;
+}) {
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+
+  const mailOptions = {
+    from: config.from,
+    to: params.applicantEmail,
+    subject: `Action Required: Supplementary Details Requested (${params.applicationNumber})`,
+    attachments: getEmailLogoAttachment(),
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: 'Georgia', serif; color: #1c1917; background-color: #fafaf9; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 620px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #e7e5e4; border-radius: 4px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+              <div style="margin-bottom: 12px;">
+                <img src="cid:knotiq_logo" alt="${COMPANY_NAME}" width="56" height="56" style="width: 56px; height: 56px; object-fit: contain;" />
+              </div>
+              <h1 style="color: #1c1917; font-size: 24px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">${COMPANY_NAME}</h1>
+              <p style="color: #78716c; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin: 4px 0 0;">Haute Loom Atelier • Trade Credentials Committee</p>
+            </div>
+
+            <h2 style="font-size: 18px; color: #1c1917; margin-bottom: 16px; font-weight: normal;">
+              Dear ${params.applicantName},
+            </h2>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              Our trade credential committee has reviewed the application on behalf of <strong>${params.companyName}</strong> (${params.applicationNumber}). To finalize verification and unlock trade pricing, we kindly ask you to provide clarification or supplementary documentation:
+            </p>
+
+            <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 18px; margin: 20px 0; border-radius: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6; color: #92400e;">
+              <strong>Committee Request:</strong>
+              <div style="margin-top: 6px; white-space: pre-wrap;">${params.committeeMessage}</div>
+            </div>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.65; color: #44403c;">
+              You can respond directly and upload supplementary documents securely via your tokenized application status page (no login required):
+            </p>
+
+            <div style="text-align: center; margin: 28px 0;">
+              <a href="${params.trackingUrl}" style="display: inline-block; background: #92400e; color: #ffffff; padding: 12px 28px; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, sans-serif; border-radius: 3px;">
+                Submit Information & Documents
+              </a>
+            </div>
+
+            ${getEmailLegalFooterHtml(params.applicantEmail)}
+          </div>
+        </body>
+      </html>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, info };
+  } catch (error: any) {
+    console.error("❌ Failed to send trade info request email:", error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * Sends single-use secure onboarding invitation email to approved trade partner
+ */
+export async function sendTradePartnerInviteEmail(params: {
+  applicantEmail: string;
+  applicantName: string;
+  companyName: string;
+  track: string;
+  tierName?: string;
+  discountPercent: number;
+  currency: string;
+  paymentTerms?: string | null;
+  moq?: string | null;
+  assignedManager?: string | null;
+  inviteUrl: string;
+  expiresHours?: number;
+  welcomeNote?: string | null;
+}) {
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+  const validityHours = params.expiresHours || 72;
+
+  const mailOptions = {
+    from: config.from,
+    to: params.applicantEmail,
+    subject: `🏛️ Exclusive Invitation: Knotiq Rugs Haute Loom Trade Portal (${params.companyName})`,
+    attachments: getEmailLogoAttachment(),
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: 'Georgia', serif; color: #1c1917; background-color: #fafaf9; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 620px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #e7e5e4; border-radius: 4px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+              <div style="margin-bottom: 12px;">
+                <img src="cid:knotiq_logo" alt="${COMPANY_NAME}" width="56" height="56" style="width: 56px; height: 56px; object-fit: contain;" />
+              </div>
+              <h1 style="color: #1c1917; font-size: 24px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">${COMPANY_NAME}</h1>
+              <p style="color: #78716c; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin: 4px 0 0;">Haute Loom Atelier • Partner Onboarding</p>
+            </div>
+
+            <h2 style="font-size: 18px; color: #1c1917; margin-bottom: 16px; font-weight: normal;">
+              Welcome, ${params.applicantName},
+            </h2>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              We are delighted to confirm that the trade credentials for <strong>${params.companyName}</strong> have been approved for the <strong>${params.track.toUpperCase()}</strong> program.
+            </p>
+
+            ${
+              params.welcomeNote
+                ? `<div style="background: #fafaf9; border-left: 3px solid #1c1917; padding: 12px 16px; margin: 18px 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-style: italic; color: #57534e;">
+                    &ldquo;${params.welcomeNote}&rdquo;
+                   </div>`
+                : ""
+            }
+
+            <div style="background: #f5f5f4; border: 1px solid #e7e5e4; padding: 20px; margin: 20px 0; border-radius: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.65;">
+              <div style="font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #1c1917; margin-bottom: 8px;">Approved Commercial Terms</div>
+              <div>• <strong>Partner Track:</strong> ${params.track.toUpperCase()}${params.tierName ? ` (${params.tierName})` : ""}</div>
+              <div>• <strong>Trade Privilege Discount:</strong> ${params.discountPercent.toFixed(1)}% below wholesale catalog</div>
+              <div>• <strong>Settlement Currency:</strong> ${params.currency}</div>
+              ${params.paymentTerms ? `<div>• <strong>Payment Terms:</strong> ${params.paymentTerms}</div>` : ""}
+              ${params.moq ? `<div>• <strong>Minimum Order (MOQ):</strong> ${params.moq}</div>` : ""}
+              ${params.assignedManager ? `<div>• <strong>Dedicated Concierge:</strong> ${params.assignedManager}</div>` : ""}
+            </div>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              To activate your trade account, set your secure password, and accept the master trade agreement, please use the private invitation link below:
+            </p>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${params.inviteUrl}" style="display: inline-block; background: #1c1917; color: #ffffff; padding: 14px 32px; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, sans-serif; border-radius: 3px;">
+                Accept Invitation & Set Password
+              </a>
+              <p style="font-size: 11px; color: #78716c; margin-top: 8px;">
+                (Link is single-use and expires in ${validityHours} hours)
+              </p>
+            </div>
+
+            ${getEmailLegalFooterHtml(params.applicantEmail)}
+          </div>
+        </body>
+      </html>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, info };
+  } catch (error: any) {
+    console.error("❌ Failed to send trade partner invite email:", error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * Sends notification when trade account access is suspended
+ */
+export async function sendTradeAccountSuspendedEmail(params: {
+  applicantEmail: string;
+  applicantName: string;
+  companyName: string;
+  reason?: string | null;
+}) {
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+
+  const mailOptions = {
+    from: config.from,
+    to: params.applicantEmail,
+    subject: `Notice: Knotiq Rugs Trade Account Suspended (${params.companyName})`,
+    attachments: getEmailLogoAttachment(),
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: 'Georgia', serif; color: #1c1917; background-color: #fafaf9; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 620px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #e7e5e4; border-radius: 4px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+              <div style="margin-bottom: 12px;">
+                <img src="cid:knotiq_logo" alt="${COMPANY_NAME}" width="56" height="56" style="width: 56px; height: 56px; object-fit: contain;" />
+              </div>
+              <h1 style="color: #1c1917; font-size: 24px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">${COMPANY_NAME}</h1>
+            </div>
+
+            <h2 style="font-size: 18px; color: #1c1917; margin-bottom: 16px; font-weight: normal;">
+              Dear ${params.applicantName},
+            </h2>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              Please be advised that trade portal access and commercial trade rates for <strong>${params.companyName}</strong> have been temporarily suspended.
+              ${params.reason ? `<br/><br/><strong>Reason:</strong> ${params.reason}` : ""}
+            </p>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              Please contact your dedicated trade account manager or reply directly to this notice to resolve any outstanding account questions and restore portal access.
+            </p>
+
+            ${getEmailLegalFooterHtml(params.applicantEmail)}
+          </div>
+        </body>
+      </html>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, info };
+  } catch (error: any) {
+    console.error("❌ Failed to send trade suspension email:", error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * Sends notification when a suspended trade account is reactivated
+ */
+export async function sendTradeAccountReactivatedEmail(params: {
+  applicantEmail: string;
+  applicantName: string;
+  companyName: string;
+}) {
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+  const portalUrl = "https://www.knotiqrugs.com/trade/portal/dashboard";
+
+  const mailOptions = {
+    from: config.from,
+    to: params.applicantEmail,
+    subject: `Reactivated: Knotiq Rugs Trade Privileges Restored (${params.companyName})`,
+    attachments: getEmailLogoAttachment(),
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: 'Georgia', serif; color: #1c1917; background-color: #fafaf9; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 620px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #e7e5e4; border-radius: 4px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+              <div style="margin-bottom: 12px;">
+                <img src="cid:knotiq_logo" alt="${COMPANY_NAME}" width="56" height="56" style="width: 56px; height: 56px; object-fit: contain;" />
+              </div>
+              <h1 style="color: #1c1917; font-size: 24px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">${COMPANY_NAME}</h1>
+            </div>
+
+            <h2 style="font-size: 18px; color: #1c1917; margin-bottom: 16px; font-weight: normal;">
+              Dear ${params.applicantName},
+            </h2>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              We are pleased to inform you that your trade privileges for <strong>${params.companyName}</strong> have been restored. Your portal access and negotiated trade pricing are once again active.
+            </p>
+
+            <div style="text-align: center; margin: 32px 0 20px;">
+              <a href="${portalUrl}" style="display: inline-block; background: #1c1917; color: #ffffff; padding: 14px 32px; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, sans-serif; border-radius: 3px;">
+                Open Trade Portal
+              </a>
+            </div>
+
+            ${getEmailLegalFooterHtml(params.applicantEmail)}
+          </div>
+        </body>
+      </html>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, info };
+  } catch (error: any) {
+    console.error("❌ Failed to send trade reactivation email:", error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * Sends notification when a trade account is revoked
+ */
+export async function sendTradeAccountRevokedEmail(params: {
+  applicantEmail: string;
+  applicantName: string;
+  companyName: string;
+  reason?: string | null;
+}) {
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+
+  const mailOptions = {
+    from: config.from,
+    to: params.applicantEmail,
+    subject: `Notice: Knotiq Rugs Trade Partnership Revoked (${params.companyName})`,
+    attachments: getEmailLogoAttachment(),
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: 'Georgia', serif; color: #1c1917; background-color: #fafaf9; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 620px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #e7e5e4; border-radius: 4px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+              <div style="margin-bottom: 12px;">
+                <img src="cid:knotiq_logo" alt="${COMPANY_NAME}" width="56" height="56" style="width: 56px; height: 56px; object-fit: contain;" />
+              </div>
+              <h1 style="color: #1c1917; font-size: 24px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">${COMPANY_NAME}</h1>
+            </div>
+
+            <h2 style="font-size: 18px; color: #1c1917; margin-bottom: 16px; font-weight: normal;">
+              Dear ${params.applicantName},
+            </h2>
+
+            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #44403c;">
+              Please be advised that the B2B trade account for <strong>${params.companyName}</strong> has been revoked.
+              ${params.reason ? `<br/><br/><strong>Notice:</strong> ${params.reason}` : ""}
+            </p>
+
+            ${getEmailLegalFooterHtml(params.applicantEmail)}
+          </div>
+        </body>
+      </html>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, info };
+  } catch (error: any) {
+    console.error("❌ Failed to send trade revocation email:", error);
     return { success: false, error };
   }
 }
@@ -1268,4 +1614,32 @@ export async function sendRFQSubmittedEmails(params: {
     return { success: false, error };
   }
 }
+
+export async function sendMail(options: {
+  to: string;
+  subject: string;
+  html: string;
+}) {
+  // In automated test environments or with spec/QA domains, return immediately to prevent remote SMTP network delays
+  if (
+    process.env.NODE_ENV === "test" ||
+    process.env.PLAYWRIGHT_TEST === "true" ||
+    options.to.includes("@knotiq-spec.com") ||
+    options.to.includes("@spec-studio.com") ||
+    options.to.includes("@knotiq-qa.com") ||
+    options.to.includes("@knotiq-test.com")
+  ) {
+    return { messageId: `mock-test-${Date.now()}` };
+  }
+
+  const config = getSmtpConfig();
+  const transporter = createTransporter();
+  return transporter.sendMail({
+    from: config.from,
+    to: options.to,
+    subject: options.subject,
+    html: options.html,
+  });
+}
+
 

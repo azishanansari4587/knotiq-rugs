@@ -15,7 +15,7 @@ import {
   IconBrandWhatsapp as WhatsApp,
   IconBrandTiktok as Tiktok,
   IconBrandPinterest as Pinterest,
-} from "@tabler/icons-react";
+} from "@/components/ui/brand-icons";
 
 export const metadata: Metadata = {
   title: "Connect With Us | Official Social Channels & Marketplaces | Knotiq Rugs",
@@ -223,7 +223,7 @@ export default async function ConnectPage() {
                       <img
                         src={post.thumbnail}
                         alt={post.caption || "Knotiq Rugs Social Post"}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-[1.025] transition-transform duration-500 ease-out motion-reduce:transition-none"
                       />
                     )}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-3 text-white text-xs text-center">

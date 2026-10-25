@@ -5,7 +5,8 @@ import { ColumnDef } from "@tanstack/react-table";
 import { CellAction } from "./cell-action";
 import { Sparkles, Loader2 } from "lucide-react";
 import { toggleNewArrival } from "@/actions/product";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export type ProductColumn = {
     id: string;
@@ -48,12 +49,14 @@ function NewArrivalToggleCell({ data }: { data: ProductColumn }) {
     };
 
     return (
-        <button
+        <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleToggle}
             disabled={loading}
             title={isNew ? "Click to remove from New Arrivals" : "Click to display in New Arrivals"}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+            className={`h-7 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                 isNew
                     ? "bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200"
                     : "bg-stone-100 text-stone-500 border border-stone-200 hover:bg-stone-200 hover:text-stone-700"
@@ -65,7 +68,7 @@ function NewArrivalToggleCell({ data }: { data: ProductColumn }) {
                 <Sparkles className={`w-3 h-3 ${isNew ? "text-amber-700 fill-amber-700" : "text-stone-400"}`} />
             )}
             <span>{isNew ? "New Arrival" : "Off"}</span>
-        </button>
+        </Button>
     );
 }
 

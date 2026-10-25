@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useMemo } from "react";
 import { Settings as SettingsIcon, Store, Truck, Megaphone, Shield, Loader2, DollarSign, Share2, X, Globe, Linkedin } from "lucide-react";
 import { Facebook, Instagram, Twitter, Youtube, MessageCircle } from "lucide-react";
 import {
@@ -9,7 +9,7 @@ import {
     IconBrandSnapchat as Snapchat,
     IconBrandEtsy as Etsy,
     IconBrandPinterest as Pinterest,
-} from "@tabler/icons-react";
+} from "@/components/ui/brand-icons";
 import { toast } from "sonner";
 import { normalizeSocialLinksForAdmin, SocialItemConfig } from "@/lib/social-helpers";
 
@@ -100,6 +100,50 @@ export const SettingsClient: React.FC<SettingsClientProps> = ({ initialData }) =
         heroButtonUrl: initialData.heroButtonUrl || "/products",
         heroButtonEnabled: initialData.heroButtonEnabled,
     });
+
+    const isDirty = useMemo(() => {
+        const initialGeneral = {
+            storeName: initialData.storeName,
+            supportEmail: initialData.supportEmail,
+            supportPhone: initialData.supportPhone,
+            isPriceVisible: initialData.isPriceVisible,
+            socialLinks: normalizeSocialLinksForAdmin(initialData.socialLinks),
+        };
+        const initialShipping = {
+            shippingCost: initialData.shippingCost,
+            taxRate: initialData.taxRate,
+            freeShippingThreshold: initialData.freeShippingThreshold,
+        };
+        const initialStorefront = {
+            announcementText: initialData.announcementText || "",
+            announcementEnabled: initialData.announcementEnabled,
+            heroImageUrl: initialData.heroImageUrl || "",
+            heroImages: (initialData.heroImages && initialData.heroImages.length > 0)
+                ? initialData.heroImages
+                : (initialData.heroImageUrl ? [initialData.heroImageUrl] : []),
+            heroTitle: initialData.heroTitle || "",
+            heroDescription: initialData.heroDescription || "",
+            heroButtonText: initialData.heroButtonText || "Shop Now",
+            heroButtonUrl: initialData.heroButtonUrl || "/products",
+            heroButtonEnabled: initialData.heroButtonEnabled,
+        };
+        return (
+            JSON.stringify(generalData) !== JSON.stringify(initialGeneral) ||
+            JSON.stringify(shippingData) !== JSON.stringify(initialShipping) ||
+            JSON.stringify(storefrontData) !== JSON.stringify(initialStorefront)
+        );
+    }, [generalData, shippingData, storefrontData, initialData]);
+
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (isDirty) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
+        };
+        window.addEventListener("beforeunload", handleBeforeUnload);
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    }, [isDirty]);
 
     // Handle Social Link Toggle
     const handleSocialToggle = (platform: string, enabled: boolean) => {

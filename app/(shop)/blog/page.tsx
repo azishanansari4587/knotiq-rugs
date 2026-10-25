@@ -1,126 +1,268 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense } from "react";
+import { BookOpen, ArrowRight } from "lucide-react";
+import {
+  getPublishedPosts,
+  getFeaturedPost,
+  getAllCategories,
+  getShopCollectionProducts,
+} from "@/actions/blog-public";
+import { getCanonicalUrl, SITE_URL } from "@/lib/seo";
+import { PostCard, PostCardSkeleton } from "@/components/blog/PostCard";
+import { CategoryChips, BlogSearchBar, BlogPagination } from "@/components/blog/BlogControls";
+import Newsletter from "@/components/layout/Newsletter";
 import { db } from "@/lib/db";
-import { getCanonicalUrl } from "@/lib/seo";
-import { BookOpen, Calendar, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "The Knotiq Journal | Artisan Rug Guides, Craft & Design",
-  description:
-    "Explore the Knotiq Journal. Master weaver insights, hand-knotted carpet guides, luxury wool care, and interior styling inspirations from Bhadohi to your home.",
-  alternates: {
-    canonical: getCanonicalUrl("/blog"),
-  },
-  openGraph: {
-    title: "The Knotiq Journal | Artisan Rug Craft & Design",
-    description: "Insights on handcrafted luxury rugs, weaving traditions, and mindful interior living.",
-    url: getCanonicalUrl("/blog"),
-    type: "website",
-  },
-};
+export const revalidate = 3600; // 1h fallback; on-demand revalidation on publish
 
-export const revalidate = 3600;
+interface BlogPageProps {
+  searchParams: Promise<{ page?: string; q?: string }>;
+}
 
-export default async function BlogPage() {
-  const posts = await (db as any).blogPost.findMany({
-    where: { isPublished: true },
-    orderBy: { publishedAt: "desc" },
-  });
+export async function generateMetadata({ searchParams }: BlogPageProps): Promise<Metadata> {
+  const { page } = await searchParams;
+  const pageNum = parseInt(page || "1") || 1;
+  const canonical = pageNum > 1 ? getCanonicalUrl(`/blog?page=${pageNum}`) : getCanonicalUrl("/blog");
+  return {
+    title: "The Knotiq Journal | Artisan Rug Guides, Craft & Design",
+    description:
+      "Master weaver insights, hand-knotted carpet guides, luxury wool care rituals, and interior styling inspirations — from Bhadohi to your home.",
+    alternates: { canonical },
+    openGraph: {
+      title: "The Knotiq Journal",
+      description:
+        "Artisan craft stories, rug care guides, and design inspirations from Knotiq Rugs.",
+      url: canonical,
+      type: "website",
+    },
+    ...(pageNum > 1 && { robots: { index: false } }),
+  };
+}
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const { page, q } = await searchParams;
+  const pageNum = Math.max(1, parseInt(page || "1") || 1);
+
+  // Text search: server-side DB filter (basic — upgrade to full-text later)
+  let postsResult;
+  if (q?.trim()) {
+    const searchTerm = q.trim();
+    const [posts, total] = await Promise.all([
+      db.blogPost.findMany({
+        where: {
+          isPublished: true,
+          publishedAt: { lte: new Date() },
+          OR: [
+            { title: { contains: searchTerm } },
+            { excerpt: { contains: searchTerm } },
+          ],
+        },
+        orderBy: { publishedAt: "desc" },
+        take: 12,
+        select: {
+          id: true, title: true, slug: true, excerpt: true,
+          coverImage: true, coverImageAlt: true, author: true,
+          readingTimeMin: true, publishedAt: true, updatedAt: true,
+          keyTakeaways: true, faq: true, relatedProductIds: true,
+          relatedCollectionIds: true,
+          authorRef: { select: { name: true, slug: true, avatar: true } },
+          category: { select: { name: true, slug: true } },
+          postTags: { select: { tag: { select: { name: true, slug: true } } } },
+        },
+      }),
+      db.blogPost.count({
+        where: {
+          isPublished: true, publishedAt: { lte: new Date() },
+          OR: [{ title: { contains: searchTerm } }, { excerpt: { contains: searchTerm } }],
+        },
+      }),
+    ]);
+    postsResult = { posts, total, totalPages: Math.ceil(total / 12), page: 1 };
+  } else {
+    postsResult = await getPublishedPosts(pageNum);
+  }
+
+  const [featured, categories, shopProducts] = await Promise.all([
+    pageNum === 1 && !q ? getFeaturedPost() : Promise.resolve(null),
+    getAllCategories(),
+    pageNum === 1 && !q ? getShopCollectionProducts(6) : Promise.resolve([]),
+  ]);
+
+  const { posts, total, totalPages } = postsResult;
+  // If featured post is in the grid, skip it to avoid duplication
+  const gridPosts = featured ? posts.filter((p: any) => p.id !== featured.id) : posts;
 
   return (
-    <main className="min-h-screen bg-[#faf7f2] text-[#1f1b16] pt-32 pb-24 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        <header className="text-center mb-16 border-b border-[#e6dfd6] pb-12">
-          <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#8a5a2b] block mb-3">
-            Atelier Chronicles
-          </span>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            The Knotiq Journal
-          </h1>
-          <p className="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Stories from the heart of Indian rugmaking. Discover the craftsmanship behind every knot,
-            expert care rituals, and architectural design inspirations.
-          </p>
+    <>
+      {/* Breadcrumb JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+              { "@type": "ListItem", position: 2, name: "Journal", item: getCanonicalUrl("/blog") },
+            ],
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <div className="min-h-screen bg-bg">
+        {/* ── Hero / Masthead ─────────────────────────────────────────── */}
+        <header className="pt-28 pb-12 px-4 sm:px-6 lg:px-8 border-b border-line">
+          <div className="max-w-7xl mx-auto">
+            <p className="text-eyebrow text-accent-terracotta mb-3">Atelier Chronicles</p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div>
+                <h1 className="text-display-2 font-serif font-medium text-ink">
+                  The Knotiq Journal
+                </h1>
+                <p className="text-body text-ink-muted mt-3 max-w-xl">
+                  Stories from the heart of Indian rugmaking — master weaver insights,
+                  hand-knotted carpet guides, and mindful interior living.
+                </p>
+              </div>
+              <BlogSearchBar defaultValue={q} />
+            </div>
+
+            {/* Category chips */}
+            {categories.length > 0 && (
+              <div className="mt-8">
+                <CategoryChips categories={categories} activeSlug={null} />
+              </div>
+            )}
+          </div>
         </header>
 
-        {posts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {posts.map((post: any) => (
-              <article
-                key={post.id}
-                className="bg-white border border-[#e6dfd6] rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
-              >
-                {post.coverImage && (
-                  <div className="relative aspect-16/10 bg-stone-100 overflow-hidden">
-                    <Image
-                      src={post.coverImage}
-                      alt={post.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                )}
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-stone-500 mb-3">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{new Date(post.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-                      <span>•</span>
-                      <span>{post.author}</span>
-                    </div>
-                    <h2 className="font-serif text-xl font-medium text-stone-900 mb-3 hover:text-[#8a5a2b] transition-colors line-clamp-2">
-                      <Link href={`/blog/${post.slug}`}>
-                        {post.title}
-                      </Link>
-                    </h2>
-                    {post.excerpt && (
-                      <p className="text-stone-600 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-3">
-                        {post.excerpt}
-                      </p>
-                    )}
-                  </div>
-                  <div className="pt-4 border-t border-stone-100">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8a5a2b] hover:text-[#6e461f]"
-                    >
-                      Read Article
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white/70 p-12 text-center max-w-xl mx-auto">
-            <div className="w-12 h-12 rounded-full bg-stone-100 text-[#8a5a2b] flex items-center justify-center mx-auto mb-4">
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <h2 className="font-serif text-2xl font-medium text-stone-900 mb-2">
-              Stories from the Loom
-            </h2>
-            <p className="text-stone-600 text-sm leading-relaxed mb-6">
-              Our inaugural master weaver narratives, wool grade comparisons, and room sizing masterclasses are coming soon. In the meantime, explore our carpet journeys and artisan profiles.
+        <main id="blog-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          {/* Search results label */}
+          {q && (
+            <p className="mb-8 text-ink-muted text-sm">
+              {total} result{total !== 1 ? "s" : ""} for <strong className="text-ink">"{q}"</strong>
+              {" — "}
+              <Link href="/blog" className="underline hover:text-ink">clear search</Link>
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/journey"
-                className="w-full sm:w-auto px-6 py-3 rounded-full bg-stone-900 text-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-colors"
-              >
-                Journey of Knotiq
-              </Link>
-              <Link
-                href="/care-guide"
-                className="w-full sm:w-auto px-6 py-3 rounded-full border border-stone-300 text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition-colors"
-              >
-                Rug Care Guide
-              </Link>
+          )}
+
+          {/* ── Featured post hero ────────────────────────────────────── */}
+          {featured && pageNum === 1 && !q && (
+            <section aria-label="Featured article" className="mb-14">
+              <PostCard post={featured as any} featured priority />
+            </section>
+          )}
+
+          {/* ── Grid ──────────────────────────────────────────────────── */}
+          {gridPosts.length > 0 ? (
+            <section aria-label="All articles">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {gridPosts.map((post: any, i: number) => (
+                  <PostCard key={post.id} post={post} priority={i < 3} />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && !q && (
+                <div className="mt-14">
+                  <BlogPagination page={pageNum} totalPages={totalPages} basePath="/blog" />
+                </div>
+              )}
+            </section>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-line bg-surface-raised p-12 text-center max-w-xl mx-auto">
+              <div className="w-12 h-12 rounded-full bg-surface text-accent-terracotta flex items-center justify-center mx-auto mb-4">
+                <BookOpen className="w-6 h-6" />
+              </div>
+              <h2 className="font-serif text-2xl font-medium text-ink mb-2">
+                {q ? "No articles found" : "Stories from the Loom — Coming Soon"}
+              </h2>
+              <p className="text-ink-muted text-sm leading-relaxed mb-6">
+                {q
+                  ? `We couldn't find articles matching "${q}". Try a different term or browse all articles.`
+                  : "Master weaver narratives, wool grade comparisons, and room sizing masterclasses are on their way."}
+              </p>
+              {q ? (
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink text-ink-on-dark text-xs font-bold uppercase tracking-widest rounded-full hover:bg-accent-navy transition-colors"
+                >
+                  Browse all articles
+                </Link>
+              ) : (
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Link href="/journey" className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-ink text-ink-on-dark text-xs font-bold uppercase tracking-widest hover:bg-accent-navy transition-colors">
+                    Journey of Knotiq
+                  </Link>
+                  <Link href="/care-guide" className="w-full sm:w-auto px-6 py-2.5 rounded-full border border-line text-ink text-xs font-bold uppercase tracking-widest hover:bg-surface transition-colors">
+                    Rug Care Guide
+                  </Link>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          )}
+
+          {/* ── Shop the Collection strip ─────────────────────────────── */}
+          {shopProducts.length > 0 && pageNum === 1 && !q && (
+            <section aria-labelledby="shop-strip-heading" className="mt-20 pt-14 border-t border-line">
+              <div className="flex items-end justify-between mb-8 gap-4 flex-wrap">
+                <div>
+                  <p className="text-eyebrow text-accent-terracotta mb-2">From the Studio</p>
+                  <h2 id="shop-strip-heading" className="font-serif text-2xl font-medium text-ink">
+                    Shop the Collection
+                  </h2>
+                </div>
+                <Link
+                  href="/rugs"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-accent-terracotta hover:text-accent-navy transition-colors"
+                >
+                  View All <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                {shopProducts.map((product: any) => {
+                  const img = product.images?.[0];
+                  return (
+                    <Link
+                      key={product.id}
+                      href={`/product/${product.slug}`}
+                      className="group block rounded-xl overflow-hidden border border-line bg-surface-raised hover:shadow-md transition-shadow"
+                    >
+                      <div className="relative aspect-square bg-surface overflow-hidden">
+                        {img ? (
+                          <Image
+                            src={img.url}
+                            alt={img.altText || product.name}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center text-ink-muted/30">
+                            <BookOpen className="w-8 h-8" />
+                          </div>
+                        )}
+                      </div>
+                      <p className="px-3 py-2 text-xs font-medium text-ink truncate">
+                        {product.name}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* ── Newsletter CTA ────────────────────────────────────────── */}
+          {pageNum === 1 && (
+            <section className="mt-20" aria-label="Newsletter subscription">
+              <Newsletter />
+            </section>
+          )}
+        </main>
       </div>
-    </main>
+    </>
   );
 }

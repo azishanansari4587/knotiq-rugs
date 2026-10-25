@@ -47,11 +47,9 @@ The implementation strictly respects:
 
 Before going live with commercial promotions, the store owner should review the following placeholders in [lib/tradeConfig.ts](file:///f:/knotiq-rugs/lib/tradeConfig.ts):
 
-1. **`tradeConfig.commercialTerms.wholesale.defaultDiscountPercent`**:
-   - Current value: `40` (Placeholder). Adjust to your standard starting discount for wholesale accounts.
-2. **`tradeConfig.commercialTerms.retail.defaultDiscountPercent`**:
-   - Current value: `25` (Placeholder). Adjust for boutique retail stockists.
-3. **`tradeConfig.accountManagers`**:
+1. **Trade Discount Terms Policy**:
+   - Discounts are **never hardcoded** in server logic. The administrator explicitly inputs the negotiated discount percentage (0% to 100%) during application review in the admin console based on projected volume and business track.
+2. **`tradeConfig.accountManagers`**:
    - Update Dubai Concierge & Bhadohi Atelier direct phone numbers, email addresses, and names.
-4. **Environment Variables**:
+3. **Environment Variables**:
    - `TRADE_NOTIFY_EMAIL`: Set in `.env` to receive instantaneous admin alerts when new trade applications or RFQs are submitted (defaults to `siteConfig.contact.email`).

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { unstable_cache } from "next/cache";
 import { requireAdmin } from "@/lib/auth-session";
+import { pingIndexNow } from "@/lib/seo/indexnow";
 
 export async function createCategory(formData: FormData) {
     await requireAdmin();
@@ -33,6 +34,8 @@ export async function createCategory(formData: FormData) {
         });
 
         revalidatePath("/admin/categories");
+        revalidatePath("/rugs");
+        await pingIndexNow([`/category/${slug}`, "/rugs"]);
         return { success: true };
     } catch (error) {
         console.error("Failed to create category:", error);
@@ -289,7 +292,7 @@ export async function getCategoryBySlug(
                     id: "all-rugs",
                     name: "All Rugs",
                     slug: "rugs",
-                    description: "Explore our complete collection of handmade luxury rugs: Hand-Knotted, Hand-Tufted, Handloom, Flat-Weave and Hand-Hooked.",
+                    description: "Explore our complete collection of handmade luxury rugs: Hand-knotted, Hand-tufted, Hand-loom, Flat-weave, and Hand-hooked.",
                     imageUrl: bannerImg,
                     products,
                 };

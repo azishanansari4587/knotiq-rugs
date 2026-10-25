@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createArtisan, updateArtisan } from "@/actions/artisan";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, UserCheck, Sparkles, MapPin, Award } from "lucide-react";
+import { ArrowLeft, Sparkles, MapPin, Award, AlertCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { StickySaveBar } from "./product-form/StickySaveBar";
 
 interface ArtisanFormProps {
   initialData?: {
@@ -30,8 +32,9 @@ interface ArtisanFormProps {
 export default function ArtisanForm({ initialData }: ArtisanFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [nameError, setNameError] = useState("");
 
-  const [formData, setFormData] = useState({
+  const initialValues = {
     name: initialData?.name || "",
     title: initialData?.title || "Master Weaver",
     experience: initialData?.experience || "20 Years",
@@ -40,14 +43,48 @@ export default function ArtisanForm({ initialData }: ArtisanFormProps) {
     imageUrl: initialData?.imageUrl || "",
     signature: initialData?.signature || "",
     isActive: initialData?.isActive !== undefined ? initialData?.isActive : true,
-  });
+  };
+
+  const [formData, setFormData] = useState(initialValues);
+
+  const isDirty =
+    formData.name !== initialValues.name ||
+    formData.title !== initialValues.title ||
+    formData.experience !== initialValues.experience ||
+    formData.location !== initialValues.location ||
+    formData.bio !== initialValues.bio ||
+    formData.imageUrl !== initialValues.imageUrl ||
+    formData.signature !== initialValues.signature ||
+    formData.isActive !== initialValues.isActive;
+
+  // Unsaved changes browser prompt
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  const handleDiscard = () => {
+    if (confirm("Discard all unsaved changes to this artisan profile?")) {
+      setFormData(initialValues);
+      setNameError("");
+      toast.info("Changes discarded.");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
+      setNameError("Please enter artisan name");
       toast.error("Please enter artisan name");
       return;
     }
+    setNameError("");
 
     setLoading(true);
     try {
@@ -79,24 +116,21 @@ export default function ArtisanForm({ initialData }: ArtisanFormProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white dark:bg-stone-900 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-800">
+    <div className="max-w-4xl mx-auto p-6 bg-white dark:bg-stone-900 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-800 pb-20">
       <div className="flex items-center justify-between pb-6 border-b border-stone-200 dark:border-stone-800 mb-6">
         <div className="flex items-center gap-3">
           <Link
             href="/admin/artisans"
-            className="p-2 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            title="Back to artisans"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
-              <UserCheck className="w-6 h-6 text-amber-500" />
-              {initialData ? "Edit Artisan Profile" : "Add Master Artisan"}
-            </h1>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              Create authentic craftsperson cards to build customer trust & showcase weaving heritage.
-            </p>
-          </div>
+          <PageHeader
+            title={initialData ? "Edit Artisan Profile" : "Add Master Artisan"}
+            description="Create authentic craftsperson cards to build customer trust & showcase weaving heritage."
+            className="flex-1 space-y-0"
+          />
         </div>
       </div>
 
@@ -111,9 +145,19 @@ export default function ArtisanForm({ initialData }: ArtisanFormProps) {
               id="name"
               placeholder="e.g. Mohammed Arif"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, name: e.target.value });
+                if (e.target.value.trim()) setNameError("");
+              }}
               required
+              className={nameError ? "border-red-400 focus-visible:ring-red-400" : ""}
             />
+            {nameError && (
+              <p className="text-xs text-red-600 flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                {nameError}
+              </p>
+            )}
           </div>
 
           {/* Specialization / Title */}
@@ -230,25 +274,14 @@ export default function ArtisanForm({ initialData }: ArtisanFormProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-6 border-t border-stone-200 dark:border-stone-800">
-          <Link href="/admin/artisans">
-            <Button type="button" variant="outline" disabled={loading}>
-              Cancel
-            </Button>
-          </Link>
-          <Button type="submit" disabled={loading} className="bg-amber-600 hover:bg-amber-700 text-white min-w-[140px]">
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Saving...
-              </>
-            ) : initialData ? (
-              "Update Artisan"
-            ) : (
-              "Create Artisan"
-            )}
-          </Button>
-        </div>
+        {/* Sticky Save Bar */}
+        <StickySaveBar
+          isDirty={isDirty}
+          isLoading={loading}
+          onDiscard={handleDiscard}
+          actionLabel={initialData ? "Update Artisan" : "Create Artisan"}
+          submitButtonId="artisan-submit-btn"
+        />
       </form>
     </div>
   );

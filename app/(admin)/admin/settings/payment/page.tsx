@@ -9,6 +9,7 @@ import {
     type PaymentProvider,
     type PaymentCredentials,
 } from "@/actions/payment-settings";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
 
 interface PaymentMethodState {
     provider: PaymentProvider;
@@ -157,18 +158,11 @@ export default function PaymentSettingsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-stone-50">
-            <div className="container mx-auto px-4 py-8 max-w-5xl">
-                {/* Header */}
-                <div className="mb-8">
-                    <div className="flex items-center gap-3 mb-2">
-                        <CreditCard className="w-8 h-8 text-stone-700" />
-                        <h1 className="text-3xl font-serif text-stone-900">Payment Settings</h1>
-                    </div>
-                    <p className="text-stone-600">
-                        Configure payment gateways for your e-commerce store
-                    </p>
-                </div>
+        <div className="space-y-6">
+            <PageHeader
+                title="Payment Settings"
+                description="Configure payment gateways for your e-commerce store"
+            />
 
                 {/* Payment Provider Cards */}
                 <div className="space-y-6">
@@ -331,7 +325,6 @@ export default function PaymentSettingsPage() {
                         mode before switching to live mode.
                     </p>
                 </div>
-            </div>
         </div>
     );
 }

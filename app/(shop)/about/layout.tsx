@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About Our Brand | Luxury Carpet Weavers | Knotiq Rugs",
   description:
-    "Discover the passion, values, and architectural design vision behind Knotiq Rugs. Creating luxurious handwoven rugs for modern heirloom interiors.",
+    "Discover the craftsmanship, values, and architectural design principles behind Knotiq Rugs. Handcrafted in Bhadohi for modern interiors.",
   alternates: {
     canonical: "https://www.knotiqrugs.com/about",
   },

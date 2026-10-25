@@ -6,7 +6,7 @@ import {
   IconBrandSnapchat as Snapchat,
   IconBrandEtsy as Etsy,
   IconBrandPinterest as Pinterest,
-} from "@tabler/icons-react";
+} from "@/components/ui/brand-icons";
 import { getSocialUrl } from "@/lib/social-helpers";
 
 import { siteConfig } from "@/lib/siteConfig";

@@ -20,7 +20,7 @@ export async function submitCustomRequest(formData: FormData) {
       return { success: false, message: "Please fill in all required dimensions and contact fields." };
     }
 
-    const rateLimit = checkRateLimit(`custom_request_${email}`, { maxRequests: 5, windowSeconds: 600 });
+    const rateLimit = await checkRateLimit(`custom_request_${email}`, { maxRequests: 5, windowSeconds: 600 });
     if (!rateLimit.success) {
       return { success: false, message: `Too many requests. Please wait ${rateLimit.resetSeconds}s.` };
     }

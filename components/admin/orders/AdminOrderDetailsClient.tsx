@@ -27,7 +27,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import OrderStatusBadge from "@/components/order/OrderStatusBadge";
+import StatusBadge from "@/components/admin/ui/StatusBadge";
 import { updateOrderTracking, updateOrderStatus } from "@/actions/order-tracking";
 import { OrderStatus } from "@prisma/client";
 import Image from "next/image";
@@ -120,70 +120,70 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
     };
 
     return (
-        <div className="p-8">
+        <div className="space-y-6">
             {/* Header */}
-            <div className="mb-8">
+            <div className="space-y-3">
                 <Link href="/admin/orders">
-                    <Button variant="ghost" size="sm" className="mb-4">
-                        <ArrowLeft className="w-4 h-4 mr-2" />
+                    <Button variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground">
+                        <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
                         Back to Orders
                     </Button>
                 </Link>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-serif font-bold text-stone-900">
-                            Order #{order.orderNumber}
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                            Order <span className="num">#{order.orderNumber}</span>
                         </h1>
-                        <p className="text-stone-600 mt-1">
+                        <p className="text-sm text-muted-foreground mt-0.5">
                             Placed on {format(new Date(order.createdAt), "MMMM dd, yyyy 'at' hh:mm a")}
                         </p>
                     </div>
-                    <OrderStatusBadge status={order.status} />
+                    <StatusBadge status={order.status} />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Column - Order Details */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Order Items */}
-                    <div className="bg-white rounded-lg border border-stone-200 p-6">
-                        <h2 className="text-xl font-semibold text-stone-900 mb-4">
+                    <div className="bg-card rounded-lg border border-border p-5 shadow-2xs">
+                        <h2 className="text-base font-semibold text-foreground mb-4">
                             Order Items
                         </h2>
 
                         <div className="space-y-4">
                             {order.items.map((item) => (
-                                <div key={item.id} className="flex gap-4">
-                                    <div className="w-20 h-20 bg-stone-100 rounded-lg overflow-hidden flex-shrink-0 relative">
+                                <div key={item.id} className="flex gap-4 items-center">
+                                    <div className="w-16 h-16 bg-muted rounded-md overflow-hidden shrink-0 relative border border-border">
                                         {item.image && (
                                             <Image
                                                 src={item.image}
                                                 alt={item.name}
-                                                width={80}
-                                                height={80}
+                                                width={64}
+                                                height={64}
                                                 className="w-full h-full object-cover"
                                             />
                                         )}
                                     </div>
-                                    <div className="flex-1">
-                                        <h3 className="font-medium text-stone-900">
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="font-medium text-foreground text-sm truncate">
                                             {item.name}
                                         </h3>
                                         {(item.size || item.color) && (
-                                            <p className="text-sm text-stone-600 mt-1">
+                                            <p className="text-xs text-muted-foreground mt-0.5">
                                                 {item.size} {item.size && item.color && "•"}{" "}
                                                 {item.color}
                                             </p>
                                         )}
-                                        <p className="text-sm text-stone-600 mt-1">
+                                        <p className="text-xs text-muted-foreground mt-0.5 num">
                                             Qty: {item.quantity}
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="font-semibold text-stone-900">
+                                        <p className="font-semibold text-foreground text-sm num">
                                             ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                                         </p>
-                                        <p className="text-sm text-stone-600">
+                                        <p className="text-xs text-muted-foreground num">
                                             ₹{item.price.toLocaleString("en-IN")} each
                                         </p>
                                     </div>
@@ -194,20 +194,15 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
                         <Separator className="my-4" />
 
                         <div className="space-y-2">
-                            <div className="flex justify-between text-base font-semibold">
-                                <span className="text-stone-900">Total</span>
-                                <span className="text-stone-900">
+                            <div className="flex justify-between text-sm font-semibold">
+                                <span className="text-foreground">Total</span>
+                                <span className="text-foreground num">
                                     ₹{Number(order.totalAmount).toLocaleString("en-IN")}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-sm">
-                                <span className="text-stone-600">Payment Status</span>
-                                <span
-                                    className={`font-medium ${order.isPaid ? "text-green-600" : "text-amber-600"
-                                        }`}
-                                >
-                                    {order.isPaid ? "Paid" : "Pending"}
-                                </span>
+                            <div className="flex justify-between text-sm items-center">
+                                <span className="text-muted-foreground text-xs">Payment Status</span>
+                                <StatusBadge status={order.isPaid ? "PAID" : "PENDING"} />
                             </div>
                         </div>
                     </div>
@@ -220,27 +215,27 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <h3 className="font-semibold text-stone-900 mb-3">
+                                <h3 className="font-semibold text-foreground mb-3 text-sm">
                                     Customer Details
                                 </h3>
-                                <div className="space-y-2 text-sm">
-                                    <p className="font-medium text-stone-900">
+                                <div className="space-y-1.5 text-sm">
+                                    <p className="font-medium text-foreground">
                                         {order.user.firstName} {order.user.lastName}
                                     </p>
-                                    <p className="flex items-center gap-2 text-stone-600">
-                                        <Mail className="w-4 h-4" />
+                                    <p className="flex items-center gap-2 text-muted-foreground text-xs">
+                                        <Mail className="w-3.5 h-3.5" />
                                         {order.user.email}
                                     </p>
                                 </div>
                             </div>
 
                             <div>
-                                <h3 className="font-semibold text-stone-900 mb-3 flex items-center gap-2">
-                                    <MapPin className="w-5 h-5" />
+                                <h3 className="font-semibold text-foreground mb-3 text-sm flex items-center gap-1.5">
+                                    <MapPin className="w-4 h-4 text-muted-foreground" />
                                     Shipping Address
                                 </h3>
-                                <div className="text-sm text-stone-600 space-y-1">
-                                    <p className="font-medium text-stone-900">
+                                <div className="text-sm text-muted-foreground space-y-0.5">
+                                    <p className="font-medium text-foreground">
                                         {order.shippingAddress.name}
                                     </p>
                                     <p>{order.shippingAddress.street}</p>
@@ -249,8 +244,8 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
                                         {order.shippingAddress.zipCode}
                                     </p>
                                     <p>{order.shippingAddress.country}</p>
-                                    <p className="flex items-center gap-2 mt-2">
-                                        <Phone className="w-4 h-4" />
+                                    <p className="flex items-center gap-1.5 mt-1 text-xs">
+                                        <Phone className="w-3.5 h-3.5" />
                                         {order.shippingAddress.phone}
                                     </p>
                                 </div>
@@ -262,21 +257,21 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
                 {/* Right Column - Management */}
                 <div className="space-y-6">
                     {/* Update Status */}
-                    <div className="bg-white rounded-lg border border-stone-200 p-6">
-                        <h3 className="font-semibold text-stone-900 mb-4 flex items-center gap-2">
-                            <Package className="w-5 h-5" />
+                    <div className="bg-card rounded-lg border border-border p-5 shadow-2xs">
+                        <h3 className="font-semibold text-foreground mb-4 text-sm flex items-center gap-2">
+                            <Package className="w-4 h-4 text-muted-foreground" />
                             Update Order Status
                         </h3>
 
-                        <div className="space-y-4">
+                        <div className="space-y-3">
                             <div>
-                                <Label htmlFor="status">Order Status</Label>
+                                <Label htmlFor="status" className="text-xs text-muted-foreground">Order Status</Label>
                                 <Select
                                     value={orderStatus}
                                     onValueChange={(value) => handleUpdateStatus(value as OrderStatus)}
                                     disabled={isUpdating}
                                 >
-                                    <SelectTrigger id="status" className="mt-1">
+                                    <SelectTrigger id="status" className="mt-1 h-9 text-sm">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -292,34 +287,34 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
                     </div>
 
                     {/* Update Tracking */}
-                    <div className="bg-white rounded-lg border border-stone-200 p-6">
-                        <h3 className="font-semibold text-stone-900 mb-4 flex items-center gap-2">
-                            <Truck className="w-5 h-5" />
+                    <div className="bg-card rounded-lg border border-border p-5 shadow-2xs">
+                        <h3 className="font-semibold text-foreground mb-4 text-sm flex items-center gap-2">
+                            <Truck className="w-4 h-4 text-muted-foreground" />
                             Tracking Information
                         </h3>
 
-                        <div className="space-y-4">
+                        <div className="space-y-3">
                             <div>
-                                <Label htmlFor="tracking">Tracking Number</Label>
+                                <Label htmlFor="tracking" className="text-xs text-muted-foreground">Tracking Number</Label>
                                 <Input
                                     id="tracking"
                                     placeholder="Enter tracking number"
                                     value={trackingNumber}
                                     onChange={(e) => setTrackingNumber(e.target.value)}
-                                    className="mt-1"
+                                    className="mt-1 h-9 text-sm num"
                                 />
                             </div>
 
                             <div>
-                                <Label htmlFor="delivery">Estimated Delivery</Label>
+                                <Label htmlFor="delivery" className="text-xs text-muted-foreground">Estimated Delivery</Label>
                                 <div className="relative mt-1">
-                                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400 w-4 h-4" />
+                                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                                     <Input
                                         id="delivery"
                                         type="date"
                                         value={estimatedDelivery}
                                         onChange={(e) => setEstimatedDelivery(e.target.value)}
-                                        className="pl-10"
+                                        className="pl-9 h-9 text-sm num"
                                     />
                                 </div>
                             </div>
@@ -327,28 +322,30 @@ export default function AdminOrderDetailsClient({ order }: { order: Order }) {
                             <Button
                                 onClick={handleUpdateTracking}
                                 disabled={isUpdating}
-                                className="w-full"
+                                size="sm"
+                                className="w-full h-9 mt-1"
                             >
-                                <Save className="w-4 h-4 mr-2" />
+                                <Save className="w-3.5 h-3.5 mr-1.5" />
                                 {isUpdating ? "Updating..." : "Update Tracking"}
                             </Button>
                         </div>
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="bg-stone-100 rounded-lg p-6">
-                        <h3 className="font-semibold text-stone-900 mb-4">Quick Actions</h3>
+                    <div className="bg-muted rounded-lg p-5 border border-border">
+                        <h3 className="font-semibold text-foreground mb-3 text-sm">Quick Actions</h3>
                         <div className="space-y-2">
-                            <Button variant="outline" className="w-full justify-start">
-                                <Mail className="w-4 h-4 mr-2" />
+                            <Button variant="outline" size="sm" className="w-full justify-start h-9 text-xs">
+                                <Mail className="w-3.5 h-3.5 mr-2" />
                                 Send Email to Customer
                             </Button>
                             <Button
                                 variant="outline"
-                                className="w-full justify-start"
+                                size="sm"
+                                className="w-full justify-start h-9 text-xs"
                                 onClick={() => window.print()}
                             >
-                                <Package className="w-4 h-4 mr-2" />
+                                <Package className="w-3.5 h-3.5 mr-2" />
                                 Print Order Details
                             </Button>
                         </div>

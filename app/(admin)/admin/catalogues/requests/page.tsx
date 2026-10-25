@@ -1,19 +1,5 @@
-import { db } from "@/lib/db";
-import RequestsClient from "@/components/admin/CatalogueRequestsClient";
+import { redirect } from "next/navigation";
 
-export default async function CatalogueRequestsPage() {
-    const requests = await db.catalogueRequest.findMany({
-        include: {
-            catalogue: {
-                select: {
-                    title: true,
-                },
-            },
-        },
-        orderBy: {
-            createdAt: "desc",
-        },
-    });
-
-    return <RequestsClient requests={requests} />;
+export default function CatalogueRequestsRedirect() {
+    redirect("/admin/leads?type=catalogue_request");
 }

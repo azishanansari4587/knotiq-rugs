@@ -58,7 +58,15 @@ export const productFormSchema = z.object({
     // UI Grouped Structure
     variantGroups: z.array(z.object({
         color: z.string().min(1, "Color Name Required"),
-        images: z.array(z.string()).optional(), // URLs for this color
+        images: z.array(z.union([
+            z.string(),
+            z.object({
+                url: z.string(),
+                altText: z.string().optional().nullable(),
+                isMain: z.boolean().optional(),
+                type: z.string().optional(),
+            })
+        ])).optional(),
         variants: z.array(z.object({
             size: z.string().min(1, "Size Required"),
             shape: z.string().optional().nullable(),

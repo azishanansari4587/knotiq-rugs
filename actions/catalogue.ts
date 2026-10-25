@@ -65,7 +65,7 @@ export async function requestCatalogue(formData: FormData) {
             };
         }
 
-        const rateLimit = checkRateLimit(`catalogue_req_${email}`, { maxRequests: 5, windowSeconds: 600 });
+        const rateLimit = await checkRateLimit(`catalogue_req_${email}`, { maxRequests: 5, windowSeconds: 600 });
         if (!rateLimit.success) {
             return {
                 success: false,
@@ -143,6 +143,56 @@ export async function updateRequestStatus(requestId: string, status: string) {
         return {
             success: false,
             message: error?.message || "Failed to update status",
+        };
+    }
+}
+
+export async function deleteCatalogue(id: string) {
+    try {
+        await requireAdmin();
+        const cleanId = sanitizeText(id, 100);
+        await db.catalogue.delete({
+            where: { id: cleanId },
+        });
+
+        revalidatePath("/admin/catalogues");
+        revalidatePath("/catalogues");
+
+        return {
+            success: true,
+            message: "Catalogue deleted successfully",
+        };
+    } catch (error: any) {
+        console.error("Error deleting catalogue:", error);
+        return {
+            success: false,
+            message: error?.message || "Failed to delete catalogue",
+        };
+    }
+}
+
+export async function deleteCatalogues(ids: string[]) {
+    try {
+        await requireAdmin();
+        if (!ids || ids.length === 0) {
+            return { success: false, message: "No catalogues selected" };
+        }
+        await db.catalogue.deleteMany({
+            where: { id: { in: ids } },
+        });
+
+        revalidatePath("/admin/catalogues");
+        revalidatePath("/catalogues");
+
+        return {
+            success: true,
+            message: `Deleted ${ids.length} catalogues successfully`,
+        };
+    } catch (error: any) {
+        console.error("Error deleting catalogues:", error);
+        return {
+            success: false,
+            message: error?.message || "Failed to delete catalogues",
         };
     }
 }

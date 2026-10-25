@@ -49,7 +49,14 @@ export default async function AdminOrdersPage({
     return (
         <AdminOrdersClient
             orders={ordersWithNumbers}
-            pagination={result.pagination}
+            pagination={
+                result.pagination || {
+                    page: 1,
+                    limit: 20,
+                    total: ordersWithNumbers.length,
+                    totalPages: 1,
+                }
+            }
             currentFilters={{ status, search, page }}
         />
     );

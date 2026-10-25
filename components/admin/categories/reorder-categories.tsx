@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { GripVertical, ArrowUp, ArrowDown, ArrowUpToLine, ArrowDownToLine, Save, RotateCcw, Check, Sparkles } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { updateCategoriesOrder } from "@/actions/category";
@@ -271,48 +271,56 @@ export default function ReorderCategories({ initialItems, onSaved }: ReorderCate
                             {/* Right: Quick Action Buttons */}
                             <div className="flex items-center gap-1 shrink-0 ml-3">
                                 {/* Move to Top */}
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => moveItem(index, 0)}
                                     disabled={index === 0}
                                     title="Move to top"
-                                    className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                    className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                 >
                                     <ArrowUpToLine className="w-4 h-4" />
-                                </button>
+                                </Button>
 
                                 {/* Move Up */}
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => moveItem(index, index - 1)}
                                     disabled={index === 0}
                                     title="Move up one position"
-                                    className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                    className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                 >
                                     <ArrowUp className="w-4 h-4" />
-                                </button>
+                                </Button>
 
                                 {/* Move Down */}
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => moveItem(index, index + 1)}
                                     disabled={index === items.length - 1}
                                     title="Move down one position"
-                                    className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                    className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                 >
                                     <ArrowDown className="w-4 h-4" />
-                                </button>
+                                </Button>
 
                                 {/* Move to Bottom */}
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     onClick={() => moveItem(index, items.length - 1)}
                                     disabled={index === items.length - 1}
                                     title="Move to bottom"
-                                    className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                    className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                 >
                                     <ArrowDownToLine className="w-4 h-4" />
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     );

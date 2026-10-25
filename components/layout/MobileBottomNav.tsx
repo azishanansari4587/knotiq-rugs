@@ -8,7 +8,7 @@ import { useCartStore } from "@/store/cart-store";
 import { getUserProfile } from "@/actions/user";
 import dynamic from "next/dynamic";
 
-const SignInModal = dynamic(() => import("./SignInModal"), { ssr: false });
+const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), { ssr: false });
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
@@ -55,7 +55,7 @@ export default function MobileBottomNav() {
       isActive: pathname === "/wishlist",
     },
     {
-      label: "Cart",
+      label: "Quote List",
       href: "/cart",
       icon: ShoppingCart,
       isActive: pathname === "/cart",
@@ -65,7 +65,10 @@ export default function MobileBottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-35 bg-bg/95 backdrop-blur-md border-t border-line shadow-xs lg:hidden">
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-35 bg-bg/95 backdrop-blur-md border-t border-line shadow-xs lg:hidden"
+      >
         <div className="flex items-center justify-around h-15 px-2">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -129,12 +132,10 @@ export default function MobileBottomNav() {
         </div>
       </nav>
 
-      {/* Sign In Modal Trigger for Bottom Nav */}
-      <SignInModal
+      {/* Auth Modal Trigger for Bottom Nav */}
+      <AuthModal
         isOpen={isSignInOpen}
         onClose={() => setIsSignInOpen(false)}
-        onSwitchToSignUp={() => setIsSignInOpen(false)}
-        onSwitchToForgot={() => setIsSignInOpen(false)}
       />
     </>
   );

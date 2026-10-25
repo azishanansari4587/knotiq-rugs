@@ -154,7 +154,7 @@ export default function HeroClient({ data }: HeroClientProps) {
               href="/rugs"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-7 bg-white hover:bg-stone-100 text-ink font-medium text-sm rounded-xs transition-colors shadow-md"
             >
-              <span>Explore the Collection</span>
+              <span>Explore the collection</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
@@ -162,7 +162,7 @@ export default function HeroClient({ data }: HeroClientProps) {
               href="/customize-inquiry"
               className="w-full sm:w-auto inline-flex items-center justify-center h-12 px-7 bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/40 text-white font-medium text-sm rounded-xs transition-colors"
             >
-              Design a Custom Rug
+              Design a custom rug
             </Link>
           </div>
         </div>

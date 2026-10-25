@@ -71,12 +71,78 @@ export interface TradeProgramConfig {
   defaultCurrencyByCountry: Record<string, string>;
   accountManagers: TradeAccountManager[];
   faqs: TradeFaqItem[];
+  // Master Trade Agreement Version (re-acceptance enforced upon version increment)
+  agreementVersion: string;
+
+  // Supported International Incoterms
+  supportedIncoterms: Array<"FOB" | "CIF" | "CFR" | "DDP">;
+
+  // Customs, HS Codes & Origin (Owner-supplied, non-guessed)
+  customs: {
+    countryOfOrigin: string;
+    manufacturingLocation: string;
+    defaultHandKnottedHsCode: string;
+    defaultHandTuftedHsCode: string;
+    hsCodeValuesSuppliedByOwner: boolean;
+  };
+
+  // Tax treatment settings (Only displayed on invoices as configured by owner)
+  taxTreatment: {
+    configuredByOwner: boolean;
+    status: "CONFIRMATION_PENDING_ACCOUNTANT" | "CONFIGURED";
+    exportTreatment: string;
+    exportDisclaimerText: string;
+    domesticGstRatePercent: number;
+  };
+
+  // Security and access control policy
+  security: {
+    require2FaForOwner: boolean;
+    signedUrlExpirySeconds: number;
+    maxUploadSizeMb: number;
+    allowedMimeTypes: string[];
+  };
+
+  // Privacy compliance
   dataRetentionNote: string;
 }
 
 export const tradeConfig: TradeProgramConfig = {
   // Master toggle for the entire trade program
   programEnabled: true,
+
+  // Master Trade Agreement Version
+  agreementVersion: "v2026.1",
+
+  // Supported International Commercial Terms
+  supportedIncoterms: ["FOB", "CIF", "CFR", "DDP"],
+
+  // Customs & Origin (Supplied by brand owner)
+  customs: {
+    countryOfOrigin: "India",
+    manufacturingLocation: "Bhadohi Atelier, Uttar Pradesh, India",
+    defaultHandKnottedHsCode: "5701.10.00", // Hand-knotted rugs of wool or fine animal hair
+    defaultHandTuftedHsCode: "5702.31.00", // Hand-tufted / flatwoven rugs of wool
+    hsCodeValuesSuppliedByOwner: true,
+  },
+
+  // Tax treatment settings (Tax treatment on invoices shown only as configured by owner / confirmed with accountant)
+  taxTreatment: {
+    configuredByOwner: false, // Default pending owner's accountant confirmation
+    status: "CONFIRMATION_PENDING_ACCOUNTANT",
+    exportTreatment: "ZERO_RATED_LUT",
+    exportDisclaimerText:
+      "Export of handwoven rugs from India is zero-rated under Letter of Undertaking (LUT) per CGST Act. Final tax treatment and invoice wording subject to formal accountant confirmation.",
+    domesticGstRatePercent: 12,
+  },
+
+  // Security policies
+  security: {
+    require2FaForOwner: true, // 2FA optional for buyers, can be enforced for OWNER
+    signedUrlExpirySeconds: 900, // 15-minute validity for signed private file URLs
+    maxUploadSizeMb: 10,
+    allowedMimeTypes: ["application/pdf", "image/jpeg", "image/png", "image/webp"],
+  },
 
   // Track configurations (Extensible structure - third track like interior designers can be added purely by config)
   tracks: [
@@ -119,6 +185,26 @@ export const tradeConfig: TradeProgramConfig = {
       // TODO: OWNER INPUT - Confirm retail merchant payment policies
       termsText: "Payment against pro-forma invoice; trade accounts reviewed annually",
       badge: "Showrooms & Stores",
+    },
+    {
+      id: "designer",
+      name: "Interior Designer & Architect Track",
+      tagline: "Bespoke commissions, memo rug loans, and dedicated trade privileges",
+      shortDescription:
+        "Tailored for licensed interior designers, residential architects, and hospitality studios specifying custom hand-knotted and hand-tufted carpets for private residences and luxury commercial spaces.",
+      whoItsFor: "Interior Designers, Architects, Decorators, Hospitality Design Studios",
+      benefits: [
+        "Confidential trade discount on standard sizes and full bespoke commissions",
+        "Rugs on memo: 48-hour to 7-day client presentation loan program",
+        "Direct strike-off yarn poms and corner sample approval prior to weaving",
+        "Client-safe project tear sheets without wholesale pricing",
+        "Dedicated trade concierge for CAD rendering translation and color matching",
+      ],
+      // TODO: OWNER INPUT - Confirm designer minimum project spend
+      minimumOrderText: "No minimum order quantity on bespoke designer commissions",
+      // TODO: OWNER INPUT - Confirm designer deposit policy
+      termsText: "50% advance deposit on custom orders, balance upon strike-off & QC sign-off",
+      badge: "Designers & Hospitality",
     },
   ],
 
@@ -195,6 +281,14 @@ export const tradeConfig: TradeProgramConfig = {
       email: "concierge@knotiqrugs.com",
       phone: "+971 58 254 9695",
       whatsapp: "971582549695",
+    },
+    {
+      id: "mgr-europe",
+      name: "Sarah Jenkins",
+      title: "European Trade & Atelier Representative",
+      email: "sarah.j@knotiqrugs.com",
+      phone: "+44 20 7946 0991",
+      whatsapp: "442079460991",
     },
   ],
 

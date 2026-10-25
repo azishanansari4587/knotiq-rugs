@@ -20,18 +20,18 @@ export default async function TradeHistoryPage() {
   const session = await requireTradeApproved("/trade/portal/history");
   const account = session.tradeAccount!;
 
-  // Fetch RFQs
+  // Fetch RFQs scoped strictly to this account
   const rfqs = await (db as any).rFQ.findMany({
     where: { tradeAccountId: account.id },
     orderBy: { createdAt: "desc" },
     include: { items: true },
-  }).catch(() => []);
+  });
 
-  // Fetch Sample Requests
+  // Fetch Sample Requests scoped strictly to this account
   const sampleRequests = await (db as any).sampleRequest.findMany({
     where: { tradeAccountId: account.id },
     orderBy: { createdAt: "desc" },
-  }).catch(() => []);
+  });
 
   return (
     <div className="space-y-10 max-w-5xl">

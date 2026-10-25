@@ -43,7 +43,7 @@ export async function submitContactForm(data: ContactFormData) {
         }
 
         // Rate limiting submissions per email (max 5 per 10 minutes)
-        const rateLimit = checkRateLimit(`contact_form_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        const rateLimit = await checkRateLimit(`contact_form_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
         if (!rateLimit.success) {
             return {
                 success: false,
@@ -188,7 +188,7 @@ export async function requestCatalogDownload(data: {
             };
         }
 
-        const rateLimit = checkRateLimit(`catalog_download_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        const rateLimit = await checkRateLimit(`catalog_download_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
         if (!rateLimit.success) {
             return {
                 success: false,
@@ -268,7 +268,7 @@ export async function requestSampleSwatchOrder(data: SampleSwatchOrderData) {
             };
         }
 
-        const rateLimit = checkRateLimit(`swatch_order_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
+        const rateLimit = await checkRateLimit(`swatch_order_${cleanEmail}`, { maxRequests: 5, windowSeconds: 600 });
         if (!rateLimit.success) {
             return {
                 success: false,

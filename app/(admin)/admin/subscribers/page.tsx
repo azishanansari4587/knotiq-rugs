@@ -17,7 +17,7 @@ export default async function SubscribersPage() {
   }));
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
+    <div className="space-y-6">
       <SubscribersClient data={formattedSubscribers} />
     </div>
   );

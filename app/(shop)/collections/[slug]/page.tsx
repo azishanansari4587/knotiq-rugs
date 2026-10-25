@@ -20,6 +20,7 @@ const COMING_SOON_COLLECTIONS = new Set([
 
 import type { Metadata } from "next";
 import { buildSeoTitle, buildSeoDescription } from "@/lib/seo";
+import { getCollectionSeoData } from "@/lib/seo/collections-seo-data";
 
 interface PageProps {
   params: Promise<{ slug: string }>; // Next.js 15 recommendation
@@ -29,12 +30,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   if (!slug) return {};
   const collection = await getCollectionBySlug(slug);
-  const name = collection?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const seoData = getCollectionSeoData(slug);
+  const name = collection?.name || seoData?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const count = collection?.products?.length || 0;
-  const title = `${name} Rug Collection | Hand-Knotted in India | Knotiq Rugs`;
-  const description = collection?.description
+
+  const title = seoData?.metaTitle || `${name} Rug Collection | Hand-Knotted in India | Knotiq Rugs`;
+  const description = seoData?.metaDescription || (collection?.description
     ? `${collection.description} Features ${count} artisan designs with custom sizes & free worldwide delivery.`
-    : `Explore the ${name} rug series featuring ${count > 0 ? `${count} ` : ""}artisan pieces. Masterfully woven with premium wool yarns. Free worldwide delivery.`;
+    : `Explore the ${name} rug series featuring ${count > 0 ? `${count} ` : ""}artisan pieces. Masterfully woven with premium wool yarns. Free worldwide delivery.`);
 
   return {
     title,
@@ -84,6 +87,9 @@ export default async function CollectionPage({ params }: PageProps) {
   const settings = await getGlobalSettings();
   const isPriceVisible = settings.isPriceVisible;
 
+  // Retrieve unique SEO content, guides, and FAQs if defined for this collection
+  const seoData = getCollectionSeoData(slug);
+
   // 👇 YE FIX HAI: Decimal ko Number/String mein convert karne ke liye
   const serializedCollection = JSON.parse(JSON.stringify(collection));
 
@@ -96,7 +102,7 @@ export default async function CollectionPage({ params }: PageProps) {
   });
   const availableSizes = Array.from(allSizes).sort();
 
-  const collectionSchema = {
+  const collectionSchema: Record<string, any> = {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -104,7 +110,7 @@ export default async function CollectionPage({ params }: PageProps) {
         "@id": `https://www.knotiqrugs.com/collections/${slug}#page`,
         name: `${serializedCollection.name} Collection`,
         url: `https://www.knotiqrugs.com/collections/${slug}`,
-        description: serializedCollection.description || `Luxury handcrafted ${serializedCollection.name} rugs from Knotiq Rugs atelier.`,
+        description: seoData?.metaDescription || serializedCollection.description || `Luxury handcrafted ${serializedCollection.name} rugs from Knotiq Rugs atelier.`,
       },
       {
         "@type": "BreadcrumbList",
@@ -142,6 +148,22 @@ export default async function CollectionPage({ params }: PageProps) {
       },
     ],
   };
+
+  // Add FAQPage Schema if FAQs exist for this collection
+  if (seoData && seoData.faqs.length > 0) {
+    (collectionSchema["@graph"] as any[]).push({
+      "@type": "FAQPage",
+      "@id": `https://www.knotiqrugs.com/collections/${slug}#faq`,
+      mainEntity: seoData.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answerPlain,
+        },
+      })),
+    });
+  }
 
   const collectionSchemaJson = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
 
@@ -190,7 +212,7 @@ export default async function CollectionPage({ params }: PageProps) {
                       src={serializedCollection.imageUrl}
                       alt={serializedCollection.name}
                       fill
-                      className="object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
+                      className="object-cover scale-[1.025] group-hover:scale-100 transition-transform duration-500 ease-out motion-reduce:transition-none"
                       priority
                     />
                   ) : (
@@ -226,9 +248,19 @@ export default async function CollectionPage({ params }: PageProps) {
         </section>
       )}
 
-      {/* --- SECTION 3: PRODUCT GRID --- */}
+      {/* --- SECTION 3: PRODUCT GRID & INTRO --- */}
       <section className="py-12">
         <div className="container mx-auto px-6">
+          {/* SEO Intro Paragraph (Above Grid) */}
+          {seoData && (
+            <div className="mb-14 max-w-3xl">
+              <div
+                className="text-stone-600 text-base md:text-lg leading-relaxed font-light"
+                dangerouslySetInnerHTML={{ __html: seoData.introHtml }}
+              />
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-16">
             <h2 className="font-serif text-3xl text-stone-900">{serializedCollection.name}</h2>
             <p className="text-stone-500 text-sm font-light">{serializedCollection.products.length} Masterpieces</p>
@@ -249,6 +281,63 @@ export default async function CollectionPage({ params }: PageProps) {
           )}
         </div>
       </section>
+
+      {/* --- SECTION 4: BUYING GUIDE & FAQ (BELOW PRODUCT GRID) --- */}
+      {seoData && (
+        <section className="py-16 md:py-24 border-t border-stone-200/80 bg-white">
+          <div className="container mx-auto px-6 max-w-4xl space-y-16">
+            {/* Buying Guide */}
+            <div className="space-y-8">
+              <div className="space-y-2">
+                <span className="text-xs font-bold tracking-[0.25em] text-stone-400 uppercase">
+                  Expert Curation &amp; Design
+                </span>
+                <h2 className="font-serif text-3xl md:text-4xl text-stone-900 leading-tight">
+                  {seoData.buyingGuide.heading}
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+                {seoData.buyingGuide.sections.map((section, idx) => (
+                  <div key={idx} className="p-6 rounded-2xl bg-stone-50 border border-stone-100/90 space-y-2.5">
+                    <h3 className="font-serif text-lg font-medium text-stone-900">
+                      {section.title}
+                    </h3>
+                    <div
+                      className="text-sm text-stone-600 leading-relaxed font-light"
+                      dangerouslySetInnerHTML={{ __html: section.contentHtml }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Frequently Asked Questions */}
+            <div className="space-y-8 pt-10 border-t border-stone-100">
+              <div className="space-y-2">
+                <span className="text-xs font-bold tracking-[0.25em] text-stone-400 uppercase">
+                  Common Inquiries
+                </span>
+                <h2 className="font-serif text-3xl md:text-4xl text-stone-900 leading-tight">
+                  Frequently Asked Questions
+                </h2>
+              </div>
+              <div className="divide-y divide-stone-200/80 border-y border-stone-200/80">
+                {seoData.faqs.map((faq, idx) => (
+                  <div key={idx} className="py-6 space-y-2">
+                    <h3 className="font-serif text-lg font-medium text-stone-900">
+                      {faq.question}
+                    </h3>
+                    <div
+                      className="text-sm text-stone-600 leading-relaxed font-light"
+                      dangerouslySetInnerHTML={{ __html: faq.answerHtml }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
     </div>
   );

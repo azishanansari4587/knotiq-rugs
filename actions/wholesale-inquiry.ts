@@ -104,6 +104,7 @@ export async function createWholesaleInquiry(formData: {
  * Get all wholesale inquiries (Admin only)
  */
 export async function getWholesaleInquiries() {
+    await requireAdmin();
     try {
         const inquiries = await db.wholesaleInquiry.findMany({
             include: {
@@ -205,6 +206,13 @@ export async function getWholesaleInquiryById(inquiryId: string) {
                 },
             },
         });
+
+        if (!inquiry) return null;
+
+        // Prevent IDOR: allow only ADMIN or the inquiry creator
+        if (session.role !== "ADMIN" && inquiry.userId !== session.userId) {
+            return null;
+        }
 
         return inquiry;
     } catch (error) {

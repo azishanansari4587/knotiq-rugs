@@ -16,86 +16,101 @@ import {
   HelpCircle,
   Loader2,
   RotateCcw,
+  Upload,
+  FileText,
+  Trash2,
+  ShieldCheck,
+  MailCheck,
+  KeyRound,
+  ExternalLink,
 } from "lucide-react";
 import {
   submitTradeApplication,
   TradeApplicationInput,
+  UploadedDocSchema,
 } from "@/actions/trade-application";
+import {
+  sendApplicationVerificationCode,
+  verifyApplicationCode,
+} from "@/actions/trade-verification";
 import { trackEnhancedConversionLead } from "@/lib/conversions";
 import { tradeConfig } from "@/lib/tradeConfig";
+import { z } from "zod";
 
-const DRAFT_STORAGE_KEY = "knotiq_trade_application_draft_v1";
+const DRAFT_STORAGE_KEY = "knotiq_trade_application_draft_v2";
+
+const COUNTRY_OPTIONS = [
+  { code: "US", name: "United States", dial: "+1" },
+  { code: "GB", name: "United Kingdom", dial: "+44" },
+  { code: "AE", name: "United Arab Emirates", dial: "+971" },
+  { code: "SA", name: "Saudi Arabia", dial: "+966" },
+  { code: "QA", name: "Qatar", dial: "+974" },
+  { code: "KW", name: "Kuwait", dial: "+965" },
+  { code: "BH", name: "Bahrain", dial: "+973" },
+  { code: "OM", name: "Oman", dial: "+968" },
+  { code: "IN", name: "India", dial: "+91" },
+  { code: "AU", name: "Australia", dial: "+61" },
+  { code: "CA", name: "Canada", dial: "+1" },
+  { code: "DE", name: "Germany", dial: "+49" },
+  { code: "FR", name: "France", dial: "+33" },
+  { code: "IT", name: "Italy", dial: "+39" },
+  { code: "CH", name: "Switzerland", dial: "+41" },
+  { code: "NL", name: "Netherlands", dial: "+31" },
+  { code: "ES", name: "Spain", dial: "+34" },
+  { code: "SG", name: "Singapore", dial: "+65" },
+  { code: "JP", name: "Japan", dial: "+81" },
+  { code: "NZ", name: "New Zealand", dial: "+64" },
+  { code: "OTHER", name: "Other Country", dial: "+" },
+];
 
 const BUSINESS_TYPE_OPTIONS = [
-  "Wholesale Distributor / Importer",
+  "Wholesale Distributor / Regional Importer",
   "Retail Boutique / Furniture Showroom",
-  "Interior Design Studio",
-  "Architectural Firm",
+  "Licensed Interior Designer / Architecture Studio",
   "Hospitality Procurement / Hotel Developer",
-  "E-commerce Retailer",
-  "Department Store Buyer",
+  "Online Furnishing Retailer / E-Commerce",
+  "Commercial Project Contractor",
   "Other Commercial Entity",
 ];
 
 const CATEGORY_OPTIONS = [
-  "Hand-Knotted Rugs (Wool & Silk)",
-  "Hand-Tufted Designer Rugs",
+  "Hand-Knotted Rugs (Wool & Pure Silk)",
+  "Hand-Tufted Architectural Rugs",
   "Flat-Weave & Dhurries (Jute & Cotton)",
-  "Hand-Loom & Textural Textures",
-  "Custom Sizing & Oversized Carpets",
+  "Hand-Loom & Textural Wool Textures",
+  "Custom Sizing & Oversized Monumental Carpets",
   "Wall Tapestries & Fiber Art",
-  "Artisan Cushions & Handwoven Throws",
+  "Material Swatch Library Box Sets",
 ];
 
 const VOLUME_OPTIONS = [
-  "Opening order / Sampling test",
-  "$10,000 - $25,000 / year",
-  "$25,000 - $50,000 / year",
-  "$50,000 - $100,000 / year",
-  "$100,000+ / Multi-container import",
+  "Initial sampling / Custom client commission ($5k - $15k)",
+  "$15,000 - $35,000 / year",
+  "$35,000 - $75,000 / year",
+  "$75,000 - $150,000 / year",
+  "$150,000+ / Multi-container import",
 ];
 
 const STYLE_OPTIONS = [
-  "Modern & Contemporary Minimalist",
-  "Traditional & Heritage Persian",
-  "Abstract, Painterly & Geometric",
-  "Organic Textures & Undyed Wools",
+  "Modern Minimalist & Architectural Wools",
+  "Traditional Persian & Heritage Oushak",
+  "Abstract, Painterly & Textured Silks",
+  "Organic Undyed Textures & Natural Fibers",
   "Art Deco & Mid-Century Revival",
-  "Tribal, Oushak & Bohemian",
+  "Bespoke Monogram & Hospitality Custom Weaves",
 ];
 
 const HEAR_OPTIONS = [
-  "Google / Search Engine",
+  "Industry Recommendation / Colleague Referral",
+  "Google Search / B2B Rug Manufacturer",
+  "Architectural Digest / Design Publication",
   "Instagram / Social Media",
-  "Trade Show / Design Fair",
-  "Industry Colleague / Referral",
-  "Architectural Digest / Press",
-  "Direct Outreach / Email",
+  "International Trade Fair / Exhibition",
+  "Direct Trade Outreach / Concierge Liaison",
   "Other",
 ];
 
-const INITIAL_FORM_STATE: TradeApplicationInput = {
-  track: "wholesale",
-  companyName: "",
-  businessType: "",
-  website: "",
-  country: "",
-  city: "",
-  yearsInBusiness: "",
-  taxId: "",
-  contactName: "",
-  contactRole: "",
-  contactEmail: "",
-  contactPhone: "",
-  categoriesOfInterest: ["Hand-Knotted Rugs (Wool & Silk)"],
-  estimatedVolume: "$25,000 - $50,000 / year",
-  preferredStyles: ["Modern & Contemporary Minimalist"],
-  customNeeds: false,
-  targetMarkets: "",
-  hearAboutUs: "Google / Search Engine",
-  notes: "",
-  honeypot: "",
-};
+type UploadedDoc = z.infer<typeof UploadedDocSchema>;
 
 export function TradeApplicationForm() {
   const searchParams = useSearchParams();
@@ -104,13 +119,41 @@ export function TradeApplicationForm() {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [formData, setFormData] = useState<TradeApplicationInput>(() => {
     return {
-      ...INITIAL_FORM_STATE,
       track:
         initialTrackParam === "retail"
           ? "retail"
           : initialTrackParam === "designer"
           ? "designer"
           : "wholesale",
+      companyName: "",
+      tradingName: "",
+      businessType: "",
+      registrationNumber: "",
+      taxId: "",
+      website: "",
+      instagram: "",
+      portfolioUrl: "",
+      country: "United States",
+      city: "",
+      streetAddress: "",
+      postalCode: "",
+      yearsInBusiness: "",
+      contactName: "",
+      contactRole: "",
+      contactEmail: "",
+      contactPhone: "",
+      verificationToken: "",
+      categoriesOfInterest: ["Hand-Knotted Rugs (Wool & Pure Silk)"],
+      estimatedVolume: "$35,000 - $75,000 / year",
+      preferredStyles: ["Modern Minimalist & Architectural Wools"],
+      customNeeds: false,
+      targetMarkets: "",
+      hearAboutUs: "Industry Recommendation / Colleague Referral",
+      notes: "",
+      acceptTradeTerms: true,
+      acceptPrivacyPolicy: true,
+      documents: [],
+      honeypot: "",
     };
   });
 
@@ -118,8 +161,22 @@ export function TradeApplicationForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
-  const [submittedAppId, setSubmittedAppId] = useState<string>("");
+  const [submittedAppNumber, setSubmittedAppNumber] = useState<string>("");
+  const [submittedTrackingToken, setSubmittedTrackingToken] = useState<string>("");
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  // Email verification state
+  const [otpSent, setOtpSent] = useState<boolean>(false);
+  const [otpInput, setOtpInput] = useState<string>("");
+  const [isSendingOtp, setIsSendingOtp] = useState<boolean>(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState<boolean>(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpSuccessMsg, setOtpSuccessMsg] = useState<string | null>(null);
+  const [isEmailVerified, setIsEmailVerified] = useState<boolean>(false);
+
+  // Document upload state
+  const [isUploadingDoc, setIsUploadingDoc] = useState<boolean>(false);
+  const [selectedDocType, setSelectedDocType] = useState<UploadedDoc["documentType"]>("BUSINESS_REGISTRATION");
 
   // Restore draft from sessionStorage on mount
   useEffect(() => {
@@ -131,9 +188,16 @@ export function TradeApplicationForm() {
           setFormData((prev) => ({
             ...prev,
             ...parsed,
-            // Honor URL track param if present
-            track: initialTrackParam === "retail" ? "retail" : parsed.track || prev.track,
+            track:
+              initialTrackParam === "retail"
+                ? "retail"
+                : initialTrackParam === "designer"
+                ? "designer"
+                : parsed.track || prev.track,
           }));
+          if (parsed.verificationToken) {
+            setIsEmailVerified(true);
+          }
           setDraftRestored(true);
         }
       }
@@ -142,7 +206,7 @@ export function TradeApplicationForm() {
     }
   }, [initialTrackParam]);
 
-  // Save draft to sessionStorage whenever formData changes
+  // Save draft whenever formData changes
   useEffect(() => {
     if (!submissionSuccess) {
       try {
@@ -170,15 +234,29 @@ export function TradeApplicationForm() {
         return next;
       });
     }
+    if (name === "contactEmail") {
+      // If user edits email, reset verified state
+      setIsEmailVerified(false);
+      setOtpSent(false);
+      setFormData((prev) => ({ ...prev, verificationToken: "" }));
+    }
+  };
+
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountryName = e.target.value;
+    const countryObj = COUNTRY_OPTIONS.find((c) => c.name === selectedCountryName);
+    setFormData((prev) => ({
+      ...prev,
+      country: selectedCountryName,
+      contactPhone: prev.contactPhone ? prev.contactPhone : countryObj?.dial || "",
+    }));
   };
 
   const handleArrayToggle = (field: "categoriesOfInterest" | "preferredStyles", item: string) => {
     setFormData((prev) => {
       const currentList = prev[field] || [];
       const exists = currentList.includes(item);
-      const updated = exists
-        ? currentList.filter((i) => i !== item)
-        : [...currentList, item];
+      const updated = exists ? currentList.filter((i) => i !== item) : [...currentList, item];
       return { ...prev, [field]: updated };
     });
     if (errors[field]) {
@@ -195,14 +273,158 @@ export function TradeApplicationForm() {
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch {}
     setFormData({
-      ...INITIAL_FORM_STATE,
-      track: initialTrackParam === "retail" ? "retail" : "wholesale",
+      track: "wholesale",
+      companyName: "",
+      tradingName: "",
+      businessType: "",
+      registrationNumber: "",
+      taxId: "",
+      website: "",
+      instagram: "",
+      portfolioUrl: "",
+      country: "United States",
+      city: "",
+      streetAddress: "",
+      postalCode: "",
+      yearsInBusiness: "",
+      contactName: "",
+      contactRole: "",
+      contactEmail: "",
+      contactPhone: "",
+      verificationToken: "",
+      categoriesOfInterest: ["Hand-Knotted Rugs (Wool & Pure Silk)"],
+      estimatedVolume: "$35,000 - $75,000 / year",
+      preferredStyles: ["Modern Minimalist & Architectural Wools"],
+      customNeeds: false,
+      targetMarkets: "",
+      hearAboutUs: "Industry Recommendation / Colleague Referral",
+      notes: "",
+      acceptTradeTerms: true,
+      acceptPrivacyPolicy: true,
+      documents: [],
+      honeypot: "",
     });
+    setIsEmailVerified(false);
+    setOtpSent(false);
     setCurrentStep(1);
     setDraftRestored(false);
   };
 
-  // Step Validation logic
+  // =========================================================================
+  // EMAIL OTP VERIFICATION HANDLERS
+  // =========================================================================
+  const handleSendOtp = async () => {
+    setOtpError(null);
+    setOtpSuccessMsg(null);
+    if (!formData.contactEmail.trim() || !formData.contactEmail.includes("@")) {
+      setOtpError("Please enter a valid business email address before requesting a code.");
+      return;
+    }
+
+    setIsSendingOtp(true);
+    try {
+      const result = await sendApplicationVerificationCode(formData.contactEmail);
+      if (result.success) {
+        setOtpSent(true);
+        setOtpSuccessMsg(`6-digit code sent to ${formData.contactEmail}. Please check your inbox.`);
+      } else {
+        setOtpError(result.message);
+      }
+    } catch (err: any) {
+      setOtpError(err?.message || "Failed to send verification code. Please try again.");
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setOtpError(null);
+    setOtpSuccessMsg(null);
+    if (otpInput.trim().length !== 6) {
+      setOtpError("Please enter the complete 6-digit numeric verification code.");
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    try {
+      const result = await verifyApplicationCode(formData.contactEmail, otpInput);
+      if (result.success && result.verificationToken) {
+        setFormData((prev) => ({ ...prev, verificationToken: result.verificationToken! }));
+        setIsEmailVerified(true);
+        setOtpSuccessMsg("Business email verified successfully.");
+        if (errors.contactEmail) {
+          setErrors((prev) => {
+            const next = { ...prev };
+            delete next.contactEmail;
+            return next;
+          });
+        }
+      } else {
+        setOtpError(result.message);
+      }
+    } catch (err: any) {
+      setOtpError(err?.message || "Verification failed. Please check the code or request a new one.");
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  };
+
+  // =========================================================================
+  // DOCUMENT UPLOAD HANDLER (PRIVATE STORAGE)
+  // =========================================================================
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingDoc(true);
+    setGeneralError(null);
+
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("documentType", selectedDocType);
+
+      const res = await fetch("/api/trade/upload-doc", {
+        method: "POST",
+        body,
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "File upload failed.");
+      }
+
+      const newDoc: UploadedDoc = {
+        documentType: selectedDocType,
+        fileName: json.fileName,
+        fileReference: json.fileReference,
+        fileSize: json.fileSize,
+        mimeType: json.mimeType,
+      };
+
+      setFormData((prev) => ({
+        ...prev,
+        documents: [...(prev.documents || []), newDoc],
+      }));
+    } catch (err: any) {
+      setGeneralError(err?.message || "Could not upload document.");
+    } finally {
+      setIsUploadingDoc(false);
+      // Reset input
+      e.target.value = "";
+    }
+  };
+
+  const handleRemoveDoc = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      documents: (prev.documents || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  // =========================================================================
+  // STEP VALIDATION
+  // =========================================================================
   const validateStep = (step: number): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -211,7 +433,7 @@ export function TradeApplicationForm() {
         newErrors.companyName = "Company legal name is required.";
       }
       if (!formData.businessType.trim()) {
-        newErrors.businessType = "Please select your primary business type.";
+        newErrors.businessType = "Please select your business classification.";
       }
       if (!formData.country.trim()) {
         newErrors.country = "Country is required.";
@@ -229,15 +451,25 @@ export function TradeApplicationForm() {
       if (!formData.contactEmail.trim() || !formData.contactEmail.includes("@")) {
         newErrors.contactEmail = "Valid business email address is required.";
       }
+      if (!isEmailVerified) {
+        newErrors.contactEmail = "You must verify your business email with a 6-digit code before continuing.";
+      }
       if (!formData.contactPhone.trim() || formData.contactPhone.trim().length < 6) {
-        newErrors.contactPhone = "Valid phone number with country code is required.";
+        newErrors.contactPhone = "Valid phone number with country dial code is required.";
       }
     } else if (step === 3) {
       if (!formData.categoriesOfInterest || formData.categoriesOfInterest.length === 0) {
-        newErrors.categoriesOfInterest = "Please select at least one product category of interest.";
+        newErrors.categoriesOfInterest = "Please select at least one product category.";
       }
       if (!formData.estimatedVolume) {
-        newErrors.estimatedVolume = "Please select an estimated annual sourcing tier.";
+        newErrors.estimatedVolume = "Please select an estimated sourcing tier.";
+      }
+    } else if (step === 4) {
+      if (!formData.acceptTradeTerms) {
+        newErrors.acceptTradeTerms = "You must accept the Trade Agreement terms to submit.";
+      }
+      if (!formData.acceptPrivacyPolicy) {
+        newErrors.acceptPrivacyPolicy = "You must accept the Privacy Policy to submit.";
       }
     }
 
@@ -248,130 +480,137 @@ export function TradeApplicationForm() {
   const handleNext = () => {
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => Math.min(prev + 1, 4));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 120, behavior: "smooth" });
     }
   };
 
   const handleBack = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 120, behavior: "smooth" });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setGeneralError(null);
 
-    // Validate all required steps
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
-      setGeneralError("Please review and complete all required fields before submitting.");
+    if (!validateStep(4)) {
       return;
     }
 
     setIsSubmitting(true);
     try {
       const result = await submitTradeApplication(formData);
-      if (result.success) {
-        setSubmissionSuccess(true);
-        const appId = result.applicationId || "TRD-" + Date.now().toString().slice(-6);
-        setSubmittedAppId(appId);
 
-        // Google Enhanced Conversions: send normalized email/phone if marketing consent granted
+      if (result.success && result.applicationNumber) {
+        try {
+          sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch {}
+        setSubmittedAppNumber(result.applicationNumber);
+        setSubmittedTrackingToken(result.trackingToken || "");
+        setSubmissionSuccess(true);
         trackEnhancedConversionLead({
           email: formData.contactEmail,
           phone: formData.contactPhone,
           formName: "trade_application",
           countryCode: formData.country,
-          transactionId: appId,
           additionalParams: {
-            business_type: formData.businessType,
+            companyName: formData.companyName,
+            city: formData.city,
             track: formData.track,
           },
         });
-
-        try {
-          sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-        } catch {}
-        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         if (result.errors) {
           setErrors(result.errors);
         }
-        setGeneralError(result.message || "Failed to submit application. Please review errors.");
+        setGeneralError(result.message || "Application submission failed. Please review your details.");
       }
     } catch (err: any) {
-      setGeneralError(err?.message || "An unexpected network error occurred. Please try again.");
+      setGeneralError(err?.message || "A network error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   // =========================================================================
-  // SUBMISSION SUCCESS CONFIRMATION SCREEN
+  // CONFIRMATION SCREEN
   // =========================================================================
   if (submissionSuccess) {
+    const publicTrackingUrl = `/trade/status?ref=${encodeURIComponent(submittedAppNumber)}&token=${encodeURIComponent(submittedTrackingToken)}`;
+
     return (
-      <div className="max-w-2xl mx-auto p-8 sm:p-12 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm text-center">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-6">
+      <div className="max-w-2xl mx-auto p-8 sm:p-12 rounded-xs bg-surface border border-line shadow-xs text-center">
+        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-6">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 mb-4">
-          Application Received
+        <span className="inline-block px-3 py-1 rounded-xs text-xs font-semibold uppercase tracking-wider bg-bg text-ink border border-line mb-4">
+          Application Received &bull; Under Committee Review
         </span>
 
-        <h2 className="font-serif text-2xl sm:text-3xl text-stone-900 dark:text-stone-100 font-medium mb-3">
-          Trade Application Submitted
+        <h2 className="font-serif text-2xl sm:text-3xl text-ink font-medium mb-3">
+          Trade Application Successfully Submitted
         </h2>
 
-        <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-lg mx-auto mb-6">
+        <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-lg mx-auto mb-6">
           Thank you for applying to the Knotiq Rugs B2B Trade Program on behalf of{" "}
-          <strong className="text-stone-900 dark:text-stone-100">{formData.companyName}</strong>.
+          <strong className="text-ink">{formData.companyName}</strong>.
         </p>
 
-        <div className="p-5 rounded-2xl bg-stone-50 dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 max-w-md mx-auto text-left text-xs sm:text-sm space-y-2 mb-8">
-          <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-800">
-            <span className="text-stone-500 dark:text-stone-400">Reference Number:</span>
-            <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
-              #{submittedAppId.substring(0, 8).toUpperCase()}
-            </span>
+        <div className="p-5 rounded-xs bg-bg border border-line max-w-md mx-auto text-left text-xs sm:text-sm space-y-2 mb-8">
+          <div className="flex justify-between items-center pb-2 border-b border-line">
+            <span className="text-ink-muted">Application Reference:</span>
+            <span className="font-mono font-bold text-ink">{submittedAppNumber}</span>
           </div>
-          <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-800">
-            <span className="text-stone-500 dark:text-stone-400">Track Applied:</span>
-            <span className="font-medium text-stone-900 dark:text-stone-100 uppercase">
-              {formData.track}
-            </span>
+          <div className="flex justify-between items-center pb-2 border-b border-line">
+            <span className="text-ink-muted">Partnership Track:</span>
+            <span className="font-medium text-ink uppercase">{formData.track}</span>
           </div>
-          <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-800">
-            <span className="text-stone-500 dark:text-stone-400">Confirmation Sent To:</span>
-            <span className="font-medium text-stone-900 dark:text-stone-100">
-              {formData.contactEmail}
-            </span>
+          <div className="flex justify-between items-center pb-2 border-b border-line">
+            <span className="text-ink-muted">Verified Email:</span>
+            <span className="font-medium text-ink">{formData.contactEmail}</span>
           </div>
           <div className="flex justify-between items-center pt-1">
-            <span className="text-stone-500 dark:text-stone-400">Response SLA:</span>
-            <span className="font-semibold text-amber-700 dark:text-amber-400">
-              {tradeConfig.responseTimeText}
-            </span>
+            <span className="text-ink-muted">Review SLA:</span>
+            <span className="font-semibold text-accent-terracotta">{tradeConfig.responseTimeText}</span>
           </div>
         </div>
 
-        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mb-8 max-w-md mx-auto">
-          Our trade verification committee will review your company registration and tax credentials.
-          Upon approval, login credentials to the B2B Trade Portal will be dispatched to your email.
+        {/* Live Tokenized Status Link */}
+        <div className="p-5 rounded-xs bg-surface border border-line text-left mb-8 max-w-md mx-auto">
+          <h4 className="text-xs uppercase tracking-wider font-semibold text-ink flex items-center gap-2 mb-1.5">
+            <KeyRound className="w-3.5 h-3.5 text-accent-terracotta" />
+            <span>Tokenized Application Tracker</span>
+          </h4>
+          <p className="text-xs text-ink-muted leading-relaxed mb-4">
+            You can monitor real-time review progress, upload supplementary documents, and respond to committee inquiries without creating an account:
+          </p>
+          <Link
+            href={publicTrackingUrl}
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xs bg-accent-navy text-bg text-xs font-semibold uppercase tracking-wider hover:bg-accent-navy-hover transition-colors"
+          >
+            <span>Track My Application</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <p className="text-xs text-ink-muted leading-relaxed mb-8 max-w-md mx-auto">
+          Our trade credential committee is reviewing your business details and verification documents.
+          A confirmation copy with your tracking link has also been dispatched to your email.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/trade"
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-white transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-xs bg-ink text-bg text-xs font-semibold uppercase tracking-wider hover:bg-ink/90 transition-colors"
           >
             Back to Trade Overview
           </Link>
           <Link
             href="/rugs"
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 dark:hover:bg-stone-750 transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-xs bg-surface border border-line text-ink text-xs font-semibold uppercase tracking-wider hover:border-ink transition-colors"
           >
-            Explore Master Rugs
+            Explore Catalog
           </Link>
         </div>
       </div>
@@ -385,15 +624,15 @@ export function TradeApplicationForm() {
     <div className="w-full max-w-3xl mx-auto">
       {/* Draft Restored Banner */}
       {draftRestored && (
-        <div className="mb-6 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between">
+        <div className="mb-6 p-3.5 rounded-xs bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>We restored your saved application draft from your previous session.</span>
+            <span>Restored your saved application draft from your previous session.</span>
           </div>
           <button
             type="button"
             onClick={clearDraft}
-            className="text-amber-800 dark:text-amber-300 font-semibold underline hover:text-amber-950 shrink-0 flex items-center gap-1"
+            className="text-amber-800 font-semibold underline hover:text-amber-950 shrink-0 flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Reset</span>
@@ -404,19 +643,17 @@ export function TradeApplicationForm() {
       {/* Progress Stepper */}
       <div className="mb-10">
         <div className="flex items-center justify-between relative mb-2">
-          {/* Progress bar background line */}
-          <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-0.5 bg-stone-200 dark:bg-stone-800 -z-0" />
+          <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-0.5 bg-line -z-0" />
           <div
-            className="absolute top-1/2 left-0 -translate-y-1/2 h-0.5 bg-amber-600 dark:bg-amber-500 transition-all duration-300 -z-0"
+            className="absolute top-1/2 left-0 -translate-y-1/2 h-0.5 bg-accent-terracotta transition-all duration-300 -z-0"
             style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
           />
 
-          {/* Stepper Nodes */}
           {[
             { num: 1, label: "Business", icon: Building2 },
-            { num: 2, label: "Contact", icon: User },
+            { num: 2, label: "Contact & Auth", icon: User },
             { num: 3, label: "Sourcing", icon: Package },
-            { num: 4, label: "Review", icon: FileCheck2 },
+            { num: 4, label: "Verification & Terms", icon: FileCheck2 },
           ].map((s) => {
             const isCompleted = currentStep > s.num;
             const isCurrent = currentStep === s.num;
@@ -424,25 +661,19 @@ export function TradeApplicationForm() {
             return (
               <div key={s.num} className="flex flex-col items-center relative z-10">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                  className={`w-10 h-10 rounded-xs flex items-center justify-center transition-all ${
                     isCompleted
                       ? "bg-emerald-600 text-white"
                       : isCurrent
-                      ? "bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 ring-4 ring-amber-100 dark:ring-amber-950/60"
-                      : "bg-stone-100 dark:bg-stone-800 text-stone-400 border border-stone-200 dark:border-stone-700"
+                      ? "bg-accent-navy text-bg ring-4 ring-accent-navy/10"
+                      : "bg-surface text-ink-muted border border-line"
                   }`}
                 >
-                  {isCompleted ? (
-                    <CheckCircle2 className="w-5 h-5" />
-                  ) : (
-                    <Icon className="w-4 h-4" />
-                  )}
+                  {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-4 h-4" />}
                 </div>
                 <span
                   className={`mt-2 text-[11px] uppercase tracking-wider font-semibold ${
-                    isCurrent
-                      ? "text-stone-900 dark:text-stone-100"
-                      : "text-stone-400 dark:text-stone-500"
+                    isCurrent ? "text-ink" : "text-ink-muted"
                   }`}
                 >
                   {s.label}
@@ -457,9 +688,9 @@ export function TradeApplicationForm() {
       <form
         onSubmit={handleSubmit}
         data-clarity-mask="True"
-        className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm"
+        className="p-8 sm:p-10 rounded-xs bg-surface border border-line shadow-xs"
       >
-        {/* Honeypot field (hidden from view and assistive tech) */}
+        {/* Anti-spam Honeypot */}
         <div style={{ display: "none" }} aria-hidden="true">
           <label htmlFor="b_company_fax">Leave this field blank</label>
           <input
@@ -475,7 +706,7 @@ export function TradeApplicationForm() {
 
         {/* Global Error Banner */}
         {generalError && (
-          <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-800 dark:text-red-300 flex items-start gap-3">
+          <div className="mb-6 p-4 rounded-xs bg-red-50 border border-red-200 text-xs sm:text-sm text-red-800 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <span>{generalError}</span>
           </div>
@@ -487,135 +718,187 @@ export function TradeApplicationForm() {
         {currentStep === 1 && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100 font-medium">
+              <h2 className="font-serif text-2xl text-ink font-medium">
                 Step 1 &bull; Business Information
               </h2>
-              <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Tell us about your organization and preferred partnership track.
+              <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                Tell us about your organization, legal identity, and preferred trade track.
               </p>
             </div>
 
-            {/* Partnership Track Selector */}
+            {/* Track Selector */}
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-2">
+              <label className="block text-xs uppercase tracking-wider font-semibold text-ink mb-2">
                 Preferred Partnership Track <span className="text-red-500">*</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, track: "wholesale" }))}
-                  className={`p-4 rounded-xl text-left border transition-all ${
+                  className={`p-4 rounded-xs text-left border transition-all ${
                     formData.track === "wholesale"
-                      ? "border-amber-600 bg-amber-50/50 dark:border-amber-500 dark:bg-amber-950/20 ring-2 ring-amber-500/20"
-                      : "border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-850"
+                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                      : "border-line hover:border-ink/40"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-serif font-medium text-stone-900 dark:text-stone-100 text-sm">
-                      Wholesale &amp; Importer
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-300">
-                      Containers / Volume
+                    <span className="font-serif font-medium text-ink text-sm">Wholesale</span>
+                    <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-bg text-ink border border-line">
+                      Volume
                     </span>
                   </div>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Regional distributors, furniture chains, hospitality procurement.
+                  <p className="text-xs text-ink-muted font-light">
+                    Importers, distributors, retail chains.
                   </p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, track: "retail" }))}
-                  className={`p-4 rounded-xl text-left border transition-all ${
+                  className={`p-4 rounded-xs text-left border transition-all ${
                     formData.track === "retail"
-                      ? "border-amber-600 bg-amber-50/50 dark:border-amber-500 dark:bg-amber-950/20 ring-2 ring-amber-500/20"
-                      : "border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-850"
+                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                      : "border-line hover:border-ink/40"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-serif font-medium text-stone-900 dark:text-stone-100 text-sm">
-                      Retail &amp; Boutique
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-300">
+                    <span className="font-serif font-medium text-ink text-sm">Retail Boutique</span>
+                    <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-bg text-ink border border-line">
                       Showrooms
                     </span>
                   </div>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    High-end furniture stores, design showrooms, curated rug galleries.
+                  <p className="text-xs text-ink-muted font-light">
+                    Curated rug galleries & furniture stores.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, track: "designer" }))}
+                  className={`p-4 rounded-xs text-left border transition-all ${
+                    formData.track === "designer"
+                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                      : "border-line hover:border-ink/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-serif font-medium text-ink text-sm">Designer & Architect</span>
+                    <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-bg text-ink border border-line">
+                      Bespoke
+                    </span>
+                  </div>
+                  <p className="text-xs text-ink-muted font-light">
+                    Interior designers, architects, rug memo loans.
                   </p>
                 </button>
               </div>
             </div>
 
-            {/* Company Legal Name */}
+            {/* Company Legal Name & Trading Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="companyName"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Company Legal Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="companyName"
+                  name="companyName"
+                  value={formData.companyName}
+                  onChange={handleChange}
+                  placeholder="e.g. Atelier Noir Design LLC"
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink transition-colors ${
+                    errors.companyName ? "border-red-500" : "border-line"
+                  }`}
+                />
+                {errors.companyName && <p className="text-xs text-red-500 mt-1">{errors.companyName}</p>}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="tradingName"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Trading / Brand Name <span className="text-ink-muted font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="tradingName"
+                  name="tradingName"
+                  value={formData.tradingName || ""}
+                  onChange={handleChange}
+                  placeholder="e.g. Noir Home Gallery"
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
+              </div>
+            </div>
+
+            {/* Business Classification & Registration Number */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="businessType"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Business Classification <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="businessType"
+                  name="businessType"
+                  value={formData.businessType}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
+                    errors.businessType ? "border-red-500" : "border-line"
+                  }`}
+                >
+                  <option value="">Select organization classification</option>
+                  {BUSINESS_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+                {errors.businessType && <p className="text-xs text-red-500 mt-1">{errors.businessType}</p>}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="registrationNumber"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Business Registration / License No. <span className="text-ink-muted font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="registrationNumber"
+                  name="registrationNumber"
+                  value={formData.registrationNumber || ""}
+                  onChange={handleChange}
+                  placeholder="e.g. Companies House / LLC No."
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
+              </div>
+            </div>
+
+            {/* Tax / VAT / EIN / Resale Cert Number */}
             <div>
               <label
-                htmlFor="companyName"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                htmlFor="taxId"
+                className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
               >
-                Company Legal Name <span className="text-red-500">*</span>
+                Tax ID / VAT / GST / EIN / Resale Certificate No. <span className="text-ink-muted font-normal">(Required for tax-exempt invoicing)</span>
               </label>
               <input
                 type="text"
-                id="companyName"
-                name="companyName"
-                value={formData.companyName}
+                id="taxId"
+                name="taxId"
+                value={formData.taxId || ""}
                 onChange={handleChange}
-                placeholder="e.g. Atelier Noir Interiors LLC"
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.companyName ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                }`}
-              />
-              {errors.companyName && (
-                <p className="text-xs text-red-500 mt-1">{errors.companyName}</p>
-              )}
-            </div>
-
-            {/* Business Type */}
-            <div>
-              <label
-                htmlFor="businessType"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Business Classification <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="businessType"
-                name="businessType"
-                value={formData.businessType}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.businessType ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                }`}
-              >
-                <option value="">Select your organization type</option>
-                {BUSINESS_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              {errors.businessType && (
-                <p className="text-xs text-red-500 mt-1">{errors.businessType}</p>
-              )}
-            </div>
-
-            {/* Website / Portfolio */}
-            <div>
-              <label
-                htmlFor="website"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Website or Social Portfolio <span className="text-stone-400 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                id="website"
-                name="website"
-                value={formData.website || ""}
-                onChange={handleChange}
-                placeholder="https://example.com or @instagram_handle"
-                className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                placeholder="e.g. EU VAT / US EIN / GSTIN / Resale Certificate"
+                className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
               />
             </div>
 
@@ -624,32 +907,31 @@ export function TradeApplicationForm() {
               <div>
                 <label
                   htmlFor="country"
-                  className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
                 >
                   Country / Territory <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <select
                   id="country"
                   name="country"
                   value={formData.country}
-                  onChange={handleChange}
-                  placeholder="e.g. United States, UAE, UK, Australia"
-                  className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                    errors.country ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                  }`}
-                />
-                {errors.country && (
-                  <p className="text-xs text-red-500 mt-1">{errors.country}</p>
-                )}
+                  onChange={handleCountryChange}
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                >
+                  {COUNTRY_OPTIONS.map((c) => (
+                    <option key={c.code} value={c.name}>
+                      {c.name} ({c.dial})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label
                   htmlFor="city"
-                  className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
                 >
-                  City <span className="text-red-500">*</span>
+                  City / Headquarters <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -657,57 +939,107 @@ export function TradeApplicationForm() {
                   name="city"
                   value={formData.city}
                   onChange={handleChange}
-                  placeholder="e.g. Dubai, New York, London"
-                  className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                    errors.city ? "border-red-500" : "border-stone-200 dark:border-stone-700"
+                  placeholder="e.g. Dubai / London / New York"
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
+                    errors.city ? "border-red-500" : "border-line"
                   }`}
                 />
-                {errors.city && (
-                  <p className="text-xs text-red-500 mt-1">{errors.city}</p>
-                )}
+                {errors.city && <p className="text-xs text-red-500 mt-1">{errors.city}</p>}
               </div>
             </div>
 
-            {/* Years in Business and Tax ID */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+            {/* Street Address & Postal Code */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
                 <label
-                  htmlFor="yearsInBusiness"
-                  className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                  htmlFor="streetAddress"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
                 >
-                  Years in Business <span className="text-stone-400 font-normal">(Optional)</span>
+                  Street Address <span className="text-ink-muted font-normal">(Optional)</span>
                 </label>
-                <select
-                  id="yearsInBusiness"
-                  name="yearsInBusiness"
-                  value={formData.yearsInBusiness || ""}
+                <input
+                  type="text"
+                  id="streetAddress"
+                  name="streetAddress"
+                  value={formData.streetAddress || ""}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
-                >
-                  <option value="">Select operational age</option>
-                  <option value="New venture (< 1 year)">New venture (&lt; 1 year)</option>
-                  <option value="1 - 3 years">1 - 3 years</option>
-                  <option value="3 - 5 years">3 - 5 years</option>
-                  <option value="5 - 10 years">5 - 10 years</option>
-                  <option value="10+ years established">10+ years established</option>
-                </select>
+                  placeholder="Suite, Building, Street"
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
               </div>
 
               <div>
                 <label
-                  htmlFor="taxId"
-                  className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                  htmlFor="postalCode"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
                 >
-                  Tax ID / VAT / Resale Cert <span className="text-stone-400 font-normal">(Optional)</span>
+                  Postal / ZIP Code
                 </label>
                 <input
                   type="text"
-                  id="taxId"
-                  name="taxId"
-                  value={formData.taxId || ""}
+                  id="postalCode"
+                  name="postalCode"
+                  value={formData.postalCode || ""}
                   onChange={handleChange}
-                  placeholder="e.g. TRN / VAT / Resale No."
-                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                  placeholder="e.g. 10001"
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
+              </div>
+            </div>
+
+            {/* Website, Portfolio, Instagram */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label
+                  htmlFor="website"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Website URL
+                </label>
+                <input
+                  type="url"
+                  id="website"
+                  name="website"
+                  value={formData.website || ""}
+                  onChange={handleChange}
+                  placeholder="https://..."
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="instagram"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Instagram Handle
+                </label>
+                <input
+                  type="text"
+                  id="instagram"
+                  name="instagram"
+                  value={formData.instagram || ""}
+                  onChange={handleChange}
+                  placeholder="@studio_name"
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="portfolioUrl"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Portfolio / Projects URL
+                </label>
+                <input
+                  type="url"
+                  id="portfolioUrl"
+                  name="portfolioUrl"
+                  value={formData.portfolioUrl || ""}
+                  onChange={handleChange}
+                  placeholder="https://behance.net/..."
+                  className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
                 />
               </div>
             </div>
@@ -715,101 +1047,158 @@ export function TradeApplicationForm() {
         )}
 
         {/* =====================================================================
-            STEP 2: CONTACT DETAILS
+            STEP 2: CONTACT DETAILS & EMAIL OTP VERIFICATION
             ===================================================================== */}
         {currentStep === 2 && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100 font-medium">
-                Step 2 &bull; Primary Contact Details
+              <h2 className="font-serif text-2xl text-ink font-medium">
+                Step 2 &bull; Primary Contact &amp; Email Verification
               </h2>
-              <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Designate the account principal for commercial communications and trade invoicing.
+              <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                Designate the account principal and verify your business email before submission.
               </p>
             </div>
 
-            {/* Contact Name */}
-            <div>
-              <label
-                htmlFor="contactName"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Contact Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="contactName"
-                name="contactName"
-                value={formData.contactName}
-                onChange={handleChange}
-                placeholder="e.g. Elena Rostova"
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.contactName ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                }`}
-              />
-              {errors.contactName && (
-                <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>
-              )}
+            {/* Contact Name & Role */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="contactName"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Primary Contact Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="contactName"
+                  name="contactName"
+                  value={formData.contactName}
+                  onChange={handleChange}
+                  placeholder="e.g. Elena Rostova"
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
+                    errors.contactName ? "border-red-500" : "border-line"
+                  }`}
+                />
+                {errors.contactName && <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contactRole"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
+                >
+                  Job Title / Corporate Role <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="contactRole"
+                  name="contactRole"
+                  value={formData.contactRole}
+                  onChange={handleChange}
+                  placeholder="e.g. Managing Director / Principal Designer"
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
+                    errors.contactRole ? "border-red-500" : "border-line"
+                  }`}
+                />
+                {errors.contactRole && <p className="text-xs text-red-500 mt-1">{errors.contactRole}</p>}
+              </div>
             </div>
 
-            {/* Contact Role */}
-            <div>
-              <label
-                htmlFor="contactRole"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Job Title / Corporate Role <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="contactRole"
-                name="contactRole"
-                value={formData.contactRole}
-                onChange={handleChange}
-                placeholder="e.g. Senior Buyer / Managing Director / Principal Designer"
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.contactRole ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                }`}
-              />
-              {errors.contactRole && (
-                <p className="text-xs text-red-500 mt-1">{errors.contactRole}</p>
+            {/* Business Email with Embedded Verification Code Flow */}
+            <div className="p-5 rounded-xs bg-bg border border-line space-y-4">
+              <div>
+                <label
+                  htmlFor="contactEmail"
+                  className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5 flex items-center justify-between"
+                >
+                  <span>Business Email Address <span className="text-red-500">*</span></span>
+                  {isEmailVerified && (
+                    <span className="text-emerald-700 font-semibold flex items-center gap-1 normal-case text-xs">
+                      <MailCheck className="w-4 h-4" /> Verified
+                    </span>
+                  )}
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="email"
+                    id="contactEmail"
+                    name="contactEmail"
+                    disabled={isEmailVerified}
+                    value={formData.contactEmail}
+                    onChange={handleChange}
+                    placeholder="elena@company.com"
+                    className={`flex-1 px-4 py-3 rounded-xs border bg-surface text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink disabled:opacity-75 ${
+                      errors.contactEmail ? "border-red-500" : "border-line"
+                    }`}
+                  />
+                  {!isEmailVerified && (
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={isSendingOtp || !formData.contactEmail}
+                      className="px-5 py-3 rounded-xs bg-accent-navy hover:bg-accent-navy-hover text-bg text-xs uppercase tracking-wider font-semibold whitespace-nowrap disabled:opacity-50 transition-colors"
+                    >
+                      {isSendingOtp ? "Sending Code..." : otpSent ? "Resend Code" : "Send Verification Code"}
+                    </button>
+                  )}
+                  {isEmailVerified && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEmailVerified(false);
+                        setOtpSent(false);
+                        setFormData((prev) => ({ ...prev, verificationToken: "" }));
+                      }}
+                      className="px-4 py-2 text-xs text-ink-muted hover:text-ink underline"
+                    >
+                      Change Email
+                    </button>
+                  )}
+                </div>
+                {errors.contactEmail && (
+                  <p className="text-xs text-red-500 mt-1">{errors.contactEmail}</p>
+                )}
+              </div>
+
+              {/* OTP Input block (visible once OTP is dispatched) */}
+              {!isEmailVerified && otpSent && (
+                <div className="p-4 rounded-xs bg-surface border border-line space-y-3">
+                  <span className="text-xs font-semibold text-ink block">
+                    Enter the 6-digit verification code sent to your email:
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={otpInput}
+                      onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
+                      placeholder="123456"
+                      className="w-40 px-4 py-2.5 rounded-xs border border-line bg-bg font-mono font-bold text-lg tracking-widest text-center text-ink focus:outline-none focus:ring-1 focus:ring-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyOtp}
+                      disabled={isVerifyingOtp || otpInput.length !== 6}
+                      className="px-6 py-2.5 rounded-xs bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase tracking-wider font-semibold disabled:opacity-50 transition-colors"
+                    >
+                      {isVerifyingOtp ? "Verifying..." : "Verify Code"}
+                    </button>
+                  </div>
+                </div>
               )}
+
+              {otpError && <p className="text-xs text-red-500">{otpError}</p>}
+              {otpSuccessMsg && <p className="text-xs text-emerald-700">{otpSuccessMsg}</p>}
             </div>
 
-            {/* Email Address */}
-            <div>
-              <label
-                htmlFor="contactEmail"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Business Email Address <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                id="contactEmail"
-                name="contactEmail"
-                value={formData.contactEmail}
-                onChange={handleChange}
-                placeholder="name@company.com"
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.contactEmail ? "border-red-500" : "border-stone-200 dark:border-stone-700"
-                }`}
-              />
-              {errors.contactEmail && (
-                <p className="text-xs text-red-500 mt-1">{errors.contactEmail}</p>
-              )}
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
-                Your portal access credentials and RFQ quotes will be delivered to this address.
-              </p>
-            </div>
-
-            {/* Phone Number */}
+            {/* Direct Phone Number */}
             <div>
               <label
                 htmlFor="contactPhone"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
               >
-                Direct Phone / WhatsApp <span className="text-red-500">*</span>
+                Direct Phone / WhatsApp with Country Dial Code <span className="text-red-500">*</span>
               </label>
               <input
                 type="tel"
@@ -818,13 +1207,11 @@ export function TradeApplicationForm() {
                 value={formData.contactPhone}
                 onChange={handleChange}
                 placeholder="+1 555 123 4567 or +971 50 123 4567"
-                className={`w-full px-4 py-3 rounded-xl border bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors ${
-                  errors.contactPhone ? "border-red-500" : "border-stone-200 dark:border-stone-700"
+                className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
+                  errors.contactPhone ? "border-red-500" : "border-line"
                 }`}
               />
-              {errors.contactPhone && (
-                <p className="text-xs text-red-500 mt-1">{errors.contactPhone}</p>
-              )}
+              {errors.contactPhone && <p className="text-xs text-red-500 mt-1">{errors.contactPhone}</p>}
             </div>
           </div>
         )}
@@ -835,45 +1222,47 @@ export function TradeApplicationForm() {
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100 font-medium">
+              <h2 className="font-serif text-2xl text-ink font-medium">
                 Step 3 &bull; Sourcing Profile &amp; Volume
               </h2>
-              <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Help us align production looms and sample swatch kits to your project demands.
+              <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                Help us align loom capacity, yarn dyeing schedules, and sample swatches to your demands.
               </p>
             </div>
 
             {/* Categories of Interest */}
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-2">
+              <label className="block text-xs uppercase tracking-wider font-semibold text-ink mb-2">
                 Weaving Crafts of Interest <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {CATEGORY_OPTIONS.map((cat) => {
-                  const isSelected = formData.categoriesOfInterest.includes(cat);
+                  const isChecked = formData.categoriesOfInterest?.includes(cat);
                   return (
                     <button
-                      key={cat}
                       type="button"
+                      key={cat}
                       onClick={() => handleArrayToggle("categoriesOfInterest", cat)}
-                      className={`p-3 rounded-xl text-left border text-xs sm:text-sm flex items-center justify-between transition-colors ${
-                        isSelected
-                          ? "border-amber-600 bg-amber-50/60 dark:border-amber-500 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 font-medium"
-                          : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-850"
+                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${
+                        isChecked
+                          ? "border-accent-terracotta bg-surface font-medium text-ink"
+                          : "border-line text-ink-muted hover:border-ink/40"
                       }`}
                     >
+                      <div
+                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${
+                          isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
+                        }`}
+                      >
+                        {isChecked && <CheckCircle2 className="w-3 h-3" />}
+                      </div>
                       <span>{cat}</span>
-                      {isSelected ? (
-                        <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 ml-2" />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border border-stone-300 dark:border-stone-600 shrink-0 ml-2" />
-                      )}
                     </button>
                   );
                 })}
               </div>
               {errors.categoriesOfInterest && (
-                <p className="text-xs text-red-500 mt-1">{errors.categoriesOfInterest}</p>
+                <p className="text-xs text-red-500 mt-1.5">{errors.categoriesOfInterest}</p>
               )}
             </div>
 
@@ -881,16 +1270,16 @@ export function TradeApplicationForm() {
             <div>
               <label
                 htmlFor="estimatedVolume"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
               >
-                Projected Sourcing Volume Tier <span className="text-red-500">*</span>
+                Projected Annual Procurement Volume <span className="text-red-500">*</span>
               </label>
               <select
                 id="estimatedVolume"
                 name="estimatedVolume"
                 value={formData.estimatedVolume}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
               >
                 {VOLUME_OPTIONS.map((vol) => (
                   <option key={vol} value={vol}>
@@ -900,164 +1289,176 @@ export function TradeApplicationForm() {
               </select>
             </div>
 
-            {/* Preferred Design Aesthetics */}
+            {/* Aesthetic Styles */}
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-2">
-                Preferred Aesthetics <span className="text-stone-400 font-normal">(Select all that apply)</span>
+              <label className="block text-xs uppercase tracking-wider font-semibold text-ink mb-2">
+                Preferred Aesthetic Styles <span className="text-ink-muted font-normal">(Optional)</span>
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {STYLE_OPTIONS.map((style) => {
-                  const isSelected = (formData.preferredStyles || []).includes(style);
+                  const isChecked = formData.preferredStyles?.includes(style);
                   return (
                     <button
-                      key={style}
                       type="button"
+                      key={style}
                       onClick={() => handleArrayToggle("preferredStyles", style)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                        isSelected
-                          ? "bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 border-stone-900"
-                          : "border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${
+                        isChecked
+                          ? "border-accent-terracotta bg-surface font-medium text-ink"
+                          : "border-line text-ink-muted hover:border-ink/40"
                       }`}
                     >
-                      {style}
+                      <div
+                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${
+                          isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
+                        }`}
+                      >
+                        {isChecked && <CheckCircle2 className="w-3 h-3" />}
+                      </div>
+                      <span>{style}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Custom Sizing & Private Label Toggle */}
-            <div className="pt-2">
-              <label className="flex items-start gap-3 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-850 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="customNeeds"
-                  checked={formData.customNeeds}
-                  onChange={handleChange}
-                  className="mt-1 w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
-                />
-                <div>
-                  <span className="block text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100">
-                    We require custom bespoke sizing and/or private labeling
-                  </span>
-                  <span className="block text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                    Includes custom woven labels, branded packaging, CAD renderings, and corner strike-offs.
-                  </span>
-                </div>
-              </label>
-            </div>
-
-            {/* Target Geographic Markets */}
-            <div>
-              <label
-                htmlFor="targetMarkets"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                Target Markets / Client Distribution <span className="text-stone-400 font-normal">(Optional)</span>
-              </label>
+            {/* Custom Weaving Needs Checkbox */}
+            <div className="p-4 rounded-xs bg-bg border border-line flex items-start gap-3">
               <input
-                type="text"
-                id="targetMarkets"
-                name="targetMarkets"
-                value={formData.targetMarkets || ""}
+                type="checkbox"
+                id="customNeeds"
+                name="customNeeds"
+                checked={formData.customNeeds || false}
                 onChange={handleChange}
-                placeholder="e.g. GCC, North America, High-End Residential, Luxury Hotels"
-                className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                className="mt-0.5 w-4 h-4 rounded-xs border-line text-accent-navy focus:ring-0 cursor-pointer"
               />
+              <label htmlFor="customNeeds" className="text-xs text-ink leading-relaxed cursor-pointer">
+                <strong>We require bespoke OEM / Private Label capabilities</strong> (e.g. customized dimensions, custom Pantone dye matching, custom brand tags, and bespoke packaging).
+              </label>
             </div>
           </div>
         )}
 
         {/* =====================================================================
-            STEP 4: REVIEW & SUBMIT
+            STEP 4: DOCUMENT UPLOAD, REVIEW & LEGAL TERMS
             ===================================================================== */}
         {currentStep === 4 && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100 font-medium">
-                Step 4 &bull; Review &amp; Submit Application
+              <h2 className="font-serif text-2xl text-ink font-medium">
+                Step 4 &bull; Verification Documents &amp; Trade Terms
               </h2>
-              <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Please confirm your details prior to committee submission.
+              <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                Upload credential documents for expedited review and accept our trade terms.
               </p>
             </div>
 
-            {/* Summary Review Card */}
-            <div className="p-5 rounded-2xl bg-stone-50 dark:bg-stone-850 border border-stone-200 dark:border-stone-800 text-xs sm:text-sm space-y-3">
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Track:</span>
-                <span className="font-semibold text-stone-900 dark:text-stone-100 uppercase">
-                  {formData.track} Track
-                </span>
+            {/* Document Upload Box */}
+            <div className="p-5 rounded-xs bg-bg border border-line space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs uppercase tracking-wider font-semibold text-ink flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-accent-terracotta" />
+                    <span>Upload Business Documents</span>
+                  </h3>
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    Attach Certificate of Incorporation, VAT/Tax ID, Resale Certificate, or Trade License. (PDF, JPG, PNG up to 10MB)
+                  </p>
+                </div>
               </div>
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Company:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
-                  {formData.companyName} ({formData.businessType})
-                </span>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <select
+                  value={selectedDocType}
+                  onChange={(e) => setSelectedDocType(e.target.value as any)}
+                  className="px-3 py-2.5 rounded-xs border border-line bg-surface text-ink text-xs focus:outline-none"
+                >
+                  <option value="BUSINESS_REGISTRATION">Certificate of Incorporation / Registration</option>
+                  <option value="TAX_CERTIFICATE">VAT / GST / EIN Tax Certificate</option>
+                  <option value="RESALE_CERTIFICATE">Resale Certificate (Tax Exempt)</option>
+                  <option value="TRADE_LICENSE">Commercial Trade License</option>
+                  <option value="PORTFOLIO">Design Portfolio / Lookbook</option>
+                  <option value="OTHER">Other Credential Document</option>
+                </select>
+
+                <label className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xs bg-accent-navy hover:bg-accent-navy-hover text-bg text-xs uppercase tracking-wider font-semibold cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{isUploadingDoc ? "Uploading..." : "Select File"}</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp"
+                    disabled={isUploadingDoc}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
               </div>
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Location:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
-                  {formData.city}, {formData.country}
-                </span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Primary Contact:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
-                  {formData.contactName} ({formData.contactRole})
-                </span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Email:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
-                  {formData.contactEmail}
-                </span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
-                <span className="text-stone-500">Volume Tier:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
-                  {formData.estimatedVolume}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-stone-500">Selected Crafts:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100 text-right">
-                  {formData.categoriesOfInterest.length} selected
-                </span>
-              </div>
+
+              {/* Uploaded Documents List */}
+              {formData.documents && formData.documents.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-line">
+                  {formData.documents.map((doc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xs bg-surface border border-line flex items-center justify-between text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FileText className="w-4 h-4 text-accent-terracotta shrink-0" />
+                        <span className="font-medium text-ink truncate">{doc.fileName}</span>
+                        <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-bg text-ink-muted">
+                          {doc.documentType.replace(/_/g, " ")}
+                        </span>
+                        <span className="text-[10px] text-ink-muted">
+                          ({(doc.fileSize / 1024).toFixed(0)} KB)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveDoc(idx)}
+                        className="text-ink-muted hover:text-red-600 p-1 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* How did you hear about us? */}
-            <div>
-              <label
-                htmlFor="hearAboutUs"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
-              >
-                How Did You Hear About Knotiq? <span className="text-stone-400 font-normal">(Optional)</span>
-              </label>
-              <select
-                id="hearAboutUs"
-                name="hearAboutUs"
-                value={formData.hearAboutUs || ""}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
-              >
-                {HEAR_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+            {/* Application Summary Box */}
+            <div className="p-5 rounded-xs bg-bg border border-line text-xs space-y-2">
+              <span className="text-[10px] uppercase tracking-wider font-semibold text-ink-muted block pb-1 border-b border-line">
+                Summary Review
+              </span>
+              <div className="flex justify-between items-center py-1 border-b border-line">
+                <span className="text-ink-muted">Company:</span>
+                <span className="font-medium text-ink">{formData.companyName} ({formData.track.toUpperCase()})</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-line">
+                <span className="text-ink-muted">Headquarters:</span>
+                <span className="font-medium text-ink">{formData.city}, {formData.country}</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-line">
+                <span className="text-ink-muted">Primary Contact:</span>
+                <span className="font-medium text-ink">{formData.contactName} ({formData.contactRole})</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-line">
+                <span className="text-ink-muted">Verified Email:</span>
+                <span className="font-medium text-ink">{formData.contactEmail}</span>
+              </div>
+              <div className="flex justify-between items-center py-1">
+                <span className="text-ink-muted">Attached Documents:</span>
+                <span className="font-medium text-ink">{formData.documents?.length || 0} file(s) attached</span>
+              </div>
             </div>
 
             {/* Additional Project Notes */}
             <div>
               <label
                 htmlFor="notes"
-                className="block text-xs uppercase tracking-wider font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+                className="block text-xs uppercase tracking-wider font-semibold text-ink mb-1.5"
               >
-                Additional Notes or Project Requirements <span className="text-stone-400 font-normal">(Optional)</span>
+                Additional Project Requirements or Notes <span className="text-ink-muted font-normal">(Optional)</span>
               </label>
               <textarea
                 id="notes"
@@ -1065,21 +1466,46 @@ export function TradeApplicationForm() {
                 rows={3}
                 value={formData.notes || ""}
                 onChange={handleChange}
-                placeholder="Share any upcoming hospitality projects, specific loom questions, or custom packaging preferences..."
-                className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                placeholder="Share any upcoming projects, specific loom questions, or custom delivery requirements..."
+                className="w-full px-4 py-3 rounded-xs border border-line bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink"
               />
             </div>
 
-            {/* Verification & Consent Disclaimer */}
-            <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400 space-y-1.5">
-              <p>
-                By submitting this application, you verify that you are an authorized representative of the
-                business entity named above. Trade pricing is strictly confidential and protected by
-                contractual commercial confidentiality.
-              </p>
-              <p className="text-stone-400 dark:text-stone-500">
-                {tradeConfig.dataRetentionNote}
-              </p>
+            {/* Legal Terms & Consent Checkboxes */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="acceptTradeTerms"
+                  name="acceptTradeTerms"
+                  checked={formData.acceptTradeTerms}
+                  onChange={handleChange}
+                  className="mt-0.5 w-4 h-4 rounded-xs border-line text-accent-navy focus:ring-0 cursor-pointer"
+                />
+                <label htmlFor="acceptTradeTerms" className="text-xs text-ink leading-relaxed cursor-pointer">
+                  I accept the <strong>Knotiq Rugs Commercial Trade Agreement</strong> and confirm that all trade pricing, discounts, and specification sheets remain confidential to our organization.
+                </label>
+              </div>
+              {errors.acceptTradeTerms && (
+                <p className="text-xs text-red-500 pl-7">{errors.acceptTradeTerms}</p>
+              )}
+
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="acceptPrivacyPolicy"
+                  name="acceptPrivacyPolicy"
+                  checked={formData.acceptPrivacyPolicy}
+                  onChange={handleChange}
+                  className="mt-0.5 w-4 h-4 rounded-xs border-line text-accent-navy focus:ring-0 cursor-pointer"
+                />
+                <label htmlFor="acceptPrivacyPolicy" className="text-xs text-ink leading-relaxed cursor-pointer">
+                  I consent to the collection and private verification of our company details in accordance with the <strong>Knotiq Privacy Policy</strong>.
+                </label>
+              </div>
+              {errors.acceptPrivacyPolicy && (
+                <p className="text-xs text-red-500 pl-7">{errors.acceptPrivacyPolicy}</p>
+              )}
             </div>
           </div>
         )}
@@ -1087,13 +1513,13 @@ export function TradeApplicationForm() {
         {/* =====================================================================
             WIZARD CONTROLS (BACK & NEXT / SUBMIT)
             ===================================================================== */}
-        <div className="mt-8 pt-6 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-4">
+        <div className="mt-8 pt-6 border-t border-line flex items-center justify-between gap-4">
           {currentStep > 1 ? (
             <button
               type="button"
               onClick={handleBack}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xs border border-line text-ink text-xs font-semibold uppercase tracking-wider hover:border-ink transition-colors disabled:opacity-50"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -1101,7 +1527,7 @@ export function TradeApplicationForm() {
           ) : (
             <Link
               href="/trade"
-              className="text-xs font-medium text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
+              className="text-xs font-medium text-ink-muted hover:text-ink transition-colors"
             >
               Cancel
             </Link>
@@ -1111,7 +1537,7 @@ export function TradeApplicationForm() {
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-white transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xs bg-accent-navy text-bg text-xs font-semibold uppercase tracking-wider hover:bg-accent-navy-hover transition-colors shadow-xs"
             >
               <span>Continue</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1119,8 +1545,8 @@ export function TradeApplicationForm() {
           ) : (
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-amber-600 text-white text-xs font-semibold uppercase tracking-wider hover:bg-amber-700 transition-colors shadow-md disabled:opacity-50"
+              disabled={isSubmitting || !formData.acceptTradeTerms || !formData.acceptPrivacyPolicy}
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xs bg-accent-navy hover:bg-accent-navy-hover text-bg text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

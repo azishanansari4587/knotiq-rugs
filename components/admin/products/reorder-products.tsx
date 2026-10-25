@@ -19,7 +19,7 @@ import {
     Hash,
     Sparkles,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -321,13 +321,15 @@ export default function ReorderProducts({ initialItems, onSaved }: ReorderProduc
                         className="pl-9 pr-8 bg-white h-9 text-xs border-stone-200 rounded-lg focus-visible:ring-stone-400"
                     />
                     {searchQuery && (
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={() => setSearchQuery("")}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-stone-400 hover:text-stone-700 hover:bg-transparent"
                         >
                             <X className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     )}
                 </div>
 
@@ -379,17 +381,19 @@ export default function ReorderProducts({ initialItems, onSaved }: ReorderProduc
                         Filtered View: Showing <strong>{displayedItems.length}</strong> of <strong>{orderedItems.length}</strong> products.
                         Dragging reorders their relative positions in the master shop sequence.
                     </span>
-                    <button
+                    <Button
                         type="button"
+                        variant="link"
+                        size="sm"
                         onClick={() => {
                             setSearchQuery("");
                             setSelectedCategory("all");
                             setSelectedCollection("all");
                         }}
-                        className="underline text-amber-900 font-medium hover:text-amber-950 ml-2"
+                        className="underline text-amber-900 font-medium hover:text-amber-950 ml-2 h-auto p-0 text-xs"
                     >
                         Clear filters
-                    </button>
+                    </Button>
                 </div>
             )}
 
@@ -449,33 +453,37 @@ export default function ReorderProducts({ initialItems, onSaved }: ReorderProduc
                                                 autoFocus
                                                 className="w-14 h-7 text-xs font-mono font-bold text-center px-1"
                                             />
-                                            <button
+                                            <Button
                                                 type="button"
+                                                size="sm"
                                                 onClick={() => handleApplyJump(item.id)}
-                                                className="px-1.5 py-1 bg-stone-900 text-white rounded text-[10px] font-bold"
+                                                className="h-7 px-1.5 py-1 bg-stone-900 text-white rounded text-[10px] font-bold"
                                             >
                                                 Go
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => setEditingJumpId(null)}
-                                                className="p-1 text-stone-400 hover:text-stone-700"
+                                                className="h-7 w-7 text-stone-400 hover:text-stone-700"
                                             >
                                                 <X className="w-3 h-3" />
-                                            </button>
+                                            </Button>
                                         </div>
                                     ) : (
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => {
                                                 setEditingJumpId(item.id);
                                                 setJumpTargetInput((masterIndex + 1).toString());
                                             }}
                                             title="Click to type a position number directly"
-                                            className="group/badge flex items-center justify-center min-w-[34px] h-7 px-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-mono font-bold border border-stone-200 transition-colors cursor-pointer"
+                                            className="group/badge flex items-center justify-center min-w-[34px] h-7 px-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-mono font-bold border border-stone-200 transition-colors"
                                         >
                                             <span>#{masterIndex + 1}</span>
-                                        </button>
+                                        </Button>
                                     )}
 
                                     {/* Thumbnail Image */}
@@ -538,48 +546,56 @@ export default function ReorderProducts({ initialItems, onSaved }: ReorderProduc
                                 {/* Right Section: Move Action Shortcuts */}
                                 <div className="flex items-center gap-1 shrink-0 ml-3">
                                     {/* Move to Top */}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => handleMoveStep(item.id, "top")}
                                         disabled={masterIndex === 0}
                                         title="Move to top (#1)"
-                                        className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                        className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                     >
                                         <ArrowUpToLine className="w-4 h-4" />
-                                    </button>
+                                    </Button>
 
                                     {/* Move Up */}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => handleMoveStep(item.id, "up")}
                                         disabled={masterIndex === 0}
                                         title="Move up one position"
-                                        className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                        className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                     >
                                         <ArrowUp className="w-4 h-4" />
-                                    </button>
+                                    </Button>
 
                                     {/* Move Down */}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => handleMoveStep(item.id, "down")}
                                         disabled={masterIndex === orderedItems.length - 1}
                                         title="Move down one position"
-                                        className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                        className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                     >
                                         <ArrowDown className="w-4 h-4" />
-                                    </button>
+                                    </Button>
 
                                     {/* Move to Bottom */}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => handleMoveStep(item.id, "bottom")}
                                         disabled={masterIndex === orderedItems.length - 1}
                                         title="Move to bottom"
-                                        className="p-1.5 text-stone-400 hover:text-stone-800 disabled:opacity-20 disabled:hover:text-stone-400 hover:bg-stone-100 rounded transition-colors"
+                                        className="h-8 w-8 text-stone-400 hover:text-stone-800 disabled:opacity-20 hover:bg-stone-100"
                                     >
                                         <ArrowDownToLine className="w-4 h-4" />
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                         );

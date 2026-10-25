@@ -179,7 +179,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
             <section className="relative h-[25vh] md:h-[35vh] flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0">
                     <div
-                        className="w-full h-full bg-cover bg-center transition-transform duration-1000 scale-105"
+                        className="w-full h-full bg-cover bg-center"
                         style={{
                             backgroundImage:
                                 "url('https://res.cloudinary.com/dp5e3rgbl/image/upload/v1791046156/jumrpl3fhzl1xsbluedh.png')",

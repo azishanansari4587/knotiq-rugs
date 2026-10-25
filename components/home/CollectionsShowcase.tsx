@@ -119,7 +119,7 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
                     </h3>
                     
                     <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/90 group-hover:text-white transition-colors">
-                      <span>Explore Series</span>
+                      <span>Explore collection</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                     </div>
                   </div>

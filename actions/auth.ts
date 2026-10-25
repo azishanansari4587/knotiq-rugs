@@ -2,12 +2,33 @@
 
 import { db } from "@/lib/db";
 import { compare, hash } from "bcryptjs";
+import { randomInt, createHash } from "crypto";
+import { headers } from "next/headers";
 import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/mail";
-import { setSessionCookie, clearSessionCookie } from "@/lib/auth-session";
+import {
+  setSessionCookie,
+  clearSessionCookie,
+  getCurrentSession,
+  invalidateUserSessions,
+} from "@/lib/auth-session";
 import { sanitizeEmail, sanitizeText } from "@/lib/sanitize";
-import { checkRateLimit } from "@/lib/rate-limiter";
+import {
+  checkRateLimit,
+  checkLoginRateLimit,
+  resetLoginRateLimit,
+  getClientIp,
+} from "@/lib/rate-limiter";
 
 const BCRYPT_SALT_ROUNDS = 12;
+const OTP_EXPIRY_MINUTES = 10;
+
+/**
+ * Computes a secure SHA-256 hash of an OTP before storing in the database.
+ * Prevents plain-text OTP leaks from database access or dumps.
+ */
+function hashOtp(otp: string): string {
+  return createHash("sha256").update(otp.trim()).digest("hex");
+}
 
 // 1. REGISTER USER
 export async function registerUser(formData: FormData) {
@@ -21,7 +42,7 @@ export async function registerUser(formData: FormData) {
   }
 
   // Rate limiting registration by email
-  const rateLimit = checkRateLimit(`register_${email}`, { maxRequests: 5, windowSeconds: 300 });
+  const rateLimit = await checkRateLimit(`register_${email}`, { maxRequests: 5, windowSeconds: 300 });
   if (!rateLimit.success) {
     return { success: false, message: `Too many registration attempts. Please wait ${rateLimit.resetSeconds}s.` };
   }
@@ -46,35 +67,37 @@ export async function registerUser(formData: FormData) {
   // Hash Password with 12 rounds
   const hashedPassword = await hash(password, BCRYPT_SALT_ROUNDS);
 
-  // Create User
-  await db.user.create({
+  // Create User (Strictly CUSTOMER role; staff accounts can NEVER be created here)
+  const newUser = await db.user.create({
     data: {
       firstName,
       lastName: lastName || null,
       email,
       password: hashedPassword,
       role: "CUSTOMER",
+      sessionVersion: 1,
     },
   });
 
-  // Generate Cryptographically Strong 6-digit OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+  // Generate Cryptographically Strong 6-digit OTP using crypto.randomInt
+  const otp = randomInt(100000, 1000000).toString();
+  const tokenHash = hashOtp(otp);
+  const expires = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
   // Clean old tokens for this identifier
   await db.verificationToken.deleteMany({
     where: { identifier: email },
   });
 
-  // Save Token
+  // Save Token Hash (Not plain text)
   await db.verificationToken.create({
-    data: { identifier: email, token: otp, expires },
+    data: { identifier: email, token: tokenHash, expires },
   });
 
-  // Send Email
+  // Send Email with cleartext OTP
   await sendVerificationEmail(email, otp);
 
-  return { success: true, message: "OTP sent to email" };
+  return { success: true, message: "Verification code sent to your email." };
 }
 
 // 2. VERIFY OTP
@@ -83,24 +106,28 @@ export async function verifyOtp(rawEmail: string, rawOtp: string) {
   const otp = (rawOtp || "").trim();
 
   if (!email || !otp) {
-    return { success: false, message: "Invalid email or OTP." };
+    return { success: false, message: "Invalid email or verification code." };
   }
 
   // Rate limit OTP guesses per email to prevent brute-forcing
-  const rateLimit = checkRateLimit(`otp_verify_${email}`, { maxRequests: 5, windowSeconds: 300 });
+  const rateLimit = await checkRateLimit(`otp_verify_${email}`, { maxRequests: 5, windowSeconds: 300 });
   if (!rateLimit.success) {
     return { success: false, message: `Too many incorrect attempts. Please wait ${rateLimit.resetSeconds}s.` };
   }
 
+  const tokenHash = hashOtp(otp);
   const record = await db.verificationToken.findFirst({
-    where: { identifier: email, token: otp },
+    where: { identifier: email, token: tokenHash },
   });
 
-  if (!record) return { success: false, message: "Invalid OTP code." };
+  if (!record) return { success: false, message: "Invalid verification code." };
   if (record.expires < new Date()) {
     await db.verificationToken.delete({ where: { id: record.id } });
-    return { success: false, message: "OTP has expired. Please request a new one." };
+    return { success: false, message: "Verification code has expired. Please request a new one." };
   }
+
+  // Single-use: delete immediately
+  await db.verificationToken.delete({ where: { id: record.id } });
 
   // Verify User
   const updatedUser = await db.user.update({
@@ -108,29 +135,34 @@ export async function verifyOtp(rawEmail: string, rawOtp: string) {
     data: { emailVerified: new Date() },
   });
 
-  // Delete Token (Cleanup)
-  await db.verificationToken.delete({ where: { id: record.id } });
-
   // Automatically authenticate user upon verification
-  await setSessionCookie(updatedUser.id, updatedUser.role as "ADMIN" | "CUSTOMER");
+  await setSessionCookie(updatedUser.id, updatedUser.role as "ADMIN" | "CUSTOMER", updatedUser.sessionVersion);
 
-  return { success: true, message: "Account Verified and logged in!" };
+  return { success: true, message: "Account verified and logged in!" };
 }
 
-// 3. LOGIN USER
+// 3. LOGIN USER (Multi-tier Rate Limiting + IP Tracking)
 export async function loginUser(formData: FormData) {
   const email = sanitizeEmail(formData.get("email") as string);
   const password = formData.get("password") as string;
 
   if (!email || !password) return { success: false, message: "Missing email or password." };
 
-  // Rate limiting to defend against brute-force attacks
-  const rateLimit = checkRateLimit(`login_${email}`, { maxRequests: 6, windowSeconds: 300 });
+  const headersList = await headers();
+  const ip = getClientIp(headersList);
+
+  // Enterprise Multi-Tier Rate Limiting (IP + Account with progressive delay)
+  const rateLimit = await checkLoginRateLimit({ ip, email });
   if (!rateLimit.success) {
     return {
       success: false,
-      message: `Too many login attempts. Please try again in ${rateLimit.resetSeconds} seconds.`,
+      message: `Too many failed login attempts. Please try again in ${rateLimit.resetSeconds} seconds.`,
     };
+  }
+
+  // Apply progressive delay if needed
+  if (rateLimit.delayMs && rateLimit.delayMs > 0) {
+    await new Promise((r) => setTimeout(r, rateLimit.delayMs));
   }
 
   try {
@@ -143,7 +175,7 @@ export async function loginUser(formData: FormData) {
     if (!user.emailVerified) {
       return {
         success: false,
-        message: "Email not verified. Please check your inbox or sign up again.",
+        message: "Email not verified. Please verify your email first.",
       };
     }
 
@@ -153,8 +185,11 @@ export async function loginUser(formData: FormData) {
       return { success: false, message: "Invalid email or password." };
     }
 
-    // Set Cryptographically Signed Session Cookie
-    await setSessionCookie(user.id, user.role as "ADMIN" | "CUSTOMER");
+    // Reset rate limiter on successful authentication
+    await resetLoginRateLimit({ ip, email });
+
+    // Set Cryptographically Signed Session Cookie with sessionVersion
+    await setSessionCookie(user.id, user.role as "ADMIN" | "CUSTOMER", user.sessionVersion || 1);
 
     return { success: true, message: "Logged in successfully!", role: user.role };
   } catch (error) {
@@ -163,39 +198,44 @@ export async function loginUser(formData: FormData) {
   }
 }
 
-// 4. LOGOUT USER
+// 4. LOGOUT USER (Revokes Token Version)
 export async function logoutUser() {
+  const session = await getCurrentSession();
+  if (session?.userId) {
+    await invalidateUserSessions(session.userId);
+  }
   await clearSessionCookie();
   return { success: true, message: "Logged out successfully." };
 }
 
-// 5. REQUEST RESET (Send OTP)
+// 5. REQUEST RESET (Send Hashed OTP)
 export async function forgotPassword(formData: FormData) {
   const email = sanitizeEmail(formData.get("email") as string);
   if (!email) return { success: false, message: "Please provide a valid email." };
 
   // Rate limit password resets per email
-  const rateLimit = checkRateLimit(`pwd_reset_${email}`, { maxRequests: 3, windowSeconds: 900 });
+  const rateLimit = await checkRateLimit(`pwd_reset_${email}`, { maxRequests: 3, windowSeconds: 900 });
   if (!rateLimit.success) {
     return { success: false, message: `Please wait ${rateLimit.resetSeconds}s before requesting another reset code.` };
   }
 
   const user = await db.user.findUnique({ where: { email } });
-  // If no user exists, do not reveal it directly to prevent user enumeration
+  // Prevent user enumeration
   if (!user) {
     return { success: true, message: "If an account exists with this email, a reset code has been sent." };
   }
 
-  // Generate OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+  // Generate Cryptographically Strong 6-digit OTP
+  const otp = randomInt(100000, 1000000).toString();
+  const tokenHash = hashOtp(otp);
+  const expires = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
   await db.verificationToken.deleteMany({
     where: { identifier: email },
   });
 
   await db.verificationToken.create({
-    data: { identifier: email, token: otp, expires },
+    data: { identifier: email, token: tokenHash, expires },
   });
 
   await sendPasswordResetEmail(email, otp);
@@ -203,7 +243,7 @@ export async function forgotPassword(formData: FormData) {
   return { success: true, message: "Reset code sent to email." };
 }
 
-// 6. CONFIRM RESET (Update Password)
+// 6. CONFIRM RESET (Update Password & Invalidate Old Sessions)
 export async function resetPassword(formData: FormData) {
   const email = sanitizeEmail(formData.get("email") as string);
   const otp = (formData.get("otp") as string || "").trim();
@@ -217,8 +257,9 @@ export async function resetPassword(formData: FormData) {
     return { success: false, message: "New password must be at least 8 characters long." };
   }
 
+  const tokenHash = hashOtp(otp);
   const record = await db.verificationToken.findFirst({
-    where: { identifier: email, token: otp },
+    where: { identifier: email, token: tokenHash },
   });
 
   if (!record) return { success: false, message: "Invalid or expired reset code." };
@@ -227,17 +268,23 @@ export async function resetPassword(formData: FormData) {
     return { success: false, message: "Reset code has expired." };
   }
 
+  // Single-use: delete immediately
+  await db.verificationToken.delete({ where: { id: record.id } });
+
   // Hash New Password with 12 rounds
   const hashedPassword = await hash(newPassword, BCRYPT_SALT_ROUNDS);
 
-  // Update User
-  await db.user.update({
+  // Update User and increment sessionVersion to invalidate all existing sessions
+  const user = await db.user.update({
     where: { email },
-    data: { password: hashedPassword },
+    data: {
+      password: hashedPassword,
+      sessionVersion: { increment: 1 },
+    },
   });
 
-  // Cleanup Token
-  await db.verificationToken.delete({ where: { id: record.id } });
+  // Clear existing session cookies
+  await clearSessionCookie();
 
-  return { success: true, message: "Password updated successfully!" };
+  return { success: true, message: "Password updated successfully! Please sign in with your new password." };
 }

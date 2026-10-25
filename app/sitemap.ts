@@ -99,21 +99,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   });
 
-  // 4. Fetch published blog posts
+  // 4. Fetch published blog posts + taxonomy
   let blogPosts: Array<{ slug: string; updatedAt: Date }> = [];
+  let blogCategories: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
+  let blogTags: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
+  let blogAuthors: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
+  const MIN_POSTS_INDEX = 3;
   try {
-    blogPosts = await (db as any).blogPost.findMany({
-      where: {
-        isPublished: true,
-        noindex: false,
-      },
-      select: {
-        slug: true,
-        updatedAt: true,
-      },
-    });
+    [blogPosts, blogCategories, blogTags, blogAuthors] = await Promise.all([
+      db.blogPost.findMany({
+        where: { isPublished: true, publishedAt: { lte: now }, noindex: false },
+        select: { slug: true, updatedAt: true },
+      }),
+      (db.blogCategory as any).findMany({
+        select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
+      }),
+      (db.blogTag as any).findMany({
+        select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
+      }),
+      (db.blogAuthor as any).findMany({
+        where: { isPublic: true },
+        select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
+      }),
+    ]);
   } catch (e) {
-    console.warn("Could not fetch blog posts for sitemap:", e);
+    console.warn("Could not fetch blog data for sitemap:", e);
   }
 
   // 5. Fetch ACTIVE offers only (now between validFrom and validUntil)
@@ -204,6 +214,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
+
+    // Blog category archives (skip thin ones below MIN_POSTS_INDEX)
+    ...blogCategories
+      .filter((c: any) => (c._count?.posts ?? 0) >= MIN_POSTS_INDEX)
+      .map((c: any) => ({
+        url: `${SITE_URL}/blog/category/${c.slug}`,
+        lastModified: c.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      })),
+
+    // Blog tag archives (skip thin ones)
+    ...blogTags
+      .filter((t: any) => (t._count?.posts ?? 0) >= MIN_POSTS_INDEX)
+      .map((t: any) => ({
+        url: `${SITE_URL}/blog/tag/${t.slug}`,
+        lastModified: t.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.5,
+      })),
+
+    // Blog author archives
+    ...blogAuthors
+      .filter((a: any) => (a._count?.posts ?? 0) >= 1)
+      .map((a: any) => ({
+        url: `${SITE_URL}/blog/author/${a.slug}`,
+        lastModified: a.updatedAt,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      })),
 
     // Dynamic Active Offers Only
     ...activeOffers.map((o) => ({

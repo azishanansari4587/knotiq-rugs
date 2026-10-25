@@ -1,11 +1,13 @@
 "use server";
 
 import { verifySmtpConnection, createTransporter, getSmtpConfig, getEmailLogoAttachment } from "@/lib/mail";
+import { requireAdmin } from "@/lib/require-admin";
 
 /**
  * Server action to test Hostinger SMTP connection and send a test email.
  */
 export async function testSmtpAction() {
+  await requireAdmin();
   const config = getSmtpConfig();
 
   if (!config.pass) {

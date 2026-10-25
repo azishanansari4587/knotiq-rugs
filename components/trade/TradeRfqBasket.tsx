@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { submitRFQ } from "@/actions/rfq";
 import { toast } from "sonner";
+import { EmptyState, StickyMobileBar } from "@/components/trade/ui";
 
 interface RFQBasketItem {
   productId?: string;
@@ -101,7 +102,10 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
 
     try {
       const result = await submitRFQ({
-        items,
+        items: items.map((i) => ({
+          ...i,
+          productId: i.productId || "custom-item",
+        })),
         notes: projectNotes,
         shippingAddress: {
           city: shippingCity,
@@ -153,7 +157,7 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
         <div className="p-5 rounded-2xl bg-stone-50 dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 text-xs sm:text-sm space-y-2 mb-8 max-w-sm mx-auto text-left">
           <div className="flex justify-between items-center pb-2 border-b border-stone-200/60 dark:border-stone-750">
             <span className="text-stone-500">RFQ Number:</span>
-            <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
+            <span className="font-mono font-bold text-stone-900 dark:text-stone-100 tabular-nums">
               #{submittedRfq}
             </span>
           </div>
@@ -192,25 +196,20 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
   // Empty State
   if (items.length === 0) {
     return (
-      <div className="p-12 sm:p-16 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center max-w-xl mx-auto shadow-sm">
-        <div className="w-14 h-14 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-400 mx-auto flex items-center justify-center mb-4">
-          <FileSpreadsheet className="w-7 h-7" />
-        </div>
-        <h2 className="font-serif text-xl font-medium text-stone-900 dark:text-stone-100 mb-2">
-          Your RFQ Basket is Empty
-        </h2>
-        <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-relaxed mb-6">
-          Browse our exclusive trade catalog to add rugs with your {discountPercent}% partner rate,
-          or request custom palace sizes.
-        </p>
-        <Link
-          href="/trade/portal/catalog"
-          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-white transition-colors shadow-sm"
-        >
-          <span>Browse Trade Catalog</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
+      <EmptyState
+        title="Your RFQ Basket is Empty"
+        description={`Browse our exclusive trade catalog to add rugs with your ${discountPercent}% partner rate, or request custom palace sizes.`}
+        icon={<FileSpreadsheet className="w-6 h-6" />}
+        action={
+          <Link
+            href="/trade/portal/catalog"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-colors shadow-xs"
+          >
+            <span>Browse Trade Catalog</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        }
+      />
     );
   }
 
@@ -324,13 +323,13 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
             <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 text-xs space-y-2">
               <div className="flex justify-between items-center text-stone-500">
                 <span>Total Items:</span>
-                <span className="font-medium text-stone-900 dark:text-stone-100">
+                <span className="font-medium text-stone-900 dark:text-stone-100 font-mono tabular-nums">
                   {items.reduce((acc, i) => acc + i.quantity, 0)} units
                 </span>
               </div>
               <div className="flex justify-between items-center text-stone-500">
                 <span>Partner Discount:</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
                   {discountPercent}% Trade Rate
                 </span>
               </div>
@@ -338,7 +337,7 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
                 <span className="font-semibold text-stone-900 dark:text-stone-100">
                   Estimated Trade Total:
                 </span>
-                <span className="font-serif text-base font-bold text-stone-900 dark:text-stone-100">
+                <span className="font-serif text-base font-bold text-stone-900 dark:text-stone-100 font-mono tabular-nums">
                   {currency} {totalEstimated.toLocaleString()}
                 </span>
               </div>
@@ -406,6 +405,32 @@ export function TradeRfqBasket({ currency, companyName, discountPercent }: Trade
           </p>
         </form>
       </div>
+
+      {/* Sticky Mobile Action Bar (<640px) */}
+      <StickyMobileBar
+        summary={
+          <div>
+            <span className="font-serif text-xs font-bold text-stone-900 dark:text-stone-100 block">
+              {items.reduce((acc, i) => acc + i.quantity, 0)} Items Selected
+            </span>
+            {totalEstimated > 0 && (
+              <span className="text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+                Est: {currency} {totalEstimated.toLocaleString()}
+              </span>
+            )}
+          </div>
+        }
+      >
+        <button
+          type="button"
+          onClick={handleSubmit as any}
+          disabled={isSubmitting}
+          className="px-5 py-2.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 shadow-xs flex items-center gap-1.5"
+        >
+          {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          <span>Submit RFQ</span>
+        </button>
+      </StickyMobileBar>
     </div>
   );
 }

@@ -1,165 +1,309 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Edit, Trash2, Eye, MapPin, Calendar, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
 
+import { DataTable, DataTableRowActions } from "@/components/ui/data-table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import ProjectActions from "@/components/admin/ProjectActions";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { deleteProject, deleteProjects } from "@/actions/project";
 
 interface Project {
-    id: string;
-    title: string;
-    slug: string;
-    subtitle: string | null;
-    location: string | null;
-    year: string | null;
-    coverImage: string;
-    colorTheme: string;
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string | null;
+  location: string | null;
+  year: string | null;
+  coverImage: string;
+  colorTheme: string;
 }
 
 interface ProjectsClientProps {
-    data: Project[];
+  data: Project[];
 }
 
 export default function ProjectsClient({ data }: ProjectsClientProps) {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
 
-    const totalPages = Math.ceil(data.length / pageSize);
-    const startIndex = (currentPage - 1) * pageSize;
-    const paginatedData = data.slice(startIndex, startIndex + pageSize);
+  const handleDeleteSingle = (proj: Project) => {
+    startTransition(async () => {
+      const res = await deleteProject(proj.id);
+      if (res.success) {
+        toast.success(`Deleted project "${proj.title}"`);
+        setDeleteTarget(null);
+        router.refresh();
+      } else {
+        toast.error(res.message || "Failed to delete project");
+      }
+    });
+  };
 
-    return (
-        <>
-            {/* Projects Table */}
-            <div className="rounded-md border border-stone-200 bg-white overflow-hidden shadow-sm">
-                <Table>
-                    <TableHeader className="bg-stone-50">
-                        <TableRow>
-                            <TableHead className="text-stone-500 font-medium w-20">Image</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Title</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Designer Name</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Location</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Year</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Theme</TableHead>
-                            <TableHead className="text-stone-500 font-medium text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {paginatedData.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={7} className="h-24 text-center text-stone-500">
-                                    No projects found. Create your first project to get started.
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            paginatedData.map((project) => (
-                                <TableRow key={project.id} className="hover:bg-stone-50/50 transition-colors">
-                                    <TableCell>
-                                        <div className="relative w-16 h-16 rounded-md overflow-hidden border border-stone-200">
-                                            <Image
-                                                src={project.coverImage}
-                                                alt={project.title}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="flex flex-col">
-                                            <span className="font-medium text-stone-900">{project.title}</span>
-                                            <span className="text-xs text-stone-500 font-mono">{project.slug}</span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-stone-600">{project.subtitle}</TableCell>
-                                    <TableCell className="text-stone-600">{project.location}</TableCell>
-                                    <TableCell className="text-stone-600 font-medium">{project.year}</TableCell>
-                                    <TableCell>
-                                        <div className={`${project.colorTheme} px-3 py-1.5 rounded text-xs font-medium inline-block`}>
-                                            Preview
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <ProjectActions projectId={project.id} />
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+  const columns = useMemo<ColumnDef<Project>[]>(
+    () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Select all"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+      },
+      {
+        accessorKey: "coverImage",
+        header: "Cover",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-border bg-muted shrink-0">
+            {row.original.coverImage ? (
+              <Image
+                src={row.original.coverImage}
+                alt={row.original.title}
+                fill
+                className="object-cover"
+                sizes="48px"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                No img
+              </div>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "title",
+        header: "Project",
+        cell: ({ row }) => (
+          <div className="flex flex-col min-w-[180px]">
+            <span className="font-semibold text-foreground text-sm leading-tight hover:underline">
+              <Link href={`/admin/projects/${row.original.id}/edit`}>
+                {row.original.title}
+              </Link>
+            </span>
+            <span className="text-xs text-muted-foreground font-mono">
+              /{row.original.slug}
+            </span>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "subtitle",
+        header: "Designer / Subtitle",
+        cell: ({ row }) => (
+          <span className="text-sm text-muted-foreground line-clamp-1">
+            {row.original.subtitle || "—"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "location",
+        header: "Location",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+            {row.original.location && <MapPin className="h-3.5 w-3.5 text-muted-foreground" />}
+            <span>{row.original.location || "—"}</span>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "year",
+        header: "Year",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+            {row.original.year && <Calendar className="h-3.5 w-3.5 text-muted-foreground" />}
+            <span className="font-medium">{row.original.year || "—"}</span>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "colorTheme",
+        header: "Theme",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className={`${row.original.colorTheme || "bg-stone-100 text-stone-700"} px-2.5 py-1 rounded text-[11px] font-medium inline-block border border-border/50`}>
+            Preview
+          </div>
+        ),
+      },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <DataTableRowActions
+            actions={[
+              {
+                label: "Edit Project",
+                onClick: () => router.push(`/admin/projects/${row.original.id}/edit`),
+                icon: <Edit className="h-4 w-4 mr-2" />,
+              },
+              {
+                label: "View Live Page",
+                onClick: () => window.open(`/projects/${row.original.slug}`, "_blank"),
+                icon: <ExternalLink className="h-4 w-4 mr-2" />,
+              },
+              {
+                label: "Delete Project",
+                onClick: () => setDeleteTarget(row.original),
+                variant: "destructive",
+                icon: <Trash2 className="h-4 w-4 mr-2" />,
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [router]
+  );
 
-            {/* Pagination Controls */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-sm text-stone-500">
-                    Showing {data.length > 0 ? startIndex + 1 : 0} to{" "}
-                    {Math.min(startIndex + pageSize, data.length)} of{" "}
-                    {data.length} projects
+  return (
+    <div className="space-y-4">
+      <DataTable
+        columns={columns}
+        data={data}
+        searchKey="title"
+        searchPlaceholder="Search projects by title..."
+        exportFileName="projects.csv"
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-4 w-4" />,
+            requiresConfirmation: true,
+            confirmTitle: "Delete Selected Projects?",
+            confirmDescription:
+              "Are you sure you want to permanently delete the selected projects? This action cannot be undone.",
+            onClick: async (selectedRows) => {
+              const ids = selectedRows.map((r) => r.id);
+              const res = await deleteProjects(ids);
+              if (res.success) {
+                toast.success(res.message);
+                router.refresh();
+              } else {
+                toast.error(res.message || "Failed to delete projects");
+              }
+            },
+          },
+        ]}
+        renderMobileCard={(proj) => (
+          <div className="p-4 flex gap-3 items-start justify-between">
+            <div className="flex gap-3 min-w-0">
+              <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-border bg-muted shrink-0">
+                {proj.coverImage ? (
+                  <Image
+                    src={proj.coverImage}
+                    alt={proj.title}
+                    fill
+                    className="object-cover"
+                    sizes="56px"
+                  />
+                ) : null}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <Link
+                  href={`/admin/projects/${proj.id}/edit`}
+                  className="font-medium text-foreground text-sm hover:underline block truncate"
+                >
+                  {proj.title}
+                </Link>
+                {proj.subtitle && (
+                  <p className="text-xs text-muted-foreground truncate">{proj.subtitle}</p>
+                )}
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  {proj.location && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3 w-3" />
+                      {proj.location}
+                    </span>
+                  )}
+                  {proj.year && (
+                    <span className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      {proj.year}
+                    </span>
+                  )}
                 </div>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
-                    <div className="flex flex-wrap justify-center items-center gap-2">
-                        <span className="text-sm text-stone-500 whitespace-nowrap">Rows per page</span>
-                        <Select
-                            value={String(pageSize)}
-                            onValueChange={(value) => {
-                                setPageSize(Number(value));
-                                setCurrentPage(1);
-                            }}
-                        >
-                            <SelectTrigger className="w-[70px] h-8 text-sm">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="20">20</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="flex flex-wrap justify-center items-center gap-2 mt-2 sm:mt-0">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <ChevronLeft className="h-4 w-4 mr-1" />
-                            <span className="hidden sm:inline">Previous</span>
-                        </Button>
-                        <div className="text-sm text-stone-600 font-medium min-w-[80px] text-center">
-                            Page {currentPage} of {totalPages || 1}
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={currentPage >= totalPages}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <span className="hidden sm:inline">Next</span>
-                            <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                    </div>
-                </div>
+              </div>
             </div>
-        </>
-    );
+            <div className="flex items-center gap-1 shrink-0">
+              <Link href={`/admin/projects/${proj.id}/edit`}>
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Edit ${proj.title}`}>
+                  <Edit className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                onClick={() => setDeleteTarget(proj)}
+                aria-label={`Delete ${proj.title}`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Project</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{" "}
+              <strong className="text-foreground">"{deleteTarget?.title}"</strong>?
+              This will permanently remove the project and its portfolio showcase.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteTarget && handleDeleteSingle(deleteTarget)}
+              disabled={isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
 }

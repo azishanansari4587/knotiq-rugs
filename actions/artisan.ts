@@ -256,3 +256,20 @@ export async function deleteArtisan(id: string) {
     return { success: false, error: error.message || "Failed to delete artisan" };
   }
 }
+
+// Bulk delete artisans
+export async function deleteArtisans(ids: string[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) return { success: false, error: "No artisans selected" };
+    await db.artisan.deleteMany({
+      where: { id: { in: ids } },
+    });
+    revalidatePath("/admin/artisans");
+    revalidatePath("/artisans");
+    return { success: true, message: `Deleted ${ids.length} artisans successfully` };
+  } catch (error: any) {
+    console.error("Error deleting artisans:", error);
+    return { success: false, error: error.message || "Failed to delete artisans" };
+  }
+}

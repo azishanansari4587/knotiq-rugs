@@ -12,7 +12,7 @@ export default async function TradeCatalogPage() {
   const session = await requireTradeApproved("/trade/portal/catalog");
   const account = session.tradeAccount!;
 
-  // Fetch active products from DB
+  // Fetch active products from DB (no error swallowing)
   const rawProducts = await (db.product as any).findMany({
     where: { isArchived: false },
     include: {
@@ -21,33 +21,52 @@ export default async function TradeCatalogPage() {
         take: 1,
       },
       variants: {
-        take: 10,
+        take: 20,
       },
       category: true,
       specs: true,
     },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     take: 60,
-  }).catch(() => []);
+  });
 
   // Compute server-side trade pricing for each product
   const catalogProducts: TradeCatalogProduct[] = rawProducts.map((p: any) => {
-    // Find representative price from variants or fallback
-    const firstVariantPrice = p.variants?.[0]?.price ? Number(p.variants[0].price) : 0;
-    const baseRetailPrice = firstVariantPrice > 0 ? firstVariantPrice : 1500; // neutral fallback if price on request
+    // Find representative price from real variants
+    const validPrices = (p.variants || [])
+      .map((v: any) => (v.price ? Number(v.price) : 0))
+      .filter((pr: number) => pr > 0);
 
-    const pricing = calculateTradePrice({
-      retailPrice: baseRetailPrice,
-      tradeAccount: account,
-    });
+    const firstVariantPrice = validPrices.length > 0 ? Math.min(...validPrices) : 0;
 
-    const craftSpec = p.specs?.find((s: any) =>
-      s.name?.toLowerCase().includes("craft") || s.name?.toLowerCase().includes("weave")
-    )?.value || p.category?.name || "Handmade";
+    let retailPrice = 0;
+    let tradePrice: number | null = null;
+    let discountPercent = account.discountPercent;
+
+    if (firstVariantPrice > 0) {
+      const pricing = calculateTradePrice({
+        retailPrice: firstVariantPrice,
+        tradeAccount: account,
+      });
+      retailPrice = pricing.retailPrice;
+      tradePrice = pricing.tradePrice;
+      discountPercent = pricing.discountPercent;
+    }
+
+    const craftSpec =
+      p.specs?.find(
+        (s: any) =>
+          s.name?.toLowerCase().includes("craft") || s.name?.toLowerCase().includes("weave")
+      )?.value ||
+      p.category?.name ||
+      "Handmade";
 
     const availableSizes = Array.from(
       new Set(p.variants?.map((v: any) => v.size).filter(Boolean))
     ) as string[];
+
+    const totalStock = (p.variants || []).reduce((sum: number, v: any) => sum + (v.stock || 0), 0);
+    const inStock = totalStock > 0 || p.fulfillmentType === "Ready to ship";
 
     const mainImageUrl = p.images?.[0]?.url || "";
 
@@ -57,12 +76,14 @@ export default async function TradeCatalogPage() {
       slug: p.slug || p.id,
       image: mainImageUrl,
       craft: craftSpec,
-      sizes: availableSizes.length > 0 ? availableSizes : ["8' x 10'", "9' x 12'", "Bespoke Size"],
-      retailPrice: pricing.retailPrice,
-      tradePrice: pricing.tradePrice || pricing.retailPrice,
-      discountPercent: pricing.discountPercent,
+      sizes: availableSizes,
+      retailPrice,
+      tradePrice,
+      discountPercent,
       currency: account.currency || "USD",
-      inStock: true,
+      inStock,
+      stockCount: totalStock,
+      fulfillmentType: p.fulfillmentType || (totalStock > 0 ? "Ready to ship" : "Bespoke production"),
     };
   });
 

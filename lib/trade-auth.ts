@@ -27,6 +27,10 @@ export interface TradeAccountData {
   assignedManager?: string | null;
   notes?: string | null;
   approvedAt?: Date | null;
+  paymentTermsText?: string | null;
+  creditLimit?: number | null;
+  billingAddress?: any;
+  agreementAcceptedAt?: Date | null;
 }
 
 export interface TradeSession {
@@ -36,6 +40,7 @@ export interface TradeSession {
   tradeStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
   tradeTrack?: "WHOLESALE" | "RETAIL" | "DESIGNER" | null;
   tradeAccount: TradeAccountData | null;
+  memberRole?: "OWNER" | "BUYER" | "FINANCE" | "VIEWER";
   user: {
     id: string;
     email: string;
@@ -50,6 +55,10 @@ export interface TradeSession {
  * Returns null tradeAccount and isTradeApproved: false if unauthenticated or not approved.
  */
 export async function getTradeSession(): Promise<TradeSession> {
+  if ((globalThis as any).__TEST_TRADE_SESSION__) {
+    return (globalThis as any).__TEST_TRADE_SESSION__;
+  }
+
   const session = await getCurrentSession();
 
   if (!session) {
@@ -60,12 +69,13 @@ export async function getTradeSession(): Promise<TradeSession> {
       tradeStatus: "NONE",
       tradeTrack: null,
       tradeAccount: null,
+      memberRole: "VIEWER",
       user: null,
     };
   }
 
   try {
-    const user = await (db as any).user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.userId },
       select: {
         id: true,
@@ -87,32 +97,66 @@ export async function getTradeSession(): Promise<TradeSession> {
         tradeStatus: "NONE",
         tradeTrack: null,
         tradeAccount: null,
+        memberRole: "VIEWER",
         user: null,
       };
     }
 
     const isAdmin = user.role === "ADMIN";
-    const isApproved = user.tradeStatus === "APPROVED" || isAdmin;
+
+    // Check direct account ownership or team membership via TradeMember
+    let rawAccount: any = user.tradeAccount;
+    let memberRole: "OWNER" | "BUYER" | "FINANCE" | "VIEWER" = isAdmin ? "OWNER" : "BUYER";
+    let isMemberSuspended = false;
+
+    if (rawAccount) {
+      memberRole = "OWNER";
+    } else if (!isAdmin) {
+      const membership = await db.tradeMember.findFirst({
+        where: { userId: user.id },
+        include: { tradeAccount: true },
+      }).catch(() => null);
+
+      if (membership && membership.tradeAccount) {
+        rawAccount = membership.tradeAccount;
+        memberRole = membership.role as any;
+        if (membership.status === "SUSPENDED") {
+          isMemberSuspended = true;
+        }
+      }
+    }
+
+    // Authoritative trade status comes directly from TradeAccount if present, otherwise user.tradeStatus
+    let authoritativeStatus = rawAccount?.tradeStatus || user.tradeStatus || "NONE";
+    if (isMemberSuspended) {
+      authoritativeStatus = "SUSPENDED";
+    }
+
+    const isApproved = isAdmin || (rawAccount !== null && authoritativeStatus === "APPROVED");
 
     let tradeAccount: TradeAccountData | null = null;
-    if (user.tradeAccount) {
+    if (rawAccount) {
       tradeAccount = {
-        id: user.tradeAccount.id,
-        userId: user.tradeAccount.userId,
-        companyName: user.tradeAccount.companyName,
-        businessType: user.tradeAccount.businessType,
-        tradeStatus: user.tradeAccount.tradeStatus,
-        track: user.tradeAccount.track,
-        taxId: user.tradeAccount.taxId,
-        website: user.tradeAccount.website,
-        country: user.tradeAccount.country,
-        city: user.tradeAccount.city,
-        currency: user.tradeAccount.currency || "USD",
-        discountPercent: Number(user.tradeAccount.discountPercent || 0),
-        priceMultiplier: Number(user.tradeAccount.priceMultiplier || 1),
-        assignedManager: user.tradeAccount.assignedManager,
-        notes: user.tradeAccount.notes,
-        approvedAt: user.tradeAccount.approvedAt,
+        id: rawAccount.id,
+        userId: rawAccount.userId || user.id,
+        companyName: rawAccount.companyName,
+        businessType: rawAccount.businessType,
+        tradeStatus: rawAccount.tradeStatus,
+        track: rawAccount.track,
+        taxId: rawAccount.taxId,
+        website: rawAccount.website,
+        country: rawAccount.country,
+        city: rawAccount.city,
+        currency: rawAccount.currency || "USD",
+        discountPercent: Number(rawAccount.discountPercent || 0),
+        priceMultiplier: Number(rawAccount.priceMultiplier || 1),
+        assignedManager: rawAccount.assignedManager,
+        notes: rawAccount.notes,
+        approvedAt: rawAccount.approvedAt,
+        paymentTermsText: rawAccount.paymentTermsText,
+        creditLimit: rawAccount.creditLimit ? Number(rawAccount.creditLimit) : null,
+        billingAddress: rawAccount.billingAddress,
+        agreementAcceptedAt: rawAccount.agreementAcceptedAt,
       };
     } else if (isAdmin) {
       // Default virtual admin trade account for testing/portal preview
@@ -136,9 +180,10 @@ export async function getTradeSession(): Promise<TradeSession> {
       isAuthenticated: true,
       isTradeApproved: isApproved,
       isAdmin,
-      tradeStatus: user.tradeStatus || "NONE",
-      tradeTrack: user.tradeTrack || null,
+      tradeStatus: authoritativeStatus,
+      tradeTrack: rawAccount?.track || user.tradeTrack || null,
       tradeAccount,
+      memberRole,
       user: {
         id: user.id,
         email: user.email,
@@ -163,17 +208,33 @@ export async function getTradeSession(): Promise<TradeSession> {
 
 /**
  * Strict server-side gate for all /trade/portal/* routes.
- * Redirects to /login if unauthenticated, or to /trade/apply if not a trade account.
+ * Redirects to /trade/login if unauthenticated.
+ * Strictly rejects PENDING, REJECTED, and SUSPENDED states.
  */
-export async function requireTradeApproved(callbackUrl = "/trade/portal/dashboard"): Promise<TradeSession> {
+export async function requireTradeApproved(redirectUrl = "/trade/portal/dashboard"): Promise<TradeSession> {
   const session = await getTradeSession();
 
   if (!session.isAuthenticated) {
-    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+    redirect(`/trade/login?redirect=${encodeURIComponent(redirectUrl)}`);
   }
 
-  if (!session.isTradeApproved) {
-    // If user has a pending application or hasn't applied
+  // Admins always have access
+  if (session.isAdmin) {
+    return session;
+  }
+
+  // Suspended trade account
+  if (session.tradeStatus === "SUSPENDED" || session.tradeAccount?.tradeStatus === "SUSPENDED") {
+    redirect("/trade/portal/pending?status=suspended");
+  }
+
+  // Rejected trade account
+  if (session.tradeStatus === "REJECTED" || session.tradeAccount?.tradeStatus === "REJECTED") {
+    redirect("/trade/portal/pending?status=rejected");
+  }
+
+  // Pending approval or no trade account
+  if (!session.isTradeApproved || session.tradeStatus === "PENDING" || session.tradeStatus === "NONE") {
     redirect("/trade/portal/pending");
   }
 
@@ -182,7 +243,7 @@ export async function requireTradeApproved(callbackUrl = "/trade/portal/dashboar
 
 /**
  * Server-Side Gated Price Calculation.
- * NEVER returns trade pricing if tradeAccount is missing or unapproved.
+ * NEVER returns trade pricing if tradeAccount is missing, not approved, or suspended.
  */
 export function calculateTradePrice(params: {
   retailPrice: number;

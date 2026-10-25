@@ -75,7 +75,7 @@ export default function CataloguesClient({ catalogues }: CataloguesClientProps) 
                                             src={catalogue.coverImage}
                                             alt={catalogue.title}
                                             fill
-                                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                                         />
 
                                         {/* Overlay on Hover */}

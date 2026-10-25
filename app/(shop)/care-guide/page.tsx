@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -7,246 +8,347 @@ import {
   Sun, 
   Droplets, 
   RotateCcw, 
-  Scissors, 
   ShieldCheck, 
-  Ban, 
-  CheckCircle2 
+  CheckCircle2, 
+  XCircle,
+  AlertTriangle,
+  ArrowRight,
+  PhoneCall,
+  Scissors
 } from "lucide-react";
+import { CONSTRUCTION_CARE_DATA, STAIN_SOS_GUIDE } from "@/lib/care-data";
+import { siteConfig } from "@/lib/siteConfig";
 
 export default function CareGuidePage() {
+  const constructionKeys = Object.keys(CONSTRUCTION_CARE_DATA);
+  const [selectedConstruction, setSelectedConstruction] = useState<string>("hand-knotted");
+
+  const currentCare = CONSTRUCTION_CARE_DATA[selectedConstruction] || CONSTRUCTION_CARE_DATA["hand-knotted"];
+
+  const whatsappCareUrl = `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+    "Hello Knotiq Rugs, I need advice regarding rug care and stain treatment for my handmade rug."
+  )}`;
+
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-800 py-32">
+    <div className="min-h-screen bg-bg text-ink selection:bg-surface-raised">
       
-      {/* ========================================
+      {/* =========================================================================
           1. HERO SECTION
-      ======================================== */}
-      <section className="relative h-[60vh] w-full flex items-center justify-center overflow-hidden">
-        {/* Background Image Placeholder */}
-        <div className="absolute inset-0 bg-stone-900">
-             {/* Replace with real image: /images/care-hero.jpg */}
-             <Image 
-                src="https://images.pexels.com/photos/2343468/pexels-photo-2343468.jpeg" 
-                alt="Rug Care Background"
-                fill
-                className="object-cover opacity-60"
-             />
+          ========================================================================= */}
+      <section className="relative h-[65vh] min-h-[460px] w-full flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <Image 
+            src="https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg?q=85&w=1920&auto=format&fit=crop" 
+            alt="Handcrafted artisan rug washing and sun-drying in Bhadohi"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-ink/65 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-ink/20 to-transparent z-10" />
         </div>
         
-        <div className="relative z-10 text-center px-4 max-w-3xl">
-          <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-sm mb-4 block">
-            Maintenance Guide
+        <div className="relative z-20 text-center px-6 max-w-4xl pt-24">
+          <span className="text-accent-gold font-medium tracking-[0.25em] uppercase text-xs mb-4 block">
+            Atelier Maintenance & Preservation
           </span>
-          <h1 className="text-4xl md:text-6xl font-serif font-bold text-white mb-6 leading-tight">
-            Preserving the Legacy of Your Rug
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif text-white mb-5 leading-tight font-medium tracking-tight">
+            Preserving The Legacy Of Your Rug
           </h1>
-          <p className="text-stone-200 text-lg md:text-xl font-light">
-            A hand-knotted rug is meant to last generations. Here is how you can ensure it stays timeless.
+          <p className="text-white/80 text-sm sm:text-base md:text-lg font-light max-w-2xl mx-auto leading-relaxed">
+            Every Knotiq rug is woven to outlive trends and endure for generations. 
+            Follow our master weavers&apos; care rituals to nurture the luster, lanolin, and structural integrity of your weave.
           </p>
         </div>
       </section>
 
-      {/* ========================================
-          2. THE 4 GOLDEN RULES (Grid)
-      ======================================== */}
-      <section className="py-20 px-4 md:px-8 max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-serif font-bold text-stone-900 mb-4">The Golden Rules</h2>
-          <div className="h-1 w-20 bg-amber-700 mx-auto rounded-full"></div>
+      {/* =========================================================================
+          2. THE 4 GOLDEN RULES OF RUG CARE
+          ========================================================================= */}
+      <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-line">
+        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <span className="text-eyebrow text-accent-terracotta">Essential Protocols</span>
+          <h2 className="text-display-2 font-serif text-ink font-medium">The Four Golden Rules</h2>
+          <p className="text-body text-ink-muted">
+            Fundamental preservation principles recommended by our Bhadohi master artisans for all natural fibers.
+          </p>
         </div>
 
-        {/* Grid Container */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {[
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
             {
-            icon: Sparkles,
-            title: "Regular Vacuuming",
-            desc: "Vacuum once a week on low suction. Avoid using rotary brushes (beater bars) on fringes.",
+              icon: Sparkles,
+              title: "Suction-Only Vacuuming",
+              desc: "Vacuum once weekly using cylinder suction without rotating beater bars. Always glide in the direction of the pile nap, never over the hand-tied fringes.",
             },
             {
-            icon: RotateCcw,
-            title: "Rotate Often",
-            desc: "Rotate your rug 180° every 6 months to ensure even wear and prevent sun fading in one spot.",
+              icon: RotateCcw,
+              title: "Regular 180° Rotation",
+              desc: "Rotate your rug 180 degrees every six months to distribute foot traffic and natural light evenly, preventing localized wear and fading.",
             },
             {
-            icon: Droplets,
-            title: "Instant Action",
-            desc: "Blot spills immediately with a white cloth. Never rub the stain, as it pushes deeper into fibers.",
+              icon: Droplets,
+              title: "Immediate Blotting",
+              desc: "Act within seconds on liquid spills. Blot firmly with a clean, dry un-dyed cotton towel. Never scrub, which ruptures natural wool cuticles.",
             },
             {
-            icon: Sun,
-            title: "Sun Protection",
-            desc: "Direct UV rays can fade natural dyes. Use blinds or UV-protective window film for best results.",
+              icon: Sun,
+              title: "Filtered Sunlight",
+              desc: "While our Swiss-formulated dyes offer superior fastness, prolonged harsh UV exposure can warm natural pigments. Use sheer drapes or UV window films.",
             },
-        ].map((rule, index) => (
+          ].map((rule, index) => (
             <div
-            key={index}
-            className="group relative rounded-xl"
+              key={index}
+              className="bg-surface border border-line rounded-xs p-8 flex flex-col justify-between hover:border-ink/40 transition-colors shadow-xs"
             >
-            {/* 🔥 1. GLOWING GRADIENT LAYER */}
-            {/* Fix: '-z-10' hata diya. 'blur-sm' add kiya glow ke liye. */}
-            <div className="absolute -inset-[3px] rounded-xl bg-gradient-to-r from-amber-300 via-orange-500 to-amber-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-[2px]" />
-
-            {/* 🧊 2. WHITE CARD CONTENT */}
-            {/* Fix: 'relative' diya taaki ye gradient ke upar auri 'bg-white' taaki beech ka gradient chup jaye */}
-            <div className="relative h-full bg-white p-8 rounded-xl shadow-sm flex flex-col items-center">
-                
-                {/* Icon Circle */}
-                <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-amber-50 transition-colors duration-300">
-                <rule.icon className="w-8 h-8 text-stone-600 group-hover:text-amber-700 transition-colors duration-300" />
+              <div>
+                <div className="w-12 h-12 rounded-xs bg-bg border border-line flex items-center justify-center mb-6 text-accent-navy">
+                  <rule.icon className="w-5 h-5 text-accent-navy" />
                 </div>
-
-                {/* Title */}
-                <h3 className="font-serif text-xl font-bold mb-3 text-stone-900">
-                {rule.title}
+                <h3 className="font-serif text-xl font-medium mb-2.5 text-ink">
+                  {rule.title}
                 </h3>
-
-                {/* Description */}
-                <p className="text-stone-600 text-sm leading-relaxed text-center">
-                {rule.desc}
+                <p className="text-ink-muted text-xs sm:text-sm leading-relaxed font-light">
+                  {rule.desc}
                 </p>
+              </div>
             </div>
-            </div>
-        ))}
+          ))}
         </div>
       </section>
 
-      {/* ========================================
-          3. STAIN SOS GUIDE (Detailed)
-      ======================================== */}
-      <section className="bg-stone-900 text-white py-20">
-        <div className="container mx-auto px-4 md:px-8 max-w-6xl">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                
-                {/* Left: Image */}
-                <div className="relative h-[500px] w-full rounded-2xl overflow-hidden shadow-2xl border border-stone-700">
-                    <Image 
-                        src="https://images.pexels.com/photos/7546767/pexels-photo-7546767.jpeg"
-                        alt="Cleaning a rug"
-                        fill
-                        className="object-cover"
-                    />
-                </div>
-
-                {/* Right: Content */}
-                <div>
-                    <h2 className="font-serif text-3xl md:text-4xl font-bold mb-6 text-amber-50">
-                        Emergency Stain Guide
-                    </h2>
-                    <p className="text-stone-300 mb-8">
-                        Accidents happen. Here is how to handle common spills on wool and silk rugs. 
-                        <br/><span className="text-amber-400 text-sm font-bold uppercase mt-2 block">Warning: Always test on a small hidden area first.</span>
-                    </p>
-
-                    <div className="space-y-4">
-                        {/* Stain Item 1 */}
-                        <div className="p-4 bg-stone-800 rounded-lg border border-stone-700">
-                            <h4 className="font-bold text-white flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-red-500"></span> 
-                                Red Wine / Coffee
-                            </h4>
-                            <p className="text-sm text-stone-400 mt-2">
-                                Blot immediately. Mix mild detergent, white vinegar, and lukewarm water. Dab gently. Do not scrub.
-                            </p>
-                        </div>
-
-                        {/* Stain Item 2 */}
-                        <div className="p-4 bg-stone-800 rounded-lg border border-stone-700">
-                            <h4 className="font-bold text-white flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-yellow-500"></span> 
-                                Pet Accidents
-                            </h4>
-                            <p className="text-sm text-stone-400 mt-2">
-                                Blot up moisture. Use a mixture of white vinegar and water (1:1) to neutralize odor. Call a professional if deep.
-                            </p>
-                        </div>
-
-                         {/* Stain Item 3 */}
-                         <div className="p-4 bg-stone-800 rounded-lg border border-stone-700">
-                            <h4 className="font-bold text-white flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-blue-500"></span> 
-                                Mud / Dirt
-                            </h4>
-                            <p className="text-sm text-stone-400 mt-2">
-                                Let it dry completely first! Once dry, vacuum the dirt up. If you wipe wet mud, it will stain permanently.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      {/* =========================================================================
+          3. PER-CONSTRUCTION CARE TABS (Deep Technical Guidelines)
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+          <span className="text-eyebrow text-accent-gold">Construction-Specific Care</span>
+          <h2 className="text-display-2 font-serif text-ink font-medium">Tailored Care By Weave Type</h2>
+          <p className="text-body text-ink-muted">
+            Because a hand-knotted Tibetan weave behaves differently from a reversible dhurrie or pure silk blend, each discipline requires distinct handling.
+          </p>
         </div>
-      </section>
 
-      {/* ========================================
-          4. DO's and DON'Ts (Comparison)
-      ======================================== */}
-      <section className="py-20 px-4 md:px-8 max-w-5xl mx-auto">
-        <h2 className="text-3xl font-serif font-bold text-center mb-12 text-stone-900">
-            Quick Reference
-        </h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* DO'S */}
-            <div className="bg-emerald-50/50 p-8 rounded-2xl border border-emerald-100">
-                <h3 className="text-xl font-bold text-emerald-800 mb-6 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6" /> Please Do
-                </h3>
-                <ul className="space-y-4">
-                    {[
-                        "Use a high-quality rug pad underneath.",
-                        "Clean spills immediately by blotting.",
-                        "Vacuum weekly without the beater bar.",
-                        "Professional cleaning every 3-5 years.",
-                    ].map((item, i) => (
-                        <li key={i} className="flex items-start gap-3 text-stone-700 text-sm">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
-                            {item}
-                        </li>
-                    ))}
+        {/* Tab Navigation */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12">
+          {constructionKeys.map((key) => {
+            const item = CONSTRUCTION_CARE_DATA[key];
+            const isActive = selectedConstruction === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSelectedConstruction(key)}
+                className={`px-5 py-3 text-xs uppercase tracking-wider font-medium rounded-xs transition-all cursor-pointer border ${
+                  isActive
+                    ? "bg-accent-navy text-white border-accent-navy shadow-sm"
+                    : "bg-surface border-line text-ink hover:border-ink/40 hover:bg-bg"
+                }`}
+              >
+                {item.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Construction Detail Panel */}
+        <div className="bg-surface border border-line rounded-xs p-8 sm:p-12 shadow-sm">
+          <div className="max-w-4xl mx-auto space-y-10">
+            
+            {/* Header info */}
+            <div className="border-b border-line pb-6">
+              <span className="text-[11px] uppercase tracking-widest text-accent-terracotta font-medium block mb-1">
+                {currentCare.subtitle}
+              </span>
+              <h3 className="font-serif text-2xl sm:text-4xl text-ink font-medium mb-3">
+                {currentCare.name} Maintenance Protocol
+              </h3>
+              <p className="text-ink-muted text-sm sm:text-base font-light leading-relaxed">
+                {currentCare.description}
+              </p>
+            </div>
+
+            {/* Quick Specs Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="p-5 bg-bg border border-line rounded-xs">
+                <span className="text-[11px] uppercase tracking-wider text-ink-muted block mb-1 font-medium">
+                  Vacuum Frequency
+                </span>
+                <p className="text-xs sm:text-sm text-ink font-medium mb-2">
+                  {currentCare.vacuumFrequency}
+                </p>
+                <p className="text-[11px] text-ink-muted leading-relaxed font-light">
+                  {currentCare.vacuumInstructions}
+                </p>
+              </div>
+
+              <div className="p-5 bg-bg border border-line rounded-xs">
+                <span className="text-[11px] uppercase tracking-wider text-ink-muted block mb-1 font-medium">
+                  Deep Washing Method
+                </span>
+                <p className="text-xs sm:text-sm text-ink font-medium mb-2">
+                  Professional Immersion / Specialist
+                </p>
+                <p className="text-[11px] text-ink-muted leading-relaxed font-light">
+                  {currentCare.cleaningMethod}
+                </p>
+              </div>
+
+              <div className="p-5 bg-bg border border-line rounded-xs sm:col-span-2 lg:col-span-1">
+                <span className="text-[11px] uppercase tracking-wider text-ink-muted block mb-1 font-medium">
+                  Shedding &amp; Nap Settling
+                </span>
+                <p className="text-xs sm:text-sm text-ink font-medium mb-2">
+                  Fiber Character
+                </p>
+                <p className="text-[11px] text-ink-muted leading-relaxed font-light">
+                  {currentCare.sheddingNotice}
+                </p>
+              </div>
+            </div>
+
+            {/* Dos and Don'ts Comparison */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+              {/* DOs */}
+              <div className="p-6 bg-emerald-50/40 border border-emerald-200/80 rounded-xs">
+                <h4 className="font-serif text-lg text-emerald-950 font-medium mb-4 flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                  <span>Recommended Practices</span>
+                </h4>
+                <ul className="space-y-3">
+                  {currentCare.dos.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-emerald-900 leading-relaxed font-light">
+                      <span className="text-emerald-700 mt-1 font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
                 </ul>
+              </div>
+
+              {/* DONTs */}
+              <div className="p-6 bg-red-50/40 border border-red-200/80 rounded-xs">
+                <h4 className="font-serif text-lg text-red-950 font-medium mb-4 flex items-center gap-2">
+                  <XCircle className="w-5 h-5 text-red-700" />
+                  <span>Actions to Avoid</span>
+                </h4>
+                <ul className="space-y-3">
+                  {currentCare.donts.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-red-900 leading-relaxed font-light">
+                      <span className="text-red-700 mt-1 font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            {/* DON'TS */}
-            <div className="bg-red-50/50 p-8 rounded-2xl border border-red-100">
-                <h3 className="text-xl font-bold text-red-800 mb-6 flex items-center gap-2">
-                    <Ban className="w-6 h-6" /> Please Avoid
-                </h3>
-                <ul className="space-y-4">
-                    {[
-                        "Never use harsh chemicals like bleach.",
-                        "Don't put potted plants directly on the rug.",
-                        "Avoid dry cleaning (use water extraction).",
-                        "Don't pull loose threads (cut them with scissors).",
-                    ].map((item, i) => (
-                        <li key={i} className="flex items-start gap-3 text-stone-700 text-sm">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>
-                            {item}
-                        </li>
-                    ))}
-                </ul>
-            </div>
+          </div>
         </div>
       </section>
 
-      {/* ========================================
-          5. CTA SECTION
-      ======================================== */}
-      <section className="bg-stone-200 py-16 text-center">
-        <div className="container mx-auto px-4">
-            <h2 className="font-serif text-3xl font-bold text-stone-900 mb-4">
-                Need Professional Restoration?
-            </h2>
-            <p className="text-stone-600 mb-8 max-w-2xl mx-auto">
-                We offer expert washing and repair services for your precious hand-knotted rugs.
-            </p>
-            <Link 
-                href="/contact" 
-                className="inline-block bg-stone-900 text-white px-8 py-3 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-stone-800 transition-colors"
+      {/* =========================================================================
+          4. EMERGENCY STAIN SOS GUIDE
+          ========================================================================= */}
+      <section className="bg-surface-dark text-ink-on-dark py-20 sm:py-28 px-6 sm:px-8 lg:px-12">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            
+            {/* Left Photo & Warning */}
+            <div className="lg:col-span-5 space-y-6">
+              <span className="text-eyebrow text-accent-gold">Accidental Spills</span>
+              <h2 className="font-serif text-3xl sm:text-5xl text-white font-medium tracking-tight leading-tight">
+                Emergency Stain First Aid
+              </h2>
+              <p className="text-ink-muted-on-dark text-sm sm:text-base font-light leading-relaxed">
+                When accidents happen, time is your greatest asset. Natural wool fibers have a microscopic coat of natural lanolin wax that repels moisture for several minutes before absorption begins.
+              </p>
+
+              <div className="relative aspect-[4/3] w-full rounded-xs overflow-hidden border border-white/10 shadow-xl">
+                <Image 
+                  src="https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/3_bihki9.jpg?w=1000&auto=format&fit=crop"
+                  alt="Artisan inspecting delicate hand-knotted pile during wet finishing in Bhadohi"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="p-4 bg-white/5 border border-white/10 rounded-xs flex items-start gap-3 text-xs text-ink-muted-on-dark">
+                <AlertTriangle className="w-4 h-4 text-accent-gold shrink-0 mt-0.5" />
+                <p>
+                  <strong className="text-white">Golden Precaution:</strong> Always test any solution on an inconspicuous edge or corner first. For antique heirlooms or pure mulberry silk, professional intervention is strongly advised.
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Step-by-Step Spill Solutions */}
+            <div className="lg:col-span-7 space-y-4">
+              {STAIN_SOS_GUIDE.map((sos, i) => (
+                <div 
+                  key={i} 
+                  className="p-6 bg-white/5 border border-white/10 rounded-xs hover:border-white/20 transition-colors"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-serif text-lg sm:text-xl text-white font-medium flex items-center gap-2.5">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: sos.color }} />
+                      <span>{sos.stain}</span>
+                    </h3>
+                  </div>
+
+                  <div className="space-y-2 text-xs sm:text-sm text-ink-muted-on-dark font-light leading-relaxed pl-5">
+                    <p><strong>Step 1:</strong> {sos.step1}</p>
+                    <p><strong>Step 2:</strong> {sos.step2}</p>
+                    <p><strong>Step 3:</strong> {sos.step3}</p>
+                    {sos.warning && (
+                      <p className="text-[11px] text-accent-gold pt-1">
+                        <em>{sos.warning}</em>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          5. CONCIERGE HELP STRIP
+          ========================================================================= */}
+      <section className="py-16 sm:py-20 px-6 sm:px-8 lg:px-12 bg-bg border-t border-line">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <span className="text-eyebrow text-accent-terracotta">Personal Atelier Assistance</span>
+          <h2 className="font-serif text-2xl sm:text-4xl text-ink font-medium tracking-tight">
+            Unsure How To Treat A Rare Spill?
+          </h2>
+          <p className="text-ink-muted text-sm sm:text-base font-light max-w-xl mx-auto leading-relaxed">
+            Send a photograph of the stain and your rug&apos;s construction to our concierge team. Our master finishers will advise you on the exact treatment before you take action.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <a
+              href={whatsappCareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 h-12 px-7 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors shadow-sm"
             >
-                Contact Support
+              <span>Consult Concierge On WhatsApp</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 h-12 px-7 border border-line bg-surface hover:bg-ink hover:text-white text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors"
+            >
+              <PhoneCall className="w-4 h-4" />
+              <span>Contact Atelier Team</span>
             </Link>
+          </div>
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

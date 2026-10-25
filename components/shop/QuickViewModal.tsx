@@ -195,8 +195,8 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                     <div className="mt-auto pt-2 space-y-2">
                         {isPriced ? (
                             <Link href={`/product/${product.slug}`} className="block w-full" onClick={onClose}>
-                                <Button className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold tracking-widest uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02]">
-                                    View Full Details &amp; Order
+                                <Button className="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium tracking-wider uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02]">
+                                    View details &amp; order
                                 </Button>
                             </Link>
                         ) : (
@@ -205,17 +205,17 @@ export function QuickViewModal({ isOpen, onClose, product, isPriceVisible }: Qui
                                     href={getWhatsAppQuoteUrl({ productName: product.name })}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold tracking-widest uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2"
+                                    className="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium tracking-wider uppercase h-12 text-xs rounded-md shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2"
                                 >
                                     <MessageSquare className="w-4 h-4 text-emerald-400" />
-                                    <span>Request a Quote</span>
+                                    <span>Request a quote</span>
                                 </a>
                                 <Link
                                     href={`/product/${product.slug}`}
                                     className="block w-full text-center py-1 text-xs text-stone-600 hover:text-stone-900 font-medium underline"
                                     onClick={onClose}
                                 >
-                                    View rug details &amp; bespoke inquiry &rarr;
+                                    View product details &amp; bespoke inquiry &rarr;
                                 </Link>
                             </>
                         )}

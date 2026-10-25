@@ -122,11 +122,17 @@ export default async function RootLayout({
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-ink focus:text-bg focus:text-xs focus:font-medium focus:rounded-xs focus:shadow-xl focus:outline-hidden focus:ring-2 focus:ring-accent-gold"
+      >
+        Skip to main content
+      </a>
       <ToastProvider />
       <Toaster position="top-center" richColors />
       <NavigationProgress />
       <Header settings={settings} />
-      <main className="min-h-screen pb-16 lg:pb-0">{children}</main>
+      <main id="main-content" className="min-h-screen pb-16 lg:pb-0" tabIndex={-1}>{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} />
       <MobileBottomNav />

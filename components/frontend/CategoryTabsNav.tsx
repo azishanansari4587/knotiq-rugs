@@ -130,7 +130,7 @@ export default function CategoryTabsNav({
                             type="button"
                             onClick={() => slide("left")}
                             aria-label="Slide categories left"
-                            className="w-8 h-8 rounded-full bg-white/95 border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-50 transition-all cursor-pointer hover:scale-105"
+                            className="w-8 h-8 rounded-full bg-white/95 border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-50 transition-all cursor-pointer hover:scale-[1.025] motion-reduce:transition-none"
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -206,7 +206,7 @@ export default function CategoryTabsNav({
                             type="button"
                             onClick={() => slide("right")}
                             aria-label="Slide categories right"
-                            className="w-8 h-8 rounded-full bg-white/95 border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-50 transition-all cursor-pointer hover:scale-105"
+                            className="w-8 h-8 rounded-full bg-white/95 border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-50 transition-all cursor-pointer hover:scale-[1.025] motion-reduce:transition-none"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>

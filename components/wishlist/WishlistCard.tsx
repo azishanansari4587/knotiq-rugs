@@ -82,7 +82,7 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     loading="lazy"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                 />
 
                 {/* Remove Button (Top Right) */}
@@ -92,7 +92,8 @@ export default function WishlistCard({ item, isPriceVisible }: WishlistCardProps
                         handleRemove();
                     }}
                     disabled={isRemoving}
-                    className="absolute top-2 right-2 w-8 h-8 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-stone-400 hover:text-red-600 transition-colors shadow-sm"
+                    aria-label={`Remove ${item.product.name} from wishlist`}
+                    className="absolute top-2 right-2 w-8 h-8 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-stone-400 hover:text-red-600 transition-colors shadow-sm cursor-pointer"
                 >
                     {isRemoving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

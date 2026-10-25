@@ -1,194 +1,298 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition, useMemo } from "react";
 import Image from "next/image";
-import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Eye, Trash2, FileText, Calendar } from "lucide-react";
+import { toast } from "sonner";
 
+import { DataTable, DataTableRowActions } from "@/components/ui/data-table";
+import { StatusBadge } from "@/components/admin/ui/StatusBadge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { deleteCatalogue, deleteCatalogues } from "@/actions/catalogue";
 
 interface CatalogueItem {
-    id: string;
-    title: string;
-    description: string | null;
-    coverImage: string;
-    pdfUrl: string;
-    status: string;
-    requestCount: number;
-    createdAt: string;
+  id: string;
+  title: string;
+  description: string | null;
+  coverImage: string;
+  pdfUrl: string;
+  status: string;
+  requestCount: number;
+  createdAt: string;
 }
 
 interface CataloguesClientProps {
-    data: CatalogueItem[];
+  data: CatalogueItem[];
 }
 
 export default function CataloguesClient({ data }: CataloguesClientProps) {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<CatalogueItem | null>(null);
 
-    const totalPages = Math.ceil(data.length / pageSize);
-    const startIndex = (currentPage - 1) * pageSize;
-    const paginatedData = data.slice(startIndex, startIndex + pageSize);
+  const handleDeleteSingle = (item: CatalogueItem) => {
+    startTransition(async () => {
+      const res = await deleteCatalogue(item.id);
+      if (res.success) {
+        toast.success(`Deleted catalogue "${item.title}"`);
+        setDeleteTarget(null);
+        router.refresh();
+      } else {
+        toast.error(res.message || "Failed to delete catalogue");
+      }
+    });
+  };
 
-    const getStatusBadge = (status: string) => {
-        switch (status) {
-            case "PUBLISHED":
-                return "bg-green-100 text-green-700 border-green-200";
-            case "DRAFT":
-                return "bg-yellow-100 text-yellow-700 border-yellow-200";
-            case "ARCHIVED":
-                return "bg-stone-100 text-stone-700 border-stone-200";
-            default:
-                return "bg-stone-100 text-stone-700 border-stone-200";
-        }
-    };
+  const columns = useMemo<ColumnDef<CatalogueItem>[]>(
+    () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Select all"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+      },
+      {
+        accessorKey: "coverImage",
+        header: "Cover",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className="relative w-12 h-14 rounded-md overflow-hidden border border-border bg-muted shrink-0">
+            {row.original.coverImage ? (
+              <Image
+                src={row.original.coverImage}
+                alt={row.original.title}
+                fill
+                className="object-cover"
+                sizes="48px"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+                <FileText className="h-4 w-4" />
+              </div>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "title",
+        header: "Catalogue",
+        cell: ({ row }) => (
+          <div className="flex flex-col min-w-[200px]">
+            <span className="font-semibold text-foreground text-sm">
+              {row.original.title}
+            </span>
+            {row.original.description && (
+              <span className="text-xs text-muted-foreground line-clamp-1 max-w-[320px]">
+                {row.original.description}
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+        filterFn: (row, id, value) => {
+          return value.includes(row.getValue(id));
+        },
+      },
+      {
+        accessorKey: "requestCount",
+        header: () => <div className="text-right">Requests</div>,
+        cell: ({ row }) => (
+          <div className="text-right num font-semibold text-sm text-foreground">
+            {row.original.requestCount}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Created",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>{row.original.createdAt}</span>
+          </div>
+        ),
+      },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <DataTableRowActions
+            actions={[
+              {
+                label: "View PDF",
+                onClick: () => window.open(row.original.pdfUrl, "_blank"),
+                icon: <Eye className="h-4 w-4 mr-2" />,
+              },
+              {
+                label: "Delete catalogue",
+                onClick: () => setDeleteTarget(row.original),
+                variant: "destructive",
+                icon: <Trash2 className="h-4 w-4 mr-2" />,
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    []
+  );
 
-    return (
-        <>
-            <div className="rounded-md border border-stone-200 bg-white overflow-hidden shadow-sm">
-                <Table>
-                    <TableHeader className="bg-stone-50">
-                        <TableRow>
-                            <TableHead className="text-stone-500 font-medium w-20">Cover</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Title</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Status</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Requests</TableHead>
-                            <TableHead className="text-stone-500 font-medium">Created</TableHead>
-                            <TableHead className="text-right text-stone-500 font-medium">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {paginatedData.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={6} className="h-24 text-center text-stone-500">
-                                    No catalogues found. Create your first catalogue to get started.
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            paginatedData.map((catalogue) => (
-                                <TableRow key={catalogue.id} className="hover:bg-stone-50/50 transition-colors">
-                                    <TableCell>
-                                        <div className="relative w-16 h-16 rounded-md overflow-hidden border border-stone-200">
-                                            <Image
-                                                src={catalogue.coverImage}
-                                                alt={catalogue.title}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="flex flex-col">
-                                            <span className="font-medium text-stone-900">{catalogue.title}</span>
-                                            <span className="text-xs text-stone-500 line-clamp-1">
-                                                {catalogue.description}
-                                            </span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge
-                                            variant="outline"
-                                            className={`text-xs font-medium ${getStatusBadge(catalogue.status)}`}
-                                        >
-                                            {catalogue.status}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant="outline" className="text-xs border-stone-300 text-stone-600">
-                                            {catalogue.requestCount} requests
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-stone-500 text-sm">
-                                        {catalogue.createdAt}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <a href={catalogue.pdfUrl} target="_blank" rel="noopener noreferrer">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-stone-600 hover:text-stone-900 hover:bg-stone-100"
-                                            >
-                                                <Eye className="h-4 w-4 mr-1.5" />
-                                                View PDF
-                                            </Button>
-                                        </a>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-
-            {/* Pagination Controls */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                <div className="text-sm text-stone-500">
-                    Showing {data.length > 0 ? startIndex + 1 : 0} to{" "}
-                    {Math.min(startIndex + pageSize, data.length)} of{" "}
-                    {data.length} catalogues
+  return (
+    <div className="space-y-4">
+      <DataTable
+        columns={columns}
+        data={data}
+        searchKey="title"
+        searchPlaceholder="Search catalogues..."
+        exportFileName="catalogues.csv"
+        facetedFilters={[
+          {
+            columnId: "status",
+            title: "Status",
+            options: [
+              { label: "Published", value: "PUBLISHED" },
+              { label: "Draft", value: "DRAFT" },
+              { label: "Archived", value: "ARCHIVED" },
+            ],
+          },
+        ]}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-4 w-4" />,
+            requiresConfirmation: true,
+            confirmTitle: "Delete Selected Catalogues?",
+            confirmDescription:
+              "Are you sure you want to permanently delete the selected catalogues? This action cannot be undone.",
+            onClick: async (selectedRows) => {
+              const ids = selectedRows.map((r) => r.id);
+              const res = await deleteCatalogues(ids);
+              if (res.success) {
+                toast.success(res.message);
+                router.refresh();
+              } else {
+                toast.error(res.message || "Failed to delete catalogues");
+              }
+            },
+          },
+        ]}
+        renderMobileCard={(cat) => (
+          <div className="p-4 flex gap-3 items-start justify-between">
+            <div className="flex gap-3 min-w-0">
+              <div className="relative w-12 h-14 rounded-md overflow-hidden border border-border bg-muted shrink-0">
+                {cat.coverImage ? (
+                  <Image
+                    src={cat.coverImage}
+                    alt={cat.title}
+                    fill
+                    className="object-cover"
+                    sizes="48px"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                    <FileText className="h-4 w-4" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-foreground text-sm truncate">
+                  {cat.title}
+                </p>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={cat.status} />
+                  <span className="text-xs text-muted-foreground num">
+                    {cat.requestCount} requests
+                  </span>
                 </div>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
-                    <div className="flex flex-wrap justify-center items-center gap-2">
-                        <span className="text-sm text-stone-500 whitespace-nowrap">Rows per page</span>
-                        <Select
-                            value={String(pageSize)}
-                            onValueChange={(value) => {
-                                setPageSize(Number(value));
-                                setCurrentPage(1);
-                            }}
-                        >
-                            <SelectTrigger className="w-[70px] h-8 text-sm">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="20">20</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="flex flex-wrap justify-center items-center gap-2 mt-2 sm:mt-0">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <ChevronLeft className="h-4 w-4 mr-1" />
-                            <span className="hidden sm:inline">Previous</span>
-                        </Button>
-                        <div className="text-sm text-stone-600 font-medium min-w-[80px] text-center">
-                            Page {currentPage} of {totalPages || 1}
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={currentPage >= totalPages}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <span className="hidden sm:inline">Next</span>
-                            <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                    </div>
-                </div>
+                <p className="text-xs text-muted-foreground">Created {cat.createdAt}</p>
+              </div>
             </div>
-        </>
-    );
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => window.open(cat.pdfUrl, "_blank")}
+                aria-label={`View PDF for ${cat.title}`}
+              >
+                <Eye className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                onClick={() => setDeleteTarget(cat)}
+                aria-label={`Delete ${cat.title}`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Catalogue</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{" "}
+              <strong className="text-foreground">"{deleteTarget?.title}"</strong>?
+              This will permanently remove the catalogue and its download links.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteTarget && handleDeleteSingle(deleteTarget)}
+              disabled={isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
 }

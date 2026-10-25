@@ -42,8 +42,8 @@ const rugTypes = [
   { title: "Hand-Knotted", desc: "Every knot tied by hand. The most durable and heirloom-grade rug, with the finest detail." },
   { title: "Hand-Tufted", desc: "Soft, plush and quicker to make. Ideal for custom designs and modern interiors." },
   { title: "Hand-Hooked", desc: "Loops of yarn hooked through the base by hand. Rich in texture, ideal for bold, playful designs." },
-  { title: "Flat Weave", desc: "Reversible, lightweight and pile-free. Easy to clean and perfect for high-traffic spaces." },
-  { title: "Handloom", desc: "Woven on traditional looms. Flat, textured and perfect for everyday living." },
+  { title: "Flat-weave", desc: "Reversible, lightweight and pile-free. Easy to clean and perfect for high-traffic spaces." },
+  { title: "Hand-loom", desc: "Woven on traditional looms. Flat, textured and perfect for everyday living." },
   { title: "Power Loom", desc: "Consistent quality at scale. Great value for bulk and project orders." },
 ];
 

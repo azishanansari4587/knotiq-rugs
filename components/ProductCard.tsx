@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -12,6 +12,7 @@ import { getOptimizedImageUrl } from "@/lib/image-utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { hasPrice } from "@/lib/pricing";
 import { getProductCardSpec, getRepresentativeRoomSize } from "@/lib/rug-sizes";
+import { GuestStorage } from "@/lib/guest-storage";
 
 const QuickViewModal = dynamic(
     () => import("@/components/shop/QuickViewModal").then((mod) => mod.QuickViewModal),
@@ -52,6 +53,17 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
         setIsQuickViewOpen(true);
     };
 
+    useEffect(() => {
+        if (typeof window !== "undefined" && GuestStorage.isInWishlist(data.id)) {
+            setIsWishlisted(true);
+        }
+        const handler = () => {
+            setIsWishlisted(GuestStorage.isInWishlist(data.id));
+        };
+        window.addEventListener("knotiq_wishlist_updated", handler);
+        return () => window.removeEventListener("knotiq_wishlist_updated", handler);
+    }, [data.id]);
+
     const handleWishlistToggle = async (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
@@ -62,12 +74,28 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                 setIsWishlisted(res.isAdded ?? false);
                 toast.success(res.message);
             } else if (res.requiresAuth) {
-                toast.error(res.error || "Please sign in to save items to wishlist");
+                const isNowAdded = GuestStorage.toggleWishlist({
+                    productId: data.id,
+                    name: data.name,
+                    slug: data.slug,
+                    image: data.images?.[0]?.url,
+                    price: Number(data.basePrice),
+                });
+                setIsWishlisted(isNowAdded);
+                toast.success(isNowAdded ? "Added to your Wishlist" : "Removed from your Wishlist");
             } else {
                 toast.error(res.error || "Could not update wishlist");
             }
         } catch {
-            toast.error("Something went wrong");
+            const isNowAdded = GuestStorage.toggleWishlist({
+                productId: data.id,
+                name: data.name,
+                slug: data.slug,
+                image: data.images?.[0]?.url,
+                price: Number(data.basePrice),
+            });
+            setIsWishlisted(isNowAdded);
+            toast.success(isNowAdded ? "Added to your Wishlist" : "Removed from your Wishlist");
         } finally {
             setIsWishlistLoading(false);
         }
@@ -100,7 +128,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         loading="lazy"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                     />
 
                     {hoverImage && (
@@ -110,7 +138,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                             loading="lazy"
-                            className="object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:scale-105"
+                            className="object-cover absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-hover:scale-[1.025] motion-reduce:transition-none"
                         />
                     )}
 
@@ -120,7 +148,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                         className="hidden md:flex min-h-10 items-center justify-center absolute bottom-0 left-0 right-0 bg-ink/90 backdrop-blur-xs text-white text-center py-2 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
                     >
                         <span className="text-[10px] font-medium uppercase tracking-[0.15em]">
-                            Quick View
+                            Quick view
                         </span>
                     </div>
                 </div>

@@ -167,28 +167,32 @@ export default function ImageUpload({
 
                   {/* QUICK MOVE ARROWS (Bottom Bar on Hover) */}
                   <div className="z-10 absolute bottom-2 left-2 right-2 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity bg-stone-900/80 backdrop-blur-xs rounded-lg px-1.5 py-1 text-white">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => moveItem(index, "left")}
                       disabled={index === 0 || disabled}
-                      className="p-1 hover:text-amber-400 disabled:opacity-30 disabled:hover:text-white transition-colors"
+                      className="h-6 w-6 p-0 hover:text-amber-400 disabled:opacity-30 disabled:hover:text-white transition-colors hover:bg-transparent text-white"
                       title="Move Left"
                     >
                       <ChevronLeft className="w-4 h-4" />
-                    </button>
+                    </Button>
                     <span className="text-[10px] font-medium flex items-center gap-0.5 opacity-80">
                       <GripVertical className="w-3 h-3" />
                       Drag
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => moveItem(index, "right")}
                       disabled={index === value.length - 1 || disabled}
-                      className="p-1 hover:text-amber-400 disabled:opacity-30 disabled:hover:text-white transition-colors"
+                      className="h-6 w-6 p-0 hover:text-amber-400 disabled:opacity-30 disabled:hover:text-white transition-colors hover:bg-transparent text-white"
                       title="Move Right"
                     >
                       <ChevronRight className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
 
                   {/* IMAGE PREVIEW */}

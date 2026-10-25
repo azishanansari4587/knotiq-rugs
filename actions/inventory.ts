@@ -2,8 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/require-admin";
 
 export async function updateInventory(variantId: string, newStock: number) {
+    // Assert administrator authorization
+    await requireAdmin();
+
     try {
         // Validate input
         if (!variantId || typeof newStock !== "number" || newStock < 0) {

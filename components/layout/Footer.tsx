@@ -12,11 +12,8 @@ import {
   Ruler,
   Headphones,
 } from "lucide-react";
-import {
-  IconBrandWhatsapp as WhatsApp,
-  IconBrandPinterest as Pinterest,
-} from "@tabler/icons-react";
-import toast from "react-hot-toast";
+import { WhatsApp, Pinterest } from "@/components/ui/brand-icons";
+import { toast } from "sonner";
 import { subscribeToNewsletter } from "@/actions/newsletter";
 import { useState } from "react";
 import { SITE_LINKS } from "@/lib/site-links";
@@ -79,59 +76,59 @@ export default function Footer({ settings }: { settings?: any }) {
   return (
     <footer className="bg-surface-dark text-ink-on-dark border-t border-line-dark">
       {/* 1. QUIET LUXURY TRUST STRIP */}
-      <div className="border-b border-line-dark py-8 px-4 sm:px-8 lg:px-12">
+      <div className="bg-surface border-b border-line-dark py-8 px-4 sm:px-8 lg:px-12">
         <div className="max-w-[1280px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xs bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white mt-0.5">
-              <ShieldCheck className="w-4 h-4 text-accent-gold" />
+            <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
+              <ShieldCheck className="w-4 h-4 text-accent-gold" strokeWidth={1.5} />
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-on-dark font-sans">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Complimentary Shipping
               </h4>
-              <p className="text-[12px] text-ink-muted-on-dark mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
                 Fully insured worldwide delivery direct to your residence.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xs bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white mt-0.5">
-              <Compass className="w-4 h-4 text-accent-gold" />
+            <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
+              <Compass className="w-4 h-4 text-accent-gold" strokeWidth={1.5}/>
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-on-dark font-sans">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Atelier in Bhadohi
               </h4>
-              <p className="text-[12px] text-ink-muted-on-dark mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
                 Master weavers preserving authentic generational looms.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xs bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white mt-0.5">
+            <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <Ruler className="w-4 h-4 text-accent-gold" />
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-on-dark font-sans">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Bespoke Custom Sizing
               </h4>
-              <p className="text-[12px] text-ink-muted-on-dark mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
                 Any scale, shape, and palette crafted to architectural specs.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xs bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white mt-0.5">
+            <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <Headphones className="w-4 h-4 text-accent-gold" />
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-on-dark font-sans">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Dubai Concierge & Trade
               </h4>
-              <p className="text-[12px] text-ink-muted-on-dark mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
                 Dedicated trade desk and designer sample services.
               </p>
             </div>
@@ -341,7 +338,11 @@ export default function Footer({ settings }: { settings?: any }) {
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email address for atelier dispatch
+                </label>
                 <input
+                  id="footer-newsletter-email"
                   type="email"
                   name="email"
                   required

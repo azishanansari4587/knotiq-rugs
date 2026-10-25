@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     // 1. Rate Limiting (max 20 customization saves per minute per IP)
     const ip = getClientIp(req.headers);
-    const rateLimit = checkRateLimit(`save_customization_${ip}`, { maxRequests: 20, windowSeconds: 60 });
+    const rateLimit = await checkRateLimit(`save_customization_${ip}`, { maxRequests: 20, windowSeconds: 60 });
 
     if (!rateLimit.success) {
       return NextResponse.json(

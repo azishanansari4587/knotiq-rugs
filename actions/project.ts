@@ -180,3 +180,29 @@ export async function deleteProject(id: string) {
         };
     }
 }
+
+export async function deleteProjects(ids: string[]) {
+    try {
+        await requireAdmin();
+        if (!ids || ids.length === 0) {
+            return { success: false, message: "No projects selected" };
+        }
+        await db.project.deleteMany({
+            where: { id: { in: ids } },
+        });
+
+        revalidatePath("/admin/projects");
+        revalidatePath("/projects");
+
+        return {
+            success: true,
+            message: `Deleted ${ids.length} projects successfully`,
+        };
+    } catch (error) {
+        console.error("Error bulk deleting projects:", error);
+        return {
+            success: false,
+            message: "Failed to delete projects",
+        };
+    }
+}

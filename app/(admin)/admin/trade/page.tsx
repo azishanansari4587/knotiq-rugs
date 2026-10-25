@@ -1,12 +1,19 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-session";
-import { getTradeApplications } from "@/actions/trade-admin";
-import { TradeApplicationsAdminClient } from "@/components/admin/trade/TradeApplicationsAdminClient";
-import { Building2, Sparkles } from "lucide-react";
+import {
+  getTradeApplications,
+  getTradeAccounts,
+  getTradeTiersList,
+} from "@/actions/trade-admin";
+import { TradeAdminTabs } from "@/components/admin/trade/TradeAdminTabs";
+import { Sparkles, Inbox } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
 
 export const metadata: Metadata = {
-  title: "B2B Trade Applications Admin | Knotiq Rugs",
+  title: "B2B Trade Administration | Knotiq Rugs Haute Loom Atelier",
   robots: {
     index: false,
     follow: false,
@@ -15,40 +22,52 @@ export const metadata: Metadata = {
 
 export default async function AdminTradePage() {
   await requireAdmin();
-  const applications = await getTradeApplications();
+
+  const [applications, accounts, tiers] = await Promise.all([
+    getTradeApplications(),
+    getTradeAccounts(),
+    getTradeTiersList(),
+  ]);
 
   const pendingCount = applications.filter((a: any) => a.status === "PENDING").length;
-  const approvedCount = applications.filter((a: any) => a.status === "APPROVED").length;
+  const activeAccountsCount = accounts.filter((a: any) => a.tradeStatus === "APPROVED").length;
 
   return (
-    <div className="flex-1 space-y-6 p-6 sm:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 mb-2">
+    <div className="space-y-6">
+      <PageHeader
+        title="Trade Program Administration"
+        description="Review wholesale, boutique, and designer applicants, calibrate commercial discount terms, dispatch encrypted invites, and manage verified trade accounts."
+        badge={
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-700 border border-amber-500/20">
             <Sparkles className="w-3 h-3" />
-            <span>B2B Administration</span>
+            B2B Admin
+          </span>
+        }
+        primaryAction={
+          <div className="flex items-center gap-2.5">
+            <Button size="sm" variant="outline" asChild className="text-xs gap-1.5 h-9 bg-white">
+              <Link href="/admin/leads?type=trade_application">
+                <Inbox className="w-3.5 h-3.5 text-stone-600" />
+                <span>View in Leads CRM</span>
+              </Link>
+            </Button>
+            <div className="px-3 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs">
+              <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Pending Review</span>
+              <span className="font-bold text-sm text-amber-700 font-mono">{pendingCount}</span>
+            </div>
+            <div className="px-3 py-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-xs">
+              <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Active Accounts</span>
+              <span className="font-bold text-sm text-emerald-700 font-mono">{activeAccountsCount}</span>
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100">
-            Trade Program Applications
-          </h1>
-          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-            Review wholesale and retail applicants, configure discount structures, and manage verified trade accounts.
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 text-xs">
-            <span className="text-stone-500 block text-[10px] uppercase font-semibold">Pending Review</span>
-            <span className="font-bold text-base text-amber-800 dark:text-amber-300">{pendingCount}</span>
-          </div>
-          <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 text-xs">
-            <span className="text-stone-500 block text-[10px] uppercase font-semibold">Active Accounts</span>
-            <span className="font-bold text-base text-emerald-800 dark:text-emerald-300">{approvedCount}</span>
-          </div>
-        </div>
-      </div>
-
-      <TradeApplicationsAdminClient initialApplications={applications} />
+      <TradeAdminTabs
+        initialApplications={applications}
+        initialAccounts={accounts}
+        tiers={tiers}
+      />
     </div>
   );
 }

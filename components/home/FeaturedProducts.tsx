@@ -114,7 +114,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                     alt="Interior Room in Situ featuring Knotiq handcrafted rug"
                                     fill
                                     sizes="(max-width: 640px) 85vw, 384px"
-                                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                                     loading="lazy"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
@@ -133,7 +133,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             href="/rugs"
                                             className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase text-white hover:text-stone-300 border-b border-white/60 pb-1"
                                         >
-                                            <span>Explore All Masterpieces</span>
+                                            <span>Explore all masterpieces</span>
                                             <ArrowRight className="w-3.5 h-3.5" />
                                         </Link>
                                     </div>
@@ -165,7 +165,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             loading="lazy"
                                             sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 350px"
                                             quality={80}
-                                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
                                         />
 
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-75 transition-opacity duration-300" />

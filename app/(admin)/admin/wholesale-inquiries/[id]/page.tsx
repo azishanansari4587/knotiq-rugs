@@ -1,7 +1,4 @@
-import { notFound } from "next/navigation";
-
-import { getWholesaleInquiryById } from "@/actions/wholesale-inquiry";
-import WholesaleInquiryDetailsClient from "@/components/admin/WholesaleInquiryDetailsClient";
+import { redirect } from "next/navigation";
 
 interface WholesaleInquiryDetailsPageProps {
     params: Promise<{
@@ -9,27 +6,9 @@ interface WholesaleInquiryDetailsPageProps {
     }>;
 }
 
-export default async function WholesaleInquiryDetailsPage({ params }: WholesaleInquiryDetailsPageProps) {
-    // Await params (Next.js 15 standard)
+export default async function WholesaleInquiryDetailsPageRedirect({
+    params,
+}: WholesaleInquiryDetailsPageProps) {
     const { id } = await params;
-
-    const inquiry = await getWholesaleInquiryById(id);
-
-    if (!inquiry) {
-        notFound();
-    }
-
-    // Serialize data for client component
-    const serializedInquiry = {
-        ...inquiry,
-        items: inquiry.items as any,
-        userInfo: inquiry.userInfo as any,
-        user: {
-            ...inquiry.user,
-            lastName: inquiry.user.lastName || "",
-            phone: inquiry.user.phone || "",
-        }
-    };
-
-    return <WholesaleInquiryDetailsClient inquiry={serializedInquiry} />;
+    redirect(`/admin/leads/${id}?type=wholesale`);
 }

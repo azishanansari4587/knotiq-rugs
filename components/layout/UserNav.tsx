@@ -117,11 +117,13 @@ export default function UserNav({
     return (
         <>
             <div className="flex items-center space-x-3">
-                {/* --- CART ICON --- */}
+                {/* --- QUOTE LIST (CART) ICON --- */}
                 <Link href="/cart">
                     <Button
                         variant="ghost"
                         size="icon"
+                        title="Quote List (Inquire Items)"
+                        aria-label="Quote List (Inquire Items)"
                         className={`relative ${textColor} transition-all duration-200 
                         ${isActive('/cart') ? activeBoxStyle : "hover:bg-stone-100"}`}
                     >

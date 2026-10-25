@@ -14,31 +14,31 @@ import {
   Globe2,
   Mail,
 } from "lucide-react";
-import { IconBrandWhatsapp as WhatsApp } from "@tabler/icons-react";
+import { WhatsApp } from "@/components/ui/brand-icons";
 import { tradeConfig } from "@/lib/tradeConfig";
 import { siteConfig } from "@/lib/siteConfig";
 import { TradeFaqSection } from "@/components/trade/TradeFaqSection";
 
 export const metadata: Metadata = {
-  title: "B2B Trade Program | Wholesale & Retail Rug Partnerships | Knotiq Rugs",
+  title: "B2B Trade Program | Wholesale, Retail & Designer Partnerships | Knotiq Rugs",
   description:
-    "Direct atelier manufacturing in Bhadohi for wholesale distributors and retail stockists. Factory-direct pricing, custom sizing, private labeling, and insured worldwide delivery.",
+    "Direct atelier manufacturing in Bhadohi for wholesale importers, retail stockists, and interior designers. Factory-direct trade pricing, custom sizes, memo rug loans, and insured worldwide delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com/trade",
   },
   openGraph: {
-    title: "B2B Trade Program - Wholesale & Retail Rug Partnerships | Knotiq Rugs",
+    title: "B2B Trade Program - Wholesale, Retail & Designer Rug Partnerships | Knotiq Rugs",
     description:
-      "Partner directly with master artisans in Bhadohi. Factory-direct wholesale pricing, bespoke sizing, private label manufacturing, and global insured freight.",
+      "Partner directly with master artisans in Bhadohi. Factory-direct trade pricing, bespoke sizing, memo rug loans, private label manufacturing, and global insured freight.",
     url: "https://www.knotiqrugs.com/trade",
     siteName: "Knotiq Rugs",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "B2B Trade Program - Wholesale & Retail Rugs | Knotiq Rugs",
+    title: "B2B Trade Program - Wholesale, Retail & Designer Rugs | Knotiq Rugs",
     description:
-      "Direct atelier rug manufacturing in Bhadohi. Factory-direct trade pricing and custom private label programs.",
+      "Direct atelier rug manufacturing in Bhadohi. Factory-direct trade pricing, custom commissions, and memo rug programs.",
   },
 };
 
@@ -113,20 +113,20 @@ export default function TradeLandingPage() {
             {/* Eyebrow badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-medium uppercase tracking-widest text-ink-muted mb-6">
               <Sparkles className="w-3.5 h-3.5 text-accent-terracotta" />
-              <span>Knotiq Trade Program &bull; Wholesalers &amp; Retailers</span>
+              <span>Knotiq Trade Program &bull; Wholesalers, Retailers &amp; Designers</span>
             </div>
 
             {/* Main Heading */}
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12] mb-6">
-              Direct Atelier Manufacturing for Global Wholesalers &amp; Retailers
+              Direct Atelier Manufacturing for Global Wholesalers, Retailers &amp; Designers
             </h1>
 
             {/* Subheading */}
             <p className="text-base sm:text-lg lg:text-xl text-ink-muted font-light leading-relaxed mb-10 max-w-3xl mx-auto">
               Partner directly with our master weaving ateliers in Bhadohi, India,
               coordinated through our international Dubai concierge. Benefit from
-              factory-direct pricing, bespoke sizing, private labeling, and fully
-              insured worldwide delivery.
+              confidential trade pricing, bespoke architectural sizing, rugs on memo,
+              and fully insured worldwide door-to-door freight.
             </p>
 
             {/* CTA Group */}
@@ -145,7 +145,7 @@ export default function TradeLandingPage() {
                 <span>Explore Tracks &amp; Capabilities</span>
               </a>
               <Link
-                href="/login?callbackUrl=/trade/portal/dashboard"
+                href="/trade/login?redirect=/trade/portal/dashboard"
                 className="text-xs uppercase tracking-wider text-ink-muted hover:text-ink py-2 sm:ml-2 flex items-center gap-1.5 transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -221,7 +221,7 @@ export default function TradeLandingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {tradeConfig.tracks.map((track) => (
             <div
               key={track.id}

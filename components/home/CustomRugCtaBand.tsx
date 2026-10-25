@@ -33,7 +33,7 @@ export default function CustomRugCtaBand() {
                 href="/customize-inquiry"
                 className="inline-flex items-center justify-center gap-2 h-12 px-7 bg-white hover:bg-stone-200 text-ink font-medium text-xs uppercase tracking-wider rounded-xs transition-colors shadow-sm"
               >
-                <span>Start a Custom Inquiry</span>
+                <span>Start a custom inquiry</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
@@ -43,7 +43,7 @@ export default function CustomRugCtaBand() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center h-12 px-7 border border-white/30 hover:border-white text-white font-medium text-xs uppercase tracking-wider rounded-xs transition-colors bg-white/5"
               >
-                Concierge WhatsApp
+                Inquire via WhatsApp
               </a>
             </div>
           </div>

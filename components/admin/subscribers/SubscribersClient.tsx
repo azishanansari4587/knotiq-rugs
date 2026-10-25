@@ -1,163 +1,224 @@
 "use client";
 
-import { useState } from "react";
-import { Calendar, User, Trash2, Mail, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useTransition, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { User, Calendar, Trash2, Mail } from "lucide-react";
+import { toast } from "sonner";
 
-import { deleteSubscriber } from "@/actions/newsletter";
+import { PageHeader } from "@/components/admin/ui/PageHeader";
+import { DataTable, DataTableRowActions } from "@/components/ui/data-table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { deleteSubscriber, deleteSubscribers } from "@/actions/newsletter";
 
 interface Subscriber {
-    id: string;
-    email: string;
-    createdAt: string;
+  id: string;
+  email: string;
+  createdAt: string;
 }
 
 interface SubscribersClientProps {
-    data: Subscriber[];
+  data: Subscriber[];
 }
 
 export default function SubscribersClient({ data }: SubscribersClientProps) {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<Subscriber | null>(null);
 
-    const totalPages = Math.ceil(data.length / pageSize);
-    const startIndex = (currentPage - 1) * pageSize;
-    const paginatedData = data.slice(startIndex, startIndex + pageSize);
+  const handleDeleteSingle = (sub: Subscriber) => {
+    startTransition(async () => {
+      try {
+        const formData = new FormData();
+        formData.append("id", sub.id);
+        await deleteSubscriber(formData);
+        toast.success(`Removed ${sub.email} from subscribers`);
+        setDeleteTarget(null);
+        router.refresh();
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to remove subscriber");
+      }
+    });
+  };
 
-    return (
-        <>
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-                <div>
-                    <h1 className="text-3xl font-serif font-medium text-stone-900 flex items-center gap-3">
-                        <Mail className="h-8 w-8 text-stone-600" />
-                        Newsletter Subscribers
-                    </h1>
-                    <p className="text-stone-500 mt-1">
-                        Total Active Subscribers: <span className="font-bold text-stone-900">{data.length}</span>
-                    </p>
-                </div>
+  const columns = useMemo<ColumnDef<Subscriber>[]>(
+    () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Select all"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+      },
+      {
+        accessorKey: "email",
+        header: "Email Address",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-2.5">
+            <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+              <Mail className="h-3.5 w-3.5" />
             </div>
+            <a
+              href={`mailto:${row.original.email}`}
+              className="font-medium text-foreground hover:underline truncate max-w-[280px]"
+            >
+              {row.original.email}
+            </a>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Joined Date",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>{row.original.createdAt}</span>
+          </div>
+        ),
+      },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <DataTableRowActions
+            actions={[
+              {
+                label: "Send email",
+                onClick: () => {
+                  window.location.href = `mailto:${row.original.email}`;
+                },
+                icon: <Mail className="h-4 w-4 mr-2" />,
+              },
+              {
+                label: "Delete subscriber",
+                onClick: () => setDeleteTarget(row.original),
+                variant: "destructive",
+                icon: <Trash2 className="h-4 w-4 mr-2" />,
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    []
+  );
 
-            {/* Table Card */}
-            <div className="border border-stone-200 rounded-xl shadow-sm bg-white overflow-hidden">
-                <table className="w-full text-left border-collapse">
-                    <thead className="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider font-medium border-b border-stone-200">
-                        <tr>
-                            <th className="p-4 pl-6">Email Address</th>
-                            <th className="p-4">Joined Date</th>
-                            <th className="p-4 text-right pr-6">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                        {paginatedData.length === 0 ? (
-                            <tr>
-                                <td colSpan={3} className="p-8 text-center text-stone-400">
-                                    No subscribers yet.
-                                </td>
-                            </tr>
-                        ) : (
-                            paginatedData.map((sub) => (
-                                <tr key={sub.id} className="hover:bg-stone-50/50 transition-colors">
-                                    {/* Email */}
-                                    <td className="p-4 pl-6">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-8 w-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500">
-                                                <User className="h-4 w-4" />
-                                            </div>
-                                            <span className="text-stone-700 font-medium">{sub.email}</span>
-                                        </div>
-                                    </td>
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Newsletter Subscribers"
+        description={`Manage active subscribers (${data.length} total)`}
+      />
 
-                                    {/* Date */}
-                                    <td className="p-4 text-stone-500 text-sm">
-                                        <div className="flex items-center gap-2">
-                                            <Calendar className="h-3 w-3" />
-                                            {sub.createdAt}
-                                        </div>
-                                    </td>
-
-                                    {/* Action (Delete) */}
-                                    <td className="p-4 text-right pr-6">
-                                        <form action={deleteSubscriber}>
-                                            <input type="hidden" name="id" value={sub.id} />
-                                            <button
-                                                type="submit"
-                                                className="text-stone-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-md transition-all"
-                                                title="Delete Subscriber"
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+      <DataTable
+        columns={columns}
+        data={data}
+        searchKey="email"
+        searchPlaceholder="Search subscribers by email..."
+        exportFileName="subscribers.csv"
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-4 w-4" />,
+            requiresConfirmation: true,
+            confirmTitle: "Delete Selected Subscribers?",
+            confirmDescription:
+              "Are you sure you want to permanently delete the selected subscribers? This action cannot be undone.",
+            onClick: async (selectedRows) => {
+              const ids = selectedRows.map((r) => r.id);
+              const res = await deleteSubscribers(ids);
+              if (res.success) {
+                toast.success(`Deleted ${ids.length} subscribers`);
+                router.refresh();
+              } else {
+                toast.error(res.message || "Failed to delete subscribers");
+              }
+            },
+          },
+        ]}
+        renderMobileCard={(sub) => (
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <span className="font-medium text-foreground text-sm truncate">
+                  {sub.email}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Calendar className="h-3 w-3" />
+                <span>Joined {sub.createdAt}</span>
+              </div>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-destructive h-8 w-8 shrink-0"
+              onClick={() => setDeleteTarget(sub)}
+              aria-label={`Delete ${sub.email}`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+      />
 
-            {/* Pagination Controls */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
-                <div className="text-sm text-stone-500">
-                    Showing {data.length > 0 ? startIndex + 1 : 0} to{" "}
-                    {Math.min(startIndex + pageSize, data.length)} of{" "}
-                    {data.length} subscribers
-                </div>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
-                    <div className="flex flex-wrap justify-center items-center gap-2">
-                        <span className="text-sm text-stone-500 whitespace-nowrap">Rows per page</span>
-                        <Select
-                            value={String(pageSize)}
-                            onValueChange={(value) => {
-                                setPageSize(Number(value));
-                                setCurrentPage(1);
-                            }}
-                        >
-                            <SelectTrigger className="w-[70px] h-8 text-sm">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="20">20</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="flex flex-wrap justify-center items-center gap-2 mt-2 sm:mt-0">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <ChevronLeft className="h-4 w-4 mr-1" />
-                            <span className="hidden sm:inline">Previous</span>
-                        </Button>
-                        <div className="text-sm text-stone-600 font-medium min-w-[80px] text-center">
-                            Page {currentPage} of {totalPages || 1}
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={currentPage >= totalPages}
-                            className="h-8 px-3 text-stone-600 border-stone-200 hover:bg-stone-50"
-                        >
-                            <span className="hidden sm:inline">Next</span>
-                            <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+      {/* Delete Single Confirmation Dialog */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Subscriber</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove{" "}
+              <strong className="text-foreground">{deleteTarget?.email}</strong>{" "}
+              from the subscriber list? They will no longer receive newsletter updates.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteTarget && handleDeleteSingle(deleteTarget)}
+              disabled={isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isPending ? "Removing..." : "Remove"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
 }
