@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { List, X } from "lucide-react";
-
-interface TocEntry {
-  id: string;
-  text: string;
-  level: 2 | 3;
-}
+import { TocEntry, addHeadingAnchors } from "@/lib/blog-toc";
+export { addHeadingAnchors };
+export type { TocEntry };
 
 interface TocProps {
   headings: TocEntry[];
@@ -99,35 +96,4 @@ export function TableOfContents({ headings }: TocProps) {
       </aside>
     </>
   );
-}
-
-/** Server-side: extract H2/H3 from sanitised HTML and inject anchor IDs */
-export function addHeadingAnchors(html: string): { html: string; headings: TocEntry[] } {
-  const headings: TocEntry[] = [];
-  const usedIds = new Set<string>();
-
-  const processed = html.replace(/<(h[23])[^>]*>(.*?)<\/h[23]>/gis, (match, tag, inner) => {
-    const level = parseInt(tag[1]) as 2 | 3;
-    const text = inner.replace(/<[^>]+>/g, "").trim();
-    if (!text) return match;
-
-    let base = text
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 60);
-
-    let id = base;
-    let n = 2;
-    while (usedIds.has(id)) {
-      id = `${base}-${n++}`;
-    }
-    usedIds.add(id);
-    headings.push({ id, text, level });
-
-    return `<${tag} id="${id}">${inner}</${tag}>`;
-  });
-
-  return { html: processed, headings };
 }

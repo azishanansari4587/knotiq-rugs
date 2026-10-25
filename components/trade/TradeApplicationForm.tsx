@@ -27,7 +27,7 @@ import {
 import {
   submitTradeApplication,
   TradeApplicationInput,
-  UploadedDocSchema,
+  type UploadedDoc,
 } from "@/actions/trade-application";
 import {
   sendApplicationVerificationCode,
@@ -109,8 +109,6 @@ const HEAR_OPTIONS = [
   "Direct Trade Outreach / Concierge Liaison",
   "Other",
 ];
-
-type UploadedDoc = z.infer<typeof UploadedDocSchema>;
 
 export function TradeApplicationForm() {
   const searchParams = useSearchParams();

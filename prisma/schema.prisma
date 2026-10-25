@@ -337,6 +337,7 @@ model Project {
 model Subscriber {
   id        String   @id @default(uuid())
   email     String   @unique
+  source    String?  @default("FOOTER")
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 }
@@ -358,6 +359,7 @@ model CustomInquiry {
   status            InquiryStatus @default(PENDING)
   adminNotes        String?       @db.Text
   quotedPrice       Decimal?      @db.Decimal(10, 2)
+  source            String?       @default("DIRECT")
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 }
@@ -617,6 +619,7 @@ model BlogPost {
   id                  String             @id @default(uuid())
   title               String
   slug                String             @unique
+  slugHistory         Json?              // Array of previous slugs for 301 redirection
   excerpt             String?            @db.Text
   content             String             @db.LongText
   coverImage          String?
@@ -632,7 +635,10 @@ model BlogPost {
   postTags            BlogPostTag[]
   readingTimeMin      Int                @default(0)
   wordCount           Int                @default(0)
+  viewCount           Int                @default(0)
+  productClicks       Int                @default(0)
   focusKeyword        String?
+  reviewer            String?            // Optional expert reviewer / fact-checker
   seoScore            Int?
   faq                 Json?              // Array of { q: string, a: string }
   keyTakeaways        Json?              // Array of summary bullets
@@ -679,6 +685,7 @@ model BlogDistribution {
   status    BlogDistributionStatus @default(DRAFTED)
   postedAt  DateTime?
   utm       String?
+  clicks    Int                    @default(0)
   notes     String?                @db.Text
   createdAt DateTime               @default(now())
   updatedAt DateTime               @updatedAt

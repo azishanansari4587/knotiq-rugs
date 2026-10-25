@@ -20,7 +20,10 @@ export default function BlogViewTracker({ postId }: { postId: string }) {
     // Only track if user accepted analytics (value is 'all' or includes 'analytics')
     if (consent === "all" || consent === "analytics") {
       tracked.current = true;
-      trackPostView(postId).catch(() => {});
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      const params = new URLSearchParams(search);
+      const utmSource = params.get("utm_source") || undefined;
+      trackPostView(postId, utmSource).catch(() => {});
     }
   }, [postId]);
 

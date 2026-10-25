@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 import crypto from "crypto";
 import { z } from "zod";
 
-export const UploadedDocSchema = z.object({
+const UploadedDocSchema = z.object({
   documentType: z.enum([
     "BUSINESS_REGISTRATION",
     "TAX_CERTIFICATE",
@@ -24,7 +24,7 @@ export const UploadedDocSchema = z.object({
   mimeType: z.string(),
 });
 
-export const TradeApplicationSchema = z.object({
+const TradeApplicationSchema = z.object({
   track: z.enum(["wholesale", "retail", "designer"]).default("wholesale"),
   // Company & Business Details
   companyName: z.string().min(2, "Company legal name must be at least 2 characters").max(150),
@@ -71,6 +71,7 @@ export const TradeApplicationSchema = z.object({
   honeypot: z.string().optional().nullable(),
 });
 
+export type UploadedDoc = z.infer<typeof UploadedDocSchema>;
 export type TradeApplicationInput = z.infer<typeof TradeApplicationSchema>;
 
 export interface TradeApplicationResult {

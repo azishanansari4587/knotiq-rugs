@@ -410,3 +410,22 @@
   color: #fbbf24;
 }
 
+/* Knotiq Blog Inline Product Card & Callout */
+.knotiq-product-card {
+  background-color: var(--surface, #FAF7F2);
+  border: 1px solid var(--line, #E5E0D8);
+  border-radius: 1rem;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.knotiq-product-card:hover {
+  border-color: var(--accent-terracotta, #B5573A);
+  box-shadow: 0 4px 20px -2px rgba(27, 42, 65, 0.08);
+}
+
+.knotiq-callout {
+  background-color: var(--surface, #FAF7F2);
+  border-left: 3px solid var(--accent-gold, #A88A4E);
+  border-radius: 0.75rem;
+}
+

@@ -64,6 +64,7 @@ import {
   InternalLinkResult,
 } from "@/actions/admin-blog";
 import { SITE_URL } from "@/lib/seo";
+import { BLOG_TEMPLATES, BlogTemplate } from "@/lib/blog-templates";
 
 interface PostFormProps {
   initialData?: any;
@@ -119,6 +120,8 @@ export default function PostForm({
   const [canonicalUrl, setCanonicalUrl] = useState(initialData?.canonicalUrl || "");
   const [noindex, setNoindex] = useState(initialData?.noindex || false);
   const [serpDevice, setSerpDevice] = useState<"desktop" | "mobile">("desktop");
+  const [reviewer, setReviewer] = useState(initialData?.reviewer || "");
+  const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
 
   // Structured Content
   const [faq, setFaq] = useState<Array<{ q: string; a: string }>>(
@@ -249,6 +252,53 @@ export default function PostForm({
     setCopiedUrl(url);
     toast.success("Link copied to clipboard!");
     setTimeout(() => setCopiedUrl(null), 2500);
+  };
+
+  const handleApplyTemplate = (tmpl: BlogTemplate) => {
+    if (
+      content &&
+      content.trim() !== "<p></p>" &&
+      !window.confirm("Apply this template? It will replace the current editor narrative.")
+    ) {
+      return;
+    }
+    setContent(tmpl.content);
+    if (!title.trim()) {
+      handleTitleChange(tmpl.defaultTitle);
+    }
+    if (!excerpt.trim()) {
+      setExcerpt(tmpl.defaultExcerpt);
+    }
+    if (keyTakeaways.length === 0 && tmpl.defaultKeyTakeaways) {
+      setKeyTakeaways([...tmpl.defaultKeyTakeaways]);
+    }
+    if (faq.length === 0 && tmpl.defaultFaq) {
+      setFaq([...tmpl.defaultFaq]);
+    }
+    setIsTemplateDialogOpen(false);
+    toast.success(`"${tmpl.name}" template applied!`);
+  };
+
+  const handleInsertPrompt = (type: string) => {
+    let snippet = "";
+    switch (type) {
+      case "knot-density":
+        snippet = `<p><strong>Atelier Knot Density:</strong> [Specify exact KPSI, e.g. 180 knots/sq inch, hand-knotted on vertical steel-frame looms in Mirzapur].</p>`;
+        break;
+      case "wool-origin":
+        snippet = `<p><strong>Fiber Provenance:</strong> [Specify wool origin, e.g. Hand-carded Ghazni highland wool blended with New Zealand spring fleece for natural lanolin protection].</p>`;
+        break;
+      case "workshop-context":
+        snippet = `<p><strong>Artisan Loom Context:</strong> [Document the weaver cluster, weaving duration (e.g. 4 months), and hand-washing finish].</p>`;
+        break;
+      case "client-project":
+        snippet = `<p><strong>Architectural Commission Note:</strong> [Detail residential/hospitality space application, subfloor heating compatibility, and customized dimensions].</p>`;
+        break;
+    }
+    if (snippet) {
+      setContent((prev: string) => (prev ? `${prev}${snippet}` : snippet));
+      toast.success("Craft signal block inserted into editor!");
+    }
   };
 
   // SEO & Content Analysis Metrics
@@ -414,6 +464,7 @@ export default function PostForm({
           categoryId: categoryId || null,
           tagIds: selectedTagIds,
           focusKeyword: focusKeyword.trim() || null,
+          reviewer: reviewer.trim() || null,
           seoScore: analysis.score,
           metaTitle: metaTitle.trim() || null,
           metaDesc: metaDesc.trim() || null,
@@ -638,10 +689,68 @@ export default function PostForm({
 
           {/* Tiptap Rich Text Editor */}
           <div>
+            {/* Authenticity & Information Gain Callout */}
+            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/60 mb-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                  Craft Authenticity (GEO &amp; Information Gain)
+                </span>
+                <span className="text-[11px] text-amber-800 font-medium bg-amber-100 px-2 py-0.5 rounded-full">
+                  First-Party Signals
+                </span>
+              </div>
+              <p className="text-xs text-amber-950 font-medium">
+                &ldquo;Add something only Knotiq knows — knot count, wool origin, workshop photo, client project.&rdquo;
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => handleInsertPrompt("knot-density")}
+                  className="px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/80 transition-colors shadow-2xs font-medium"
+                >
+                  + Knot Count &amp; KPSI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertPrompt("wool-origin")}
+                  className="px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/80 transition-colors shadow-2xs font-medium"
+                >
+                  + Wool &amp; Fiber Origin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertPrompt("workshop-context")}
+                  className="px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/80 transition-colors shadow-2xs font-medium"
+                >
+                  + Workshop &amp; Loom Context
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertPrompt("client-project")}
+                  className="px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/80 transition-colors shadow-2xs font-medium"
+                >
+                  + Architectural Project Note
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between mb-2">
-              <Label className="text-xs uppercase tracking-wider text-stone-500 font-semibold">
-                Article Narrative &amp; Craft Blocks
-              </Label>
+              <div className="flex items-center gap-3">
+                <Label className="text-xs uppercase tracking-wider text-stone-500 font-semibold">
+                  Article Narrative &amp; Craft Blocks
+                </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsTemplateDialogOpen(true)}
+                  className="h-7 text-xs border-amber-300 text-amber-900 bg-amber-50/50 hover:bg-amber-100"
+                >
+                  <FileText className="w-3.5 h-3.5 mr-1 text-amber-700" />
+                  Templates
+                </Button>
+              </div>
               <span className="text-xs text-stone-500">
                 {analysis.words} words • ~{analysis.readingTime} min read
               </span>
@@ -1049,6 +1158,22 @@ export default function PostForm({
                 />
               </div>
 
+              <div>
+                <Label htmlFor="reviewerInput" className="text-xs text-stone-700 font-medium">
+                  Expert Reviewer / Fact-Checker (Optional)
+                </Label>
+                <Input
+                  id="reviewerInput"
+                  placeholder="e.g. Master Artisan Alok Kumar, Knotiq Conservator"
+                  value={reviewer}
+                  onChange={(e) => setReviewer(e.target.value)}
+                  className="text-xs mt-1"
+                />
+                <p className="text-[11px] text-stone-400 mt-0.5">
+                  Displays verified &quot;Reviewed by&quot; badge in the article header and schema.
+                </p>
+              </div>
+
               {/* Noindex Switch */}
               <div className="flex items-center justify-between pt-2">
                 <div className="space-y-0.5">
@@ -1228,6 +1353,55 @@ export default function PostForm({
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setIsRevisionsOpen(false)}>
               Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quotable Content Templates Dialog */}
+      <Dialog open={isTemplateDialogOpen} onOpenChange={setIsTemplateDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-lg font-semibold text-stone-900 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-600" />
+              Quotable Content &amp; GEO Templates
+            </DialogTitle>
+            <DialogDescription className="text-xs text-stone-500">
+              Select an editorial framework designed for direct answers, question-led headings, comparison matrices, and citations.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3">
+            {Object.values(BLOG_TEMPLATES).map((tmpl) => (
+              <div
+                key={tmpl.id}
+                className="p-4 rounded-xl border border-stone-200 hover:border-amber-400 hover:bg-amber-50/30 transition-all cursor-pointer flex flex-col justify-between space-y-2 group"
+                onClick={() => handleApplyTemplate(tmpl)}
+              >
+                <div>
+                  <div className="font-serif font-semibold text-stone-900 group-hover:text-amber-900 flex items-center justify-between text-sm">
+                    {tmpl.name}
+                    <Badge variant="outline" className="text-[10px] uppercase font-normal">
+                      {tmpl.id}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-stone-500 mt-1 leading-relaxed">{tmpl.description}</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs h-8 group-hover:bg-amber-600 group-hover:text-white transition-colors"
+                >
+                  Use Template
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setIsTemplateDialogOpen(false)}>
+              Cancel
             </Button>
           </DialogFooter>
         </DialogContent>

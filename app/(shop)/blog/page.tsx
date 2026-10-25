@@ -12,6 +12,7 @@ import {
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo";
 import { PostCard, PostCardSkeleton } from "@/components/blog/PostCard";
 import { CategoryChips, BlogSearchBar, BlogPagination } from "@/components/blog/BlogControls";
+import TrackedProductLink from "@/components/blog/TrackedProductLink";
 import Newsletter from "@/components/layout/Newsletter";
 import { db } from "@/lib/db";
 
@@ -29,7 +30,14 @@ export async function generateMetadata({ searchParams }: BlogPageProps): Promise
     title: "The Knotiq Journal | Artisan Rug Guides, Craft & Design",
     description:
       "Master weaver insights, hand-knotted carpet guides, luxury wool care rituals, and interior styling inspirations — from Bhadohi to your home.",
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      types: {
+        "application/rss+xml": `${SITE_URL}/blog/rss.xml`,
+        "application/atom+xml": `${SITE_URL}/blog/atom.xml`,
+        "application/feed+json": `${SITE_URL}/blog/feed.json`,
+      },
+    },
     openGraph: {
       title: "The Knotiq Journal",
       description:
@@ -50,7 +58,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   if (q?.trim()) {
     const searchTerm = q.trim();
     const [posts, total] = await Promise.all([
-      db.blogPost.findMany({
+      (db.blogPost as any).findMany({
         where: {
           isPublished: true,
           publishedAt: { lte: new Date() },
@@ -225,9 +233,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                 {shopProducts.map((product: any) => {
                   const img = product.images?.[0];
                   return (
-                    <Link
+                    <TrackedProductLink
                       key={product.id}
                       href={`/product/${product.slug}`}
+                      productSlug={product.slug}
+                      source="blog_shop_strip"
                       className="group block rounded-xl overflow-hidden border border-line bg-surface-raised hover:shadow-md transition-shadow"
                     >
                       <div className="relative aspect-square bg-surface overflow-hidden">
@@ -248,7 +258,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                       <p className="px-3 py-2 text-xs font-medium text-ink truncate">
                         {product.name}
                       </p>
-                    </Link>
+                    </TrackedProductLink>
                   );
                 })}
               </div>
@@ -258,7 +268,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           {/* ── Newsletter CTA ────────────────────────────────────────── */}
           {pageNum === 1 && (
             <section className="mt-20" aria-label="Newsletter subscription">
-              <Newsletter />
+              <Newsletter source="BLOG_INDEX" />
             </section>
           )}
         </main>

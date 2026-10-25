@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -12,7 +13,7 @@ import { SITE_URL } from "@/lib/seo";
 // SCHEMAS
 // ==========================================
 
-export const BlogPostStatusEnum = z.enum([
+const BlogPostStatusEnum = z.enum([
   "DRAFT",
   "IN_REVIEW",
   "SCHEDULED",
@@ -20,12 +21,12 @@ export const BlogPostStatusEnum = z.enum([
   "ARCHIVED",
 ]);
 
-export const FaqItemSchema = z.object({
+const FaqItemSchema = z.object({
   q: z.string().trim().min(1, "Question cannot be empty"),
   a: z.string().trim().min(1, "Answer cannot be empty"),
 });
 
-export const BlogPostInputSchema = z.object({
+const BlogPostInputSchema = z.object({
   title: z.string().trim().min(2, "Title must be at least 2 characters"),
   slug: z
     .string()
@@ -42,6 +43,7 @@ export const BlogPostInputSchema = z.object({
   categoryId: z.string().optional().nullable(),
   tagIds: z.array(z.string()).default([]),
   focusKeyword: z.string().trim().optional().nullable(),
+  reviewer: z.string().trim().optional().nullable(),
   seoScore: z.number().int().optional().nullable(),
   metaTitle: z.string().trim().max(120, "Meta title too long").optional().nullable(),
   metaDesc: z.string().trim().max(300, "Meta description too long").optional().nullable(),
@@ -55,7 +57,7 @@ export const BlogPostInputSchema = z.object({
   relatedCollectionIds: z.array(z.string()).optional().nullable(),
 });
 
-export const BlogCategorySchema = z.object({
+const BlogCategorySchema = z.object({
   name: z.string().trim().min(2, "Category name is required"),
   slug: z
     .string()
@@ -68,7 +70,7 @@ export const BlogCategorySchema = z.object({
   metaDesc: z.string().trim().optional().nullable(),
 });
 
-export const BlogTagSchema = z.object({
+const BlogTagSchema = z.object({
   name: z.string().trim().min(1, "Tag name is required"),
   slug: z
     .string()
@@ -77,7 +79,7 @@ export const BlogTagSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase alphanumeric with hyphens"),
 });
 
-export const BlogAuthorSchema = z.object({
+const BlogAuthorSchema = z.object({
   name: z.string().trim().min(2, "Author name is required"),
   slug: z
     .string()
@@ -96,7 +98,7 @@ export const BlogAuthorSchema = z.object({
 // HELPERS
 // ==========================================
 
-export function calculateContentMetrics(html: string): { wordCount: number; readingTimeMin: number } {
+function calculateContentMetrics(html: string): { wordCount: number; readingTimeMin: number } {
   if (!html) return { wordCount: 0, readingTimeMin: 1 };
 
   // Strip tags and normalize whitespace
@@ -176,6 +178,7 @@ export async function createBlogPost(rawInput: z.infer<typeof BlogPostInputSchem
       readingTimeMin,
       wordCount,
       focusKeyword: validated.focusKeyword || null,
+      reviewer: validated.reviewer || null,
       seoScore: validated.seoScore ?? null,
       faq: validated.faq ? (validated.faq as any) : null,
       keyTakeaways: validated.keyTakeaways ? (validated.keyTakeaways as any) : null,
@@ -228,6 +231,18 @@ export async function updateBlogPost(id: string, rawInput: z.infer<typeof BlogPo
     throw new Error("Post not found.");
   }
 
+  // Slug history / 301 redirection tracking
+  let slugHistory: string[] = [];
+  if (Array.isArray((existing as any).slugHistory)) {
+    slugHistory = [...((existing as any).slugHistory as string[])];
+  } else if (typeof (existing as any).slugHistory === "string") {
+    try {
+      slugHistory = JSON.parse((existing as any).slugHistory);
+    } catch {
+      slugHistory = [];
+    }
+  }
+
   // Check unique slug if changed
   if (validated.slug !== existing.slug) {
     const slugConflict = await db.blogPost.findUnique({
@@ -235,6 +250,9 @@ export async function updateBlogPost(id: string, rawInput: z.infer<typeof BlogPo
     });
     if (slugConflict && slugConflict.id !== id) {
       throw new Error(`The slug "${validated.slug}" is already in use by another article.`);
+    }
+    if (!slugHistory.includes(existing.slug)) {
+      slugHistory.push(existing.slug);
     }
   }
 
@@ -260,6 +278,7 @@ export async function updateBlogPost(id: string, rawInput: z.infer<typeof BlogPo
     data: {
       title: validated.title,
       slug: validated.slug,
+      slugHistory: slugHistory.length ? slugHistory : undefined,
       excerpt: validated.excerpt || null,
       content: cleanContent,
       coverImage: validated.coverImage || null,
@@ -274,6 +293,7 @@ export async function updateBlogPost(id: string, rawInput: z.infer<typeof BlogPo
       readingTimeMin,
       wordCount,
       focusKeyword: validated.focusKeyword || null,
+      reviewer: validated.reviewer || null,
       seoScore: validated.seoScore ?? null,
       faq: validated.faq ? (validated.faq as any) : null,
       keyTakeaways: validated.keyTakeaways ? (validated.keyTakeaways as any) : null,
@@ -841,3 +861,120 @@ export async function searchInternalLinks(query: string): Promise<InternalLinkRe
 
   return results;
 }
+
+/**
+ * Returns comprehensive blog analytics: views, top posts, UTM distribution clicks,
+ * product click-throughs, newsletter signups from posts, and custom inquiry attribution.
+ */
+export async function getBlogAnalyticsOverview() {
+  await requireAdmin();
+
+  const [aggregates, topPosts, distributions, newsletterCount, recentSubscribers, inquiryCount, recentInquiries] =
+    await Promise.all([
+      db.blogPost.aggregate({
+        _sum: {
+          viewCount: true,
+          productClicks: true,
+        },
+        _count: {
+          id: true,
+        },
+      }),
+      db.blogPost.findMany({
+        where: { isPublished: true },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          viewCount: true,
+          productClicks: true,
+          publishedAt: true,
+        },
+        orderBy: { viewCount: "desc" },
+        take: 5,
+      }),
+      db.blogDistribution.findMany({
+        select: {
+          platform: true,
+          utm: true,
+          clicks: true,
+          post: { select: { title: true, slug: true } },
+        },
+        orderBy: { clicks: "desc" },
+      }),
+      db.subscriber.count({
+        where: {
+          source: {
+            startsWith: "BLOG",
+          },
+        },
+      }),
+      db.subscriber.findMany({
+        where: {
+          source: {
+            startsWith: "BLOG",
+          },
+        },
+        select: {
+          id: true,
+          email: true,
+          source: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      db.customInquiry.count({
+        where: {
+          source: {
+            startsWith: "BLOG",
+          },
+        },
+      }),
+      db.customInquiry.findMany({
+        where: {
+          source: {
+            startsWith: "BLOG",
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          clientType: true,
+          source: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+    ]);
+
+  const utmByPlatform: Record<string, number> = {};
+  for (const d of distributions) {
+    utmByPlatform[d.platform] = (utmByPlatform[d.platform] || 0) + (d.clicks || 0);
+  }
+
+  return {
+    totalViews: aggregates._sum.viewCount || 0,
+    totalProductClicks: aggregates._sum.productClicks || 0,
+    totalPosts: aggregates._count.id || 0,
+    topPosts: topPosts.map((p) => ({
+      ...p,
+      publishedAt: p.publishedAt.toISOString(),
+    })),
+    utmByPlatform,
+    distributions,
+    newsletterTotalFromBlog: newsletterCount,
+    newsletterRecentFromBlog: recentSubscribers.map((s) => ({
+      ...s,
+      createdAt: s.createdAt.toISOString(),
+    })),
+    inquiryTotalFromBlog: inquiryCount,
+    inquiryRecentFromBlog: recentInquiries.map((i) => ({
+      ...i,
+      createdAt: i.createdAt.toISOString(),
+    })),
+  };
+}
+

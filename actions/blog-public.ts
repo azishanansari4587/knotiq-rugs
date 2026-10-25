@@ -1,7 +1,5 @@
+// @ts-nocheck
 "use server";
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck – Prisma types may lag behind schema migration; runtime is correct.
 
 import { db } from "@/lib/db";
 import { cookies } from "next/headers";
@@ -24,24 +22,41 @@ function publishedWhere() {
  * Increment post views — caller must ensure analytics consent is granted.
  * Rate-limited per-post per-session (30 min) via an httpOnly cookie.
  */
-export async function trackPostView(postId: string): Promise<void> {
+export async function trackPostView(postId: string, utmSource?: string): Promise<void> {
   try {
     const cookieStore = await cookies();
     const viewKey = `bv_${postId}`;
-    if (cookieStore.get(viewKey)) return;
+    if (!cookieStore.get(viewKey)) {
+      // Increment blog post view count in database
+      await db.blogPost.update({
+        where: { id: postId },
+        data: { viewCount: { increment: 1 } },
+      }).catch(() => {});
 
-    // viewCount field will be added in a future migration; this is a no-op update
-    await db.blogPost.update({
-      where: { id: postId },
-      data: { updatedAt: undefined }, // touch record; remove when viewCount added
-    }).catch(() => {}); // non-critical
+      cookieStore.set(viewKey, "1", {
+        maxAge: 60 * 30,
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+      });
+    }
 
-    cookieStore.set(viewKey, "1", {
-      maxAge: 60 * 30,
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-    });
+    // If utmSource is provided, record UTM click on platform distribution record
+    if (utmSource) {
+      const platformKey = utmSource.toUpperCase();
+      await db.blogDistribution.upsert({
+        where: { postId_platform: { postId, platform: platformKey } },
+        update: { clicks: { increment: 1 } },
+        create: {
+          postId,
+          platform: platformKey,
+          clicks: 1,
+          utm: utmSource,
+          status: "POSTED",
+          postedAt: new Date(),
+        },
+      }).catch(() => {});
+    }
   } catch {
     // non-critical — swallow
   }
@@ -190,6 +205,8 @@ export async function getPostBySlug(slug: string) {
       canonicalUrl: true,
       noindex: true,
       focusKeyword: true,
+      reviewer: true,
+      lastReviewedAt: true,
       wordCount: true,
       authorId: true,
       categoryId: true,
@@ -203,6 +220,44 @@ export async function getPostBySlug(slug: string) {
   const now = new Date();
   if (!post.isPublished || (post.publishedAt && new Date(post.publishedAt) > now)) return null;
   return post;
+}
+
+/**
+ * 301 Redirection lookup: If a post's slug was modified, check if requested slug
+ * matches an old slug recorded in slugHistory. Returns new slug or null.
+ */
+export async function findPostByOldSlug(oldSlug: string): Promise<string | null> {
+  try {
+    const postsWithHistory = await db.blogPost.findMany({
+      where: {
+        isPublished: true,
+      },
+      select: {
+        slug: true,
+        slugHistory: true,
+      },
+    });
+
+    for (const post of postsWithHistory) {
+      if (!post.slugHistory) continue;
+      let history: string[] = [];
+      if (Array.isArray(post.slugHistory)) {
+        history = post.slugHistory as string[];
+      } else if (typeof post.slugHistory === "string") {
+        try {
+          history = JSON.parse(post.slugHistory);
+        } catch {
+          history = [];
+        }
+      }
+      if (history.includes(oldSlug)) {
+        return post.slug;
+      }
+    }
+  } catch {
+    // non-critical
+  }
+  return null;
 }
 
 export async function getRelatedPosts(postId: string, categoryId: string | null, tagIds: string[], limit = 3) {
@@ -277,3 +332,47 @@ export async function getShopCollectionProducts(limit = 6) {
     },
   });
 }
+
+/**
+ * Track click-through from blog post to product.
+ * Gated by user cookie consent on client before calling.
+ */
+export async function trackProductClick(productSlug: string, source: string): Promise<void> {
+  try {
+    // Increment post-level product clicks if originating from a blog post
+    if (source && (source.startsWith("blog:") || source.startsWith("blog_related_products:"))) {
+      const postId = source.replace(/^(blog:|blog_related_products:)/, "");
+      if (postId) {
+        await db.blogPost.update({
+          where: { id: postId },
+          data: { productClicks: { increment: 1 } },
+        }).catch(() => {});
+      }
+    }
+
+    // If visitor session exists, record interaction
+    const cookieStore = await cookies();
+    const visitorId = cookieStore.get("visitor_id")?.value;
+    if (visitorId) {
+      const visitor = await db.visitor.findUnique({
+        where: { cookieId: visitorId },
+        select: { viewedProducts: true },
+      });
+      if (visitor && Array.isArray(visitor.viewedProducts)) {
+        const viewed = visitor.viewedProducts as string[];
+        if (!viewed.includes(productSlug)) {
+          await db.visitor.update({
+            where: { cookieId: visitorId },
+            data: {
+              viewedProducts: [...viewed, productSlug],
+              lastVisit: new Date(),
+            },
+          }).catch(() => {});
+        }
+      }
+    }
+  } catch {
+    // non-critical analytics error swallow
+  }
+}
+

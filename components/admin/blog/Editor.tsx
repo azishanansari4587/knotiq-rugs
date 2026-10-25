@@ -127,6 +127,12 @@ export default function BlogEditor({ content, onChange, onSearchProducts }: Edit
     },
   });
 
+  React.useEffect(() => {
+    if (editor && content !== editor.getHTML()) {
+      editor.commands.setContent(content, { emitUpdate: false });
+    }
+  }, [content, editor]);
+
   if (!editor) {
     return (
       <div className="min-h-[400px] border border-stone-200 rounded-xl bg-stone-50 flex items-center justify-center text-sm text-stone-500">

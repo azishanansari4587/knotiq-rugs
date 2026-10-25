@@ -99,7 +99,6 @@ export function PostCard({ post, featured = false, priority = false }: PostCardP
             <Link
               href={`/blog/author/${authorSlug}`}
               className="text-xs font-medium text-ink-muted hover:text-ink transition-colors truncate max-w-[140px]"
-              onClick={(e) => e.stopPropagation()}
             >
               {authorName}
             </Link>

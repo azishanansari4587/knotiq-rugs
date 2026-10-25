@@ -100,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   // 4. Fetch published blog posts + taxonomy
-  let blogPosts: Array<{ slug: string; updatedAt: Date }> = [];
+  let blogPosts: Array<{ slug: string; updatedAt: Date; publishedAt?: Date | null; coverImage?: string | null }> = [];
   let blogCategories: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
   let blogTags: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
   let blogAuthors: Array<{ slug: string; updatedAt: Date; _count: { posts: number } }> = [];
@@ -109,15 +109,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     [blogPosts, blogCategories, blogTags, blogAuthors] = await Promise.all([
       db.blogPost.findMany({
         where: { isPublished: true, publishedAt: { lte: now }, noindex: false },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, publishedAt: true, coverImage: true },
       }),
-      (db.blogCategory as any).findMany({
+      db.blogCategory.findMany({
         select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
       }),
-      (db.blogTag as any).findMany({
+      db.blogTag.findMany({
         select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
       }),
-      (db.blogAuthor as any).findMany({
+      db.blogAuthor.findMany({
         where: { isPublic: true },
         select: { slug: true, updatedAt: true, _count: { select: { posts: true } } },
       }),
@@ -210,9 +210,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Dynamic Published Blog Posts
     ...blogPosts.map((b) => ({
       url: `${SITE_URL}/blog/${b.slug}`,
-      lastModified: b.updatedAt,
+      lastModified: b.updatedAt || b.publishedAt,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+      images: b.coverImage ? [b.coverImage] : undefined,
     })),
 
     // Blog category archives (skip thin ones below MIN_POSTS_INDEX)

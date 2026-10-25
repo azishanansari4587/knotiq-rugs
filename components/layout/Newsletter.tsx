@@ -6,7 +6,11 @@ import { Check, Loader2 } from "lucide-react";
 import { subscribeToNewsletter } from "@/actions/newsletter";
 import { toast } from "sonner";
 
-const Newsletter = () => {
+interface NewsletterProps {
+  source?: string;
+}
+
+const Newsletter = ({ source = "HOMEPAGE_NEWSLETTER" }: NewsletterProps) => {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
 
@@ -19,6 +23,7 @@ const Newsletter = () => {
     try {
       const formData = new FormData();
       formData.append("email", email);
+      formData.append("source", source);
       const res = await subscribeToNewsletter(formData);
 
       if (res.success) {
