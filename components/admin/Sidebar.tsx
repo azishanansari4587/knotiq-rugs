@@ -180,7 +180,7 @@ export default function Sidebar({
             className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] p-1"
             title="Knotiq Rugs Atelier Admin"
           >
-            <div className="relative h-8 w-8 shrink-0 rounded-md overflow-hidden bg-white/10 p-0.5 border border-white/15">
+            {/* <div className="relative h-8 w-8 shrink-0 rounded-md overflow-hidden bg-white/10 p-0.5 border border-white/15">
               <Image
                 src="/icon.png"
                 alt="Knotiq Rugs Logo"
@@ -189,7 +189,7 @@ export default function Sidebar({
                 className="h-full w-full object-contain"
                 priority
               />
-            </div>
+            </div> */}
             {!isCollapsed && (
               <div className="flex flex-col min-w-0 overflow-hidden text-left">
                 <span className="text-sm font-semibold tracking-wide text-white leading-none truncate">

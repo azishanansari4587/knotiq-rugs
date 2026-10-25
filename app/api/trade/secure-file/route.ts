@@ -61,13 +61,13 @@ export async function GET(req: NextRequest) {
     // Resolve file from private_uploads or root
     let resolvedPath = path.isAbsolute(requestedPath)
       ? requestedPath
-      : path.join(process.cwd(), requestedPath.startsWith("private_uploads") ? "" : "private_uploads", requestedPath);
+      : path.join(/*turbopackIgnore: true*/ process.cwd(), requestedPath.startsWith("private_uploads") ? "" : "private_uploads", requestedPath);
 
     try {
       await fs.access(resolvedPath);
     } catch {
       // Check in private_uploads/trade_docs
-      const docPath = path.join(process.cwd(), "private_uploads", "trade_docs", path.basename(requestedPath));
+      const docPath = path.join(/*turbopackIgnore: true*/ process.cwd(), "private_uploads", "trade_docs", path.basename(requestedPath));
       try {
         await fs.access(docPath);
         resolvedPath = docPath;
@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const fileBuffer = await fs.readFile(resolvedPath);
+    const fileBuffer = await fs.readFile(/*turbopackIgnore: true*/ resolvedPath);
     const fileName = path.basename(resolvedPath);
     const ext = path.extname(fileName).toLowerCase();
 

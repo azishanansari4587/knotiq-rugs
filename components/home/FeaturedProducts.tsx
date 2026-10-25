@@ -5,7 +5,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, Star, Eye } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 const QuickViewModal = dynamic(
@@ -149,70 +149,73 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                              return (
                                 <div
                                     key={product.id}
-                                    className="group relative shrink-0 snap-start w-[80vw] sm:w-[50vw] md:w-80 lg:w-87.5 cursor-pointer rounded-xs overflow-hidden border border-line bg-surface"
+                                    className="group relative shrink-0 snap-start w-[80vw] sm:w-[50vw] md:w-80 lg:w-87.5 cursor-pointer rounded-xs overflow-hidden border border-line bg-surface flex flex-col justify-between"
                                 >
-                                    {/* 1. Image Area */}
-                                    <Link
-                                        href={`/product/${product.slug}`}
-                                        aria-hidden="true"
-                                        tabIndex={-1}
-                                        className="block relative aspect-[4/5] overflow-hidden bg-stone-100"
-                                    >
-                                        <Image
-                                            src={mainImage}
-                                            alt={product.name}
-                                            fill
-                                            loading="lazy"
-                                            sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 350px"
-                                            quality={80}
-                                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
-                                        />
-
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-75 transition-opacity duration-300" />
-                                        
-                                        {product.category && (
-                                            <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-ink text-[10px] font-medium px-2 py-0.5 rounded-xs uppercase tracking-wider shadow-xs">
-                                                {product.category.name.replace(/ Rugs?$/i, "")}
-                                            </div>
-                                        )}
-                                    </Link>
-
-                                    {/* 2. Text Content & Actions */}
-                                    <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10 pointer-events-none">
+                                    {/* 1. Image Area with Title & Specs Overlay */}
+                                    <div className="relative aspect-[4/5] overflow-hidden bg-stone-100">
                                         <Link
                                             href={`/product/${product.slug}`}
-                                            className="pointer-events-auto block"
+                                            aria-hidden="true"
+                                            tabIndex={-1}
+                                            className="block absolute inset-0"
                                         >
-                                            <h3 className="text-lg md:text-xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-stone-200 transition-colors">
-                                                {product.name}
-                                            </h3>
+                                            <Image
+                                                src={mainImage}
+                                                alt={product.name}
+                                                fill
+                                                loading="lazy"
+                                                sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 350px"
+                                                quality={80}
+                                                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+                                            />
+
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-70 group-hover:opacity-80 transition-opacity duration-300" />
+                                            
+                                            {product.category && (
+                                                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-ink text-[10px] font-medium px-2 py-0.5 rounded-xs uppercase tracking-wider shadow-xs">
+                                                    {product.category.name.replace(/ Rugs?$/i, "")}
+                                                </div>
+                                            )}
                                         </Link>
-                                        
-                                        {/* 1-Line Clean Spec */}
-                                        <p className="text-stone-200 text-xs line-clamp-1 mb-3 font-normal">
-                                            {getProductSpecSummary(product)}
-                                        </p>
 
-                                        {/* Action Bar */}
-                                        <div className="flex items-center justify-between border-t border-white/20 pt-3 md:opacity-0 md:group-hover:opacity-100 transition-all duration-300 pointer-events-auto gap-3">
-                                            <button 
-                                                onClick={(e) => handleQuickView(e, product)} 
-                                                aria-label={`Quick view ${product.name}`}
-                                                className="flex items-center gap-1.5 text-stone-200 hover:text-white transition-colors cursor-pointer text-[11px] font-medium uppercase tracking-wider"
-                                            >
-                                                <Eye className="w-3.5 h-3.5" />
-                                                <span>Quick View</span>
-                                            </button>
-
+                                        {/* Title & Spec inside Image overlay */}
+                                        <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10 pointer-events-none">
                                             <Link
                                                 href={`/product/${product.slug}`}
-                                                aria-label={`View details for ${product.name}`}
-                                                className="flex items-center gap-1 text-[11px] font-medium tracking-wider uppercase text-white hover:text-stone-300 cursor-pointer"
+                                                className="pointer-events-auto block"
                                             >
-                                                <span>View Rug</span>
-                                                <ArrowRight className="w-3.5 h-3.5" />
+                                                <h3 className="text-lg md:text-xl font-serif font-medium mb-1 tracking-wide line-clamp-1 hover:text-stone-200 transition-colors">
+                                                    {product.name}
+                                                </h3>
                                             </Link>
+                                            
+                                            {/* 1-Line Clean Spec */}
+                                            <p className="text-stone-200 text-xs line-clamp-1 font-normal">
+                                                {getProductSpecSummary(product)}
+                                            </p>
                                         </div>
+                                    </div>
+
+                                    {/* 2. Action Bar on Bottom Strip (Dark High-Contrast Text on Cream Surface) */}
+                                    <div className="flex-1 min-h-[46px] flex items-center justify-between px-5 py-3 border-t border-line bg-surface pointer-events-auto gap-3">
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => handleQuickView(e, product)} 
+                                            aria-label={`Quick view ${product.name}`}
+                                            className="flex items-center gap-1.5 text-stone-700 hover:text-stone-950 transition-colors cursor-pointer text-[11px] font-semibold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-900 rounded-xs"
+                                        >
+                                            <Eye className="w-3.5 h-3.5 text-stone-700" />
+                                            <span>Quick View</span>
+                                        </button>
+
+                                        <Link
+                                            href={`/product/${product.slug}`}
+                                            aria-label={`View details for ${product.name}`}
+                                            className="flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase text-stone-900 hover:text-stone-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-900 rounded-xs"
+                                        >
+                                            <span>View Rug</span>
+                                            <ArrowRight className="w-3.5 h-3.5 text-stone-900" />
+                                        </Link>
                                     </div>
                                 </div>
                              );

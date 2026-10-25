@@ -10,7 +10,6 @@ import { SITE_URL } from "@/lib/seo";
 import NavigationProgress from "@/components/providers/NavigationProgress";
 import dynamic from "next/dynamic";
 
-const CookieConsent = dynamic(() => import("@/components/CookieConsent"));
 const WhatsAppFloatingButton = dynamic(
   () => import("@/components/layout/WhatsAppFloatingButton")
 );
@@ -122,6 +121,10 @@ export default async function RootLayout({
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: schemaJsonString }}
+      />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-ink focus:text-bg focus:text-xs focus:font-medium focus:rounded-xs focus:shadow-xl focus:outline-hidden focus:ring-2 focus:ring-accent-gold"
@@ -136,7 +139,6 @@ export default async function RootLayout({
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} />
       <MobileBottomNav />
-      <CookieConsent />
     </>
   );
 }

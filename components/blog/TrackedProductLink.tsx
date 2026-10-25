@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { trackProductClick } from "@/actions/blog-public";
+import { getSavedConsent } from "@/lib/consent-config";
 import { ComponentProps } from "react";
 
 interface TrackedProductLinkProps extends ComponentProps<typeof Link> {
@@ -22,8 +23,8 @@ export default function TrackedProductLink({
 }: TrackedProductLinkProps) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     try {
-      const consent = localStorage.getItem("cookie_consent");
-      if (consent === "all" || consent === "analytics") {
+      const consent = getSavedConsent();
+      if (consent?.analytics) {
         trackProductClick(productSlug, source).catch(() => {});
       }
     } catch {
