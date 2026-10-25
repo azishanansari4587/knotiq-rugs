@@ -10,7 +10,6 @@ import { SITE_URL } from "@/lib/seo";
 import NavigationProgress from "@/components/providers/NavigationProgress";
 import dynamic from "next/dynamic";
 
-const CookieConsent = dynamic(() => import("@/components/CookieConsent"));
 const WhatsAppFloatingButton = dynamic(
   () => import("@/components/layout/WhatsAppFloatingButton")
 );
@@ -136,7 +135,6 @@ export default async function RootLayout({
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} />
       <MobileBottomNav />
-      <CookieConsent />
     </>
   );
 }

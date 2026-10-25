@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Cookie, ShieldCheck, X, SlidersHorizontal, Check, Info } from "lucide-react";
+import { ShieldCheck, X, SlidersHorizontal, Check, Info } from "lucide-react";
 import {
   getSavedConsent,
   saveConsent,
@@ -109,86 +109,61 @@ export default function ConsentBanner() {
 
   return (
     <>
-      {/* --- 1. BOTTOM CONSENT BANNER (Desktop Bar / Mobile Sheet) --- */}
+      {/* --- 1. CONSENT CARD: floating bottom-left on desktop, full-width sheet on mobile --- */}
       {showBanner && !showModal && (
         <aside
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-banner-title"
           aria-describedby="cookie-banner-desc"
-          className="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-5 md:p-6 bg-[#1a1a1a]/95 backdrop-blur-md text-stone-100 border-t border-[#333333] shadow-2xl transition-all duration-300 transform translate-y-0"
-          style={{ willChange: "transform" }}
+          className="fixed z-50 inset-x-0 bottom-16 lg:bottom-6 lg:left-6 lg:right-auto lg:w-[420px] px-3 lg:px-0 animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none"
         >
-          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 md:gap-6">
-            
-            {/* Banner Text Content */}
-            <div className="flex items-start gap-3.5 max-w-3xl">
-              <div className="p-2.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0 mt-0.5">
-                <Cookie className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div className="space-y-1">
-                <h3
-                  id="cookie-banner-title"
-                  className="font-serif text-base sm:text-lg font-medium tracking-tight text-white flex items-center gap-2"
-                >
-                  Cookie Preferences &amp; Privacy
-                  <span className="text-[10px] font-sans font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
-                    Consent Mode v2
-                  </span>
-                </h3>
-                <p id="cookie-banner-desc" className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-                  We use cookies to improve your browsing experience, analyze site traffic, and deliver personalized
-                  handcrafted rug recommendations.{" "}
-                  <span className="text-stone-400">
-                    (Hum aapka experience behtar banane aur site traffic samajhne ke liye cookies use karte hain.)
-                  </span>{" "}
-                  You can accept all, reject non-essential cookies, or customize your preferences. Review our{" "}
-                  <Link
-                    href="/privacy"
-                    className="underline text-amber-300 hover:text-amber-200 focus-visible:ring-1 focus-visible:ring-amber-400 rounded-xs"
-                  >
-                    Privacy Policy
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    href="/cookies"
-                    className="underline text-amber-300 hover:text-amber-200 focus-visible:ring-1 focus-visible:ring-amber-400 rounded-xs"
-                  >
-                    Cookie Policy
-                  </Link>
-                  .
-                </p>
-              </div>
-            </div>
+          <div className="bg-[#faf8f4] text-stone-900 border border-stone-200 rounded-2xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.25)] p-5 sm:p-6">
+            <h3
+              id="cookie-banner-title"
+              className="font-serif text-lg font-medium tracking-tight text-stone-900"
+            >
+              Your privacy, your choice
+            </h3>
+            <p id="cookie-banner-desc" className="mt-2 text-[13px] leading-relaxed text-stone-600">
+              We use essential cookies to keep the site and checkout working. With your permission we also use
+              analytics and marketing cookies to improve our collections and measure our advertising. Manage your
+              choices any time. See our{" "}
+              <Link href="/privacy" className="underline underline-offset-2 text-stone-900 hover:text-amber-800">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/cookies" className="underline underline-offset-2 text-stone-900 hover:text-amber-800">
+                Cookie Policy
+              </Link>
+              .
+            </p>
 
-            {/* 3 Buttons with Equal Prominence (Non-Dark Pattern) */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0 pt-2 lg:pt-0">
+            {/* Equal-prominence Reject / Accept (no dark pattern); Customize as a quiet text action */}
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={handleRejectAll}
-                className="flex-1 sm:flex-none px-4 py-2.5 text-xs sm:text-sm font-medium rounded-xl bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 active:scale-95 text-center"
+                className="min-h-11 px-4 text-xs font-semibold tracking-wide uppercase rounded-lg border border-stone-900 text-stone-900 bg-transparent hover:bg-stone-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 Reject all
               </button>
-
-              <button
-                type="button"
-                onClick={() => setShowModal(true)}
-                className="flex-1 sm:flex-none px-4 py-2.5 text-xs sm:text-sm font-medium rounded-xl bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 active:scale-95 inline-flex items-center justify-center gap-1.5"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                Customize
-              </button>
-
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-[#c29d59] text-stone-950 hover:bg-[#d4b06c] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:scale-95 text-center shadow-md shadow-amber-900/20"
+                className="min-h-11 px-4 text-xs font-semibold tracking-wide uppercase rounded-lg border border-stone-900 bg-stone-900 text-white hover:bg-stone-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 Accept all
               </button>
             </div>
-
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="mt-3 w-full inline-flex items-center justify-center gap-1.5 min-h-10 text-xs font-medium text-stone-600 hover:text-stone-900 underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              Customize preferences
+            </button>
           </div>
         </aside>
       )}
@@ -196,7 +171,7 @@ export default function ConsentBanner() {
       {/* --- 2. CUSTOMIZE PREFERENCES MODAL --- */}
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-stone-900/50 backdrop-blur-sm animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-modal-title"
@@ -205,22 +180,22 @@ export default function ConsentBanner() {
           <div
             ref={modalRef}
             tabIndex={-1}
-            className="w-full max-w-2xl bg-[#1f1f1d] text-stone-100 rounded-3xl border border-stone-800 shadow-2xl overflow-hidden focus:outline-none flex flex-col max-h-[90vh]"
+            className="w-full max-w-2xl bg-[#faf8f4] text-stone-900 rounded-3xl border border-stone-200 shadow-2xl overflow-hidden focus:outline-none flex flex-col max-h-[90vh]"
           >
             {/* Modal Header */}
-            <div className="p-6 border-b border-stone-800 flex items-center justify-between">
+            <div className="p-6 border-b border-stone-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+                <div className="p-2.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 shrink-0">
                   <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h2
                     id="cookie-modal-title"
-                    className="font-serif text-xl font-medium tracking-tight text-white"
+                    className="font-serif text-xl font-medium tracking-tight text-stone-900"
                   >
                     Cookie Preferences
                   </h2>
-                  <p id="cookie-modal-desc" className="text-xs text-stone-400 mt-0.5">
+                  <p id="cookie-modal-desc" className="text-xs text-stone-600 mt-0.5">
                     Customize which optional tracking and analytics tags you permit.
                   </p>
                 </div>
@@ -229,7 +204,7 @@ export default function ConsentBanner() {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="p-2 rounded-full text-stone-400 hover:text-white hover:bg-stone-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="p-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 aria-label="Close preferences modal"
               >
                 <X className="w-5 h-5" />
@@ -243,12 +218,12 @@ export default function ConsentBanner() {
               <div className="pt-2 first:pt-0 flex items-start justify-between gap-4">
                 <div className="space-y-1 pr-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm text-white">Strictly Necessary</span>
+                    <span className="font-medium text-sm text-stone-900">Strictly Necessary</span>
                     <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/50">
                       Always Active
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Essential for secure authentication, shopping cart memory, checkout transactions, and CSRF protection.
                     These cannot be switched off without disrupting core site functions.
                   </p>
@@ -268,12 +243,12 @@ export default function ConsentBanner() {
               <div className="pt-5 flex items-start justify-between gap-4">
                 <div className="space-y-1 pr-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm text-white">Analytics &amp; Heatmaps</span>
-                    <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
+                    <span className="font-medium text-sm text-stone-900">Analytics &amp; Heatmaps</span>
+                    <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 border border-stone-300">
                       GA4 &amp; Clarity
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Provides anonymized telemetry to evaluate website load speed (Google Analytics) and records interaction heatmaps &amp; scroll maps (Microsoft Clarity). Governed strictly under Google Consent Mode v2 and Clarity Consent v2.
                   </p>
                 </div>
@@ -285,7 +260,7 @@ export default function ConsentBanner() {
                   aria-checked={analyticsConsent}
                   onClick={() => setAnalyticsConsent((prev) => !prev)}
                   className={`relative inline-flex items-center shrink-0 cursor-pointer w-11 h-6 rounded-full transition-colors mt-1 p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                    analyticsConsent ? "bg-[#c29d59]" : "bg-stone-700"
+                    analyticsConsent ? "bg-stone-900" : "bg-stone-300"
                   }`}
                   aria-label="Toggle analytics cookies"
                 >
@@ -301,12 +276,12 @@ export default function ConsentBanner() {
               <div className="pt-5 flex items-start justify-between gap-4">
                 <div className="space-y-1 pr-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm text-white">Marketing &amp; Personalization</span>
-                    <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
+                    <span className="font-medium text-sm text-stone-900">Marketing &amp; Personalization</span>
+                    <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 border border-stone-300">
                       Targeted Ads
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Allows ad networks to measure campaign performance and deliver personalized carpet recommendations.
                     Controlled via <code>ad_storage</code>, <code>ad_user_data</code>, and <code>ad_personalization</code>.
                   </p>
@@ -319,7 +294,7 @@ export default function ConsentBanner() {
                   aria-checked={marketingConsent}
                   onClick={() => setMarketingConsent((prev) => !prev)}
                   className={`relative inline-flex items-center shrink-0 cursor-pointer w-11 h-6 rounded-full transition-colors mt-1 p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                    marketingConsent ? "bg-[#c29d59]" : "bg-stone-700"
+                    marketingConsent ? "bg-stone-900" : "bg-stone-300"
                   }`}
                   aria-label="Toggle marketing cookies"
                 >
@@ -334,9 +309,9 @@ export default function ConsentBanner() {
             </div>
 
             {/* Modal Footer Actions */}
-            <div className="p-6 bg-stone-900/60 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[11px] text-stone-400">
-                <Info className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+            <div className="p-6 bg-stone-100/70 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[11px] text-stone-600">
+                <Info className="w-3.5 h-3.5 text-stone-600 shrink-0" />
                 <span>You can withdraw or update preferences anytime in our footer.</span>
               </div>
 
@@ -344,21 +319,21 @@ export default function ConsentBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-xl bg-stone-800 text-stone-300 border border-stone-700 hover:bg-stone-700 hover:text-white transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-xl bg-stone-200 text-stone-700 border border-stone-300 hover:bg-stone-300 transition-colors cursor-pointer"
                 >
                   Reject all
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-xl bg-stone-800 text-stone-300 border border-stone-700 hover:bg-stone-700 hover:text-white transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-xl bg-stone-200 text-stone-700 border border-stone-300 hover:bg-stone-300 transition-colors cursor-pointer"
                 >
                   Accept all
                 </button>
                 <button
                   type="button"
                   onClick={handleSavePreferences}
-                  className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-[#c29d59] text-stone-950 hover:bg-[#d4b06c] transition-colors cursor-pointer shadow-sm shadow-amber-900/30"
+                  className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-stone-900 text-white hover:bg-stone-800 transition-colors cursor-pointer shadow-sm shadow-amber-900/30"
                 >
                   Save preferences
                 </button>

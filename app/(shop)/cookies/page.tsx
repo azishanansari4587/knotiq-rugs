@@ -141,7 +141,7 @@ export default function CookiePolicyPage() {
                 </thead>
                 <tbody className="divide-y divide-stone-200 text-stone-600 font-sans">
                   <tr>
-                    <td className="py-3 px-4 font-mono text-stone-900">cookie_consent</td>
+                    <td className="py-3 px-4 font-mono text-stone-900">knotiq_consent_v1</td>
                     <td className="py-3 px-4">Knotiq Rugs</td>
                     <td className="py-3 px-4">Preference</td>
                     <td className="py-3 px-4">12 Months</td>
