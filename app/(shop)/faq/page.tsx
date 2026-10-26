@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import FAQClient, { FAQ_DATA } from "@/components/faq/FAQClient";
+import FAQClient from "@/components/faq/FAQClient";
+import { FAQ_DATA } from "@/lib/faq-data";
 
 export const metadata: Metadata = {
   title: "Rug FAQ and Buying Guide | Delivery Info | Knotiq Rugs",

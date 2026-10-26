@@ -644,13 +644,19 @@ async function main() {
   // Post 1: Published
   await db.blogPost.upsert({
     where: { slug: "art-of-hand-knotting-carpets" },
-    update: { status: BlogPostStatus.PUBLISHED },
+    update: {
+      status: BlogPostStatus.PUBLISHED,
+      isPublished: true,
+      publishedAt: new Date(),
+    },
     create: {
       title: "The Sacred Art of Hand-Knotted Carpets: A Bhadohi Legacy",
       slug: "art-of-hand-knotting-carpets",
       excerpt: "Explore how hundreds of thousands of individual knots come together to form an indestructible heirloom.",
       content: "<p>In the quiet looms of Bhadohi, master weavers spend six to nine months tying knots one by one. Hand-knotting is not merely a craft; it is a sacred meditation in wool and silk.</p>",
       status: BlogPostStatus.PUBLISHED,
+      isPublished: true,
+      publishedAt: new Date(),
       author: "Master Artisan Zishan",
       authorId: blogAuthor.id,
       categoryId: blogCategory.id,
@@ -660,13 +666,19 @@ async function main() {
   // Post 2: Published
   await db.blogPost.upsert({
     where: { slug: "natural-vegetable-dyes-wool" },
-    update: { status: BlogPostStatus.PUBLISHED },
+    update: {
+      status: BlogPostStatus.PUBLISHED,
+      isPublished: true,
+      publishedAt: new Date(),
+    },
     create: {
       title: "Alchemy of Natural Vegetable Dyes in Persian Looms",
       slug: "natural-vegetable-dyes-wool",
       excerpt: "From madder root reds to pomegranate rind golds, discover how natural botanicals age gracefully over decades.",
       content: "<p>Unlike synthetic chemical dyes that fade harshly under sunlight, authentic vegetable dyes soften and patina into breathtaking antique hues.</p>",
       status: BlogPostStatus.PUBLISHED,
+      isPublished: true,
+      publishedAt: new Date(),
       author: "Master Artisan Zishan",
       authorId: blogAuthor.id,
       categoryId: blogCategory.id,
