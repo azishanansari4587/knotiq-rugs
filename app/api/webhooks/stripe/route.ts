@@ -1,0 +1,275 @@
+import { NextRequest, NextResponse } from "next/server";
+import Stripe from "stripe";
+import { db } from "@/lib/db";
+import { releaseOrderStock } from "@/lib/checkout/stock";
+import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
+
+export const runtime = "nodejs";
+
+/**
+ * Stripe Webhook Handler
+ * - Verifies Stripe signature on raw request body
+ * - Enforces idempotency via WebhookEvent table
+ * - Handles payment_intent.succeeded, payment_intent.payment_failed, charge.refunded
+ * - Atomically marks order paid, records OrderPayment & OrderEvent, clears cart
+ * - Releases reserved stock on failed payments
+ */
+export async function POST(req: NextRequest) {
+    try {
+        const rawBody = await req.text();
+        const signature = req.headers.get("stripe-signature");
+
+        if (!signature) {
+            return NextResponse.json({ error: "Missing stripe-signature header" }, { status: 400 });
+        }
+
+        // Fetch Stripe configuration & webhook secret
+        const stripeConfig = await db.paymentMethod.findUnique({
+            where: { provider: "stripe" },
+        });
+
+        const credentials = stripeConfig?.credentials as { secretKey?: string; webhookSecret?: string } | null;
+        const secretKey = credentials?.secretKey || process.env.STRIPE_SECRET_KEY;
+        const webhookSecret = credentials?.webhookSecret || process.env.STRIPE_WEBHOOK_SECRET;
+
+        if (!secretKey) {
+            console.error("[Stripe Webhook] Stripe secretKey is missing from configuration");
+            return NextResponse.json({ error: "Stripe configuration missing" }, { status: 500 });
+        }
+
+        if (!webhookSecret) {
+            console.error("[Stripe Webhook] STRIPE_WEBHOOK_SECRET is missing");
+            return NextResponse.json({ error: "Stripe webhook secret not configured" }, { status: 500 });
+        }
+
+        const stripe = new Stripe(secretKey, {
+            apiVersion: "2026-01-28.clover",
+        });
+
+        // 1. Cryptographic signature verification
+        let event: Stripe.Event;
+        try {
+            event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+        } catch (err: any) {
+            console.error(`[Stripe Webhook] Signature verification failed: ${err.message}`);
+            return NextResponse.json({ error: `Signature verification failed: ${err.message}` }, { status: 400 });
+        }
+
+        // 2. Idempotency Check via WebhookEvent table
+        const existingEvent = await (db as any).webhookEvent.findUnique({
+            where: { id: event.id },
+        });
+
+        if (existingEvent) {
+            // Already processed this event ID safely
+            return NextResponse.json({ received: true, idempotent: true }, { status: 200 });
+        }
+
+        // Record incoming webhook event
+        await (db as any).webhookEvent.create({
+            data: {
+                id: event.id,
+                provider: "stripe",
+                type: event.type,
+                receivedAt: new Date(),
+            },
+        });
+
+        // 3. Process event types
+        switch (event.type) {
+            case "payment_intent.succeeded": {
+                const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                const orderId = (paymentIntent.metadata?.orderId as string) || null;
+
+                if (!orderId) {
+                    console.warn(`[Stripe Webhook] payment_intent.succeeded missing metadata.orderId (pi: ${paymentIntent.id})`);
+                    break;
+                }
+
+                const order = await db.order.findUnique({
+                    where: { id: orderId },
+                    include: { user: true },
+                });
+
+                if (!order) {
+                    console.error(`[Stripe Webhook] Order ${orderId} not found for payment_intent ${paymentIntent.id}`);
+                    break;
+                }
+
+                // If not already marked paid, update order and audit trail
+                if (!order.isPaid) {
+                    await db.$transaction(async (tx) => {
+                        // Mark Order Paid
+                        await (tx as any).order.update({
+                            where: { id: orderId },
+                            data: {
+                                isPaid: true,
+                                paymentStatus: "PAID",
+                                status: "PROCESSING",
+                                paymentId: paymentIntent.id,
+                            },
+                        });
+
+                        // Record OrderPayment
+                        await (tx as any).orderPayment.create({
+                            data: {
+                                orderId,
+                                provider: "stripe",
+                                providerPaymentId: paymentIntent.id,
+                                amount: paymentIntent.amount / 100,
+                                currency: paymentIntent.currency.toUpperCase(),
+                                status: "PAID",
+                                rawEventId: event.id,
+                            },
+                        });
+
+                        // Log OrderEvent
+                        await (tx as any).orderEvent.create({
+                            data: {
+                                orderId,
+                                type: "PAYMENT_CAPTURED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    provider: "stripe",
+                                    paymentIntentId: paymentIntent.id,
+                                    amount: paymentIntent.amount / 100,
+                                    currency: paymentIntent.currency.toUpperCase(),
+                                    eventId: event.id,
+                                },
+                            },
+                        });
+
+                        // Clear customer's cart
+                        if (order.userId) {
+                            await (tx as any).cartItem.deleteMany({
+                                where: {
+                                    cart: {
+                                        userId: order.userId,
+                                    },
+                                },
+                            });
+                        }
+                    });
+
+                    sendPaymentReceivedEmail(orderId).catch(console.error);
+                }
+                break;
+            }
+
+            case "payment_intent.payment_failed": {
+                const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                const orderId = (paymentIntent.metadata?.orderId as string) || null;
+
+                if (orderId) {
+                    const order = await db.order.findUnique({ where: { id: orderId } });
+                    if (order && !order.isPaid) {
+                        await db.$transaction(async (tx) => {
+                            await (tx as any).order.update({
+                                where: { id: orderId },
+                                data: {
+                                    paymentStatus: "FAILED",
+                                },
+                            });
+
+                            await (tx as any).orderPayment.create({
+                                data: {
+                                    orderId,
+                                    provider: "stripe",
+                                    providerPaymentId: paymentIntent.id,
+                                    amount: paymentIntent.amount / 100,
+                                    currency: paymentIntent.currency.toUpperCase(),
+                                    status: "FAILED",
+                                    rawEventId: event.id,
+                                },
+                            });
+
+                            await (tx as any).orderEvent.create({
+                                data: {
+                                    orderId,
+                                    type: "PAYMENT_FAILED",
+                                    actor: "WEBHOOK",
+                                    data: {
+                                        errorMessage: paymentIntent.last_payment_error?.message || "Payment authorization failed",
+                                        eventId: event.id,
+                                    },
+                                },
+                            });
+                        });
+
+                        // Release stock on payment failure
+                        await releaseOrderStock(orderId);
+                    }
+                }
+                break;
+            }
+
+            case "charge.refunded": {
+                const charge = event.data.object as Stripe.Charge;
+                const paymentIntentId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
+
+                if (paymentIntentId) {
+                    const order = await db.order.findFirst({
+                        where: { paymentId: paymentIntentId },
+                    });
+
+                    if (order) {
+                        const isFullRefund = charge.refunded;
+                        const refundedAmount = charge.amount_refunded / 100;
+
+                        await db.$transaction(async (tx) => {
+                            await (tx as any).order.update({
+                                where: { id: order.id },
+                                data: {
+                                    paymentStatus: isFullRefund ? "REFUNDED" : "PARTIALLY_REFUNDED",
+                                    status: isFullRefund ? "CANCELLED" : order.status,
+                                },
+                            });
+
+                            await (tx as any).orderRefund.create({
+                                data: {
+                                    orderId: order.id,
+                                    paymentId: paymentIntentId,
+                                    amount: refundedAmount,
+                                    currency: charge.currency.toUpperCase(),
+                                    reason: "Stripe Charge Refunded Webhook",
+                                    providerRefundId: charge.id,
+                                    createdBy: "STRIPE_WEBHOOK",
+                                },
+                            });
+
+                            await (tx as any).orderEvent.create({
+                                data: {
+                                    orderId: order.id,
+                                    type: "REFUNDED",
+                                    actor: "WEBHOOK",
+                                    data: {
+                                        refundedAmount,
+                                        isFullRefund,
+                                        chargeId: charge.id,
+                                        eventId: event.id,
+                                    },
+                                },
+                            });
+                        });
+                    }
+                }
+                break;
+            }
+
+            default:
+                // Other Stripe events acknowledged without modification
+                break;
+        }
+
+        // Mark webhook event processed
+        await (db as any).webhookEvent.update({
+            where: { id: event.id },
+            data: { processedAt: new Date() },
+        });
+
+        return NextResponse.json({ received: true }, { status: 200 });
+    } catch (error: any) {
+        console.error("[Stripe Webhook] Uncaught processing error:", error);
+        return NextResponse.json({ error: error.message || "Internal webhook error" }, { status: 500 });
+    }
+}

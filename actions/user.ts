@@ -15,7 +15,7 @@ async function getCurrentUser() {
 
     const userId = session.userId;
 
-    const user = await (db.user as any).findUnique({
+    const user = await db.user.findUnique({
         where: { id: userId },
         select: {
             id: true,
@@ -24,7 +24,6 @@ async function getCurrentUser() {
             email: true,
             role: true,
             tradeStatus: true,
-            tradeRole: true,
             emailVerified: true,
             createdAt: true,
         },

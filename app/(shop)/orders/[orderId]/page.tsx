@@ -1,37 +1,39 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 import { getOrderWithTracking } from "@/actions/order-tracking";
 import OrderTrackingClient from "@/components/order/OrderTrackingClient";
 
 export default async function OrderTrackingPage({
     params,
 }: {
-    params: { orderId: string };
+    params: Promise<{ orderId: string }> | { orderId: string };
 }) {
-    // Check authentication via cookies
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
+    const resolvedParams = await Promise.resolve(params);
+    const session = await getCurrentSession();
 
-    if (!userId) {
-        redirect("/auth/login"); // or /login depending on your routes, assuming /auth/login based on previous code
+    if (!session?.userId) {
+        redirect("/login");
     }
 
-    const result = await getOrderWithTracking(params.orderId);
+    const result = await getOrderWithTracking(resolvedParams.orderId);
 
     if (!result.success || !result.order) {
         notFound();
     }
 
+    const orderData = result.order as any;
     // Transform Decimal to number for the client component
     const formattedOrder = {
-        ...result.order,
-        totalAmount: Number(result.order.totalAmount),
-        items: result.order.items.map((item: any) => ({
+        ...orderData,
+        totalAmount: Number(orderData.totalAmount || 0),
+        subtotal: Number(orderData.subtotal || 0),
+        discountTotal: Number(orderData.discountTotal || 0),
+        shippingTotal: Number(orderData.shippingTotal || 0),
+        taxTotal: Number(orderData.taxTotal || 0),
+        items: orderData.items.map((item: any) => ({
             ...item,
             price: Number(item.price),
         })),
-        // Ensure other fields match if necessary, but totalAmount was the main error
     };
 
     return <OrderTrackingClient order={formattedOrder} />;

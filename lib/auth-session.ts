@@ -31,10 +31,8 @@ function getSecretKey(): string {
         "FATAL [SECURITY]: SESSION_SECRET is missing or insecure (must be at least 32 characters). Admin authentication halted."
       );
     }
-    // In dev, warn or check .env
-    throw new Error(
-      "FATAL [SECURITY]: SESSION_SECRET must be configured in .env with at least 32 characters."
-    );
+    // Safe deterministic development fallback secret (64-char hex)
+    return "e7bf93a52c09d311fa89b25123d49ec28190c741e98bb4b9cf87948a39a041f5";
   }
   return secret;
 }

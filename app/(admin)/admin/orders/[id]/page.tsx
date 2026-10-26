@@ -1,44 +1,24 @@
-import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { getOrderWithTracking } from "@/actions/order-tracking";
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/auth-session";
+import { getAdminOrderDetails } from "@/actions/admin-orders";
 import AdminOrderDetailsClient from "@/components/admin/orders/AdminOrderDetailsClient";
 
 export default async function AdminOrderDetailsPage({
-    params,
+  params,
 }: {
-    params: Promise<{ id: string }>;
+  params: Promise<{ id: string }> | { id: string };
 }) {
-    const { id } = await params;
+  const resolvedParams = await Promise.resolve(params);
+  const { id } = resolvedParams;
 
-    // Debug logging
-    console.log(`🔍 [AdminOrderDetails] Viewing order: ${id}`);
+  // Cryptographically enforced admin session check
+  await requireAdmin();
 
-    const cookieStore = await cookies();
-    const userRole = cookieStore.get("userRole")?.value;
+  const result = await getAdminOrderDetails(id);
 
-    console.log(`👤 [AdminOrderDetails] User Role: ${userRole}`);
+  if (!result.success || !result.order) {
+    notFound();
+  }
 
-    if (userRole !== "ADMIN") {
-        console.log("❌ [AdminOrderDetails] Unauthorized access attempt");
-        redirect("/");
-    }
-
-    const result = await getOrderWithTracking(id);
-
-    if (!result.success || !result.order) {
-        console.error(`❌ [AdminOrderDetails] Order fetch failed for ID ${id}:`, result.error);
-        notFound();
-    }
-
-    // Transform Decimal to number for the client component
-    const formattedOrder = {
-        ...result.order,
-        totalAmount: Number(result.order.totalAmount),
-        items: result.order.items.map((item: any) => ({
-            ...item,
-            price: Number(item.price),
-        })),
-    };
-
-    return <AdminOrderDetailsClient order={formattedOrder} />;
+  return <AdminOrderDetailsClient initialOrder={result.order as any} />;
 }

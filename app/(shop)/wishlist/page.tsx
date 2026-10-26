@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 import { getWishlistItems } from "@/actions/wishlist";
 import WishlistClient, { WishlistProductItem } from "@/components/wishlist/WishlistClient";
 
@@ -13,9 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function WishlistPage() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("userId")?.value;
-  const isLoggedIn = Boolean(userId);
+  const session = await getCurrentSession();
+  const isLoggedIn = Boolean(session?.userId);
 
   let initialDbItems: WishlistProductItem[] = [];
 

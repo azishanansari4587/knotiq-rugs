@@ -104,6 +104,13 @@ interface ProductViewProps {
     isPriceVisible: boolean; // Global price visibility setting
     artisan?: any;
     supportPhone?: string;
+    activeOffer?: {
+        title: string;
+        badgeText: string;
+        salePrice: number;
+        originalPrice: number;
+        offerUrl: string;
+    } | null;
 }
 
 interface ColorOption {
@@ -129,7 +136,7 @@ function getLeadTimeProcess(techniqueOrCategory?: string | null): string {
     return "Custom Artisan Crafting";
 }
 
-export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone }: ProductViewProps) {
+export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone, activeOffer = null }: ProductViewProps) {
 
     // Get URL search params
     const searchParams = useSearchParams();
@@ -841,21 +848,51 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                         {/* Title & Price */}
                         <div>
+                            {activeOffer && (
+                                <div className="mb-2">
+                                    <Link
+                                        href={activeOffer.offerUrl}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-900 text-amber-300 border border-amber-400/30 text-[11px] font-mono uppercase tracking-wider font-semibold rounded-xs hover:bg-stone-800 transition-colors"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                        <span>{activeOffer.badgeText} · {activeOffer.title}</span>
+                                    </Link>
+                                </div>
+                            )}
+
                             <h1 className="text-3xl lg:text-4xl font-serif font-medium text-stone-900 leading-tight">
                                 {product.name}
                             </h1>
                             <div className="mt-3 flex items-baseline gap-3">
                                 {isPriced ? (
-                                    <>
-                                        <ClientSafePrice
-                                            amount={price}
-                                            isPriceVisible={true}
-                                            className="text-2xl font-serif font-semibold text-stone-900"
-                                        />
-                                        <span className="text-xs text-stone-500 font-sans">
-                                            (Incl. of all taxes)
-                                        </span>
-                                    </>
+                                    activeOffer && activeOffer.salePrice < price ? (
+                                        <>
+                                            <ClientSafePrice
+                                                amount={activeOffer.salePrice}
+                                                isPriceVisible={true}
+                                                className="text-2xl font-serif font-semibold text-emerald-800"
+                                            />
+                                            <ClientSafePrice
+                                                amount={price}
+                                                isPriceVisible={true}
+                                                className="text-lg font-serif text-stone-400 line-through"
+                                            />
+                                            <span className="text-xs text-stone-500 font-sans">
+                                                (Incl. of all taxes)
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ClientSafePrice
+                                                amount={price}
+                                                isPriceVisible={true}
+                                                className="text-2xl font-serif font-semibold text-stone-900"
+                                            />
+                                            <span className="text-xs text-stone-500 font-sans">
+                                                (Incl. of all taxes)
+                                            </span>
+                                        </>
+                                    )
                                 ) : (
                                     <div className="flex items-center gap-2">
                                         <span className="text-2xl font-serif font-medium text-ink">

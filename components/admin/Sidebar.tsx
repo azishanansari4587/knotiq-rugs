@@ -36,6 +36,10 @@ import {
   Hash,
   PenTool,
   Share2,
+  Ticket,
+  Sparkles,
+  Truck,
+  Receipt,
 } from "lucide-react";
 
 export interface NavGroup {
@@ -72,6 +76,14 @@ export const navigationGroups: NavGroup[] = [
     items: [
       { label: "Orders", icon: ShoppingCart, href: "/admin/orders" },
       { label: "Customers", icon: Users, href: "/admin/customers" },
+      { label: "Payment Reports", icon: Receipt, href: "/admin/reports" },
+    ],
+  },
+  {
+    title: "Marketing",
+    items: [
+      { label: "Coupons", icon: Ticket, href: "/admin/marketing/coupons" },
+      { label: "Offers & Promos", icon: Sparkles, href: "/admin/marketing/offers" },
     ],
   },
   {
@@ -108,6 +120,8 @@ export const navigationGroups: NavGroup[] = [
     items: [
       { label: "General", icon: Settings, href: "/admin/settings" },
       { label: "Payments", icon: CreditCard, href: "/admin/settings/payment" },
+      { label: "Shipping & Delivery", icon: Truck, href: "/admin/settings/shipping" },
+      { label: "Tax Rules & GST", icon: Receipt, href: "/admin/settings/tax" },
     ],
   },
 ];

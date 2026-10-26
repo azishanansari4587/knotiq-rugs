@@ -14,27 +14,30 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CartPage() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("userId")?.value;
-  const isLoggedIn = Boolean(userId);
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ coupon?: string }>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const initialCoupon = resolvedParams?.coupon ? String(resolvedParams.coupon).trim().toUpperCase() : null;
+
+  const session = await getCurrentSession();
+  const isLoggedIn = Boolean(session?.userId);
 
   let initialDbItems: QuoteDisplayItem[] = [];
   let userEmail = "";
   let userName = "";
 
-  if (isLoggedIn) {
+  if (isLoggedIn && session?.userId) {
     try {
-      const session = await getCurrentSession();
-      if (session?.userId) {
-        const user = await db.user.findUnique({
-          where: { id: session.userId },
-          select: { email: true, firstName: true, lastName: true },
-        });
-        if (user) {
-          userEmail = user.email || "";
-          userName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
-        }
+      const user = await db.user.findUnique({
+        where: { id: session.userId },
+        select: { email: true, firstName: true, lastName: true },
+      });
+      if (user) {
+        userEmail = user.email || "";
+        userName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
       }
 
       const cart = await getCartWithItems();
@@ -66,6 +69,7 @@ export default async function CartPage() {
         isLoggedIn={isLoggedIn}
         userEmail={userEmail}
         userName={userName}
+        initialCoupon={initialCoupon}
       />
     </div>
   );

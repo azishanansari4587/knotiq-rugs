@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:dev": "npx tsx scripts/seed-dev.ts",
+    "test": "npx tsx --test lib/checkout/pricing-engine.test.ts tests/payments-qa.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.13",

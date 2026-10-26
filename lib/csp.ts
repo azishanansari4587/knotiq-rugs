@@ -31,7 +31,9 @@ export function buildCspPolicy(nonce?: string): {
     "https://scripts.clarity.ms",
     // Payment Gateways
     "https://checkout.razorpay.com",
+    "https://*.razorpay.com",
     "https://js.stripe.com",
+    "https://*.stripe.com",
   ];
 
   if (nonce) {
@@ -65,6 +67,9 @@ export function buildCspPolicy(nonce?: string): {
       // Microsoft Clarity & Bing telemetry
       "https://*.clarity.ms",
       "https://c.bing.com",
+      // Payment providers
+      "https://*.stripe.com",
+      "https://*.razorpay.com",
     ],
     "connect-src": [
       "'self'",
@@ -79,7 +84,11 @@ export function buildCspPolicy(nonce?: string): {
       "https://c.bing.com",
       // Payment & backend APIs
       "https://api.razorpay.com",
+      "https://*.razorpay.com",
+      "https://lumberjack.razorpay.com",
       "https://api.stripe.com",
+      "https://*.stripe.com",
+      "https://checkout.stripe.com",
       "https://res.cloudinary.com",
     ],
     "frame-src": [
@@ -89,7 +98,11 @@ export function buildCspPolicy(nonce?: string): {
       "https://td.doubleclick.net",
       // Payment Gateways
       "https://checkout.razorpay.com",
+      "https://api.razorpay.com",
+      "https://*.razorpay.com",
       "https://js.stripe.com",
+      "https://*.stripe.com",
+      "https://checkout.stripe.com",
     ],
     "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
     "media-src": ["'self'", "https://res.cloudinary.com"],

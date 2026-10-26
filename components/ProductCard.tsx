@@ -30,6 +30,9 @@ interface ProductCardProps {
         specs?: { name: string; value: string }[];
         category?: { name: string };
         shortDesc?: string | null;
+        salePrice?: number | null;
+        originalPrice?: number | null;
+        offerBadge?: string | null;
     };
     isPriceVisible: boolean;
 }
@@ -103,6 +106,15 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
 
     return (
         <div className="group relative flex flex-col h-full bg-surface rounded-xs overflow-hidden border border-line transition-all duration-300 hover:border-ink/40">
+            {/* Promotional Offer Badge */}
+            {data.offerBadge && (
+                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
+                    <span className="bg-stone-900/90 text-amber-300 border border-amber-400/30 text-[10px] tracking-wider uppercase font-semibold px-2 py-0.5 rounded-xs shadow-xs backdrop-blur-xs">
+                        {data.offerBadge}
+                    </span>
+                </div>
+            )}
+
             {/* Wishlist Floating Button */}
             <button
                 onClick={handleWishlistToggle}
@@ -191,11 +203,26 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                     {/* Price Display */}
                     <div>
                         {hasPrice(data.basePrice, isPriceVisible) ? (
-                            <ClientSafePrice
-                                amount={Number(data.basePrice)}
-                                isPriceVisible={true}
-                                className="text-xs sm:text-sm font-semibold text-ink"
-                            />
+                            data.salePrice && data.originalPrice && data.salePrice < data.originalPrice ? (
+                                <div className="flex items-center justify-center gap-2">
+                                    <ClientSafePrice
+                                        amount={Number(data.salePrice)}
+                                        isPriceVisible={true}
+                                        className="text-xs sm:text-sm font-semibold text-emerald-700"
+                                    />
+                                    <ClientSafePrice
+                                        amount={Number(data.originalPrice)}
+                                        isPriceVisible={true}
+                                        className="text-[11px] sm:text-xs text-stone-400 line-through"
+                                    />
+                                </div>
+                            ) : (
+                                <ClientSafePrice
+                                    amount={Number(data.basePrice)}
+                                    isPriceVisible={true}
+                                    className="text-xs sm:text-sm font-semibold text-ink"
+                                />
+                            )
                         ) : (
                             <span className="text-xs text-ink-muted font-medium">
                                 Price on Request

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 import { getOrderById } from "@/actions/checkout";
 import OrderSuccessClient from "@/components/order/OrderSuccessClient";
 
@@ -21,61 +21,26 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
         redirect("/");
     }
 
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
-
-    if (!userId) {
+    // Cryptographically signed session verification
+    const session = await getCurrentSession();
+    if (!session?.userId) {
         redirect("/login");
     }
 
+    // Read-only order fetch with ownership/admin check
     const order = await getOrderById(orderId);
 
-    if (!order || order.userId !== userId) {
+    if (!order || (order.userId !== session.userId && session.role !== "ADMIN")) {
         redirect("/");
     }
 
-    // Verify payment and clear cart based on payment method
-    let shouldClearCart = false;
-
-    console.log("🔍 Payment Verification Check:", {
-        orderId,
-        userId,
-        isPaid: order.isPaid,
-        hasPaymentIntent: !!paymentIntent,
-        redirectStatus,
-    });
-
-    if (order.isPaid) {
-        // Order already marked as paid (COD or webhook processed)
-        console.log("✅ Order already paid - clearing cart");
-        shouldClearCart = true;
-    } else if (paymentIntent && redirectStatus === "succeeded") {
-        // Stripe payment - verify from Stripe API
-        console.log("🔍 Verifying Stripe payment intent...");
-        const { verifyStripePayment } = await import("@/actions/checkout");
-        const verificationResult = await verifyStripePayment(paymentIntent);
-
-        console.log("💳 Stripe verification result:", verificationResult);
-
-        if (verificationResult.success && verificationResult.isPaid) {
-            console.log("✅ Stripe payment verified - clearing cart");
-            shouldClearCart = true;
-        } else {
-            console.log("⚠️ Stripe payment not verified - keeping cart safe");
-        }
+    // Parse shipping address safely
+    let shippingAddress;
+    try {
+        shippingAddress = JSON.parse(order.shippingAddress);
+    } catch {
+        shippingAddress = { street: order.shippingAddress };
     }
-
-    if (shouldClearCart) {
-        console.log("🧹 Clearing cart...");
-        const { clearCartAfterPayment } = await import("@/actions/order-tracking");
-        const result = await clearCartAfterPayment(userId, orderId);
-        console.log("📦 Cart clearing result:", result);
-    } else {
-        console.log("🛡️ Cart preserved - payment not confirmed");
-    }
-
-    // Parse shipping address
-    const shippingAddress = JSON.parse(order.shippingAddress);
 
     return (
         <OrderSuccessClient
@@ -97,6 +62,8 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
                 })),
                 shippingAddress,
             }}
+            paymentIntentId={paymentIntent}
+            redirectStatus={redirectStatus}
         />
     );
 }

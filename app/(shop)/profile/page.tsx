@@ -1,15 +1,13 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 import { getUserProfileWithAddresses } from "@/actions/profile";
 import ProfileClient from "@/components/profile/ProfileClient";
 
 export default async function ProfilePage() {
-    // Check authentication
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
+    // Check authentication via cryptographically signed session
+    const session = await getCurrentSession();
 
-    if (!userId) {
+    if (!session?.userId) {
         redirect("/login?redirect=/profile");
     }
 

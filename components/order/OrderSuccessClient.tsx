@@ -1,12 +1,16 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Package, MapPin, Calendar, CreditCard, Download, ArrowRight } from "lucide-react";
+import { CheckCircle2, Package, MapPin, Calendar, CreditCard, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { verifyStripePayment } from "@/actions/checkout";
 
 interface OrderItem {
     id: string;
@@ -41,10 +45,37 @@ interface Order {
 
 interface OrderSuccessClientProps {
     order: Order;
+    paymentIntentId?: string;
+    redirectStatus?: string;
 }
 
-export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
+export default function OrderSuccessClient({
+    order,
+    paymentIntentId,
+    redirectStatus,
+}: OrderSuccessClientProps) {
     const router = useRouter();
+    const [currentOrder, setCurrentOrder] = useState<Order>(order);
+
+    // If returning from Stripe redirect, run server verification via verified server action
+    useEffect(() => {
+        if (paymentIntentId && redirectStatus === "succeeded" && !currentOrder.isPaid) {
+            verifyStripePayment({ paymentIntentId, orderId: currentOrder.id })
+                .then((res) => {
+                    if (res.success && res.isPaid) {
+                        setCurrentOrder((prev) => ({
+                            ...prev,
+                            isPaid: true,
+                            status: "PROCESSING",
+                        }));
+                        toast.success("Payment verified successfully!");
+                    }
+                })
+                .catch(() => {
+                    // Silently ignore or retry
+                });
+        }
+    }, [paymentIntentId, redirectStatus, currentOrder.id, currentOrder.isPaid]);
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -61,7 +92,7 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
         }
     };
 
-    const estimatedDelivery = new Date(order.createdAt);
+    const estimatedDelivery = new Date(currentOrder.createdAt);
     estimatedDelivery.setDate(estimatedDelivery.getDate() + 7);
 
     return (
@@ -76,7 +107,7 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                         Order Placed Successfully!
                     </h1>
                     <p className="text-stone-600">
-                        Thank you for your order. We'll send you a confirmation email shortly.
+                        Thank you for your order. We&apos;ll send you a confirmation email shortly.
                     </p>
                 </div>
 
@@ -85,14 +116,14 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                     <div className="flex items-center justify-between mb-6">
                         <div>
                             <h2 className="text-xl font-semibold text-stone-900">
-                                Order #{order.orderNumber}
+                                Order #{currentOrder.orderNumber}
                             </h2>
                             <p className="text-sm text-stone-600 mt-1">
-                                Placed on {format(new Date(order.createdAt), "dd MMM yyyy, hh:mm a")}
+                                Placed on {format(new Date(currentOrder.createdAt), "dd MMM yyyy, hh:mm a")}
                             </p>
                         </div>
-                        <Badge variant="outline" className={`text-sm px-4 py-2 ${getStatusBadge(order.status)}`}>
-                            {order.status}
+                        <Badge variant="outline" className={`text-sm px-4 py-2 ${getStatusBadge(currentOrder.status)}`}>
+                            {currentOrder.status}
                         </Badge>
                     </div>
 
@@ -107,10 +138,10 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                             <div>
                                 <p className="text-sm text-stone-600">Total Amount</p>
                                 <p className="font-semibold text-stone-900">
-                                    ₹{order.totalAmount.toLocaleString("en-IN")}
+                                    ₹{currentOrder.totalAmount.toLocaleString("en-IN")}
                                 </p>
                                 <p className="text-xs text-stone-600 mt-1">
-                                    {order.isPaid ? "✓ Paid" : "Pay on Delivery"}
+                                    {currentOrder.isPaid ? "✓ Paid" : "Pay on Delivery"}
                                 </p>
                             </div>
                         </div>
@@ -135,10 +166,10 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                             <div>
                                 <p className="text-sm text-stone-600">Payment Status</p>
                                 <p className="font-semibold text-stone-900">
-                                    {order.isPaid ? "Completed" : "Pending"}
+                                    {currentOrder.isPaid ? "Completed" : "Pending"}
                                 </p>
                                 <p className="text-xs text-stone-600 mt-1">
-                                    {order.isPaid ? "Payment received" : "Cash on delivery"}
+                                    {currentOrder.isPaid ? "Payment received" : "Cash on delivery / awaiting confirmation"}
                                 </p>
                             </div>
                         </div>
@@ -150,14 +181,16 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                     <div className="mb-6">
                         <h3 className="font-semibold text-stone-900 mb-4">Order Items</h3>
                         <div className="space-y-3">
-                            {order.items.map((item) => (
+                            {currentOrder.items.map((item) => (
                                 <div key={item.id} className="flex gap-4 p-4 bg-stone-50 rounded-lg">
-                                    <div className="w-20 h-20 bg-white rounded-lg overflow-hidden flex-shrink-0">
+                                    <div className="w-20 h-20 bg-white rounded-lg overflow-hidden flex-shrink-0 relative">
                                         {item.image && (
-                                            <img
+                                            <Image
                                                 src={item.image}
                                                 alt={item.name}
-                                                className="w-full h-full object-cover"
+                                                fill
+                                                className="object-cover"
+                                                sizes="80px"
                                             />
                                         )}
                                     </div>
@@ -192,15 +225,15 @@ export default function OrderSuccessClient({ order }: OrderSuccessClientProps) {
                             Shipping Address
                         </h3>
                         <div className="p-4 bg-stone-50 rounded-lg">
-                            <p className="font-medium text-stone-900">{order.shippingAddress.name}</p>
-                            <p className="text-sm text-stone-600 mt-2">{order.shippingAddress.street}</p>
+                            <p className="font-medium text-stone-900">{currentOrder.shippingAddress.name}</p>
+                            <p className="text-sm text-stone-600 mt-2">{currentOrder.shippingAddress.street}</p>
                             <p className="text-sm text-stone-600">
-                                {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-                                {order.shippingAddress.zipCode}
+                                {currentOrder.shippingAddress.city}, {currentOrder.shippingAddress.state}{" "}
+                                {currentOrder.shippingAddress.zipCode}
                             </p>
-                            <p className="text-sm text-stone-600">{order.shippingAddress.country}</p>
+                            <p className="text-sm text-stone-600">{currentOrder.shippingAddress.country}</p>
                             <p className="text-sm text-stone-600 mt-2">
-                                Phone: {order.shippingAddress.phone}
+                                Phone: {currentOrder.shippingAddress.phone}
                             </p>
                         </div>
                     </div>
