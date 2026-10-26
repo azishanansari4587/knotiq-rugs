@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: knotiq-mysql-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: knotiq_rugs_dev
+      MYSQL_USER: knotiq_user
+      MYSQL_PASSWORD: knotiq_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - knotiq_mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: knotiq-mailpit-dev
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP server
+      - "8025:8025" # Web UI
+    environment:
+      MP_MAX_MESSAGES: 500
+
+volumes:
+  knotiq_mysql_data:

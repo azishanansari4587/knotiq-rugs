@@ -41,6 +41,7 @@ test.describe("Cart & Checkout End-to-End Suite", () => {
     const addToCartBtn = page.getByRole("button", { name: /Add to cart/i });
     await expect(addToCartBtn).toBeEnabled();
     await addToCartBtn.click();
+    await expect(page.locator("text=/Added to/i").first()).toBeVisible({ timeout: 10000 });
 
     // 4. Navigate to cart or wait for slide-over drawer
     await page.goto("/cart");
@@ -74,6 +75,7 @@ test.describe("Cart & Checkout End-to-End Suite", () => {
     const addToCartBtn = page.getByRole("button", { name: /Add to cart/i });
     await expect(addToCartBtn).toBeEnabled();
     await addToCartBtn.click();
+    await expect(page.locator("text=/Added to/i").first()).toBeVisible({ timeout: 10000 });
 
     // 3. Go to /cart first to verify item exists in cart, then click checkout
     await page.goto("/cart");
