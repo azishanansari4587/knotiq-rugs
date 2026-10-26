@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ShieldCheck, Sparkles, Feather, Sun } from "lucide-react";
 
@@ -9,7 +9,8 @@ interface ProcessStep {
   title: string;
   description: string;
   icon: typeof Feather;
-  image: string;
+  image: string; // poster / fallback until the video loads
+  video?: string; // TODO: paste Cloudinary .mp4 URL for this step
 }
 
 const steps: ProcessStep[] = [
@@ -43,6 +44,49 @@ const steps: ProcessStep[] = [
   },
 ];
 
+// Muted, looping, inline video that only plays while on screen (and never for reduced-motion users).
+function StepMedia({ item }: { item: ProcessStep }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
+      { threshold: 0.25 }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <>
+      <Image
+        src={item.image}
+        alt={item.video ? "" : item.title}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+        className="object-cover"
+        loading="lazy"
+      />
+      {item.video && (
+        <video
+          ref={ref}
+          src={item.video}
+          poster={item.image}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={item.title}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+        />
+      )}
+    </>
+  );
+}
+
 export default function AtelierProcessBand() {
   return (
     <section className="py-20 lg:py-28 bg-surface border-t border-line">
@@ -70,14 +114,7 @@ export default function AtelierProcessBand() {
             >
               {/* Image with Step Badge */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-200">
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
-                  loading="lazy"
-                />
+                <StepMedia item={item} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
                 
                 {/* Step Marker */}
