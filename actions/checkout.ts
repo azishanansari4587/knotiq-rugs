@@ -1,93 +1,21 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import crypto from "crypto";
 import Stripe from "stripe";
 import Razorpay from "razorpay";
-
-/**
- * Verify Stripe payment intent status
- */
-export async function verifyStripePayment(paymentIntentId: string) {
-    try {
-        console.log("🔍 Verifying Stripe payment intent:", paymentIntentId);
-
-        // Get Stripe credentials
-        const stripeConfig = await db.paymentMethod.findUnique({
-            where: { provider: "stripe" },
-        });
-
-        if (!stripeConfig || !stripeConfig.isEnabled) {
-            console.log("❌ Stripe not configured");
-            return { success: false, error: "Stripe is not available" };
-        }
-
-        const credentials = stripeConfig.credentials as any;
-        const secretKey = credentials?.secretKey;
-
-        if (!secretKey) {
-            console.log("❌ Stripe secret key not found");
-            return { success: false, error: "Stripe configuration incomplete" };
-        }
-
-        // Initialize Stripe
-        const stripe = new Stripe(secretKey, {
-            apiVersion: "2026-01-28.clover",
-        });
-
-        // Retrieve payment intent
-        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
-
-        console.log("💳 Payment Intent Status:", paymentIntent.status);
-        console.log("💰 Amount:", paymentIntent.amount, "Currency:", paymentIntent.currency);
-
-        // Check if payment is successful
-        const isSuccessful = paymentIntent.status === "succeeded";
-
-        if (isSuccessful) {
-            console.log("✅ Payment verified successfully!");
-
-            // Get order ID from metadata
-            const orderId = paymentIntent.metadata.orderId;
-
-            if (orderId) {
-                // Update order to paid
-                await db.order.update({
-                    where: { id: orderId },
-                    data: {
-                        isPaid: true,
-                        paymentId: paymentIntent.id,
-                        status: "PROCESSING",
-                    },
-                });
-                console.log("✅ Order updated to PAID and PROCESSING");
-            }
-
-            return {
-                success: true,
-                isPaid: true,
-                orderId,
-                paymentIntent: {
-                    id: paymentIntent.id,
-                    status: paymentIntent.status,
-                    amount: paymentIntent.amount,
-                },
-            };
-        } else {
-            console.log("⚠️ Payment not successful. Status:", paymentIntent.status);
-            return {
-                success: true,
-                isPaid: false,
-                status: paymentIntent.status,
-            };
-        }
-    } catch (error) {
-        console.error("❌ Error verifying Stripe payment:", error);
-        return { success: false, error: "Failed to verify payment" };
-    }
-}
-
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { getCurrentSession, requireAdmin } from "@/lib/auth-session";
+import { hasPrice, getNumericPrice } from "@/lib/pricing";
+import { reserveCartStockInTransaction, releaseOrderStock } from "@/lib/checkout/stock";
+import { calculatePricing, recordCouponRedemption } from "@/lib/checkout/pricing-engine";
+import { resolveCountryCode } from "@/lib/incoterms";
+import { checkRateLimit, getClientIpAsync } from "@/lib/rate-limiter";
+import {
+    sendOrderConfirmationEmail,
+    sendWireInstructionsEmail,
+    sendPaymentReceivedEmail,
+} from "@/lib/checkout/order-emails";
 
 /**
  * Get enabled payment methods for checkout
@@ -120,28 +48,101 @@ export async function getEnabledPaymentMethods() {
 
 /**
  * Create order with selected payment method
+ * - Revalidates all cart lines with hasPrice()
+ * - Recomputes subtotal strictly on the server
+ * - Atomically decrements variant stock inside db.$transaction
+ * - Reverts stock if payment gateway order initialization fails
  */
-export async function createCheckoutOrder(data: {
-    shippingAddress: {
-        name: string;
-        phone: string;
-        street: string;
-        city: string;
-        state: string;
-        zipCode: string;
-        country: string;
-    };
-    paymentMethod: "stripe" | "razorpay" | "cod";
-}) {
-    try {
-        const cookieStore = await cookies();
-        const userId = cookieStore.get("userId")?.value;
+export interface CheckoutAddressInput {
+    name: string;
+    phone: string;
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+}
 
-        if (!userId) {
-            return { success: false, error: "Please login first" };
+export interface CreateCheckoutOrderInput {
+    shippingAddress: CheckoutAddressInput;
+    billingAddress?: CheckoutAddressInput | null;
+    isBillingSameAsShipping?: boolean;
+    email?: string | null;
+    paymentMethod: "stripe" | "razorpay" | "cod" | "wire";
+    couponCode?: string | null;
+    shippingRateId?: string | null;
+    currency?: string;
+    notes?: string | null;
+}
+
+/**
+ * Create order with selected payment method
+ * - Supports authenticated buyers and guest checkout (when enabled in settings)
+ * - Revalidates all cart lines with hasPrice()
+ * - Recomputes subtotal strictly on the server with multi-currency pricing engine
+ * - Atomically decrements variant stock inside db.$transaction
+ * - Creates OrderPayment attempt and OrderEvent audit records
+ * - Reverts stock if payment gateway order initialization fails
+ */
+export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
+    try {
+        const clientIp = await getClientIpAsync();
+        const rateLimit = await checkRateLimit(`checkout_create_${clientIp}`, { maxRequests: 10, windowSeconds: 60 });
+        if (!rateLimit.success) {
+            return {
+                success: false,
+                error: `Too many order creation attempts. Please wait ${rateLimit.resetSeconds || 60}s before retrying.`,
+            };
         }
 
-        // Get cart with items
+        // Authenticated session or guest checkout verification
+        const session = await getCurrentSession();
+        let userId: string;
+        let customerEmail: string | null = null;
+
+        if (session?.userId) {
+            userId = session.userId;
+            if (data.email) {
+                customerEmail = data.email.trim().toLowerCase();
+            } else {
+                const userRec = await db.user.findUnique({
+                    where: { id: session.userId },
+                    select: { email: true },
+                });
+                customerEmail = userRec?.email || null;
+            }
+        } else {
+            const settings = await db.settings.findUnique({ where: { id: "settings" } });
+            const guestEnabled = (settings as any)?.guestCheckoutEnabled ?? false;
+            if (!guestEnabled) {
+                return { success: false, error: "Please sign in to complete checkout." };
+            }
+
+            if (!data.email || !data.email.includes("@")) {
+                return { success: false, error: "A valid email address is required for guest checkout." };
+            }
+
+            customerEmail = data.email.trim().toLowerCase();
+
+            // Find existing user or create guest customer account
+            let guestUser = await db.user.findUnique({ where: { email: customerEmail } });
+            if (!guestUser) {
+                const tempPassword = crypto.randomBytes(16).toString("hex");
+                guestUser = await db.user.create({
+                    data: {
+                        email: customerEmail,
+                        firstName: data.shippingAddress.name.split(" ")[0] || "Guest",
+                        lastName: data.shippingAddress.name.split(" ").slice(1).join(" ") || null,
+                        password: tempPassword,
+                        phone: data.shippingAddress.phone || null,
+                        role: "CUSTOMER",
+                    },
+                });
+            }
+            userId = guestUser.id;
+        }
+
+        // Fetch user's cart with items
         const cart = await db.cart.findUnique({
             where: { userId },
             include: {
@@ -159,217 +160,442 @@ export async function createCheckoutOrder(data: {
         });
 
         if (!cart || cart.items.length === 0) {
-            return { success: false, error: "Cart is empty" };
+            return { success: false, error: "Your cart is empty." };
         }
 
-        // Calculate total
-        const subtotal = cart.items.reduce((sum, item) => {
-            const price = item.variant
-                ? Number(item.variant.price)
-                : Number(item.product.basePrice);
-            return sum + price * item.quantity;
-        }, 0);
-
-        // Complimentary insured worldwide shipping - zero hidden fees
-        const shipping = 0;
-        const total = subtotal + shipping;
-
-        // Validate stock availability before creating order
+        // Revalidate every cart line has an active, valid price
         for (const item of cart.items) {
-            // If no variant (simple product), assume stock is available (since Product has no stock field)
-            const availableStock = item.variant?.stock ?? 999999;
-            if (availableStock < item.quantity) {
+            const rawPrice = item.variant ? item.variant.price : item.product.basePrice;
+            if (!hasPrice(rawPrice)) {
                 return {
                     success: false,
-                    error: `Insufficient stock for ${item.product.name}. Only ${availableStock} available.`,
+                    error: `Item "${item.product.name}" does not have an active purchase price. Please request a quote.`,
+                };
+            }
+
+            const numericPrice = getNumericPrice(rawPrice);
+            if (numericPrice === null || numericPrice <= 0) {
+                return {
+                    success: false,
+                    error: `Item "${item.product.name}" has an invalid price configuration.`,
                 };
             }
         }
 
-        // Create order in database
-        const order = await db.order.create({
-            data: {
-                userId,
-                shippingAddress: JSON.stringify(data.shippingAddress),
-                phone: data.shippingAddress.phone,
-                totalAmount: total,
-                status: "PENDING",
-                isPaid: false,
-                items: {
-                    create: cart.items.map((item) => ({
-                        productId: item.productId,
-                        variantId: item.variantId,
-                        name: item.product.name,
-                        sku: item.variant?.sku || null,
-                        size: item.variant?.size || null,
-                        color: item.variant?.color || null,
-                        price: item.variant ? item.variant.price : item.product.basePrice,
-                        quantity: item.quantity,
-                        image: item.product.images[0]?.url || null,
-                    })),
-                },
-            },
-            include: {
-                items: true,
-            },
+        // Prepare pricing engine inputs
+        const pricingLines = cart.items.map((item) => {
+            const rawPrice = item.variant ? item.variant.price : item.product.basePrice;
+            const unitPrice = getNumericPrice(rawPrice)!;
+            return {
+                id: item.id,
+                productId: item.productId,
+                variantId: item.variantId,
+                title: item.product.name,
+                collectionId: item.product.collectionId,
+                categoryId: item.product.categoryId,
+                quantity: item.quantity,
+                unitPrice,
+            };
         });
 
-        // Reduce stock for each item
-        for (const item of cart.items) {
-            if (item.variantId) {
-                // Reduce variant stock
-                await db.productVariant.update({
-                    where: { id: item.variantId },
-                    data: {
-                        stock: { decrement: item.quantity },
-                    },
-                });
-            } else {
-                // Reduce product stock
-                // NOTE: Product does not have a stock field in schema. Skipping decrement.
-                /*
-                await db.product.update({
-                    where: { id: item.productId },
-                    data: {
-                        stock: { decrement: item.quantity },
-                    },
-                });
-                */
-            }
+        const targetCurrency = data.currency ? data.currency.toUpperCase() : "INR";
+        const effectiveBillingAddress = data.isBillingSameAsShipping !== false
+            ? data.shippingAddress
+            : (data.billingAddress || data.shippingAddress);
+
+        const pricing = await calculatePricing({
+            lines: pricingLines,
+            destinationCountry: data.shippingAddress.country || "IN",
+            destinationState: data.shippingAddress.state,
+            currency: targetCurrency,
+            couponCode: data.couponCode,
+            shippingRateId: data.shippingRateId,
+            customer: { id: userId, email: customerEmail || undefined },
+        });
+
+        const total = pricing.total.toNumber();
+        const subtotal = pricing.subtotal.toNumber();
+
+        if (subtotal <= 0) {
+            return { success: false, error: "Invalid order subtotal." };
         }
 
+        // Atomic transaction: reserve stock, create Order, record CouponRedemption, OrderPayment, OrderEvent
+        let createdOrder;
+        try {
+            createdOrder = await db.$transaction(async (tx) => {
+                // 1. Conditional stock reservation (fails tx if insufficient stock)
+                await reserveCartStockInTransaction(tx, cart.items);
 
-        // Handle payment based on method
+                // 2. Create the order in PENDING status with full audit totals
+                const newOrder = await (tx as any).order.create({
+                    data: {
+                        userId,
+                        email: customerEmail,
+                        phone: data.shippingAddress.phone,
+                        shippingAddress: JSON.stringify(data.shippingAddress),
+                        shippingAddressJson: data.shippingAddress,
+                        billingAddressJson: effectiveBillingAddress,
+                        totalAmount: total,
+                        subtotal,
+                        discountTotal: pricing.discountTotal.toNumber(),
+                        shippingTotal: pricing.shipping.price.toNumber(),
+                        taxTotal: pricing.tax.amount.toNumber(),
+                        currency: pricing.currency,
+                        fxRate: pricing.fxRate,
+                        fxBaseCurrency: pricing.baseCurrency || "INR",
+                        couponCode: pricing.coupon?.isValid ? pricing.coupon.code : null,
+                        appliedOffers: pricing.autoOffers ? JSON.stringify(pricing.autoOffers) : null,
+                        paymentProvider: data.paymentMethod,
+                        paymentStatus: "PENDING",
+                        status: "PENDING",
+                        isPaid: false,
+                        incoterm: "DAP",
+                        taxIdentifier: data.shippingAddress.country === "India" ? "GST-DOMESTIC" : "EXPORT-LUT",
+                        notes: data.notes || null,
+                        items: {
+                            create: cart.items.map((item) => {
+                                const unitPrice = item.variant
+                                    ? getNumericPrice(item.variant.price)!
+                                    : getNumericPrice(item.product.basePrice)!;
+                                return {
+                                    productId: item.productId,
+                                    variantId: item.variantId,
+                                    name: item.product.name,
+                                    sku: item.variant?.sku || null,
+                                    size: item.variant?.size || null,
+                                    color: item.variant?.color || null,
+                                    price: unitPrice,
+                                    quantity: item.quantity,
+                                    image: item.product.images[0]?.url || null,
+                                };
+                            }),
+                        },
+                    },
+                    include: {
+                        items: true,
+                    },
+                });
+
+                // 3. Record coupon redemption
+                if (pricing.coupon?.isValid && pricing.coupon.couponId) {
+                    await recordCouponRedemption(tx, {
+                        couponId: pricing.coupon.couponId,
+                        orderId: newOrder.id,
+                        userId,
+                        amount: pricing.coupon.discountAmountBase,
+                    });
+                }
+
+                // 4. Record initial OrderPayment attempt
+                await (tx as any).orderPayment.create({
+                    data: {
+                        orderId: newOrder.id,
+                        provider: data.paymentMethod,
+                        amount: total,
+                        currency: pricing.currency,
+                        status: "PENDING",
+                    },
+                });
+
+                // 5. Record OrderEvent audit log
+                await (tx as any).orderEvent.create({
+                    data: {
+                        orderId: newOrder.id,
+                        type: "CREATED",
+                        actor: session?.userId ? "BUYER" : "GUEST",
+                        data: {
+                            paymentMethod: data.paymentMethod,
+                            currency: pricing.currency,
+                            total,
+                            subtotal,
+                            shippingRateId: data.shippingRateId,
+                        },
+                    },
+                });
+
+                return newOrder;
+            });
+        } catch (stockTxError: unknown) {
+            return {
+                success: false,
+                error: (stockTxError as Error)?.message || "Stock reservation failed. Please check product quantities.",
+            };
+        }
+
+        const order = createdOrder;
+
+        // Payment Gateway Processing
         if (data.paymentMethod === "cod") {
-            // COD - No payment processing needed
-            // Clear cart immediately
+            // COD: Clear cart upon successful order placement
             await db.cartItem.deleteMany({
                 where: {
-                    cart: {
-                        userId,
-                    },
+                    cart: { userId },
                 },
             });
 
             revalidatePath("/cart");
+
+            sendOrderConfirmationEmail(order.id).catch(console.error);
 
             return {
                 success: true,
                 orderId: order.id,
                 orderNumber: order.orderNumber,
                 paymentMethod: "cod",
-                message: "Order placed successfully! Pay on delivery.",
+                currency: pricing.currency,
+                amount: total,
+                message: "Order placed successfully! Cash on delivery.",
+            };
+        } else if (data.paymentMethod === "wire") {
+            // Bank Wire Transfer: Order created as AWAITING_PAYMENT proforma
+            await db.cartItem.deleteMany({
+                where: {
+                    cart: { userId },
+                },
+            });
+
+            revalidatePath("/cart");
+
+            sendOrderConfirmationEmail(order.id).catch(console.error);
+            sendWireInstructionsEmail(order.id).catch(console.error);
+
+            return {
+                success: true,
+                orderId: order.id,
+                orderNumber: order.orderNumber,
+                paymentMethod: "wire",
+                currency: pricing.currency,
+                amount: total,
+                bankDetails: {
+                    accountName: "Knotiq Rugs Atelier",
+                    bankName: "HDFC Bank Limited",
+                    accountNumber: "50200088991234",
+                    ifsc: "HDFC0001234",
+                    swift: "HDFCINBB",
+                    branch: "Bhadohi Main Branch, Uttar Pradesh, India",
+                },
+                message: "Proforma order generated. Please wire funds with your order number as reference.",
             };
         } else if (data.paymentMethod === "stripe") {
-            // Get Stripe credentials
-            const stripeConfig = await db.paymentMethod.findUnique({
-                where: { provider: "stripe" },
-            });
+            try {
+                const stripeConfig = await db.paymentMethod.findUnique({
+                    where: { provider: "stripe" },
+                });
 
-            if (!stripeConfig || !stripeConfig.isEnabled) {
-                return { success: false, error: "Stripe is not available" };
-            }
+                if (!stripeConfig || !stripeConfig.isEnabled) {
+                    await releaseOrderStock(order.id);
+                    return { success: false, error: "Stripe payment is not available." };
+                }
 
-            const credentials = stripeConfig.credentials as any;
-            const stripe = new Stripe(credentials.secretKey, {
-                apiVersion: "2026-01-28.clover",
-            });
+                const credentials = stripeConfig.credentials as { publishableKey?: string; secretKey?: string } | null;
+                if (!credentials?.secretKey) {
+                    await releaseOrderStock(order.id);
+                    return { success: false, error: "Stripe configuration is incomplete." };
+                }
 
-            // Create payment intent with description and shipping for India export compliance
-            const orderDescription = `Order #${order.orderNumber} - ${cart.items.length} item(s): ${cart.items.map(item => item.product.name).join(', ').substring(0, 200)}`;
+                const stripe = new Stripe(credentials.secretKey, {
+                    apiVersion: "2026-01-28.clover",
+                });
 
-            const paymentIntent = await stripe.paymentIntents.create({
-                amount: Math.round(total * 100), // Convert to paise
-                currency: "inr",
-                description: orderDescription, // Required for India export regulations
-                shipping: {
-                    name: data.shippingAddress.name,
-                    phone: data.shippingAddress.phone,
-                    address: {
-                        line1: data.shippingAddress.street,
-                        city: data.shippingAddress.city,
-                        state: data.shippingAddress.state,
-                        postal_code: data.shippingAddress.zipCode,
-                        country: data.shippingAddress.country === "India" ? "IN" : data.shippingAddress.country,
+                const isZeroDecimal = ["JPY", "KRW"].includes(pricing.currency.toUpperCase());
+                const stripeAmount = isZeroDecimal ? Math.round(total) : Math.round(total * 100);
+                const stripeCurrency = pricing.currency.toLowerCase();
+                const destCountryIso = resolveCountryCode(data.shippingAddress.country);
+
+                const orderDescription = `Order #${order.orderNumber} - ${cart.items.length} item(s): ${cart.items
+                    .map((item) => item.product.name)
+                    .join(", ")
+                    .substring(0, 200)}`;
+
+                const paymentIntent = await stripe.paymentIntents.create({
+                    amount: stripeAmount,
+                    currency: stripeCurrency,
+                    description: orderDescription,
+                    receipt_email: customerEmail || undefined,
+                    shipping: {
+                        name: data.shippingAddress.name,
+                        phone: data.shippingAddress.phone,
+                        address: {
+                            line1: data.shippingAddress.street,
+                            city: data.shippingAddress.city,
+                            state: data.shippingAddress.state,
+                            postal_code: data.shippingAddress.zipCode,
+                            country: destCountryIso,
+                        },
                     },
-                },
-                metadata: {
+                    metadata: {
+                        orderId: order.id,
+                        orderNumber: order.orderNumber.toString(),
+                        userId: userId,
+                        incoterm: "DAP",
+                    },
+                    automatic_payment_methods: {
+                        enabled: true,
+                    },
+                });
+
+                await db.order.update({
+                    where: { id: order.id },
+                    data: { paymentId: paymentIntent.id },
+                });
+
+                return {
+                    success: true,
                     orderId: order.id,
-                    orderNumber: order.orderNumber.toString(),
-                    userId: userId,
-                },
-                automatic_payment_methods: {
-                    enabled: true,
-                },
-            });
-
-            // Update order with payment intent ID
-            await db.order.update({
-                where: { id: order.id },
-                data: { paymentId: paymentIntent.id },
-            });
-
-            return {
-                success: true,
-                orderId: order.id,
-                orderNumber: order.orderNumber,
-                paymentMethod: "stripe",
-                clientSecret: paymentIntent.client_secret,
-                publishableKey: credentials.publishableKey,
-            };
-        } else if (data.paymentMethod === "razorpay") {
-            // Get Razorpay credentials
-            const razorpayConfig = await db.paymentMethod.findUnique({
-                where: { provider: "razorpay" },
-            });
-
-            if (!razorpayConfig || !razorpayConfig.isEnabled) {
-                return { success: false, error: "Razorpay is not available" };
+                    orderNumber: order.orderNumber,
+                    paymentMethod: "stripe",
+                    clientSecret: paymentIntent.client_secret,
+                    publishableKey: credentials.publishableKey,
+                    currency: pricing.currency,
+                    amount: total,
+                };
+            } catch (stripeError) {
+                console.error("Stripe initialization error:", stripeError);
+                await releaseOrderStock(order.id);
+                return { success: false, error: "Failed to initialize Stripe payment. Stock released." };
             }
+        } else if (data.paymentMethod === "razorpay") {
+            try {
+                const razorpayConfig = await db.paymentMethod.findUnique({
+                    where: { provider: "razorpay" },
+                });
 
-            const credentials = razorpayConfig.credentials as any;
-            const razorpay = new Razorpay({
-                key_id: credentials.keyId,
-                key_secret: credentials.keySecret,
-            });
+                if (!razorpayConfig || !razorpayConfig.isEnabled) {
+                    await releaseOrderStock(order.id);
+                    return { success: false, error: "Razorpay is not available." };
+                }
 
-            // Create Razorpay order
-            const razorpayOrder = await razorpay.orders.create({
-                amount: Math.round(total * 100), // Convert to paise
-                currency: "INR",
-                receipt: order.orderNumber.toString(),
-                notes: {
+                const credentials = razorpayConfig.credentials as { keyId?: string; keySecret?: string } | null;
+                if (!credentials?.keyId || !credentials?.keySecret) {
+                    await releaseOrderStock(order.id);
+                    return { success: false, error: "Razorpay credentials not configured." };
+                }
+
+                const razorpay = new Razorpay({
+                    key_id: credentials.keyId,
+                    key_secret: credentials.keySecret,
+                });
+
+                // Razorpay domestic expects paise (INR)
+                const rzpAmount = Math.round(total * 100);
+
+                const razorpayOrder = await razorpay.orders.create({
+                    amount: rzpAmount,
+                    currency: "INR",
+                    receipt: order.orderNumber.toString(),
+                    notes: {
+                        orderId: order.id,
+                        userId: userId,
+                    },
+                });
+
+                await db.order.update({
+                    where: { id: order.id },
+                    data: { paymentId: razorpayOrder.id },
+                });
+
+                return {
+                    success: true,
                     orderId: order.id,
-                    userId: userId,
-                },
-            });
-
-            // Update order with Razorpay order ID
-            await db.order.update({
-                where: { id: order.id },
-                data: { paymentId: razorpayOrder.id },
-            });
-
-            return {
-                success: true,
-                orderId: order.id,
-                orderNumber: order.orderNumber,
-                paymentMethod: "razorpay",
-                razorpayOrderId: razorpayOrder.id,
-                razorpayKeyId: credentials.keyId,
-                amount: total,
-            };
+                    orderNumber: order.orderNumber,
+                    paymentMethod: "razorpay",
+                    razorpayOrderId: razorpayOrder.id,
+                    razorpayKeyId: credentials.keyId,
+                    currency: "INR",
+                    amount: total,
+                };
+            } catch (rzpError) {
+                console.error("Razorpay initialization error:", rzpError);
+                await releaseOrderStock(order.id);
+                return { success: false, error: "Failed to initialize Razorpay payment. Stock released." };
+            }
         }
 
-        return { success: false, error: "Invalid payment method" };
+        await releaseOrderStock(order.id);
+        return { success: false, error: "Invalid payment method selected." };
     } catch (error) {
         console.error("Error creating checkout order:", error);
-        return { success: false, error: "Failed to create order" };
+        return { success: false, error: "Failed to create order." };
     }
 }
 
 /**
- * Verify payment and update order status
+ * Admin Action: Mark Bank Transfer / Wire Order as Paid
+ * Guarded by requireAdmin(), updates Order status, records OrderPayment and OrderEvent audit trail
+ */
+export async function markOrderAsPaid(
+    orderId: string,
+    details?: { referenceNumber?: string; notes?: string }
+) {
+    try {
+        const adminSession = await requireAdmin();
+        const order = await db.order.findUnique({
+            where: { id: orderId },
+        });
+
+        if (!order) {
+            return { success: false, error: "Order not found." };
+        }
+
+        if (order.isPaid) {
+            return { success: false, error: "Order is already marked as paid." };
+        }
+
+        const reference = details?.referenceNumber || `WIRE-MANUAL-${Date.now()}`;
+
+        await db.$transaction(async (tx) => {
+            await (tx as any).order.update({
+                where: { id: orderId },
+                data: {
+                    isPaid: true,
+                    paymentStatus: "PAID",
+                    status: "PROCESSING",
+                    paymentId: reference,
+                },
+            });
+
+            await (tx as any).orderPayment.create({
+                data: {
+                    orderId,
+                    provider: (order as any).paymentProvider || "wire",
+                    providerPaymentId: reference,
+                    amount: order.totalAmount,
+                    currency: (order as any).currency || "INR",
+                    status: "PAID",
+                },
+            });
+
+            await (tx as any).orderEvent.create({
+                data: {
+                    orderId,
+                    type: "PAYMENT_CAPTURED",
+                    actor: "ADMIN",
+                    data: {
+                        adminId: adminSession.userId,
+                        referenceNumber: reference,
+                        notes: details?.notes || "Manual payment confirmation by administrator",
+                    },
+                },
+            });
+        });
+
+        revalidatePath(`/admin/orders`);
+        revalidatePath(`/admin/orders/${orderId}`);
+
+        return { success: true, message: "Order marked as paid successfully." };
+    } catch (err: any) {
+        console.error("Error marking order as paid:", err);
+        return { success: false, error: err.message || "Failed to mark order as paid." };
+    }
+}
+
+/**
+ * Verify Razorpay payment and mark order paid
+ * - Checks session authentication & ownership
+ * - Timing-safe HMAC signature verification
+ * - Verifies Razorpay order amount and currency against DB order
+ * - Clears cart upon confirmed payment
  */
 export async function verifyPayment(data: {
     orderId: string;
@@ -378,108 +604,228 @@ export async function verifyPayment(data: {
     razorpaySignature?: string;
 }) {
     try {
+        const session = await getCurrentSession();
+        if (!session?.userId) {
+            return { success: false, error: "Unauthorized: Please sign in." };
+        }
+
         const order = await db.order.findUnique({
             where: { id: data.orderId },
         });
 
         if (!order) {
-            return { success: false, error: "Order not found" };
+            return { success: false, error: "Order not found." };
         }
 
-        if (data.paymentMethod === "stripe") {
-            // Get Stripe credentials
-            const stripeConfig = await db.paymentMethod.findUnique({
-                where: { provider: "stripe" },
-            });
+        if (order.userId !== session.userId && session.role !== "ADMIN") {
+            return { success: false, error: "Unauthorized: You do not own this order." };
+        }
 
-            const credentials = stripeConfig?.credentials as any;
-            const stripe = new Stripe(credentials.secretKey, {
-                apiVersion: "2026-01-28.clover",
-            });
+        if (order.isPaid) {
+            return { success: true, message: "Order is already paid." };
+        }
 
-            // Verify payment intent
-            const paymentIntent = await stripe.paymentIntents.retrieve(
-                order.paymentId!
-            );
-
-            if (paymentIntent.status === "succeeded") {
-                // Update order
-                await db.order.update({
-                    where: { id: data.orderId },
-                    data: {
-                        isPaid: true,
-                        status: "PROCESSING",
-                    },
-                });
-
-                // Clear cart
-                await db.cartItem.deleteMany({
-                    where: {
-                        cart: {
-                            userId: order.userId,
-                        },
-                    },
-                });
-
-                revalidatePath("/cart");
-                revalidatePath("/profile");
-
-                return { success: true, message: "Payment verified successfully" };
-            }
-        } else if (data.paymentMethod === "razorpay") {
-            // Get Razorpay credentials
+        if (data.paymentMethod === "razorpay") {
             const razorpayConfig = await db.paymentMethod.findUnique({
                 where: { provider: "razorpay" },
             });
 
-            const credentials = razorpayConfig?.credentials as any;
-            const crypto = require("crypto");
+            const credentials = razorpayConfig?.credentials as { keyId?: string; keySecret?: string } | null;
+            if (!credentials?.keySecret || !credentials?.keyId) {
+                return { success: false, error: "Razorpay configuration missing." };
+            }
 
-            // Verify signature
+            if (!order.paymentId || !data.paymentId || !data.razorpaySignature) {
+                return { success: false, error: "Missing required payment verification parameters." };
+            }
+
+            // Timing-safe HMAC verification
             const generatedSignature = crypto
                 .createHmac("sha256", credentials.keySecret)
                 .update(`${order.paymentId}|${data.paymentId}`)
                 .digest("hex");
 
-            if (generatedSignature === data.razorpaySignature) {
-                // Update order
-                await db.order.update({
-                    where: { id: data.orderId },
-                    data: {
-                        isPaid: true,
-                        status: "PROCESSING",
-                        paymentId: data.paymentId, // Update with actual payment ID
-                    },
-                });
+            const expectedBuf = Buffer.from(generatedSignature, "utf8");
+            const receivedBuf = Buffer.from(data.razorpaySignature, "utf8");
 
-                // Clear cart
-                await db.cartItem.deleteMany({
-                    where: {
-                        cart: {
-                            userId: order.userId,
-                        },
-                    },
-                });
+            const isSignatureValid =
+                expectedBuf.length === receivedBuf.length &&
+                crypto.timingSafeEqual(expectedBuf, receivedBuf);
 
-                revalidatePath("/cart");
-                revalidatePath("/profile");
-
-                return { success: true, message: "Payment verified successfully" };
+            if (!isSignatureValid) {
+                return { success: false, error: "Invalid payment signature." };
             }
+
+            // Verify order amount & currency with Razorpay API
+            const razorpay = new Razorpay({
+                key_id: credentials.keyId,
+                key_secret: credentials.keySecret,
+            });
+
+            const rzpOrder = await razorpay.orders.fetch(order.paymentId);
+            const expectedPaise = Math.round(Number(order.totalAmount) * 100);
+
+            if (rzpOrder.amount !== expectedPaise || rzpOrder.currency.toUpperCase() !== "INR") {
+                return { success: false, error: "Payment amount or currency mismatch." };
+            }
+
+            // Mark order as paid
+            await db.order.update({
+                where: { id: data.orderId },
+                data: {
+                    isPaid: true,
+                    status: "PROCESSING",
+                    paymentId: data.paymentId,
+                },
+            });
+
+            // Clear buyer's cart
+            await db.cartItem.deleteMany({
+                where: {
+                    cart: {
+                        userId: order.userId,
+                    },
+                },
+            });
+
+            revalidatePath("/cart");
+            revalidatePath("/profile");
+
+            sendPaymentReceivedEmail(data.orderId).catch(console.error);
+
+            return { success: true, message: "Payment verified successfully." };
         }
 
-        return { success: false, error: "Payment verification failed" };
+        return { success: false, error: "Unsupported payment method verification." };
     } catch (error) {
         console.error("Error verifying payment:", error);
-        return { success: false, error: "Failed to verify payment" };
+        return { success: false, error: "Failed to verify payment." };
     }
 }
 
 /**
- * Get order details
+ * Verify Stripe PaymentIntent status
+ * - Checks session authentication & ownership
+ * - Confirms status === "succeeded"
+ * - Verifies amount and currency equal the Order's before marking paid
+ * - Clears cart upon confirmed payment
+ */
+export async function verifyStripePayment(
+    input: string | { paymentIntentId: string; orderId?: string }
+) {
+    try {
+        const session = await getCurrentSession();
+        if (!session?.userId) {
+            return { success: false, error: "Unauthorized: Please sign in." };
+        }
+
+        const paymentIntentId = typeof input === "string" ? input : input.paymentIntentId;
+        const requestedOrderId = typeof input === "object" ? input.orderId : undefined;
+
+        if (!paymentIntentId) {
+            return { success: false, error: "Missing payment intent identifier." };
+        }
+
+        const stripeConfig = await db.paymentMethod.findUnique({
+            where: { provider: "stripe" },
+        });
+
+        if (!stripeConfig || !stripeConfig.isEnabled) {
+            return { success: false, error: "Stripe is not available." };
+        }
+
+        const credentials = stripeConfig.credentials as { secretKey?: string } | null;
+        if (!credentials?.secretKey) {
+            return { success: false, error: "Stripe configuration incomplete." };
+        }
+
+        const stripe = new Stripe(credentials.secretKey, {
+            apiVersion: "2026-01-28.clover",
+        });
+
+        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+        const resolvedOrderId = requestedOrderId || (paymentIntent.metadata?.orderId as string | undefined);
+
+        if (!resolvedOrderId) {
+            return { success: false, error: "Unable to associate payment with an order." };
+        }
+
+        const order = await db.order.findUnique({
+            where: { id: resolvedOrderId },
+        });
+
+        if (!order) {
+            return { success: false, error: "Order not found." };
+        }
+
+        // Ownership or admin check
+        if (order.userId !== session.userId && session.role !== "ADMIN") {
+            return { success: false, error: "Unauthorized: You do not own this order." };
+        }
+
+        if (paymentIntent.status === "succeeded") {
+            // Verify amount & currency
+            const expectedAmountPaise = Math.round(Number(order.totalAmount) * 100);
+            if (
+                paymentIntent.amount !== expectedAmountPaise ||
+                paymentIntent.currency.toLowerCase() !== "inr"
+            ) {
+                return { success: false, error: "Payment amount or currency mismatch." };
+            }
+
+            // Update order to paid
+            await db.order.update({
+                where: { id: resolvedOrderId },
+                data: {
+                    isPaid: true,
+                    paymentId: paymentIntent.id,
+                    status: "PROCESSING",
+                },
+            });
+
+            // Clear cart
+            await db.cartItem.deleteMany({
+                where: {
+                    cart: {
+                        userId: order.userId,
+                    },
+                },
+            });
+
+            revalidatePath("/cart");
+            revalidatePath("/profile");
+
+            sendPaymentReceivedEmail(resolvedOrderId).catch(console.error);
+
+            return {
+                success: true,
+                isPaid: true,
+                orderId: resolvedOrderId,
+            };
+        } else {
+            return {
+                success: true,
+                isPaid: false,
+                status: paymentIntent.status,
+            };
+        }
+    } catch (error) {
+        console.error("Error verifying Stripe payment:", error);
+        return { success: false, error: "Failed to verify payment." };
+    }
+}
+
+/**
+ * Get order details by ID
+ * Guarded with cryptographically signed session + ownership (or admin) check
  */
 export async function getOrderById(orderId: string) {
     try {
+        const session = await getCurrentSession();
+        if (!session?.userId) {
+            return null;
+        }
+
         const order = await db.order.findUnique({
             where: { id: orderId },
             include: {
@@ -494,9 +840,269 @@ export async function getOrderById(orderId: string) {
             },
         });
 
+        if (!order) {
+            return null;
+        }
+
+        // Verify ownership or admin role
+        if (order.userId !== session.userId && session.role !== "ADMIN") {
+            return null;
+        }
+
         return order;
     } catch (error) {
         console.error("Error fetching order:", error);
         return null;
     }
 }
+
+export interface AvailableShippingRateOption {
+    id: string;
+    name: string;
+    price: number;
+    currency: string;
+    isFree: boolean;
+    freeOver: number | null;
+    etaMinDays: number | null;
+    etaMaxDays: number | null;
+    insuranceText: string;
+    description: string | null;
+    requiresQuote: boolean;
+}
+
+/**
+ * Returns available shipping rates for a destination country and cart subtotal.
+ * Reads configured ShippingZone and ShippingRate records from the database.
+ */
+export async function getAvailableShippingRates(
+    destinationCountry: string = "IN",
+    subtotal: number = 0
+): Promise<{
+    success: boolean;
+    zoneName: string;
+    rates: AvailableShippingRateOption[];
+    error?: string;
+}> {
+    try {
+        const destCode = destinationCountry.trim().toUpperCase();
+        const zones = await (db as any).shippingZone.findMany({
+            where: { isActive: true },
+            include: {
+                rates: {
+                    orderBy: { sortOrder: "asc" },
+                },
+            },
+        });
+
+        const matchedZone = zones.find((z: any) => {
+            if (!z.countries) return false;
+            try {
+                const list = Array.isArray(z.countries)
+                    ? (z.countries as string[])
+                    : JSON.parse(String(z.countries));
+                return list.map((c: string) => c.toUpperCase()).includes(destCode);
+            } catch {
+                return false;
+            }
+        });
+
+        if (!matchedZone || matchedZone.rates.length === 0) {
+            // Fallback default rates if no custom zone matched
+            const isDomestic = destCode === "IN";
+            if (isDomestic) {
+                const isFree = subtotal >= 50000;
+                return {
+                    success: true,
+                    zoneName: "Domestic (India)",
+                    rates: [
+                        {
+                            id: "default_domestic",
+                            name: "Domestic Standard Courier",
+                            price: isFree ? 0 : 2500,
+                            currency: "INR",
+                            isFree,
+                            freeOver: 50000,
+                            etaMinDays: 4,
+                            etaMaxDays: 7,
+                            insuranceText: "Complimentary all-risk domestic transit insurance included",
+                            description: "Insured courier with full tracking",
+                            requiresQuote: false,
+                        },
+                    ],
+                };
+            } else {
+                return {
+                    success: true,
+                    zoneName: "International Air Express",
+                    rates: [
+                        {
+                            id: "default_international",
+                            name: "International Express Air Courier (DAP)",
+                            price: 5500,
+                            currency: "INR",
+                            isFree: false,
+                            freeOver: 125000,
+                            etaMinDays: 5,
+                            etaMaxDays: 10,
+                            insuranceText: "All-risk international cargo transit insurance covered",
+                            description: "Direct courier (DHL/FedEx/Aramex) delivered under DAP terms",
+                            requiresQuote: false,
+                        },
+                    ],
+                };
+            }
+        }
+
+        const formattedRates: AvailableShippingRateOption[] = matchedZone.rates.map((r: any) => {
+            const rawPrice = Number(r.price);
+            const freeOver = r.freeOver ? Number(r.freeOver) : null;
+            const isFree = freeOver !== null && subtotal >= freeOver;
+            return {
+                id: r.id,
+                name: r.name,
+                price: isFree ? 0 : rawPrice,
+                currency: r.currency,
+                isFree,
+                freeOver,
+                etaMinDays: r.etaMinDays,
+                etaMaxDays: r.etaMaxDays,
+                insuranceText: r.insuranceText || "Complimentary door-to-door transit insurance",
+                description: r.description,
+                requiresQuote: Boolean(r.requiresQuote || r.type === "QUOTE"),
+            };
+        });
+
+        return {
+            success: true,
+            zoneName: matchedZone.name,
+            rates: formattedRates,
+        };
+    } catch (error) {
+        console.error("Error fetching shipping rates:", error);
+        return {
+            success: false,
+            zoneName: "Standard",
+            rates: [],
+            error: "Failed to fetch shipping rates",
+        };
+    }
+}
+
+/**
+ * Recompute checkout pricing dynamically on currency, destination, or shipping rate switch
+ */
+export async function recalculateCheckoutPricing(input: {
+    destinationCountry?: string;
+    destinationState?: string;
+    currency?: string;
+    couponCode?: string | null;
+    shippingRateId?: string | null;
+    fallbackLines?: { id?: string; productId: string; variantId?: string | null; quantity: number }[];
+}) {
+    try {
+        const session = await getCurrentSession();
+        let cart = null;
+        if (session?.userId) {
+            cart = await db.cart.findUnique({
+                where: { userId: session.userId },
+                include: {
+                    items: {
+                        include: {
+                            product: true,
+                            variant: true,
+                        },
+                    },
+                },
+            });
+        }
+
+        let pricingLines: Array<{
+            id: string;
+            productId: string;
+            variantId?: string | null;
+            title: string;
+            collectionId?: string | null;
+            categoryId?: string | null;
+            quantity: number;
+            unitPrice: number;
+        }> = [];
+
+        if (cart && cart.items.length > 0) {
+            pricingLines = cart.items.map((item) => {
+                const rawPrice = item.variant ? item.variant.price : item.product.basePrice;
+                const unitPrice = getNumericPrice(rawPrice) || 0;
+                return {
+                    id: item.id,
+                    productId: item.productId,
+                    variantId: item.variantId,
+                    title: item.product.name,
+                    collectionId: item.product.collectionId,
+                    categoryId: item.product.categoryId,
+                    quantity: item.quantity,
+                    unitPrice,
+                };
+            });
+        } else if (input.fallbackLines && input.fallbackLines.length > 0) {
+            for (const fl of input.fallbackLines) {
+                const prod = await db.product.findUnique({
+                    where: { id: fl.productId },
+                    include: { variants: true },
+                });
+                if (prod) {
+                    const variant = fl.variantId ? prod.variants.find((v) => v.id === fl.variantId) : null;
+                    const rawPrice = variant ? variant.price : prod.basePrice;
+                    pricingLines.push({
+                        id: fl.id || prod.id,
+                        productId: prod.id,
+                        variantId: variant?.id || null,
+                        title: prod.name,
+                        collectionId: prod.collectionId,
+                        categoryId: prod.categoryId,
+                        quantity: fl.quantity,
+                        unitPrice: getNumericPrice(rawPrice) || 0,
+                    });
+                }
+            }
+        }
+
+        if (pricingLines.length === 0) {
+            return { success: false, error: "Cart is empty" };
+        }
+
+        const targetCurrency = input.currency ? input.currency.toUpperCase() : "INR";
+        const pricing = await calculatePricing({
+            lines: pricingLines,
+            destinationCountry: input.destinationCountry || "IN",
+            destinationState: input.destinationState,
+            currency: targetCurrency,
+            couponCode: input.couponCode,
+            shippingRateId: input.shippingRateId,
+            customer: session?.userId ? { id: session.userId } : undefined,
+        });
+
+        const shippingRatesRes = await getAvailableShippingRates(
+            input.destinationCountry || "IN",
+            pricing.subtotal.toNumber()
+        );
+
+        return {
+            success: true,
+            pricing: {
+                subtotal: pricing.subtotal.toNumber(),
+                discountTotal: pricing.discountTotal.toNumber(),
+                shipping: pricing.shipping.price.toNumber(),
+                taxTotal: pricing.tax.amount.toNumber(),
+                total: pricing.total.toNumber(),
+                currency: pricing.currency,
+                breakdown: pricing.breakdown,
+                coupon: pricing.coupon,
+            },
+            shippingRates: shippingRatesRes.rates,
+        };
+    } catch (err: any) {
+        console.error("Error recalculating pricing:", err);
+        return { success: false, error: err.message || "Failed to recalculate pricing" };
+    }
+}
+
+

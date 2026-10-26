@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { format } from "date-fns";
 import {
     Package,
@@ -12,8 +13,15 @@ import {
     Mail,
     Calendar,
     XCircle,
+    FileText,
+    ExternalLink,
+    Building2,
+    Copy,
+    Check,
+    ShieldCheck,
 } from "lucide-react";
 import { OrderStatus } from "@prisma/client";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -44,9 +52,16 @@ interface Order {
     status: OrderStatus;
     isPaid: boolean;
     paymentId: string | null;
+    paymentProvider?: string | null;
+    paymentStatus?: string;
+    currency?: string;
+    incoterm?: string | null;
     trackingNumber: string | null;
     estimatedDelivery: Date | null;
     totalAmount: number;
+    subtotal?: number;
+    shippingTotal?: number;
+    taxTotal?: number;
     phone: string;
     createdAt: Date;
     shippingAddress: {
@@ -67,8 +82,25 @@ interface Order {
     };
 }
 
+function formatMoney(amount: number, currency: string = "INR") {
+    const isZeroDecimal = ["JPY", "KRW"].includes(currency.toUpperCase());
+    try {
+        return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+            style: "currency",
+            currency: currency.toUpperCase(),
+            maximumFractionDigits: isZeroDecimal ? 0 : 2,
+            minimumFractionDigits: isZeroDecimal ? 0 : 2,
+        }).format(amount);
+    } catch {
+        return `${currency.toUpperCase()} ${amount.toFixed(2)}`;
+    }
+}
+
 export default function OrderTrackingClient({ order }: { order: Order }) {
     const [isPrinting, setIsPrinting] = useState(false);
+    const [copiedField, setCopiedField] = useState<string | null>(null);
+
+    const currency = order.currency || "INR";
 
     const handlePrint = () => {
         setIsPrinting(true);
@@ -76,68 +108,158 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
         setIsPrinting(false);
     };
 
+    const handleCopy = (text: string, label: string) => {
+        navigator.clipboard.writeText(text);
+        setCopiedField(label);
+        toast.success(`Copied ${label} to clipboard`);
+        setTimeout(() => setCopiedField(null), 2500);
+    };
+
+    const isWirePending = order.paymentProvider === "wire" && !order.isPaid;
+
     return (
         <div className="min-h-screen bg-stone-50 py-12">
             <div className="container mx-auto px-4 max-w-5xl">
                 {/* Header */}
                 <div className="mb-8">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                         <div>
                             <h1 className="text-3xl font-serif font-bold text-stone-900">
                                 Order #{order.orderNumber}
                             </h1>
-                            <p className="text-stone-600 mt-1">
-                                Placed on {format(new Date(order.createdAt), "MMMM dd, yyyy")}
+                            <p className="text-stone-600 mt-1 text-sm">
+                                Placed on {format(new Date(order.createdAt), "MMMM dd, yyyy")} • Terms:{" "}
+                                <span className="font-semibold text-stone-800">{order.incoterm || "DAP"}</span>
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             <OrderStatusBadge status={order.status} />
+
+                            <Link href={`/api/orders/${order.id}/invoice`} target="_blank">
+                                <Button variant="default" className="bg-stone-900 hover:bg-stone-800 text-white text-xs h-9">
+                                    <FileText className="w-3.5 h-3.5 mr-1.5" />
+                                    Download Tax Invoice
+                                </Button>
+                            </Link>
+
                             <Button
                                 variant="outline"
                                 onClick={handlePrint}
                                 disabled={isPrinting}
+                                className="text-xs h-9"
                             >
-                                Print Order
+                                Print Summary
                             </Button>
                         </div>
                     </div>
 
                     {/* Tracking Number & Delivery Estimate */}
                     {(order.trackingNumber || order.estimatedDelivery) && (
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center gap-4">
-                            {order.trackingNumber && (
-                                <div className="flex items-center gap-2">
-                                    <Truck className="w-5 h-5 text-blue-600" />
-                                    <div>
-                                        <p className="text-sm text-stone-600">Tracking Number</p>
-                                        <p className="font-semibold text-stone-900">
-                                            {order.trackingNumber}
-                                        </p>
+                        <div className="bg-emerald-50 border border-emerald-200/80 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-4">
+                                {order.trackingNumber && (
+                                    <div className="flex items-center gap-2.5">
+                                        <Truck className="w-5 h-5 text-emerald-700" />
+                                        <div>
+                                            <p className="text-xs text-stone-600">AWB / Courier Tracking</p>
+                                            <p className="font-mono font-bold text-stone-900 text-sm">
+                                                {order.trackingNumber}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                                {order.estimatedDelivery && (
+                                    <div className="flex items-center gap-2.5 pl-4 border-l border-emerald-200">
+                                        <Calendar className="w-5 h-5 text-emerald-700" />
+                                        <div>
+                                            <p className="text-xs text-stone-600">Estimated Delivery Date</p>
+                                            <p className="font-semibold text-stone-900 text-sm">
+                                                {format(new Date(order.estimatedDelivery), "MMMM dd, yyyy")}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-medium">
+                                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                                <span>100% Insured Door-to-Door Transit Guarantee</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Bank Wire Pending Proforma Notice */}
+                    {isWirePending && (
+                        <div className="mt-4 p-5 rounded-lg border-2 border-stone-900 bg-stone-100/90 space-y-3">
+                            <div className="flex items-center gap-2 text-stone-900 font-serif font-bold text-base">
+                                <Building2 className="w-5 h-5 text-stone-800" />
+                                Proforma Invoice Ready — Awaiting Bank Wire Transfer
+                            </div>
+                            <p className="text-xs text-stone-600 leading-relaxed">
+                                Your rug inventory is currently reserved. Please transfer{" "}
+                                <span className="font-bold text-stone-900">
+                                    {formatMoney(order.totalAmount, currency)}
+                                </span>{" "}
+                                to the Knotiq Rugs Atelier institutional account below. We dispatch upon credit receipt.
+                            </p>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-white p-3.5 rounded border border-stone-200 text-xs">
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">Beneficiary Name</span>
+                                    <div className="flex items-center justify-between pr-2">
+                                        <span className="font-semibold text-stone-900">Knotiq Rugs Private Limited</span>
+                                        <button onClick={() => handleCopy("Knotiq Rugs Private Limited", "Beneficiary")} className="text-stone-400 hover:text-stone-800">
+                                            {copiedField === "Beneficiary" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </button>
                                     </div>
                                 </div>
-                            )}
-                            {order.estimatedDelivery && (
-                                <div className="flex items-center gap-2">
-                                    <Calendar className="w-5 h-5 text-blue-600" />
-                                    <div>
-                                        <p className="text-sm text-stone-600">Estimated Delivery</p>
-                                        <p className="font-semibold text-stone-900">
-                                            {format(new Date(order.estimatedDelivery), "MMMM dd, yyyy")}
-                                        </p>
+
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">HDFC Account Number</span>
+                                    <div className="flex items-center justify-between pr-2">
+                                        <span className="font-mono font-bold text-stone-900">50200088924102</span>
+                                        <button onClick={() => handleCopy("50200088924102", "Account Number")} className="text-stone-400 hover:text-stone-800">
+                                            {copiedField === "Account Number" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </button>
                                     </div>
                                 </div>
-                            )}
+
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">Transfer Reference</span>
+                                    <div className="flex items-center justify-between pr-2">
+                                        <span className="font-mono font-bold text-amber-900 bg-amber-100 px-1 rounded">Order #{order.orderNumber}</span>
+                                        <button onClick={() => handleCopy(`Order #${order.orderNumber}`, "Reference")} className="text-stone-400 hover:text-stone-800">
+                                            {copiedField === "Reference" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">IFSC Code (Domestic India)</span>
+                                    <span className="font-mono font-semibold text-stone-900">HDFC0001942</span>
+                                </div>
+
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">SWIFT / BIC (International)</span>
+                                    <span className="font-mono font-semibold text-stone-900">HDFCINBB</span>
+                                </div>
+
+                                <div>
+                                    <span className="text-stone-500 block text-[11px]">Bank Branch</span>
+                                    <span className="text-stone-800">Bhadohi Main Branch, Carpet City, UP</span>
+                                </div>
+                            </div>
                         </div>
                     )}
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left Column - Timeline */}
+                    {/* Left Column - Timeline & Items */}
                     <div className="lg:col-span-2 space-y-6">
                         {/* Order Timeline */}
                         <div className="bg-white rounded-lg border border-stone-200 p-6">
                             <h2 className="text-xl font-semibold text-stone-900 mb-6">
-                                Order Timeline
+                                Crafting & Fulfillment Timeline
                             </h2>
 
                             <div className="space-y-6">
@@ -146,61 +268,27 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                         {/* Icon */}
                                         <div className="flex flex-col items-center">
                                             <div
-                                                className={`w-10 h-10 rounded-full flex items-center justify-center ${item.completed
+                                                className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                                    item.completed
                                                         ? item.status === "CANCELLED"
                                                             ? "bg-red-100"
-                                                            : "bg-green-100"
+                                                            : "bg-emerald-100 text-emerald-800"
                                                         : order.status === item.status
-                                                            ? "bg-blue-100 animate-pulse"
-                                                            : "bg-stone-100"
-                                                    }`}
+                                                            ? "bg-blue-100 text-blue-800 animate-pulse"
+                                                            : "bg-stone-100 text-stone-400"
+                                                }`}
                                             >
-                                                {item.status === "PENDING" && (
-                                                    <Clock
-                                                        className={`w-5 h-5 ${item.completed
-                                                                ? "text-green-600"
-                                                                : "text-stone-400"
-                                                            }`}
-                                                    />
-                                                )}
-                                                {item.status === "PROCESSING" && (
-                                                    <Package
-                                                        className={`w-5 h-5 ${item.completed
-                                                                ? "text-green-600"
-                                                                : order.status === item.status
-                                                                    ? "text-blue-600"
-                                                                    : "text-stone-400"
-                                                            }`}
-                                                    />
-                                                )}
-                                                {item.status === "SHIPPED" && (
-                                                    <Truck
-                                                        className={`w-5 h-5 ${item.completed
-                                                                ? "text-green-600"
-                                                                : order.status === item.status
-                                                                    ? "text-blue-600"
-                                                                    : "text-stone-400"
-                                                            }`}
-                                                    />
-                                                )}
-                                                {item.status === "DELIVERED" && (
-                                                    <CheckCircle2
-                                                        className={`w-5 h-5 ${item.completed
-                                                                ? "text-green-600"
-                                                                : "text-stone-400"
-                                                            }`}
-                                                    />
-                                                )}
-                                                {item.status === "CANCELLED" && (
-                                                    <XCircle className="w-5 h-5 text-red-600" />
-                                                )}
+                                                {item.status === "PENDING" && <Clock className="w-5 h-5" />}
+                                                {item.status === "PROCESSING" && <Package className="w-5 h-5" />}
+                                                {item.status === "SHIPPED" && <Truck className="w-5 h-5" />}
+                                                {item.status === "DELIVERED" && <CheckCircle2 className="w-5 h-5" />}
+                                                {item.status === "CANCELLED" && <XCircle className="w-5 h-5 text-red-600" />}
                                             </div>
                                             {index < order.timeline.length - 1 && (
                                                 <div
-                                                    className={`w-0.5 h-12 ${item.completed
-                                                            ? "bg-green-300"
-                                                            : "bg-stone-200"
-                                                        }`}
+                                                    className={`w-0.5 h-12 ${
+                                                        item.completed ? "bg-emerald-300" : "bg-stone-200"
+                                                    }`}
                                                 />
                                             )}
                                         </div>
@@ -208,24 +296,20 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                         {/* Content */}
                                         <div className="flex-1 pb-4">
                                             <h3
-                                                className={`font-semibold ${item.completed
+                                                className={`font-semibold ${
+                                                    item.completed
                                                         ? "text-stone-900"
                                                         : order.status === item.status
                                                             ? "text-blue-600"
                                                             : "text-stone-400"
-                                                    }`}
+                                                }`}
                                             >
                                                 {item.label}
                                             </h3>
-                                            <p className="text-sm text-stone-600 mt-1">
-                                                {item.description}
-                                            </p>
+                                            <p className="text-sm text-stone-600 mt-1">{item.description}</p>
                                             {item.timestamp && (
                                                 <p className="text-xs text-stone-500 mt-1">
-                                                    {format(
-                                                        new Date(item.timestamp),
-                                                        "MMM dd, yyyy 'at' hh:mm a"
-                                                    )}
+                                                    {format(new Date(item.timestamp), "MMM dd, yyyy 'at' hh:mm a")}
                                                 </p>
                                             )}
                                         </div>
@@ -237,12 +321,12 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                         {/* Order Items */}
                         <div className="bg-white rounded-lg border border-stone-200 p-6">
                             <h2 className="text-xl font-semibold text-stone-900 mb-4">
-                                Order Items
+                                Order Rugs ({order.items.length})
                             </h2>
 
                             <div className="space-y-4">
                                 {order.items.map((item) => (
-                                    <div key={item.id} className="flex gap-4">
+                                    <div key={item.id} className="flex gap-4 items-center">
                                         <div className="w-20 h-20 bg-stone-100 rounded-lg overflow-hidden flex-shrink-0">
                                             {item.image && (
                                                 <img
@@ -252,26 +336,21 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                                 />
                                             )}
                                         </div>
-                                        <div className="flex-1">
-                                            <h3 className="font-medium text-stone-900">
-                                                {item.name}
-                                            </h3>
+                                        <div className="flex-1 min-w-0">
+                                            <h3 className="font-medium text-stone-900 text-sm truncate">{item.name}</h3>
                                             {(item.size || item.color) && (
-                                                <p className="text-sm text-stone-600 mt-1">
-                                                    {item.size} {item.size && item.color && "•"}{" "}
-                                                    {item.color}
+                                                <p className="text-xs text-stone-600 mt-1">
+                                                    {[item.size, item.color].filter(Boolean).join(" • ")}
                                                 </p>
                                             )}
-                                            <p className="text-sm text-stone-600 mt-1">
-                                                Qty: {item.quantity}
-                                            </p>
+                                            <p className="text-xs text-stone-500 mt-1">Qty: {item.quantity}</p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="font-semibold text-stone-900">
-                                                ₹{(Number(item.price) * item.quantity).toLocaleString("en-IN")}
+                                            <p className="font-semibold text-stone-900 text-sm">
+                                                {formatMoney(Number(item.price) * item.quantity, currency)}
                                             </p>
-                                            <p className="text-sm text-stone-600">
-                                                ₹{Number(item.price).toLocaleString("en-IN")} each
+                                            <p className="text-xs text-stone-500">
+                                                {formatMoney(Number(item.price), currency)} each
                                             </p>
                                         </div>
                                     </div>
@@ -282,44 +361,42 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
 
                             <div className="space-y-2">
                                 <div className="flex justify-between text-base font-semibold">
-                                    <span className="text-stone-900">Total</span>
-                                    <span className="text-stone-900">
-                                        ₹{Number(order.totalAmount).toLocaleString("en-IN")}
-                                    </span>
+                                    <span className="text-stone-900">Total Due</span>
+                                    <span className="text-stone-900">{formatMoney(order.totalAmount, currency)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-stone-600">Payment Status</span>
                                     <span
-                                        className={`font-medium ${order.isPaid ? "text-green-600" : "text-amber-600"
-                                            }`}
+                                        className={`font-medium ${
+                                            order.isPaid ? "text-emerald-600 font-semibold" : "text-amber-600"
+                                        }`}
                                     >
-                                        {order.isPaid ? "Paid" : "Pending"}
+                                        {order.isPaid ? "Paid & Certified" : order.paymentStatus || "Pending"}
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Right Column - Details */}
+                    {/* Right Column - Shipping & Concierge Help */}
                     <div className="space-y-6">
                         {/* Shipping Address */}
                         <div className="bg-white rounded-lg border border-stone-200 p-6">
                             <h3 className="font-semibold text-stone-900 mb-4 flex items-center gap-2">
-                                <MapPin className="w-5 h-5" />
-                                Shipping Address
+                                <MapPin className="w-5 h-5 text-stone-500" />
+                                Shipping Destination
                             </h3>
                             <div className="text-sm text-stone-600 space-y-1">
-                                <p className="font-medium text-stone-900">
-                                    {order.shippingAddress.name}
-                                </p>
+                                <p className="font-medium text-stone-900">{order.shippingAddress.name}</p>
                                 <p>{order.shippingAddress.street}</p>
                                 <p>
-                                    {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-                                    {order.shippingAddress.zipCode}
+                                    {[order.shippingAddress.city, order.shippingAddress.state, order.shippingAddress.zipCode]
+                                        .filter(Boolean)
+                                        .join(", ")}
                                 </p>
-                                <p>{order.shippingAddress.country}</p>
-                                <p className="flex items-center gap-2 mt-2">
-                                    <Phone className="w-4 h-4" />
+                                <p className="font-semibold text-stone-900">{order.shippingAddress.country}</p>
+                                <p className="flex items-center gap-2 mt-2 text-xs">
+                                    <Phone className="w-4 h-4 text-stone-400" />
                                     {order.shippingAddress.phone}
                                 </p>
                             </div>
@@ -327,29 +404,29 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
 
                         {/* Customer Info */}
                         <div className="bg-white rounded-lg border border-stone-200 p-6">
-                            <h3 className="font-semibold text-stone-900 mb-4">
-                                Customer Information
-                            </h3>
+                            <h3 className="font-semibold text-stone-900 mb-4">Patron Details</h3>
                             <div className="text-sm text-stone-600 space-y-2">
                                 <p className="font-medium text-stone-900">
                                     {order.user.firstName} {order.user.lastName}
                                 </p>
-                                <p className="flex items-center gap-2">
-                                    <Mail className="w-4 h-4" />
+                                <p className="flex items-center gap-2 text-xs">
+                                    <Mail className="w-4 h-4 text-stone-400" />
                                     {order.user.email}
                                 </p>
                             </div>
                         </div>
 
-                        {/* Need Help */}
+                        {/* Concierge Help */}
                         <div className="bg-stone-100 rounded-lg p-6">
-                            <h3 className="font-semibold text-stone-900 mb-2">Need Help?</h3>
-                            <p className="text-sm text-stone-600 mb-4">
-                                Contact our support team for any questions about your order.
+                            <h3 className="font-semibold text-stone-900 mb-2">Atelier Concierge</h3>
+                            <p className="text-xs text-stone-600 mb-4 leading-relaxed">
+                                Need custom crating coordination, loom status photos, or delivery scheduling? Our concierge team is available 7 days a week.
                             </p>
-                            <Button variant="outline" className="w-full">
-                                Contact Support
-                            </Button>
+                            <Link href="/contact" className="w-full">
+                                <Button variant="outline" className="w-full bg-white hover:bg-stone-50 text-xs">
+                                    Contact Concierge Desk
+                                </Button>
+                            </Link>
                         </div>
                     </div>
                 </div>

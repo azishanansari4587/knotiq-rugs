@@ -170,20 +170,36 @@ export async function resetLoginRateLimit({
 }
 
 /**
- * Extracts client IP address from NextRequest or Headers.
+ * Extracts client IP address synchronously from Headers or NextRequest.
  */
-export function getClientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-  const realIp = headers.get("x-real-ip");
-  if (realIp) {
-    return realIp.trim();
-  }
-  const cfIp = headers.get("cf-connecting-ip");
-  if (cfIp) {
-    return cfIp.trim();
+export function getClientIp(headers?: Headers | null): string {
+  if (headers) {
+    const forwarded = headers.get("x-forwarded-for");
+    if (forwarded) {
+      return forwarded.split(",")[0].trim();
+    }
+    const realIp = headers.get("x-real-ip");
+    if (realIp) {
+      return realIp.trim();
+    }
+    const cfIp = headers.get("cf-connecting-ip");
+    if (cfIp) {
+      return cfIp.trim();
+    }
   }
   return "127.0.0.1";
 }
+
+/**
+ * Extracts client IP address by automatically awaiting next/headers.
+ */
+export async function getClientIpAsync(): Promise<string> {
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    return getClientIp(h);
+  } catch {
+    return "127.0.0.1";
+  }
+}
+

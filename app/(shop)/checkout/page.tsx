@@ -1,18 +1,43 @@
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 import { getCartWithItems } from "@/actions/cart";
-import { getEnabledPaymentMethods } from "@/actions/checkout";
+import { getEnabledPaymentMethods, getAvailableShippingRates } from "@/actions/checkout";
+import { calculatePricing } from "@/lib/checkout/pricing-engine";
+import { resolveCountryCode } from "@/lib/incoterms";
 import { db } from "@/lib/db";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
 
-export default async function CheckoutPage() {
-    // Check authentication
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("userId")?.value;
+export default async function CheckoutPage({
+    searchParams,
+}: {
+    searchParams?: Promise<{ coupon?: string }>;
+}) {
+    // Check cryptographically signed authentication or guest checkout permission
+    const session = await getCurrentSession();
+    const settings = await db.settings.findUnique({ where: { id: "settings" } });
+    const guestEnabled = (settings as any)?.guestCheckoutEnabled ?? false;
 
-    if (!userId) {
+    if (!session?.userId && !guestEnabled) {
         redirect("/login?redirect=/checkout");
     }
+
+    const resolvedParams = searchParams ? await searchParams : {};
+    const initialCoupon = resolvedParams?.coupon ? String(resolvedParams.coupon).trim().toUpperCase() : null;
+
+    const userId = session?.userId || null;
+    let userEmail: string | null = null;
+
+    if (userId) {
+        const userRec = await db.user.findUnique({
+            where: { id: userId },
+            select: { email: true },
+        });
+        userEmail = userRec?.email || null;
+    }
+
+    const enabledCurrencies = Array.isArray((settings as any)?.enabledCurrencies)
+        ? ((settings as any).enabledCurrencies as string[])
+        : ["INR", "USD", "EUR", "GBP", "AED"];
 
     // Get cart
     const cart = await getCartWithItems();
@@ -63,22 +88,47 @@ export default async function CheckoutPage() {
     }
 
     // Get user's saved addresses
-    const addresses = await db.address.findMany({
-        where: { userId },
-        orderBy: { isDefault: "desc" },
-    });
+    const addresses = userId
+        ? await db.address.findMany({
+            where: { userId },
+            orderBy: { isDefault: "desc" },
+        })
+        : [];
 
-    // Calculate totals
-    const subtotal = cart.items.reduce((sum, item) => {
-        const price = item.variant
+    // Calculate initial dynamic pricing via Single Source of Truth Pricing Engine
+    const pricingLines = cart.items.map((item) => {
+        const rawPrice = item.variant ? item.variant.price : item.product.basePrice;
+        const unitPrice = item.variant
             ? Number(item.variant.price)
             : Number(item.product.basePrice);
-        return sum + price * item.quantity;
-    }, 0);
+        return {
+            id: item.id,
+            productId: item.productId,
+            variantId: item.variantId,
+            title: item.product.name,
+            collectionId: item.product.collectionId,
+            categoryId: item.product.categoryId,
+            quantity: item.quantity,
+            unitPrice,
+        };
+    });
 
-    // Complimentary insured worldwide shipping - zero hidden fees
-    const shipping = 0;
-    const total = subtotal + shipping;
+    const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
+    const initialCountry = resolveCountryCode(defaultAddress?.country || "IN");
+
+    const pricing = await calculatePricing({
+        lines: pricingLines,
+        destinationCountry: initialCountry,
+        destinationState: defaultAddress?.state,
+        currency: "INR",
+        couponCode: initialCoupon,
+        customer: userId ? { id: userId, email: userEmail || undefined } : undefined,
+    });
+
+    const shippingRatesRes = await getAvailableShippingRates(
+        initialCountry,
+        pricing.subtotal.toNumber()
+    );
 
     return (
         <CheckoutClient
@@ -106,12 +156,20 @@ export default async function CheckoutPage() {
                 isDefault: addr.isDefault,
             }))}
             enabledPaymentMethods={enabledPaymentMethods.map((method) => ({
-                provider: method.provider as "stripe" | "razorpay" | "cod",
+                provider: method.provider as "stripe" | "razorpay" | "cod" | "wire",
                 isTestMode: method.isTestMode,
             }))}
-            subtotal={subtotal}
-            shipping={shipping}
-            total={total}
+            subtotal={pricing.subtotal.toNumber()}
+            shipping={pricing.shipping.price.toNumber()}
+            initialShippingRateId={pricing.shipping.rateId}
+            initialShippingRates={shippingRatesRes.rates}
+            total={pricing.total.toNumber()}
+            initialCoupon={initialCoupon}
+            initialTaxLines={pricing.breakdown.taxLines}
+            initialDutiesNotice={pricing.breakdown.dutiesNotice}
+            enabledCurrencies={enabledCurrencies}
+            isGuest={!userId}
+            userEmail={userEmail || ""}
         />
     );
 }

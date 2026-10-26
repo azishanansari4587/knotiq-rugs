@@ -14,18 +14,17 @@ import {
   Loader2,
   CheckCircle2,
   MessageCircle,
-  Sparkles,
   Phone,
   Mail,
   User,
   Globe,
-  StickyNote,
 } from "lucide-react";
 import { toast } from "sonner";
-import { GuestStorage, GuestQuoteItem } from "@/lib/guest-storage";
+import { GuestStorage } from "@/lib/guest-storage";
 import { submitContactForm } from "@/actions/contact";
 import { removeFromCartAction } from "@/actions/cart";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { CouponInput } from "@/components/checkout/CouponInput";
 
 export interface QuoteDisplayItem {
   id: string;
@@ -46,6 +45,7 @@ interface QuoteListClientProps {
   isLoggedIn: boolean;
   userEmail?: string;
   userName?: string;
+  initialCoupon?: string | null;
 }
 
 const COMMON_SIZES = [
@@ -63,10 +63,21 @@ export default function QuoteListClient({
   isLoggedIn,
   userEmail = "",
   userName = "",
+  initialCoupon = null,
 }: QuoteListClientProps) {
   const [items, setItems] = useState<QuoteDisplayItem[]>(initialDbItems);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  // Coupon state
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    couponId: string;
+    type: string;
+    discountAmount: number;
+    freeShipping: boolean;
+    savingsFormatted: string;
+  } | null>(null);
 
   // Form states
   const [fullName, setFullName] = useState(userName);
@@ -409,7 +420,9 @@ ${generalNotes || "None"}
                         {item.name}
                       </Link>
                       <span className="text-xs text-amber-800 font-medium mt-0.5 block">
-                        Price on Request &middot; Handmade
+                        {item.price && item.price > 0
+                          ? `₹${Number(item.price).toLocaleString("en-IN")} each · Direct Checkout Ready`
+                          : "Price on Request · Handmade"}
                       </span>
                     </div>
 
@@ -490,18 +503,105 @@ ${generalNotes || "None"}
         </div>
 
         {/* Right Column: Consolidated Inquiry Form (5 cols) */}
-        <div className="lg:col-span-5 bg-white border border-stone-200 rounded-xl p-6 sm:p-8 space-y-6 shadow-sm sticky top-28">
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 block mb-1">
-              Direct Atelier Submission
-            </span>
-            <h2 className="font-serif text-2xl text-stone-900">
-              Request Consolidated Quote
-            </h2>
-            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-              Submit your details to receive an itemized commercial proposal, thread counts, and freight timelines for all {items.length} items.
-            </p>
-          </div>
+        <div className="lg:col-span-5 space-y-6 sticky top-28">
+          {/* Instant Checkout Order Summary (for ready priced items) */}
+          {(() => {
+            const pricedItems = items.filter((i) => (i.price ?? 0) > 0);
+            const pricedSubtotal = pricedItems.reduce((acc, curr) => acc + (curr.price || 0) * (curr.quantity || 1), 0);
+            const effectiveDiscount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+            const effectivePricedTotal = Math.max(0, pricedSubtotal - effectiveDiscount);
+
+            if (pricedItems.length === 0) return null;
+
+            return (
+              <div className="bg-white border border-stone-200 rounded-xl p-6 space-y-4 shadow-sm">
+                <div className="flex items-center justify-between pb-2 border-b border-stone-100">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 block mb-0.5">
+                      Direct Purchase Ready
+                    </span>
+                    <h3 className="font-serif text-xl text-stone-900">Instant Checkout</h3>
+                  </div>
+                  <span className="text-xs bg-stone-100 text-stone-700 px-2.5 py-1 rounded-full font-mono font-medium">
+                    {pricedItems.length} {pricedItems.length === 1 ? "Rug" : "Rugs"}
+                  </span>
+                </div>
+
+                {/* Coupon Field with Inline Success/Failure and Removable Chip */}
+                <div className="pt-1">
+                  <CouponInput
+                    lines={pricedItems.map((item) => ({
+                      id: item.id,
+                      productId: item.productId,
+                      title: item.name,
+                      quantity: item.quantity,
+                      unitPrice: item.price || 0,
+                    }))}
+                    currency="INR"
+                    destinationCountry="IN"
+                    initialCode={initialCoupon}
+                    appliedCode={appliedCoupon?.code}
+                    appliedDiscountFormatted={appliedCoupon?.savingsFormatted}
+                    onApplyCoupon={(appliedCode, info) => {
+                      setAppliedCoupon({
+                        code: appliedCode,
+                        couponId: info.couponId,
+                        type: info.type,
+                        discountAmount: info.discountAmount,
+                        freeShipping: info.freeShipping,
+                        savingsFormatted: info.savingsFormatted,
+                      });
+                    }}
+                    onRemoveCoupon={() => {
+                      setAppliedCoupon(null);
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-1.5 pt-2 border-t border-stone-100 text-xs">
+                  <div className="flex justify-between text-stone-600">
+                    <span>Subtotal</span>
+                    <span>₹{pricedSubtotal.toLocaleString("en-IN")}</span>
+                  </div>
+                  {effectiveDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-medium">
+                      <span>Coupon Discount ({appliedCoupon?.code})</span>
+                      <span>-₹{effectiveDiscount.toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-stone-600">
+                    <span>Insured Worldwide Shipping</span>
+                    <span className="text-emerald-700 font-medium">COMPLIMENTARY</span>
+                  </div>
+                  <div className="flex justify-between text-base font-semibold text-stone-900 pt-2 border-t border-stone-100">
+                    <span>Total</span>
+                    <span>₹{effectivePricedTotal.toLocaleString("en-IN")}</span>
+                  </div>
+                </div>
+
+                <Link
+                  href={`/checkout${appliedCoupon ? `?coupon=${encodeURIComponent(appliedCoupon.code)}` : initialCoupon ? `?coupon=${encodeURIComponent(initialCoupon)}` : ""}`}
+                  className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white font-medium text-xs tracking-wider uppercase rounded-lg transition flex items-center justify-center gap-2"
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            );
+          })()}
+
+          <div className="bg-white border border-stone-200 rounded-xl p-6 sm:p-8 space-y-6 shadow-sm">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 block mb-1">
+                Direct Atelier Submission
+              </span>
+              <h2 className="font-serif text-2xl text-stone-900">
+                Request Consolidated Quote
+              </h2>
+              <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                Submit your details to receive an itemized commercial proposal, thread counts, and freight timelines for all {items.length} items.
+              </p>
+            </div>
 
           <form onSubmit={handleSubmitQuoteInquiry} className="space-y-4">
             <div>
@@ -626,5 +726,6 @@ ${generalNotes || "None"}
         </div>
       </div>
     </div>
+  </div>
   );
 }

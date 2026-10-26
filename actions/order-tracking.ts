@@ -287,7 +287,10 @@ export async function getOrdersForAdmin(filters?: {
  */
 export async function clearCartAfterPayment(userId: string, orderId: string) {
     try {
-        console.log("🧹 Clearing cart for userId:", userId, "orderId:", orderId);
+        const session = await getCurrentSession();
+        if (!session?.userId || (session.userId !== userId && session.role !== "ADMIN")) {
+            return { success: false, error: "Unauthorized" };
+        }
 
         // Verify order exists and belongs to user
         const order = await db.order.findUnique({
@@ -295,12 +298,10 @@ export async function clearCartAfterPayment(userId: string, orderId: string) {
         });
 
         if (!order) {
-            console.log("❌ Order not found:", orderId);
             return { success: false, error: "Order not found" };
         }
 
-        if (order.userId !== userId) {
-            console.log("❌ Order doesn't belong to user");
+        if (order.userId !== userId && session.role !== "ADMIN") {
             return { success: false, error: "Unauthorized" };
         }
 
@@ -313,18 +314,13 @@ export async function clearCartAfterPayment(userId: string, orderId: string) {
         });
 
         if (!cart) {
-            console.log("ℹ️ No cart found for user");
             return { success: true, message: "No cart to clear" };
         }
-
-        console.log("🗑️ Deleting", cart.items.length, "cart items");
 
         // Delete all cart items
         const deleted = await db.cartItem.deleteMany({
             where: { cartId: cart.id },
         });
-
-        console.log("✅ Deleted", deleted.count, "cart items");
 
         revalidatePath("/cart");
 
@@ -334,7 +330,7 @@ export async function clearCartAfterPayment(userId: string, orderId: string) {
             deletedCount: deleted.count,
         };
     } catch (error) {
-        console.error("❌ Error clearing cart:", error);
+        console.error("Error clearing cart:", error);
         return { success: false, error: "Failed to clear cart" };
     }
 }

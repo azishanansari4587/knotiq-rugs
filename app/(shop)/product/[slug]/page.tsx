@@ -4,6 +4,7 @@ import ProductView from "@/components/frontend/ProductView";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isInWishlist } from "@/actions/wishlist";
 import { getGlobalSettings } from "@/actions/global-settings";
+import { getActiveOffersForProducts } from "@/actions/offer";
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo";
 import {
   generateProductMetaTitle,
@@ -259,6 +260,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const productInWishlist = await isInWishlist(product.id);
 
+  // Active promotional offer resolution
+  const activeOffersMap = await getActiveOffersForProducts([
+    { id: product.id, basePrice: Number(product.basePrice), collectionId: product.collectionId }
+  ]);
+  const activeOffer = activeOffersMap[product.id] || null;
+
   // SEO specifications & structured JSON-LD
   const specs = resolveProductSpecs(product);
   const faqItems = parseJsonArray<FaqItem>(product.faq, []);
@@ -292,6 +299,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         isInWishlist={productInWishlist}
         isPriceVisible={isPriceVisible}
         supportPhone={settings.supportPhone}
+        activeOffer={activeOffer}
       />
 
       {/* Semantic Server-Rendered SEO Content Section (Visible HTML with H2 heading hierarchy) */}

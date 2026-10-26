@@ -14,7 +14,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CartPage() {
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ coupon?: string }>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const initialCoupon = resolvedParams?.coupon ? String(resolvedParams.coupon).trim().toUpperCase() : null;
+
   const cookieStore = await cookies();
   const userId = cookieStore.get("userId")?.value;
   const isLoggedIn = Boolean(userId);
@@ -66,6 +73,7 @@ export default async function CartPage() {
         isLoggedIn={isLoggedIn}
         userEmail={userEmail}
         userName={userName}
+        initialCoupon={initialCoupon}
       />
     </div>
   );
