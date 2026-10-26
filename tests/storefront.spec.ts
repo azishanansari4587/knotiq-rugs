@@ -94,7 +94,7 @@ test.describe("Storefront End-to-End Suite", () => {
     const sizeCombobox = page.getByRole("combobox").first();
     if (await sizeCombobox.isVisible()) {
       await sizeCombobox.click();
-      const option = page.locator("[role='option']").filter({ hasText: /4\s*x\s*6/i }).first();
+      const option = page.locator("[role='option']").filter({ hasText: /4\s*[x×]\s*6/i }).first();
       await option.click();
     }
 
