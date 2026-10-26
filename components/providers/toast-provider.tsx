@@ -6,7 +6,7 @@ export const ToastProvider = () => {
     return (
         <Toaster
             richColors
-            position="top-right"
+            position="top-center"
             closeButton
             theme="system"
             toastOptions={{

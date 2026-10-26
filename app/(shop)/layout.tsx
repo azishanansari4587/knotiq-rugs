@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@/components/providers/toast-provider";
-import { Toaster } from "sonner";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
@@ -132,7 +131,6 @@ export default async function RootLayout({
         Skip to main content
       </a>
       <ToastProvider />
-      <Toaster position="top-center" richColors />
       <NavigationProgress />
       <Header settings={settings} />
       <main id="main-content" className="min-h-screen pb-16 lg:pb-0" tabIndex={-1}>{children}</main>
