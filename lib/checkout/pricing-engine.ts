@@ -1243,7 +1243,7 @@ export async function calculatePricing(
     });
 
     const shippingRates: ShippingRateModelLike[] = matchedZone
-        ? matchedZone.rates.map((r) => ({
+        ? matchedZone.rates.map((r: any) => ({
             id: r.id,
             zoneId: r.zoneId,
             name: r.name,
@@ -1270,7 +1270,7 @@ export async function calculatePricing(
         },
     });
 
-    const taxRules: TaxRuleModelLike[] = rawTaxRules.map((t) => ({
+    const taxRules: TaxRuleModelLike[] = rawTaxRules.map((t: any) => ({
         id: t.id,
         region: t.region,
         name: t.name,
@@ -1332,7 +1332,7 @@ export async function recordCouponRedemption(
     }
 
     if (coupon.perCustomerLimit !== null && (params.userId || params.email)) {
-        const customerCount = await tx.couponRedemption.count({
+        const customerCount = await (tx as any).couponRedemption.count({
             where: {
                 couponId: coupon.id,
                 OR: [
@@ -1347,7 +1347,7 @@ export async function recordCouponRedemption(
         }
     }
 
-    return tx.couponRedemption.create({
+    return (tx as any).couponRedemption.create({
         data: {
             couponId: params.couponId,
             orderId: params.orderId,
@@ -1365,7 +1365,7 @@ export async function releaseCouponRedemption(
     tx: Prisma.TransactionClient,
     orderId: string
 ) {
-    return tx.couponRedemption.deleteMany({
+    return (tx as any).couponRedemption.deleteMany({
         where: { orderId },
     });
 }

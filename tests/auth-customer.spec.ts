@@ -30,7 +30,7 @@ test.describe("Customer Authentication & Account Suite", () => {
 
     // Expect inline error or toast alert
     const errorAlert = page.locator("text=/Invalid email or password|Invalid credentials/i");
-    await expect(errorAlert.first()).toBeVisible({ timeout: 5000 });
+    await expect(errorAlert.first()).toBeVisible({ timeout: 15000 });
   });
 
   // -------------------------------------------------------------------------

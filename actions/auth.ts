@@ -179,7 +179,13 @@ export async function loginUser(formData: FormData) {
       };
     }
 
-    const isValid = await compare(password, user.password);
+    let isValid = false;
+    try {
+      isValid = await compare(password, user.password);
+    } catch (bcryptErr) {
+      console.error("Password comparison failed for user:", email, bcryptErr);
+      return { success: false, message: "Invalid email or password." };
+    }
 
     if (!isValid) {
       return { success: false, message: "Invalid email or password." };
@@ -189,12 +195,13 @@ export async function loginUser(formData: FormData) {
     await resetLoginRateLimit({ ip, email });
 
     // Set Cryptographically Signed Session Cookie with sessionVersion
-    await setSessionCookie(user.id, user.role as "ADMIN" | "CUSTOMER", user.sessionVersion || 1);
+    const sessionRole = (user.role as "ADMIN" | "CUSTOMER") || "CUSTOMER";
+    await setSessionCookie(user.id, sessionRole, user.sessionVersion || 1);
 
     return { success: true, message: "Logged in successfully!", role: user.role };
-  } catch (error) {
-    console.error("Login Error:", error);
-    return { success: false, message: "An unexpected error occurred during login." };
+  } catch (error: any) {
+    console.error("Login Error:", error?.stack || error?.message || error);
+    return { success: false, message: "An unexpected error occurred during login. Please try again." };
   }
 }
 
