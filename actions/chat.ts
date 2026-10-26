@@ -5,7 +5,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, tool, stepCountIs } from "ai";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { cookies } from "next/headers";
+import { getCurrentSession } from "@/lib/auth-session";
 
 // --- Groq Client Setup ---
 const groqClient = createOpenAI({
@@ -54,8 +54,8 @@ Strict Constraints:
 // MAIN SERVER ACTION
 // ============================================================
 export async function getAiResponse(history: any[]) {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("userId")?.value;
+  const session = await getCurrentSession();
+  const userId = session?.userId || null;
 
   const cleanMessages = history
     .map((msg) => ({
