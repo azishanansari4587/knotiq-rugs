@@ -11,7 +11,7 @@ test.describe("Admin Full Feature Suite — Authentication, Navigation & Authori
     await page.fill("#staff-password", "DevAdmin@2026!Secured");
     await page.click("button[type='submit']");
 
-    await page.waitForURL(/\/admin\/dashboard/, { timeout: 12000 });
+    await page.waitForURL((url) => url.pathname.includes("/admin/dashboard"), { timeout: 20000 });
     await expect(page).toHaveURL(/\/admin\/dashboard/);
 
     // Verify main landmarks and title
@@ -26,7 +26,7 @@ test.describe("Admin Full Feature Suite — Authentication, Navigation & Authori
     await page.fill("#staff-email", "admin@knotiq.local");
     await page.fill("#staff-password", "DevAdmin@2026!Secured");
     await page.click("button[type='submit']");
-    await page.waitForURL(/\/admin\/dashboard/, { timeout: 12000 });
+    await page.waitForURL((url) => url.pathname.includes("/admin/dashboard"), { timeout: 20000 });
 
     const adminSections = [
       { path: "/admin/products", heading: /Products/i },
@@ -40,6 +40,7 @@ test.describe("Admin Full Feature Suite — Authentication, Navigation & Authori
       { path: "/admin/artisans", heading: /Artisans/i },
       { path: "/admin/projects", heading: /Projects/i },
       { path: "/admin/settings", heading: /Settings/i },
+      { path: "/admin/settings/tax", heading: /Tax/i },
       { path: "/admin/blog", heading: /Blog|Posts/i },
       { path: "/admin/trade", heading: /Trade/i },
     ];

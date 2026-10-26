@@ -64,7 +64,7 @@ export async function getTaxSettingsAdmin(): Promise<{
             orm.taxRule.findMany({
                 orderBy: { region: "asc" },
             }),
-            orm.storeConfig.findFirst({
+            orm.settings.findUnique({
                 where: { id: "settings" },
             }),
         ]);
@@ -247,7 +247,7 @@ export async function updateStoreTaxProfile(data: {
         await requireAdmin();
         const validated = TaxProfileSchema.parse(data);
 
-        await orm.storeConfig.upsert({
+        await orm.settings.upsert({
             where: { id: "settings" },
             create: {
                 id: "settings",
