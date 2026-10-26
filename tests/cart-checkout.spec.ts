@@ -33,7 +33,8 @@ test.describe("Cart & Checkout End-to-End Suite", () => {
     const sizeCombobox = page.getByRole("combobox").first();
     if (await sizeCombobox.isVisible()) {
       await sizeCombobox.click();
-      const option = page.locator("[role='option']").filter({ hasText: /5\s*x\s*8/i }).first();
+      const option = page.locator("[role='option']").filter({ hasText: /5\s*[x×]\s*8/i }).first();
+      await expect(option).toBeVisible({ timeout: 5000 });
       await option.click();
     }
 
@@ -68,7 +69,8 @@ test.describe("Cart & Checkout End-to-End Suite", () => {
     const sizeCombobox = page.getByRole("combobox").first();
     if (await sizeCombobox.isVisible()) {
       await sizeCombobox.click();
-      const option = page.locator("[role='option']").filter({ hasText: /6\s*x\s*9/i }).first();
+      const option = page.locator("[role='option']").filter({ hasText: /6\s*[x×]\s*9/i }).first();
+      await expect(option).toBeVisible({ timeout: 5000 });
       await option.click();
     }
 
