@@ -133,7 +133,7 @@ export default async function RootLayout({
       <ToastProvider />
       <NavigationProgress />
       <Header settings={settings} />
-      <main id="main-content" className="min-h-screen pb-16 lg:pb-0" tabIndex={-1}>{children}</main>
+      <main id="main-content" className="min-h-screen pb-16 lg:pb-0 w-full max-w-full overflow-x-clip" tabIndex={-1}>{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} />
       <MobileBottomNav />

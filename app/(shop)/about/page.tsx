@@ -115,7 +115,7 @@ export default function AboutPage() {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <div className="bg-bg text-ink selection:bg-surface-raised min-h-screen">
+    <div className="bg-bg text-ink selection:bg-surface-raised min-h-screen w-full max-w-full overflow-x-clip">
       {/* =========================================================================
           HERO SECTION
           ========================================================================= */}
@@ -136,7 +136,7 @@ export default function AboutPage() {
           <span className="text-white/80 text-xs uppercase tracking-[0.3em] font-medium mb-6">
             Bhadohi &bull; Uttar Pradesh &bull; India
           </span>
-          <h1 className="text-white text-4xl sm:text-6xl lg:text-7xl font-serif font-normal leading-[1.1] max-w-4xl tracking-tight mb-6">
+          <h1 className="text-white text-3xl sm:text-6xl lg:text-7xl font-serif font-normal leading-[1.1] max-w-4xl tracking-tight mb-6 break-words">
             Woven by generational hands, <br />
             <span className="italic font-light text-white/90">made for timeless homes.</span>
           </h1>
@@ -149,7 +149,7 @@ export default function AboutPage() {
       {/* =========================================================================
           INTRO STATEMENT
           ========================================================================= */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-b border-line">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-b border-line overflow-hidden">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <div className="w-px h-16 bg-line mx-auto" />
           <span className="text-eyebrow text-accent-terracotta">Generational Provenance</span>
@@ -169,10 +169,10 @@ export default function AboutPage() {
       {/* =========================================================================
           FAMILY & ATELIER STORY
           ========================================================================= */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40 overflow-hidden">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div className="relative aspect-[4/5] sm:aspect-square w-full">
-            <div className="absolute inset-0 border border-line translate-x-3 translate-y-3 rounded-xs pointer-events-none" />
+            <div className="hidden sm:block absolute inset-0 border border-line translate-x-3 translate-y-3 rounded-xs pointer-events-none" />
             <div className="relative w-full h-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
               <Image
                 src={FAMILY.image}
@@ -220,14 +220,14 @@ export default function AboutPage() {
       {/* =========================================================================
           FACTS STRIP
           ========================================================================= */}
-      <section className="py-16 px-4 sm:px-6 lg:px-12 bg-bg border-y border-line">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <section className="py-16 px-4 sm:px-6 lg:px-12 bg-bg border-y border-line overflow-hidden">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
           {FACTS.map((fact) => (
-            <div key={fact.label} className="space-y-2">
-              <div className="font-serif text-4xl sm:text-5xl font-medium text-ink tracking-tight">
+            <div key={fact.label} className="space-y-1.5 sm:space-y-2">
+              <div className="font-serif text-3xl sm:text-5xl font-medium text-ink tracking-tight">
                 {fact.value}
               </div>
-              <div className="text-[11px] uppercase tracking-widest text-ink-muted font-medium">
+              <div className="text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest text-ink-muted font-medium break-words">
                 {fact.label}
               </div>
             </div>
@@ -238,7 +238,7 @@ export default function AboutPage() {
       {/* =========================================================================
           SIX WEAVING DISCIPLINES
           ========================================================================= */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/30">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/30 overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-3xl mb-14">
             <span className="text-eyebrow text-accent-terracotta block mb-2">Our Craft Portfolio</span>
@@ -254,13 +254,13 @@ export default function AboutPage() {
             {RUG_TYPES.map((type) => (
               <div
                 key={type.title}
-                className="bg-bg border border-line rounded-xs p-8 hover:border-ink/40 transition-all duration-300 shadow-xs flex flex-col justify-between"
+                className="bg-bg border border-line rounded-xs p-6 sm:p-8 hover:border-ink/40 transition-all duration-300 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <span className="text-[10px] uppercase tracking-widest font-medium text-accent-terracotta block mb-1">
                     {type.subtitle}
                   </span>
-                  <h3 className="font-serif text-2xl text-ink mb-3 font-medium">
+                  <h3 className="font-serif text-xl sm:text-2xl text-ink mb-3 font-medium">
                     {type.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
@@ -276,9 +276,9 @@ export default function AboutPage() {
       {/* =========================================================================
           PROCESS: FIBRE TO FLOOR
           ========================================================================= */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-t border-line">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-bg border-t border-line overflow-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-14">
+          <div className="mb-10 sm:mb-14">
             <span className="text-eyebrow text-ink-muted block mb-2">The Making</span>
             <h2 className="font-serif text-3xl sm:text-5xl text-ink font-medium tracking-tight">
               From Raw Fleece to Your Floor
@@ -292,7 +292,7 @@ export default function AboutPage() {
                   key={step.number}
                   onClick={() => setActiveStep(index)}
                   className={cn(
-                    "w-full text-left p-6 border-l-2 transition-all duration-300 rounded-r-xs cursor-pointer",
+                    "w-full text-left p-4 sm:p-6 border-l-2 transition-all duration-300 rounded-r-xs cursor-pointer",
                     activeStep === index
                       ? "border-accent-navy bg-surface"
                       : "border-line hover:border-ink-muted/50 bg-transparent"
@@ -308,7 +308,7 @@ export default function AboutPage() {
                   </span>
                   <h4
                     className={cn(
-                      "font-serif text-xl sm:text-2xl",
+                      "font-serif text-lg sm:text-2xl",
                       activeStep === index ? "text-ink font-medium" : "text-ink-muted"
                     )}
                   >
@@ -323,7 +323,7 @@ export default function AboutPage() {
               ))}
             </div>
 
-            <div className="lg:col-span-7 relative h-[420px] sm:h-[520px] w-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
+            <div className="lg:col-span-7 relative h-[340px] sm:h-[460px] lg:h-[520px] w-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
               {PROCESS_STEPS.map((step, index) => (
                 <div
                   key={step.number}
@@ -338,11 +338,11 @@ export default function AboutPage() {
                     fill
                     className="object-cover"
                   />
-                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-ink/90 via-ink/40 to-transparent p-6 sm:p-10">
+                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-ink/90 via-ink/40 to-transparent p-5 sm:p-10">
                     <span className="text-[10px] uppercase tracking-widest text-white/70 block mb-1">
                       Step {step.number} &bull; Technical Milestone
                     </span>
-                    <p className="text-white text-base sm:text-lg font-light max-w-xl leading-relaxed">
+                    <p className="text-white text-sm sm:text-lg font-light max-w-xl leading-relaxed">
                       {step.desc}
                     </p>
                   </div>
@@ -356,7 +356,7 @@ export default function AboutPage() {
       {/* =========================================================================
           CORE VALUES
           ========================================================================= */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40 border-t border-line">
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-surface/40 border-t border-line overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-eyebrow text-ink-muted block mb-2">Our Commitments</span>
@@ -371,7 +371,7 @@ export default function AboutPage() {
               return (
                 <div
                   key={value.title}
-                  className="bg-bg border border-line rounded-xs p-8 shadow-xs space-y-4"
+                  className="bg-bg border border-line rounded-xs p-6 sm:p-8 shadow-xs space-y-4"
                 >
                   <div className="w-11 h-11 rounded-xs bg-surface border border-line flex items-center justify-center text-accent-navy">
                     <Icon className="w-5 h-5" />
@@ -392,7 +392,7 @@ export default function AboutPage() {
       {/* =========================================================================
           CALL TO ACTION (REFINED LUXURY BANNER)
           ========================================================================= */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 bg-accent-navy text-bg text-center border-t border-line">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 bg-accent-navy text-bg text-center border-t border-line overflow-hidden">
         <div className="max-w-3xl mx-auto space-y-6">
           <span className="text-[11px] uppercase tracking-[0.25em] text-accent-terracotta font-medium block">
             Bespoke Commission & Concierge
@@ -404,22 +404,22 @@ export default function AboutPage() {
             Share your room dimensions, color palette, or architectural sketches. Our Bhadohi atelier will prepare tailored CAD renderings, yarn strike-offs, and factory-direct quotations.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 w-full max-w-md sm:max-w-none mx-auto">
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 bg-bg text-ink px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-surface transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 bg-bg text-ink px-6 sm:px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-surface transition-colors cursor-pointer w-full sm:w-auto"
             >
-              <MessageCircle className="w-4 h-4 text-emerald-700" />
+              <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Consult Atelier WhatsApp</span>
             </a>
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 border border-bg/40 text-bg px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-bg/10 transition-colors"
+              className="inline-flex items-center justify-center gap-2 border border-bg/40 text-bg px-6 sm:px-8 py-3.5 rounded-xs text-xs uppercase tracking-wider font-medium hover:bg-bg/10 transition-colors w-full sm:w-auto"
             >
               <span>Submit Project Inquiry</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
         </div>
