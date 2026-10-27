@@ -70,7 +70,7 @@ const PROCESS_STEPS = [
   {
     number: "01",
     title: "Noble Fibre Selection",
-    image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/2_w6jlpt.jpg?w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486514/KnotiqRugs/general/2_w6jlpt.jpg?w=1200&auto=format&fit=crop",
     desc: "We exclusively source premium long-staple New Zealand wool, organic mulberry silk, and indigenous highland wool, tailored to pile resilience and tactile softness.",
   },
   {
@@ -82,13 +82,13 @@ const PROCESS_STEPS = [
   {
     number: "03",
     title: "Artisanal Loom Weaving",
-    image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/4_b94uqn.jpg?w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486506/KnotiqRugs/general/IMG-20260806-WA0115.jpg_ecggfg.jpg?w=1200&auto=format&fit=crop",
     desc: "Our master weavers work knot-by-knot across wooden upright looms, tying up to 10,000 knots each day with rhythmic precision passed down through generations.",
   },
   {
     number: "04",
     title: "Washing, Shearing & Dispatch",
-    image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/3_bihki9.jpg?w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792492611/KnotiqRugs/products/ntoj4cr6hwzqxid5lqbc.jpg?w=1200&auto=format&fit=crop",
     desc: "Herbal mountain washing, natural sun-drying, precise hand-shearing, and millimeter edge binding before insured global courier dispatch to your doorstep.",
   },
 ];
@@ -122,7 +122,7 @@ export default function AboutPage() {
       <section className="relative h-[85vh] sm:h-screen w-full overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg?q=80&w=1920&auto=format&fit=crop"
+            src="https://res.cloudinary.com/ibqqiajv/image/upload/v1792493568/KnotiqRugs/general/gjr1wan7bjbjy978rg76.webp?q=80&w=1920&auto=format&fit=crop"
             alt="Knotiq Rugs Traditional Weaving Loom in Bhadohi"
             fill
             className="object-cover"
