@@ -1,0 +1,49 @@
+{
+  "tagline": "Handcrafted rugs for distinguished residences and hospitality interiors worldwide. Direct from master looms in Bhadohi, India, with dedicated concierge service in Dubai.",
+  "atelierLocation": "Atelier: Bhadohi, Uttar Pradesh 221401, India",
+  "conciergeLocation": "Concierge: Dubai, UAE",
+  "trustStrip": {
+    "shippingTitle": "Complimentary Shipping",
+    "shippingDesc": "Fully insured worldwide delivery direct to your residence.",
+    "atelierTitle": "Atelier in Bhadohi",
+    "atelierDesc": "Master weavers preserving authentic generational looms.",
+    "bespokeTitle": "Bespoke Custom Sizing",
+    "bespokeDesc": "Any scale, shape, and palette crafted to architectural specs.",
+    "conciergeTitle": "Dubai Concierge & Trade",
+    "conciergeDesc": "Dedicated trade desk and designer sample services."
+  },
+  "columns": {
+    "collectionTitle": "The Collection",
+    "allRugs": "All Handcrafted Rugs",
+    "curatedCollections": "Curated Collections",
+    "handKnotted": "Hand-Knotted Rugs",
+    "handTufted": "Hand-Tufted Rugs",
+    "flatWeave": "Flat-Weave Rugs",
+    "customCommission": "Custom Rug Commission",
+    "tradeTitle": "Trade & Atelier",
+    "tradeProgram": "Trade Program (B2B)",
+    "tradePortal": "Trade Portal Access",
+    "heritage": "Our Heritage & Looms",
+    "artisans": "Master Artisans",
+    "careGuide": "Rug Care & Maintenance",
+    "companyProfile": "Company Profile"
+  },
+  "newsletter": {
+    "title": "Atelier Dispatch",
+    "desc": "Receive curated previews of new weaves, lookbooks, and private exhibition invites.",
+    "placeholder": "Your email address",
+    "submit": "Subscribe to Journal",
+    "subscribing": "Subscribing...",
+    "disclaimer": "By subscribing, you agree to our {privacyLink}. Unsubscribe anytime.",
+    "successToast": "Welcome to Knotiq Rugs. Please check your inbox."
+  },
+  "bottomLegal": {
+    "copyright": "© {year} Knotiq Rugs. Handcrafted in Bhadohi, India. All rights reserved.",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "returns": "Returns & Guarantees",
+    "shipping": "Shipping Policy",
+    "cookies": "Cookie Preferences",
+    "sitemap": "Sitemap"
+  }
+}

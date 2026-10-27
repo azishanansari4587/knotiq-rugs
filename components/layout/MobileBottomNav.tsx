@@ -1,17 +1,21 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { Home, Grid, Heart, ShoppingCart, User } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { getUserProfile } from "@/actions/user";
 import dynamic from "next/dynamic";
 
+import { useTranslations } from "@/lib/i18n/context";
+
 const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), { ssr: false });
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const cartCount = useCartStore((state) => state.cartCount);
   const syncCartCount = useCartStore((state) => state.syncCartCount);
 
@@ -37,25 +41,25 @@ export default function MobileBottomNav() {
 
   const navItems = [
     {
-      label: "Home",
+      label: tNav("home"),
       href: "/",
       icon: Home,
       isActive: pathname === "/",
     },
     {
-      label: "Shop",
+      label: tNav("shop"),
       href: "/rugs",
       icon: Grid,
       isActive: pathname.startsWith("/rugs") || pathname.startsWith("/category"),
     },
     {
-      label: "Wishlist",
+      label: tCommon("wishlist"),
       href: "/wishlist",
       icon: Heart,
       isActive: pathname === "/wishlist",
     },
     {
-      label: "Quote List",
+      label: tCommon("cart"),
       href: "/cart",
       icon: ShoppingCart,
       isActive: pathname === "/cart",
@@ -85,7 +89,7 @@ export default function MobileBottomNav() {
                 <div className="relative">
                   <Icon className={`w-4.5 h-4.5 transition-transform ${item.isActive ? "scale-105" : ""}`} />
                   {item.badge && (
-                    <span className="absolute -top-1.5 -right-2.5 h-3.5 min-w-[14px] px-1 flex items-center justify-center text-[9px] font-bold text-bg bg-accent-navy rounded-full">
+                    <span className="absolute -top-1.5 -end-2.5 h-3.5 min-w-[14px] px-1 flex items-center justify-center text-[9px] font-bold text-bg bg-accent-navy rounded-full">
                       {item.badge}
                     </span>
                   )}
@@ -112,7 +116,7 @@ export default function MobileBottomNav() {
             >
               <User className={`w-4.5 h-4.5 ${pathname.startsWith("/profile") ? "scale-105" : ""}`} />
               <span className="text-[10px] tracking-tight mt-1 font-sans">
-                Account
+                {tCommon("account")}
               </span>
               {(pathname.startsWith("/profile") || pathname.startsWith("/admin")) && (
                 <span className="absolute bottom-1 w-1 h-1 bg-accent-navy rounded-full" />
@@ -125,7 +129,7 @@ export default function MobileBottomNav() {
             >
               <User className="w-4.5 h-4.5" />
               <span className="text-[10px] tracking-tight mt-1 font-sans">
-                Sign In
+                {tCommon("signIn")}
               </span>
             </button>
           )}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -34,6 +34,13 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const notoSansArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic-sans",
+  display: "swap",
+});
+
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
 import ConsentInitScript from "@/components/consent/ConsentInitScript";
@@ -49,6 +56,11 @@ export const metadata: Metadata = {
     "Explore luxury handmade & custom rugs and bespoke carpets crafted by master weavers in Bhadohi. Premium New Zealand wool, silk blends, and insured worldwide delivery.",
   alternates: {
     canonical: "https://www.knotiqrugs.com",
+    languages: {
+      en: "https://www.knotiqrugs.com",
+      ar: "https://www.knotiqrugs.com/ar",
+      "x-default": "https://www.knotiqrugs.com",
+    },
   },
   icons: {
     icon: [
@@ -100,6 +112,7 @@ export const metadata: Metadata = {
 import { SITE_URL } from "@/lib/seo";
 import { getSameAsUrls } from "@/lib/site-links";
 import { headers } from "next/headers";
+import { getLocaleDirection, DEFAULT_LOCALE } from "@/lib/i18n/config";
 
 export default async function RootLayout({
   children,
@@ -108,6 +121,8 @@ export default async function RootLayout({
 }>) {
   const headersList = await headers();
   const nonce = headersList.get("x-nonce") ?? undefined;
+  const locale = headersList.get("x-locale") || DEFAULT_LOCALE;
+  const dir = getLocaleDirection(locale);
 
   const orgWebsiteSchema = {
     "@context": "https://schema.org",
@@ -143,12 +158,12 @@ export default async function RootLayout({
   const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <ConsentInitScript nonce={nonce} />
       </head>
       <body
-        className={`${cormorant.variable} ${inter.variable} ${playfair.variable} ${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${cormorant.variable} ${inter.variable} ${playfair.variable} ${geistSans.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <script

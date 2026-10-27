@@ -1,0 +1,55 @@
+{
+  "hero": {
+    "eyebrow": "Heritage Atelier &bull; Bhadohi &bull; Dubai",
+    "title": "Architectural Rugs Handcrafted for Discerning Living",
+    "subtitle": "Generational hand-knotted and bespoke carpets woven from pristine New Zealand wool and pure Mulberry silk. Shipped fully insured worldwide.",
+    "exploreCta": "Explore Rugs",
+    "bespokeCta": "Commission Custom Rug"
+  },
+  "trust": {
+    "heritageTitle": "Heritage Looms",
+    "heritageDesc": "Generations of master weavers in Bhadohi preserving authentic knotting traditions.",
+    "fibersTitle": "Pure Raw Fibers",
+    "fibersDesc": "Ethically sourced New Zealand wool, Mulberry silk, and unbleached organic jute.",
+    "deliveryTitle": "Global Insured Transit",
+    "deliveryDesc": "Complimentary doorstep delivery worldwide with full insurance coverage.",
+    "tradeTitle": "Designer Trade Concierge",
+    "tradeDesc": "Specialized B2B program with custom sizing, sampling, and dedicated project management."
+  },
+  "categories": {
+    "eyebrow": "Master Constructions",
+    "title": "Shop by Weave & Technique",
+    "subtitle": "From intricate million-knot heirlooms to serene flatweaves, each piece represents supreme tactile artistry."
+  },
+  "featured": {
+    "eyebrow": "Curated Masterpieces",
+    "title": "Featured Atelier Acquisitions",
+    "subtitle": "Exceptional signature rugs available for immediate international dispatch.",
+    "viewAll": "View All Handcrafted Rugs"
+  },
+  "collections": {
+    "eyebrow": "Design Narratives",
+    "title": "Curated Collections",
+    "subtitle": "Harmonious groupings shaped by architectural geometry, organic landscape tones, and quiet luxury.",
+    "viewCollection": "Explore Collection"
+  },
+  "customCta": {
+    "eyebrow": "Atelier Bespoke Service",
+    "title": "Tailored to Your Architectural Blueprint",
+    "description": "Have a specific room dimension, color palette, or geometric sketch? Our master colorists and weavers bring your vision to life knot by knot.",
+    "cta": "Start Custom Inquiry",
+    "timeline": "Average custom weave lead time: 6 to 10 weeks depending on knot density."
+  },
+  "atelierProcess": {
+    "eyebrow": "The Art of Carpet Making",
+    "title": "From Raw Fleece to Living Masterpiece",
+    "step1Title": "Wool Sorting & Handcarding",
+    "step1Desc": "Only the longest staple virgin fleece is selected for softness and supreme durability.",
+    "step2Title": "Pot Dyeing with Natural Pigments",
+    "step2Desc": "Master dyers blend nuanced earthen tones with lightfast, eco-safe formulations.",
+    "step3Title": "Generational Hand-Knotting",
+    "step3Desc": "Each knot is tied by hand upon upright heritage looms, row after meticulous row.",
+    "step4Title": "Herbal Washing & Shearing",
+    "step4Desc": "Sun-dried in open courtyards and precision-sheared to reveal lustrous depth."
+  }
+}

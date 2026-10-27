@@ -1,0 +1,53 @@
+{
+  "specs": {
+    "title": "Architectural Specifications",
+    "construction": "Weave & Construction",
+    "fiber": "Fiber Composition",
+    "knotDensity": "Knot Density",
+    "knotDensityFormat": "{kpsi} KPSI (Knots Per Square Inch)",
+    "pileHeight": "Pile Height",
+    "origin": "Atelier Origin",
+    "originValue": "Bhadohi, Uttar Pradesh, India",
+    "leadTime": "Crafting Lead Time",
+    "leadTimeStock": "Immediate dispatch (2-4 business days)",
+    "leadTimeCustom": "{weeks} weeks handcrafted upon loom",
+    "warpWeft": "Warp & Weft Foundation",
+    "cottonFoundation": "100% Unbleached Cotton Warp & Weft"
+  },
+  "size": {
+    "title": "Select Dimensions",
+    "standardSizes": "Standard Atelier Sizes",
+    "customOption": "Bespoke Architectural Size",
+    "customDesc": "Need exact millimetre measurements for your floorplan?",
+    "customCta": "Commission Custom Dimensions",
+    "inStockBadge": "Ready for Dispatch",
+    "madeToOrderBadge": "Woven to Order"
+  },
+  "actions": {
+    "addToCart": "Add to Quote Bag",
+    "inquire": "Inquire Custom Palette",
+    "orderSample": "Order Yarn & Swatch Sample",
+    "samplePrice": "Sample deposit credited toward final commission",
+    "saveWishlist": "Save to Wishlist",
+    "savedWishlist": "Saved to Wishlist",
+    "share": "Share Blueprint"
+  },
+  "care": {
+    "title": "Atelier Care & Longevity",
+    "subtitle": "Proper maintenance preserves luster and fiber resilience for generations.",
+    "vacuumingTitle": "Routine Vacuuming",
+    "vacuumingDesc": "Use a suction-only vacuum without rotating beater bars along the direction of the pile.",
+    "spillsTitle": "Immediate Spill Care",
+    "spillsDesc": "Blot immediately with a clean, dry white cotton cloth. Do not rub or apply harsh chemical detergents.",
+    "rotationTitle": "Periodic Rotation",
+    "rotationDesc": "Rotate 180 degrees annually to equalize foot traffic exposure and ambient sunlight distribution.",
+    "professionalTitle": "Professional Cleaning",
+    "professionalDesc": "Entrust every 3 to 5 years only to specialized oriental and handmade carpet wash ateliers."
+  },
+  "guarantee": {
+    "title": "Atelier Assurance & Provenance",
+    "certificate": "Certificate of Authenticity with master weaver hallmark",
+    "insurance": "100% Insured door-to-door worldwide delivery",
+    "craftsmanship": "Lifetime structural guarantee on hand-tied knots"
+  }
+}

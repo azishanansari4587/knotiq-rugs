@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { SITE_URL } from "@/lib/seo";
@@ -167,92 +168,151 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/sitemap", priority: 0.7, changeFrequency: "daily" as const },
   ];
 
+  // Helper to generate paired EN + AR sitemap entries with bidirectional hreflang alternates
+  function makeLocalizedEntry(params: {
+    path: string;
+    lastModified?: Date | string;
+    changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+    priority?: number;
+    images?: string[];
+  }): MetadataRoute.Sitemap {
+    const { path, lastModified, changeFrequency, priority, images } = params;
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    const normalized = cleanPath === "/" ? "" : cleanPath;
+
+    const enUrl = `${SITE_URL}${normalized || "/"}`;
+    const arUrl = `${SITE_URL}/ar${normalized}`;
+
+    const alternates = {
+      languages: {
+        en: enUrl,
+        ar: arUrl,
+        "x-default": enUrl,
+      },
+    };
+
+    return [
+      {
+        url: enUrl,
+        lastModified,
+        changeFrequency,
+        priority,
+        images,
+        alternates,
+      },
+      {
+        url: arUrl,
+        lastModified,
+        changeFrequency,
+        priority: typeof priority === "number" ? Math.max(0.1, Number((priority * 0.95).toFixed(2))) : undefined,
+        images,
+        alternates,
+      },
+    ];
+  }
+
   const rawEntries: MetadataRoute.Sitemap = [
-    // Static Pages
-    ...staticRoutes.map((r) => ({
-      url: `${SITE_URL}${r.path}`,
-      lastModified: now,
-      changeFrequency: r.changeFrequency,
-      priority: r.priority,
-    })),
+    // Static Pages (Both English and Arabic)
+    ...staticRoutes.flatMap((r) =>
+      makeLocalizedEntry({
+        path: r.path,
+        lastModified: now,
+        changeFrequency: r.changeFrequency,
+        priority: r.priority,
+      })
+    ),
 
     // Dynamic Products with absolute image indexing
-    ...products.map((p: any) => {
+    ...products.flatMap((p: any) => {
       const imageUrls = (p.images || [])
         .map((img: any) => img.url)
         .filter((url: any) => typeof url === "string" && url.trim().length > 0);
 
-      return {
-        url: `${SITE_URL}/product/${p.slug}`,
+      return makeLocalizedEntry({
+        path: `/product/${p.slug}`,
         lastModified: p.updatedAt,
         changeFrequency: "weekly" as const,
         priority: 0.9,
         images: imageUrls,
-      };
+      });
     }),
 
     // Dynamic Categories
-    ...categories.map((c) => ({
-      url: `${SITE_URL}/category/${c.slug}`,
-      lastModified: c.products[0]?.updatedAt || c.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...categories.flatMap((c) =>
+      makeLocalizedEntry({
+        path: `/category/${c.slug}`,
+        lastModified: c.products[0]?.updatedAt || c.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })
+    ),
 
     // Dynamic Collections
-    ...collections.map((c) => ({
-      url: `${SITE_URL}/collections/${c.slug}`,
-      lastModified: c.products[0]?.updatedAt || c.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...collections.flatMap((c) =>
+      makeLocalizedEntry({
+        path: `/collections/${c.slug}`,
+        lastModified: c.products[0]?.updatedAt || c.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })
+    ),
 
     // Dynamic Published Blog Posts
-    ...blogPosts.map((b) => ({
-      url: `${SITE_URL}/blog/${b.slug}`,
-      lastModified: b.updatedAt || b.publishedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-      images: b.coverImage ? [b.coverImage] : undefined,
-    })),
+    ...blogPosts.flatMap((b) =>
+      makeLocalizedEntry({
+        path: `/blog/${b.slug}`,
+        lastModified: b.updatedAt || b.publishedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+        images: b.coverImage ? [b.coverImage] : undefined,
+      })
+    ),
 
     // Blog category archives (skip thin ones below MIN_POSTS_INDEX)
     ...blogCategories
       .filter((c: any) => (c._count?.posts ?? 0) >= MIN_POSTS_INDEX)
-      .map((c: any) => ({
-        url: `${SITE_URL}/blog/category/${c.slug}`,
-        lastModified: c.updatedAt,
-        changeFrequency: "weekly" as const,
-        priority: 0.6,
-      })),
+      .flatMap((c: any) =>
+        makeLocalizedEntry({
+          path: `/blog/category/${c.slug}`,
+          lastModified: c.updatedAt,
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        })
+      ),
 
     // Blog tag archives (skip thin ones)
     ...blogTags
       .filter((t: any) => (t._count?.posts ?? 0) >= MIN_POSTS_INDEX)
-      .map((t: any) => ({
-        url: `${SITE_URL}/blog/tag/${t.slug}`,
-        lastModified: t.updatedAt,
-        changeFrequency: "weekly" as const,
-        priority: 0.5,
-      })),
+      .flatMap((t: any) =>
+        makeLocalizedEntry({
+          path: `/blog/tag/${t.slug}`,
+          lastModified: t.updatedAt,
+          changeFrequency: "weekly" as const,
+          priority: 0.5,
+        })
+      ),
 
     // Blog author archives
     ...blogAuthors
       .filter((a: any) => (a._count?.posts ?? 0) >= 1)
-      .map((a: any) => ({
-        url: `${SITE_URL}/blog/author/${a.slug}`,
-        lastModified: a.updatedAt,
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      })),
+      .flatMap((a: any) =>
+        makeLocalizedEntry({
+          path: `/blog/author/${a.slug}`,
+          lastModified: a.updatedAt,
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        })
+      ),
 
     // Dynamic Active Offers Only
-    ...activeOffers.map((o) => ({
-      url: `${SITE_URL}/offers/${o.slug}`,
-      lastModified: o.updatedAt,
-      changeFrequency: "daily" as const,
-      priority: 0.7,
-    })),
+    ...activeOffers.flatMap((o) =>
+      makeLocalizedEntry({
+        path: `/offers/${o.slug}`,
+        lastModified: o.updatedAt,
+        changeFrequency: "daily" as const,
+        priority: 0.7,
+      })
+    ),
   ];
 
   return sanitizeSitemap(rawEntries);

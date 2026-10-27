@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Menu, ShoppingCart, Heart, X, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import UserNav from "./UserNav";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { useCartStore } from "@/store/cart-store";
+import { useTranslations } from "@/lib/i18n/context";
 import {
   Sheet,
   SheetContent,
@@ -18,6 +19,8 @@ import {
 } from "@/components/ui/sheet";
 import dynamic from "next/dynamic";
 import RugsNavDropdown from "./RugsNavDropdown";
+import LanguageSwitcher from "./LanguageSwitcher";
+import CurrencySwitcher from "./CurrencySwitcher";
 
 const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), { ssr: false });
 
@@ -35,15 +38,18 @@ export default function Header({ settings }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isHomePage = pathname === "/";
+  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
+  const isRtl = tCommon.direction === "rtl";
 
   // Navigation Links
   const primaryNav = [
-    { text: "Rugs", href: "/rugs", hasMegaMenu: true },
-    { text: "Collections", href: "/collections" },
-    { text: "Custom Rugs", href: "/customize-inquiry" },
-    { text: "Trade", href: "/trade", badge: "B2B" },
-    { text: "Our Story", href: "/about" },
-    { text: "Contact", href: "/contact" },
+    { text: tNav("rugs"), href: "/rugs", hasMegaMenu: true },
+    { text: tNav("collections"), href: "/collections" },
+    { text: tNav("custom"), href: "/customize-inquiry" },
+    { text: tNav("trade"), href: "/trade", badge: tNav("tradeBadge") },
+    { text: tNav("about"), href: "/about" },
+    { text: tNav("contact"), href: "/contact" },
   ];
 
   // States
@@ -101,9 +107,9 @@ export default function Header({ settings }: HeaderProps) {
   // Single Slim Announcement Line (No Emojis, Quiet Luxury, 3 Messages)
   const announcements = useMemo(() => {
     const list = [
-      "Complimentary insured worldwide delivery • Direct from Bhadohi master looms",
-      "Bespoke custom sizes, palettes & architectural forms handcrafted to order",
-      "Global interior trade program & dedicated concierge service in Dubai",
+      tNav("announcements.0"),
+      tNav("announcements.1"),
+      tNav("announcements.2"),
     ];
     if (settings?.announcementEnabled && settings?.announcementText?.trim()) {
       const custom = settings.announcementText.trim();
@@ -112,7 +118,7 @@ export default function Header({ settings }: HeaderProps) {
       }
     }
     return list;
-  }, [settings?.announcementEnabled, settings?.announcementText]);
+  }, [settings?.announcementEnabled, settings?.announcementText, tNav]);
 
   const [announcementIdx, setAnnouncementIdx] = useState(0);
   const [isAnnouncementPaused, setIsAnnouncementPaused] = useState(false);
@@ -178,7 +184,7 @@ export default function Header({ settings }: HeaderProps) {
     >
       {/* 1. SINGLE SLIM ANNOUNCEMENT BAR (ROTATING, NO EMOJIS, QUIET LUXURY) */}
       <div
-        className={`w-full py-1.5 px-4 text-center border-b transition-colors select-none overflow-hidden ${
+        className={`w-full py-1.5 px-4 sm:px-8 lg:px-12 border-b transition-colors select-none overflow-hidden ${
           isTransparent
             ? "border-white/10 bg-black/25 text-white/90"
             : "border-line bg-surface text-ink-muted"
@@ -186,10 +192,33 @@ export default function Header({ settings }: HeaderProps) {
         onMouseEnter={() => setIsAnnouncementPaused(true)}
         onMouseLeave={() => setIsAnnouncementPaused(false)}
       >
-        <div className="max-w-[1280px] mx-auto flex items-center justify-center relative min-h-[22px] overflow-hidden">
-          <p className="text-[11px] sm:text-xs font-normal tracking-wide transition-opacity duration-300 font-sans truncate px-2">
-            {announcements[announcementIdx]}
-          </p>
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between min-h-[24px]">
+          {/* Left spacer for visual balance with right switchers */}
+          <div className="hidden lg:block w-48 shrink-0" />
+
+          {/* Center Announcement */}
+          <div className="flex-1 text-center overflow-hidden px-2">
+            <p className="text-[11px] sm:text-xs font-normal tracking-wide transition-opacity duration-300 font-sans truncate">
+              {announcements[announcementIdx]}
+            </p>
+          </div>
+
+          {/* Right: Currency & Language Switchers (Desktop/Tablet TopBar) */}
+          <div className="hidden sm:flex items-center justify-end gap-2 w-auto lg:w-48 shrink-0">
+            <LanguageSwitcher
+              textColor={isTransparent ? "text-white" : "text-ink"}
+              className={`py-0.5 px-2 text-[11px] h-6 border-current/20 ${
+                isTransparent ? "bg-white/10 hover:bg-white/20" : "bg-bg hover:bg-surface border-line"
+              }`}
+              align="end"
+            />
+            <CurrencySwitcher
+              textColor={isTransparent ? "text-white" : "text-ink"}
+              className={`py-0.5 px-2 text-[11px] h-6 border-current/20 ${
+                isTransparent ? "bg-white/10 hover:bg-white/20" : "bg-bg hover:bg-surface border-line"
+              }`}
+            />
+          </div>
         </div>
       </div>
 
@@ -209,12 +238,12 @@ export default function Header({ settings }: HeaderProps) {
                   <button
                     type="button"
                     aria-label="Open mobile navigation menu"
-                    className={`p-2 -ml-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
+                    className={`p-2 -ms-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
                   >
                     <Menu className="w-5 h-5" />
                   </button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[85vw] sm:w-[360px] p-0 border-r border-line bg-bg text-ink">
+                <SheetContent side={isRtl ? "right" : "left"} className={`w-[85vw] sm:w-[360px] p-0 border-line bg-bg text-ink ${isRtl ? "border-l" : "border-r"}`}>
                   <SheetTitle className="sr-only">Site Navigation</SheetTitle>
                   <SheetDescription className="sr-only">
                     Explore handcrafted luxury rugs, custom bespoke commissions, and atelier craftsmanship.
@@ -284,20 +313,20 @@ export default function Header({ settings }: HeaderProps) {
                                     {item.badge}
                                   </span>
                                 ) : (
-                                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                                  <ChevronRight className="w-4 h-4 text-ink-muted rtl:rotate-180" />
                                 )}
                               </Link>
                             </SheetClose>
 
                             {/* Sub-categories for Rugs */}
                             {item.hasMegaMenu && (
-                              <div className="pl-3 pt-2 space-y-1.5 border-l border-line mt-1">
+                              <div className="ps-3 pt-2 space-y-1.5 border-s border-line mt-1">
                                 {[
-                                  { name: "Hand-Knotted Rugs", href: "/category/hand-knotted-rugs" },
-                                  { name: "Hand-Tufted Rugs", href: "/category/hand-tufted-rugs" },
-                                  { name: "Hand-Loom Rugs", href: "/category/hand-loom-rugs" },
-                                  { name: "Flat-Weave Rugs", href: "/category/flat-weave-rugs" },
-                                  { name: "Bespoke Custom Sizing", href: "/customize-inquiry" },
+                                  { name: tNav("construction.handKnotted"), href: "/category/hand-knotted-rugs" },
+                                  { name: tNav("construction.handTufted"), href: "/category/hand-tufted-rugs" },
+                                  { name: tNav("construction.handLoom"), href: "/category/hand-loom-rugs" },
+                                  { name: tNav("construction.flatWeave"), href: "/category/flat-weave-rugs" },
+                                  { name: tNav("construction.customSizing"), href: "/customize-inquiry" },
                                 ].map((sub) => (
                                   <SheetClose key={sub.href} asChild>
                                     <Link
@@ -318,26 +347,35 @@ export default function Header({ settings }: HeaderProps) {
                       <div className="pt-2 space-y-2 text-xs text-ink-muted font-sans">
                         <SheetClose asChild>
                           <Link href="/company-profile" className="block py-1 hover:text-ink">
-                            Company Profile &amp; Export
+                            {tNav("companyProfile")}
                           </Link>
                         </SheetClose>
                         <SheetClose asChild>
                           <Link href="/care-guide" className="block py-1 hover:text-ink">
-                            Rug Care Guide
+                            {tNav("careGuide")}
                           </Link>
                         </SheetClose>
                         <SheetClose asChild>
                           <Link href="/faq" className="block py-1 hover:text-ink">
-                            Frequently Asked Questions
+                            {tNav("faq")}
                           </Link>
                         </SheetClose>
                       </div>
                     </div>
 
-                    {/* Mobile Drawer Footer */}
-                    <div className="p-5 border-t border-line bg-surface">
+                    {/* Mobile Drawer Footer with Language & Currency Switchers */}
+                    <div className="p-5 border-t border-line bg-surface space-y-3">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <LanguageSwitcher
+                          align="start"
+                          className="flex-1 justify-center py-2 text-xs bg-bg border-line shadow-2xs"
+                        />
+                        <CurrencySwitcher
+                          className="flex-1 justify-center py-2 text-xs bg-bg border-line shadow-2xs"
+                        />
+                      </div>
                       <p className="text-[11px] text-ink-muted text-center font-sans">
-                        Concierge: Dubai, UAE &bull; Atelier: Bhadohi, India
+                        {tNav("conciergeFooter")}
                       </p>
                     </div>
                   </div>
@@ -429,17 +467,17 @@ export default function Header({ settings }: HeaderProps) {
               type="button"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className={`p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor} flex items-center gap-1.5 text-sm`}
-              aria-label="Search catalog"
+              aria-label={tCommon("aria.search")}
             >
               <Search className="w-4 h-4" />
-              <span className="hidden xl:inline text-xs tracking-wide">Search</span>
+              <span className="hidden xl:inline text-xs tracking-wide">{tCommon("search")}</span>
             </button>
 
             {/* Wishlist Link */}
             <Link
               href="/wishlist"
               className={`p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
-              aria-label="View wishlist"
+              aria-label={tCommon("aria.wishlist")}
             >
               <Heart className="w-4 h-4" />
             </Link>
@@ -447,20 +485,20 @@ export default function Header({ settings }: HeaderProps) {
             {/* Quote List Link */}
             <Link
               href="/cart"
-              title="Quote List (Inquire Items)"
+              title={tCommon("cart")}
               className={`relative p-2 rounded-xs transition-colors ${textColor} ${hoverBgColor}`}
-              aria-label={cartCount > 0 ? `Quote list, ${cartCount} items` : "Quote list (Inquire Items)"}
+              aria-label={cartCount > 0 ? `${tCommon("cart")}, ${cartCount}` : tCommon("cart")}
             >
               <ShoppingCart className="w-4 h-4" />
               {cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 h-4 min-w-[16px] px-1 flex items-center justify-center text-[10px] font-bold text-bg bg-accent-navy rounded-xs">
+                <span className="absolute top-0.5 end-0.5 h-4 min-w-[16px] px-1 flex items-center justify-center text-[10px] font-bold text-bg bg-accent-navy rounded-xs">
                   {cartCount > 9 ? "9+" : cartCount}
                 </span>
               )}
             </Link>
 
             {/* User Account / Sign In */}
-            <div className="hidden sm:block pl-1">
+            <div className="hidden sm:block ps-1">
               <UserNav
                 onSignInClick={() => setIsSignInOpen(true)}
                 textColor={textColor}
@@ -492,15 +530,15 @@ export default function Header({ settings }: HeaderProps) {
           <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-8">
             <div className="relative max-w-2xl mx-auto">
               <div className="relative">
-                <Search className="absolute left-0 top-3.5 w-5 h-5 text-ink-muted" />
+                <Search className="absolute start-0 top-3.5 w-5 h-5 text-ink-muted" />
                 <input
                   type="text"
                   id="header-search-input"
-                  aria-label="Search by collection, construction, or fiber"
-                  placeholder="Search by collection, construction, or fiber..."
+                  aria-label={tCommon("searchPlaceholder")}
+                  placeholder={tCommon("searchPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full border-b border-line pb-3.5 pl-8 pr-16 text-lg sm:text-xl font-serif text-ink bg-transparent focus:outline-none focus:border-ink placeholder:text-ink-muted font-normal"
+                  className="w-full border-b border-line pb-3.5 ps-8 pe-16 text-lg sm:text-xl font-serif text-ink bg-transparent focus:outline-none focus:border-ink placeholder:text-ink-muted font-normal"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -511,15 +549,15 @@ export default function Header({ settings }: HeaderProps) {
                   }}
                 />
                 {isSearching && (
-                  <div className="absolute right-12 top-2">
+                  <div className="absolute end-12 top-2">
                     <div className="w-5 h-5 border-2 border-line border-t-accent-navy rounded-full animate-spin" />
                   </div>
                 )}
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="absolute right-0 top-2 text-ink-muted hover:text-ink transition-colors p-1"
-                  aria-label="Close search"
+                  className="absolute end-0 top-2 text-ink-muted hover:text-ink transition-colors p-1"
+                  aria-label={tCommon("aria.close")}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -568,7 +606,7 @@ export default function Header({ settings }: HeaderProps) {
                           className="text-xs font-semibold text-accent-navy hover:underline inline-flex items-center gap-1"
                         >
                           <span>View all results</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                         </Link>
                       </div>
                     </div>

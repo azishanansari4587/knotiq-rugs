@@ -118,3 +118,93 @@ export function getCanonicalUrl(path: string): string {
   return `${SITE_URL}${cleanPath}`;
 }
 
+import { stripLocaleFromPath } from "@/lib/i18n/paths";
+import type { Locale } from "@/lib/i18n/config";
+
+/**
+ * Returns canonical and hreflang language alternates for Google / Bing multilingual indexing.
+ * English is default root (/path), non-default locales are prefixed (e.g. /ar/path).
+ */
+export function getLocalizedAlternates(path: string, currentLocale: Locale | string = "en"): {
+  canonical: string;
+  languages: {
+    en: string;
+    ar: string;
+    "x-default": string;
+  };
+} {
+  const { cleanPath } = stripLocaleFromPath(path);
+  const normalized = cleanPath === "/" || cleanPath === "" ? "" : cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
+
+  const enUrl = `${SITE_URL}${normalized || "/"}`;
+  const arUrl = `${SITE_URL}/ar${normalized}`;
+
+  return {
+    canonical: currentLocale === "ar" ? arUrl : enUrl,
+    languages: {
+      en: enUrl,
+      ar: arUrl,
+      "x-default": enUrl,
+    },
+  };
+}
+
+/**
+ * Returns standard OpenGraph locale and alternate locale tags.
+ */
+export function getOpenGraphLocales(currentLocale: Locale | string = "en"): {
+  locale: string;
+  alternateLocale: string[];
+} {
+  const isAr = currentLocale === "ar";
+  return {
+    locale: isAr ? "ar_AE" : "en_US",
+    alternateLocale: isAr ? ["en_US"] : ["ar_AE"],
+  };
+}
+
+/**
+ * Builds localized SEO titles adhering to Google 50-60 character standards.
+ */
+export function buildLocalizedSeoTitle(primary: string, locale: Locale | string = "en", detail: string = "Luxury Carpets"): string {
+  if (locale !== "ar") {
+    return buildSeoTitle(primary, detail);
+  }
+  const brand = "نوتيك راجز Knotiq Rugs";
+  const cleanPrimary = primary.trim();
+  const trial = `${cleanPrimary} | سجاد فاخر معقود يدوياً | ${brand}`;
+  if (trial.length <= 65) return trial;
+  return `${cleanPrimary} | ${brand}`;
+}
+
+/**
+ * Builds localized SEO descriptions adhering to Google 140-160 character standards.
+ */
+export function buildLocalizedSeoDescription(
+  text?: string | null,
+  locale: Locale | string = "en",
+  defaultContext?: string
+): string {
+  if (locale !== "ar") {
+    return buildSeoDescription(text, defaultContext);
+  }
+
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  const fallback =
+    "سجاد فاخر محاك يدوياً بأنوال بهادوهي من أجود أنواع الصوف النيوزيلندي والحرير التوتي الفاخر. تصاميم معمارية راقية مع شحن دولي مؤمن بالكامل.";
+
+  if (clean.length >= 120 && clean.length <= 165) {
+    return clean;
+  }
+  if (clean.length > 165) {
+    return clean.slice(0, 162).trim() + "...";
+  }
+  if (clean.length > 0) {
+    const combined = `${clean}. ${fallback}`.replace(/\s+/g, " ").trim();
+    if (combined.length <= 165) return combined;
+    return combined.slice(0, 162).trim() + "...";
+  }
+  return fallback;
+}
+
+

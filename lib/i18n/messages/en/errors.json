@@ -1,0 +1,26 @@
+{
+  "notFound": {
+    "title": "404 — Carpet Not Found",
+    "subtitle": "The weave, collection, or room blueprint you seek has moved or is no longer on our looms.",
+    "returnHome": "Return to Atelier Home",
+    "exploreRugs": "Explore All Handcrafted Rugs",
+    "contactConcierge": "Contact Dubai Concierge"
+  },
+  "serverError": {
+    "title": "500 — Loom Interruption",
+    "subtitle": "Our atelier systems encountered an unexpected disruption. Our master weavers are already restringing the warp.",
+    "retry": "Refresh & Try Again",
+    "returnHome": "Return to Safety"
+  },
+  "unauthorized": {
+    "title": "Restricted Atelier Access",
+    "subtitle": "This section requires approved trade partner credentials or an active design session.",
+    "signIn": "Sign In to Trade Portal",
+    "apply": "Apply for Trade Membership"
+  },
+  "maintenance": {
+    "title": "Atelier Loom Conditioning",
+    "subtitle": "We are currently updating our collections catalog and digital inventory. Please check back shortly.",
+    "conciergeDirect": "For immediate project inquiries, WhatsApp our Dubai Concierge at +971 58 254 9695."
+  }
+}

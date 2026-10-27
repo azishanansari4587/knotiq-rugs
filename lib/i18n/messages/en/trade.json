@@ -1,0 +1,64 @@
+{
+  "landing": {
+    "eyebrow": "Architecture & Interior Trade Program",
+    "title": "Bespoke Carpet Atelier Partnerships for Designers",
+    "subtitle": "Direct access to our master looms in Bhadohi with exclusive wholesale pricing tiers, expedited yarn pom swatches, and dedicated project concierge in Dubai.",
+    "applyCta": "Apply for Trade Account",
+    "loginCta": "Trade Partner Sign In",
+    "trackCta": "Check Application Status"
+  },
+  "benefits": {
+    "title": "Trade Program Advantages",
+    "tierPricingTitle": "Exclusive Trade Pricing Tiers",
+    "tierPricingDesc": "Tiered discounts scaled for interior architects, procurement firms, and hospitality developers.",
+    "swatchesTitle": "Complimentary Yarn & Pom Swatches",
+    "swatchesDesc": "Custom color matching and physical fiber sample strike-offs dispatched globally in 5 business days.",
+    "conciergeTitle": "Dedicated Dubai Project Desk",
+    "conciergeDesc": "Single point of contact for architectural floorplan estimations, CAD renderings, and logistics.",
+    "shippingTitle": "Turnkey Global Logistics (CIF / DDP)",
+    "shippingDesc": "End-to-end customs clearance, insurance, and white-glove site delivery to 50+ countries."
+  },
+  "applyForm": {
+    "title": "Trade Membership Application",
+    "subtitle": "Applications are reviewed by our Dubai trade director within 24 business hours.",
+    "companyName": "Studio / Firm Legal Name",
+    "businessType": "Business Category",
+    "businessTypeOptions": {
+      "interiorDesigner": "Interior Design Studio",
+      "architect": "Architectural Firm",
+      "hospitality": "Hospitality Developer / Procurement",
+      "contractor": "General Contractor / Fit-out",
+      "retailer": "Luxury Home Furnishings Retailer"
+    },
+    "taxId": "VAT / GST / EIN Tax ID",
+    "website": "Studio Website / Portfolio URL",
+    "contactPerson": "Lead Designer / Contact Person",
+    "email": "Business Email Address",
+    "phone": "Direct Mobile / WhatsApp Number",
+    "annualVolume": "Estimated Annual Project Scope",
+    "submit": "Submit Trade Application",
+    "submitting": "Transmitting to Trade Desk...",
+    "successTitle": "Application Received",
+    "successDesc": "Your reference ID is #{appId}. Our trade concierge will contact you shortly."
+  },
+  "loginForm": {
+    "title": "Trade Portal Access",
+    "subtitle": "Access your project quotes, strike-off tracking, and approved wholesale catalog.",
+    "email": "Registered Business Email",
+    "password": "Password",
+    "submit": "Sign In to Portal",
+    "forgotPassword": "Forgot your password?",
+    "notPartner": "Not yet registered?",
+    "applyLink": "Apply for Trade Partnership"
+  },
+  "statusTracker": {
+    "title": "Check Application Status",
+    "subtitle": "Enter your reference number and email to check review progress.",
+    "appNumber": "Application Reference Number",
+    "checkButton": "Check Status",
+    "checking": "Searching Registry...",
+    "pending": "Under Review by Trade Director",
+    "approved": "Approved — Activation Email Sent",
+    "actionRequired": "Additional Tax / Portfolio Documentation Required"
+  }
+}

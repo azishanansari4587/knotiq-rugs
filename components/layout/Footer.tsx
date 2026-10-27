@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
+import { useTranslations } from "@/lib/i18n/context";
 import {
   Instagram,
   Facebook,
@@ -19,9 +20,12 @@ import { useState } from "react";
 import { SITE_LINKS } from "@/lib/site-links";
 import { siteConfig } from "@/lib/siteConfig";
 import { openCookieSettings } from "@/lib/consent-config";
+import LanguageSwitcher from "./LanguageSwitcher";
+import CurrencySwitcher from "./CurrencySwitcher";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function Footer({ settings }: { settings?: any }) {
+  const tFooter = useTranslations("footer");
   const [loading, setLoading] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
 
@@ -84,10 +88,10 @@ export default function Footer({ settings }: { settings?: any }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
-                Complimentary Shipping
+                {tFooter("trustStrip.shippingTitle")}
               </h4>
               <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
-                Fully insured worldwide delivery direct to your residence.
+                {tFooter("trustStrip.shippingDesc")}
               </p>
             </div>
           </div>
@@ -98,10 +102,10 @@ export default function Footer({ settings }: { settings?: any }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
-                Atelier in Bhadohi
+                {tFooter("trustStrip.atelierTitle")}
               </h4>
               <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
-                Master weavers preserving authentic generational looms.
+                {tFooter("trustStrip.atelierDesc")}
               </p>
             </div>
           </div>
@@ -112,10 +116,10 @@ export default function Footer({ settings }: { settings?: any }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
-                Bespoke Custom Sizing
+                {tFooter("trustStrip.bespokeTitle")}
               </h4>
               <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
-                Any scale, shape, and palette crafted to architectural specs.
+                {tFooter("trustStrip.bespokeDesc")}
               </p>
             </div>
           </div>
@@ -126,10 +130,10 @@ export default function Footer({ settings }: { settings?: any }) {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
-                Dubai Concierge & Trade
+                {tFooter("trustStrip.conciergeTitle")}
               </h4>
               <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
-                Dedicated trade desk and designer sample services.
+                {tFooter("trustStrip.conciergeDesc")}
               </p>
             </div>
           </div>
@@ -151,15 +155,14 @@ export default function Footer({ settings }: { settings?: any }) {
               </h2>
             </div>
             <p className="text-ink-muted-on-dark text-xs sm:text-sm leading-relaxed max-w-md font-sans">
-              Handcrafted rugs for distinguished residences and hospitality interiors worldwide. 
-              Direct from master looms in Bhadohi, India, with dedicated concierge service in Dubai.
+              {tFooter("tagline")}
             </p>
             <div className="text-[12px] text-ink-muted-on-dark space-y-1 pt-1 font-sans">
               <p>
-                <strong className="text-ink-on-dark">Atelier:</strong> Bhadohi, Uttar Pradesh 221401, India
+                {tFooter("atelierLocation")}
               </p>
               <p>
-                <strong className="text-ink-on-dark">Concierge:</strong> Dubai, UAE •{" "}
+                {tFooter("conciergeLocation")} •{" "}
                 <a
                   href={`mailto:${settings?.supportEmail || siteConfig.contact.email}`}
                   className="hover:text-ink-on-dark underline underline-offset-2 transition-colors"
@@ -195,7 +198,7 @@ export default function Footer({ settings }: { settings?: any }) {
               onClick={() => toggleSection("shop")}
               className="w-full flex items-center justify-between font-sans text-xs font-semibold uppercase tracking-wider text-ink-on-dark mb-3 md:mb-5 md:pointer-events-none"
             >
-              <span>The Collection</span>
+              <span>{tFooter("columns.collectionTitle")}</span>
               <ChevronDown
                 className={`w-4 h-4 md:hidden transition-transform duration-200 ${
                   openSection === "shop" ? "rotate-180" : ""
@@ -212,7 +215,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  All Handcrafted Rugs
+                  {tFooter("columns.allRugs")}
                 </Link>
               </li>
               <li>
@@ -220,7 +223,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/collections"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Curated Collections
+                  {tFooter("columns.curatedCollections")}
                 </Link>
               </li>
               <li>
@@ -228,7 +231,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/category/hand-knotted-rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Hand-Knotted Rugs
+                  {tFooter("columns.handKnotted")}
                 </Link>
               </li>
               <li>
@@ -236,7 +239,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/category/hand-tufted-rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Hand-Tufted Rugs
+                  {tFooter("columns.handTufted")}
                 </Link>
               </li>
               <li>
@@ -244,7 +247,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/category/flat-weave-rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Flat-Weave Rugs
+                  {tFooter("columns.flatWeave")}
                 </Link>
               </li>
               <li>
@@ -252,7 +255,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/customize-inquiry"
                   className="text-accent-gold hover:underline transition-colors"
                 >
-                  Custom Rug Commission
+                  {tFooter("columns.customCommission")}
                 </Link>
               </li>
             </ul>
@@ -265,7 +268,7 @@ export default function Footer({ settings }: { settings?: any }) {
               onClick={() => toggleSection("atelier")}
               className="w-full flex items-center justify-between font-sans text-xs font-semibold uppercase tracking-wider text-ink-on-dark mb-3 md:mb-5 md:pointer-events-none"
             >
-              <span>Trade & Atelier</span>
+              <span>{tFooter("columns.tradeTitle")}</span>
               <ChevronDown
                 className={`w-4 h-4 md:hidden transition-transform duration-200 ${
                   openSection === "atelier" ? "rotate-180" : ""
@@ -282,7 +285,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/trade"
                   className="text-accent-gold hover:underline transition-colors"
                 >
-                  Trade Program (B2B)
+                  {tFooter("columns.tradeProgram")}
                 </Link>
               </li>
               <li>
@@ -290,7 +293,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/trade/portal"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Trade Portal Access
+                  {tFooter("columns.tradePortal")}
                 </Link>
               </li>
               <li>
@@ -298,7 +301,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/about"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Our Heritage & Looms
+                  {tFooter("columns.heritage")}
                 </Link>
               </li>
               <li>
@@ -306,7 +309,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/artisans"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Master Artisans
+                  {tFooter("columns.artisans")}
                 </Link>
               </li>
               <li>
@@ -314,7 +317,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/care-guide"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Rug Care & Maintenance
+                  {tFooter("columns.careGuide")}
                 </Link>
               </li>
               <li>
@@ -322,7 +325,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/company-profile"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Company Profile
+                  {tFooter("columns.companyProfile")}
                 </Link>
               </li>
             </ul>
@@ -331,22 +334,22 @@ export default function Footer({ settings }: { settings?: any }) {
           {/* Column 5: Newsletter & Inquiries */}
           <div>
             <h3 className="font-sans text-xs font-semibold uppercase tracking-wider mb-2.5 text-ink-on-dark">
-              Atelier Dispatch
+              {tFooter("newsletter.title")}
             </h3>
             <p className="text-ink-muted-on-dark text-xs mb-4 leading-relaxed font-sans">
-              Receive curated previews of new weaves, lookbooks, and private exhibition invites.
+              {tFooter("newsletter.desc")}
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <label htmlFor="footer-newsletter-email" className="sr-only">
-                  Email address for atelier dispatch
+                  {tFooter("newsletter.placeholder")}
                 </label>
                 <input
                   id="footer-newsletter-email"
                   type="email"
                   name="email"
                   required
-                  placeholder="Your email address"
+                  placeholder={tFooter("newsletter.placeholder")}
                   className="w-full h-11 px-3.5 bg-white/5 border border-white/15 focus:border-white/50 text-white text-xs outline-none rounded-xs placeholder:text-stone-400 font-sans transition-colors"
                 />
               </div>
@@ -358,15 +361,17 @@ export default function Footer({ settings }: { settings?: any }) {
                 {loading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  "Subscribe to Journal"
+                  tFooter("newsletter.submit")
                 )}
               </button>
               <p className="text-[11px] text-ink-muted-on-dark leading-relaxed font-sans">
-                By subscribing, you agree to our{" "}
+                {tFooter("newsletter.disclaimer", {
+                  privacyLink: ""
+                }).split("{privacyLink}")[0]}
                 <Link href="/privacy" className="underline hover:text-white">
-                  Privacy Policy
+                  {tFooter("bottomLegal.privacy")}
                 </Link>
-                . Unsubscribe anytime.
+                .
               </p>
             </form>
           </div>
@@ -376,32 +381,38 @@ export default function Footer({ settings }: { settings?: any }) {
 
       {/* 3. TIDY BOTTOM LEGAL BAR */}
       <div className="border-t border-line-dark py-6 px-4 sm:px-8 lg:px-12 text-[11px] text-ink-muted-on-dark">
-        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <p suppressHydrationWarning>
-            &copy; {new Date().getFullYear()} Knotiq Rugs. Handcrafted in Bhadohi, India. All rights reserved.
-          </p>
+        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start">
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <p suppressHydrationWarning>
+              {tFooter("bottomLegal.copyright", { year: new Date().getFullYear().toString() })}
+            </p>
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher textColor="text-ink-on-dark" className="border-white/20 bg-white/10 hover:bg-white/20" />
+              <CurrencySwitcher textColor="text-ink-on-dark" className="border-white/20 bg-white/10 hover:bg-white/20" />
+            </div>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/terms" className="hover:text-ink-on-dark transition-colors">
-              Terms of Service
+              {tFooter("bottomLegal.terms")}
             </Link>
             <Link href="/privacy" className="hover:text-ink-on-dark transition-colors">
-              Privacy Policy
+              {tFooter("bottomLegal.privacy")}
             </Link>
             <Link href="/refund-policy" className="hover:text-ink-on-dark transition-colors">
-              Returns &amp; Guarantees
+              {tFooter("bottomLegal.returns")}
             </Link>
             <Link href="/shipping" className="hover:text-ink-on-dark transition-colors">
-              Shipping Policy
+              {tFooter("bottomLegal.shipping")}
             </Link>
             <button
               type="button"
               onClick={openCookieSettings}
               className="hover:text-ink-on-dark transition-colors cursor-pointer"
             >
-              Cookie Preferences
+              {tFooter("bottomLegal.cookies")}
             </button>
             <Link href="/sitemap" className="hover:text-ink-on-dark transition-colors">
-              Sitemap
+              {tFooter("bottomLegal.sitemap")}
             </Link>
           </div>
         </div>

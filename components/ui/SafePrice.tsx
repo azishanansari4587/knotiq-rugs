@@ -2,6 +2,7 @@
 
 import { useCurrencyStore } from "@/store/currency-store";
 import { Badge } from "@/components/ui/badge";
+import { usePathLocale } from "@/lib/i18n/navigation";
 
 interface SafePriceProps {
     amount: number;
@@ -9,13 +10,14 @@ interface SafePriceProps {
     showContactBadge?: boolean;
     contactText?: string;
     isPriceVisible?: boolean;
+    locale?: string;
 }
 
 /**
  * SafePrice Component
  * 
- * Displays price in the user's selected/detected currency.
- * Automatically re-renders INSTANTLY when currency or exchange rates change.
+ * Displays price in the user's selected/detected currency and locale format.
+ * Automatically re-renders INSTANTLY when currency, locale, or exchange rates change.
  */
 export function SafePrice({
     amount,
@@ -23,11 +25,14 @@ export function SafePrice({
     showContactBadge = true,
     contactText = "Contact for Price",
     isPriceVisible = true,
+    locale,
 }: SafePriceProps) {
     // Destructuring currency and rates directly ensures Zustand triggers an instant component re-render on currency switch
     const currency = useCurrencyStore((state) => state.currency);
-    const rates = useCurrencyStore((state) => state.rates);
+    const rate = useCurrencyStore((state) => state.rates[state.currency] || 1);
     const formatConvertedPrice = useCurrencyStore((state) => state.formatConvertedPrice);
+    const pathLocale = usePathLocale();
+    const activeLocale = locale || pathLocale || "en";
 
     if (!isPriceVisible) {
         if (!showContactBadge) {
@@ -44,10 +49,10 @@ export function SafePrice({
         );
     }
 
-    // Pass currency & rates dependencies to ensure calculation reactivity
-    const priceText = formatConvertedPrice(amount);
+    // Pass currency, rates & locale dependencies to ensure calculation reactivity
+    const priceText = formatConvertedPrice(amount, activeLocale);
 
-    return <span className={className} key={`${currency}-${amount}`}>{priceText}</span>;
+    return <span className={className} key={`${currency}-${rate}-${activeLocale}-${amount}`}>{priceText}</span>;
 }
 
 /**

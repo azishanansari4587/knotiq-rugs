@@ -173,7 +173,9 @@ describe("Phase 7 — Portal UI/UX Polish Test Suite", () => {
   });
 
   describe("3. Portal Route Skeletons, Error & NotFound Boundaries", () => {
-    const portalDir = path.join(process.cwd(), "app", "(shop)", "trade", "portal");
+    const portalDir = fs.existsSync(path.join(process.cwd(), "app", "[locale]", "(shop)", "trade", "portal"))
+      ? path.join(process.cwd(), "app", "[locale]", "(shop)", "trade", "portal")
+      : path.join(process.cwd(), "app", "(shop)", "trade", "portal");
 
     it("should have root portal loading skeleton with proper pulses", () => {
       const loadingPath = path.join(portalDir, "loading.tsx");

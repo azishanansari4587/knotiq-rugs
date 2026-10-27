@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { formatCurrency } from "@/lib/i18n/formatters";
 
 export interface CurrencyOption {
   code: string;
@@ -28,7 +29,7 @@ interface CurrencyState {
 
   setCurrency: (code: string) => void;
   autoDetectAndFetchRates: () => Promise<void>;
-  formatConvertedPrice: (baseAmountInINR: number) => string;
+  formatConvertedPrice: (baseAmountInINR: number, locale?: string) => string;
 }
 
 export const useCurrencyStore = create<CurrencyState>((set, get) => ({
@@ -165,19 +166,17 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     });
   },
 
-  formatConvertedPrice: (baseAmountInINR: number) => {
+  formatConvertedPrice: (baseAmountInINR: number, locale: string = "en") => {
     const { currency, rates } = get();
     const currConfig = CURRENCIES[currency] || CURRENCIES.INR;
     const rate = rates[currency] || currConfig.fallbackRateFromINR || 1;
 
     const converted = baseAmountInINR * rate;
 
-    // Formatting based on locale
-    const formattedNumber = converted.toLocaleString("en-US", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+    return formatCurrency(converted, {
+      currency,
+      locale,
+      showDecimals: false,
     });
-
-    return `${currConfig.symbol}${formattedNumber}`;
   },
 }));

@@ -11,6 +11,8 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Globe } from "lucide-react";
+import { useLocale, useTranslations } from "@/lib/i18n/context";
+import { ARABIC_CURRENCY_SYMBOLS } from "@/lib/i18n/formatters";
 
 interface CurrencySwitcherProps {
   textColor?: string;
@@ -30,11 +32,18 @@ export default function CurrencySwitcher({
     isAutoDetected,
   } = useCurrencyStore();
 
+  const locale = useLocale();
+  const t = useTranslations("common");
+  const isAr = locale === "ar";
+
   useEffect(() => {
     autoDetectAndFetchRates();
   }, [autoDetectAndFetchRates]);
 
   const activeCurr = CURRENCIES[currency] || CURRENCIES.INR;
+  const activeSymbol = isAr
+    ? ARABIC_CURRENCY_SYMBOLS[activeCurr.code] || activeCurr.symbol
+    : activeCurr.symbol;
 
   return (
     <DropdownMenu>
@@ -44,12 +53,13 @@ export default function CurrencySwitcher({
           title={
             countryName
               ? `Auto-detected location: ${countryName}`
-              : "Select Currency"
+              : t("aria.currency") || "Select Currency"
           }
+          aria-label={t("aria.currency") || "Select Currency"}
         >
           <span className="text-sm leading-none shrink-0">{activeCurr.flag}</span>
           <span className="font-semibold tracking-tight shrink-0">{activeCurr.code}</span>
-          <span className="text-stone-500 font-mono text-[11px] shrink-0">{activeCurr.symbol}</span>
+          <span className="text-stone-500 font-mono text-[11px] shrink-0">{activeSymbol}</span>
           <ChevronDown className="w-3 h-3 text-stone-400 shrink-0" />
         </button>
       </DropdownMenuTrigger>
@@ -57,7 +67,7 @@ export default function CurrencySwitcher({
       <DropdownMenuContent align="end" className="w-60 p-1.5 bg-white border border-stone-200 shadow-xl rounded-xl">
         <DropdownMenuLabel className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-stone-500" /> Currency & Region
+            <Globe className="w-3.5 h-3.5 text-stone-500" /> {t("currency") || "Currency"}
           </span>
           {countryCode && isAutoDetected && (
             <span className="text-[9px] font-normal text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">
@@ -69,6 +79,9 @@ export default function CurrencySwitcher({
 
         {Object.values(CURRENCIES).map((curr) => {
           const isSelected = curr.code === currency;
+          const currSymbol = isAr
+            ? ARABIC_CURRENCY_SYMBOLS[curr.code] || curr.symbol
+            : curr.symbol;
           return (
             <DropdownMenuItem
               key={curr.code}
@@ -83,7 +96,7 @@ export default function CurrencySwitcher({
                 <span className="text-base">{curr.flag}</span>
                 <div className="flex flex-col">
                   <span className="font-semibold leading-tight">
-                    {curr.code} ({curr.symbol})
+                    {curr.code} ({currSymbol})
                   </span>
                   <span className="text-[10px] text-stone-400 font-normal">
                     {curr.name}

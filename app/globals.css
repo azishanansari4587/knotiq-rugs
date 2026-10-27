@@ -442,3 +442,37 @@
   border-radius: 0.75rem;
 }
 
+/* RTL Typography & Directional Layout Normalization */
+html[dir="rtl"] {
+  font-family: var(--font-arabic-sans), "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .font-serif {
+  font-family: var(--font-arabic-sans), "Noto Sans Arabic", "Amiri", Georgia, serif;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .font-sans {
+  font-family: var(--font-arabic-sans), "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Ensure numbers in pricing and specs preserve tabular alignment */
+html[dir="rtl"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  display: inline-block;
+  unicode-bidi: embed;
+}
+
+/* Flip directional chevron & arrow icons in RTL */
+html[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .knotiq-callout {
+  border-left: none;
+  border-right: 3px solid var(--accent-gold, #A88A4E);
+}
+

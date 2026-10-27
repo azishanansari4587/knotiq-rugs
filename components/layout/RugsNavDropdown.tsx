@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import Image from "next/image";
 import { ArrowRight, Compass, ShieldCheck, Ruler, ArrowUpRight } from "lucide-react";
 import { getCategories } from "@/actions/category";
 import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface RugsNavDropdownProps {
   onClose?: () => void;
@@ -59,6 +60,8 @@ const FILTER_MATERIALS = [
 ];
 
 export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
+  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [weaves, setWeaves] = useState<any[]>(DEFAULT_WEAVE_CATEGORIES);
 
@@ -97,7 +100,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           <div className="col-span-2">
             <div className="pb-2.5 mb-3.5 border-b border-line flex items-center justify-between">
               <h4 className="text-eyebrow text-ink">
-                Construction
+                {tNav("construction.title")}
               </h4>
             </div>
             <ul className="space-y-2">
@@ -108,7 +111,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     onClick={onClose}
                     className="group flex items-center justify-between text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
-                    <span className="group-hover:translate-x-1 transition-transform duration-200">
+                    <span className="group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
                       {category.name.replace(/ Rugs?$/i, "")} Rugs
                     </span>
                     {category.badge && (
@@ -125,8 +128,8 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                   onClick={onClose}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-navy hover:underline transition-colors"
                 >
-                  <span>View All Rugs</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <span>{tCommon("viewAll")} {tNav("rugs")}</span>
+                  <ArrowRight className="w-3 h-3 rtl:rotate-180" />
                 </Link>
               </li>
             </ul>
@@ -136,7 +139,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           <div className="col-span-2">
             <div className="pb-2.5 mb-3.5 border-b border-line">
               <h4 className="text-eyebrow text-ink">
-                Design Style
+                {tNav("style.title")}
               </h4>
             </div>
             <ul className="space-y-1.5">
@@ -147,7 +150,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     onClick={onClose}
                     className="group block text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
-                    <span className="inline-block group-hover:translate-x-1 transition-transform duration-200">
+                    <span className="inline-block group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
                       {style}
                     </span>
                   </Link>
@@ -160,7 +163,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           <div className="col-span-3">
             <div className="pb-2.5 mb-3.5 border-b border-line">
               <h4 className="text-eyebrow text-ink">
-                Size &amp; Scale
+                {tNav("sizes.title")}
               </h4>
             </div>
 
@@ -178,11 +181,11 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                         onClick={onClose}
                         className="group flex items-baseline text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                       >
-                        <span className="inline-flex items-baseline group-hover:translate-x-0.5 transition-transform duration-200 tabular-nums">
+                        <span className="inline-flex items-baseline group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform duration-200 tabular-nums">
                           <span className="text-ink font-medium">
                             {item.ft}
                           </span>
-                          <span className="text-[11px] text-ink-muted ml-1.5 whitespace-nowrap">
+                          <span className="text-[11px] text-ink-muted ms-1.5 whitespace-nowrap">
                             ({item.cm})
                           </span>
                         </span>
@@ -206,11 +209,11 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                           onClick={onClose}
                           className="group flex items-baseline text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                         >
-                          <span className="inline-flex items-baseline group-hover:translate-x-0.5 transition-transform duration-200 tabular-nums">
+                          <span className="inline-flex items-baseline group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform duration-200 tabular-nums">
                             <span className="text-ink font-medium">
                               {item.ft}
                             </span>
-                            <span className="text-[11px] text-ink-muted ml-1.5 whitespace-nowrap">
+                            <span className="text-[11px] text-ink-muted ms-1.5 whitespace-nowrap">
                               ({item.cm})
                             </span>
                           </span>
@@ -229,8 +232,8 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     onClick={onClose}
                     className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent-navy hover:underline transition-colors"
                   >
-                    <span>Custom Sizing &amp; Form</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <span>{tNav("construction.customSizing")}</span>
+                    <ArrowRight className="w-3 h-3 rtl:rotate-180" />
                   </Link>
                 </div>
               </div>
@@ -241,7 +244,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           <div className="col-span-2">
             <div className="pb-2.5 mb-3.5 border-b border-line">
               <h4 className="text-eyebrow text-ink">
-                Artisan Fibers
+                {tNav("fiber.title")}
               </h4>
             </div>
             <ul className="space-y-1.5">
@@ -252,7 +255,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     onClick={onClose}
                     className="group block text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
-                    <span className="inline-block group-hover:translate-x-1 transition-transform duration-200">
+                    <span className="inline-block group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
                       {mat.name}
                     </span>
                   </Link>
@@ -265,7 +268,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-navy hover:underline transition-colors"
                 >
                   <span>Wool &amp; Fiber Guide</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <ArrowRight className="w-3 h-3 rtl:rotate-180" />
                 </Link>
               </li>
             </ul>
@@ -287,7 +290,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     sizes="280px"
                     className="object-cover group-hover:scale-103 transition-transform duration-500"
                   />
-                  <span className="absolute top-2.5 left-2.5 text-[10px] font-semibold uppercase tracking-wider bg-surface-dark/90 text-ink-on-dark px-2 py-0.5 rounded-xs">
+                  <span className="absolute top-2.5 start-2.5 text-[10px] font-semibold uppercase tracking-wider bg-surface-dark/90 text-ink-on-dark px-2 py-0.5 rounded-xs">
                     Heirloom Craft
                   </span>
                 </div>
@@ -305,7 +308,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
               <div className="pt-3 mt-3 border-t border-line flex items-center justify-between">
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent-navy group-hover:underline transition-colors">
                   Explore Hand-Knotted
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </span>
                 <span className="text-[11px] text-ink-muted">
                   Direct from Looms
@@ -323,15 +326,15 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
           <div className="flex flex-wrap items-center gap-6 lg:gap-8">
             <span className="inline-flex items-center gap-2">
               <ShieldCheck className="w-3.5 h-3.5 text-ink" />
-              <span>Complimentary Insured Worldwide Delivery</span>
+              <span>{tNav("announcements.0")}</span>
             </span>
             <span className="inline-flex items-center gap-2">
               <Compass className="w-3.5 h-3.5 text-ink" />
-              <span>Direct From Bhadohi Looms &bull; Ethical Craft</span>
+              <span>{tNav("announcements.1")}</span>
             </span>
             <span className="inline-flex items-center gap-2">
               <Ruler className="w-3.5 h-3.5 text-ink" />
-              <span>Custom Sizes &amp; Palettes Handcrafted to Order</span>
+              <span>{tNav("announcements.2")}</span>
             </span>
           </div>
 
@@ -340,8 +343,8 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
             onClick={onClose}
             className="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-accent-navy transition-colors"
           >
-            <span>Explore All Handcrafted Rugs</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{tCommon("viewAll")} {tNav("rugs")}</span>
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </Link>
         </div>
       </div>

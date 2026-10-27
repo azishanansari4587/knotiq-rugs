@@ -1,0 +1,72 @@
+{
+  "home": "Home",
+  "shop": "Shop",
+  "rugs": "Rugs",
+  "collections": "Collections",
+  "custom": "Custom Rugs",
+  "trade": "Trade",
+  "tradeBadge": "B2B",
+  "about": "Our Story",
+  "contact": "Contact",
+  "blog": "Journal",
+  "craftsmanship": "Craftsmanship",
+  "artisans": "Artisans",
+  "companyProfile": "Company Profile & Export",
+  "careGuide": "Rug Care Guide",
+  "faq": "Frequently Asked Questions",
+  "searchCatalog": "Search catalog",
+  "viewWishlist": "View wishlist",
+  "viewCart": "View cart",
+  "conciergeFooter": "Concierge: Dubai, UAE • Atelier: Bhadohi, India",
+  "construction": {
+    "title": "Construction",
+    "handKnotted": "Hand-Knotted Rugs",
+    "handTufted": "Hand-Tufted Rugs",
+    "handLoom": "Hand-Loom Rugs",
+    "flatWeave": "Flat-Weave Rugs",
+    "handHooked": "Hand-Hooked Rugs",
+    "customSizing": "Bespoke Custom Sizing",
+    "heirloomBadge": "Heirloom",
+    "plushBadge": "Plush"
+  },
+  "style": {
+    "title": "Style & Aesthetic",
+    "contemporary": "Contemporary",
+    "traditional": "Traditional",
+    "transitional": "Transitional",
+    "modernAbstract": "Modern Abstract",
+    "bohemian": "Bohemian",
+    "vintageMinimal": "Vintage Minimal",
+    "shagTextured": "Shag & Textured",
+    "solidRibbed": "Solid & Ribbed"
+  },
+  "fiber": {
+    "title": "Fibers & Materials",
+    "wool": "100% New Zealand Wool",
+    "jute": "Organic Jute & Hemp",
+    "cotton": "Pure Cotton Flatweaves",
+    "viscose": "Silk Touch & Bamboo Viscose",
+    "blends": "Performance Blends"
+  },
+  "sizes": {
+    "title": "Shapes & Sizes",
+    "rectangular": "Rectangular (Standard Living)",
+    "runners": "Runners & Hallways",
+    "round": "Round & Circular Forms",
+    "oversized": "Oversized & Grand Salon",
+    "customSpecs": "Architectural Custom Scale"
+  },
+  "highlights": {
+    "bespokeTitle": "Bespoke Atelier Commissions",
+    "bespokeDesc": "Collaborate directly with our master colorists and weavers to tailor dimensions, dyes, and knot densities.",
+    "bespokeCta": "Commission a Custom Rug",
+    "tradeTitle": "Trade Concierge Desk",
+    "tradeDesc": "Exclusive trade pricing, expedited custom yarn swatches, and insured CIF/DDP global shipping for designers.",
+    "tradeCta": "Apply for Trade Program"
+  },
+  "announcements": [
+    "Complimentary insured worldwide delivery • Direct from Bhadohi master looms",
+    "Bespoke custom sizes, palettes & architectural forms handcrafted to order",
+    "Global interior trade program & dedicated concierge service in Dubai"
+  ]
+}

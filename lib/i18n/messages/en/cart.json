@@ -1,0 +1,38 @@
+{
+  "title": "Your Curated Bag",
+  "emptyTitle": "Your Bag is Empty",
+  "emptyDesc": "You have not yet selected any handcrafted carpets or custom commissions.",
+  "exploreCta": "Explore Atelier Catalog",
+  "item": {
+    "specs": "Dimensions & Construction",
+    "unitPrice": "Price per piece",
+    "quantity": "Quantity",
+    "remove": "Remove item",
+    "customNotes": "Custom specifications attached",
+    "leadTime": "Crafting lead time: {weeks} weeks"
+  },
+  "summary": {
+    "title": "Order Summary",
+    "subtotal": "Subtotal",
+    "shipping": "Complimentary Insured Delivery",
+    "shippingNote": "Doorstep white-glove international transit included",
+    "tax": "Estimated Duty & Tax",
+    "taxNote": "Calculated based on destination country",
+    "couponDiscount": "Promotional / Trade Discount",
+    "total": "Estimated Total",
+    "currencyDisclaimer": "Transactions are settled securely in your selected currency."
+  },
+  "coupon": {
+    "label": "Promotion or Trade Voucher",
+    "placeholder": "Enter promo code",
+    "apply": "Apply",
+    "applied": "Coupon applied successfully",
+    "remove": "Remove",
+    "invalid": "Invalid or expired promotional code."
+  },
+  "checkout": {
+    "proceed": "Proceed to Insured Checkout",
+    "securePayment": "256-Bit SSL Encrypted & PCI-DSS Compliant Checkout",
+    "conciergeAssistance": "Prefer assistance from Dubai concierge? Contact via WhatsApp."
+  }
+}

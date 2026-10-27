@@ -1,0 +1,93 @@
+{
+  "title": "Handcrafted Rugs & Carpets",
+  "subtitle": "Architectural masterpieces knotted by hand on heritage Bhadohi looms. Insured complimentary delivery worldwide.",
+  "breadcrumbs": {
+    "home": "Home",
+    "rugs": "Rugs"
+  },
+  "filters": {
+    "title": "Filters",
+    "clearAll": "Clear All",
+    "apply": "Apply Filters",
+    "price": {
+      "title": "Price Range",
+      "min": "Min Price",
+      "max": "Max Price",
+      "custom": "Custom Range"
+    },
+    "weave": {
+      "title": "Construction & Weave",
+      "all": "All Weaves",
+      "handKnotted": "Hand-Knotted",
+      "handTufted": "Hand-Tufted",
+      "handLoom": "Hand-Loom",
+      "flatWeave": "Flat-Weave (Dhurrie/Kilim)",
+      "handHooked": "Hand-Hooked"
+    },
+    "fiber": {
+      "title": "Fiber & Material",
+      "all": "All Fibers",
+      "wool": "New Zealand Wool",
+      "silk": "Mulberry Silk & Viscose",
+      "jute": "Organic Jute & Hemp",
+      "cotton": "Pure Cotton",
+      "blends": "Artisanal Blends"
+    },
+    "shape": {
+      "title": "Rug Shape",
+      "all": "All Shapes",
+      "rectangular": "Rectangular",
+      "runner": "Runner",
+      "round": "Round",
+      "square": "Square",
+      "custom": "Architectural Custom"
+    },
+    "size": {
+      "title": "Size Category",
+      "all": "All Sizes",
+      "small": "Small (up to 4x6 ft)",
+      "medium": "Medium (5x8 to 6x9 ft)",
+      "large": "Large (8x10 to 9x12 ft)",
+      "oversize": "Oversize & Grand Salon (10x14+ ft)",
+      "runners": "Hallway Runners"
+    },
+    "color": {
+      "title": "Palette",
+      "neutral": "Neutrals & Creams",
+      "earth": "Earth & Terracotta",
+      "indigo": "Indigo & Slate Blue",
+      "charcoal": "Charcoal & Onyx",
+      "sage": "Sage & Olive Greens"
+    },
+    "room": {
+      "title": "Placement",
+      "living": "Living Room",
+      "dining": "Dining Room",
+      "bedroom": "Primary Bedroom",
+      "entryway": "Entryway & Foyer",
+      "study": "Executive Office / Study"
+    }
+  },
+  "sort": {
+    "label": "Sort By",
+    "featured": "Curated Featured",
+    "priceAsc": "Price: Low to High",
+    "priceDesc": "Price: High to Low",
+    "newest": "Newest Atelier Additions",
+    "knotDensity": "Knot Density: High to Low"
+  },
+  "results": {
+    "showing": "Showing {count} handcrafted carpets",
+    "showing_one": "Showing 1 handcrafted carpet",
+    "showing_other": "Showing {count} handcrafted carpets",
+    "emptyTitle": "No Carpets Found",
+    "emptyDesc": "No rugs match your selected combination of weave, size, and fiber criteria.",
+    "resetCta": "Reset All Filters",
+    "customCta": "Inquire About Bespoke Weaving"
+  },
+  "pagination": {
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {current} of {total}"
+  }
+}
