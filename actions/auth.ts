@@ -95,7 +95,16 @@ export async function registerUser(formData: FormData) {
   });
 
   // Send Email with cleartext OTP
-  await sendVerificationEmail(email, otp);
+  const mailResult = await sendVerificationEmail(email, otp);
+  if (!mailResult.success) {
+    console.error("Failed to send verification email:", mailResult.error);
+    return {
+      success: false,
+      message: process.env.NODE_ENV === "production"
+        ? "Unable to deliver verification email at this moment. Please try again later."
+        : `Verification email failed: ${mailResult.error?.message || "Check SMTP settings."}`,
+    };
+  }
 
   return { success: true, message: "Verification code sent to your email." };
 }
@@ -200,8 +209,14 @@ export async function loginUser(formData: FormData) {
 
     return { success: true, message: "Logged in successfully!", role: user.role };
   } catch (error: any) {
-    console.error("Login Error:", error?.stack || error?.message || error);
-    return { success: false, message: "An unexpected error occurred during login. Please try again." };
+    const errorDetails = error?.message || String(error);
+    console.error("Login Error:", error?.stack || errorDetails);
+    return {
+      success: false,
+      message: process.env.NODE_ENV === "production"
+        ? "An unexpected error occurred during login. Please try again."
+        : `Login error: ${errorDetails}`,
+    };
   }
 }
 
@@ -245,7 +260,16 @@ export async function forgotPassword(formData: FormData) {
     data: { identifier: email, token: tokenHash, expires },
   });
 
-  await sendPasswordResetEmail(email, otp);
+  const mailResult = await sendPasswordResetEmail(email, otp);
+  if (!mailResult.success) {
+    console.error("Failed to send password reset email:", mailResult.error);
+    return {
+      success: false,
+      message: process.env.NODE_ENV === "production"
+        ? "Unable to deliver reset email at this moment. Please try again later."
+        : `Email delivery failed: ${mailResult.error?.message || "Check SMTP settings."}`,
+    };
+  }
 
   return { success: true, message: "Reset code sent to email." };
 }
