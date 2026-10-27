@@ -10,7 +10,8 @@ interface ProcessStep {
   description: string;
   icon: typeof Feather;
   image: string; // poster / fallback until the video loads
-  video?: string; // TODO: paste Cloudinary .mp4 URL for this step
+  video?: string; // Cloudinary .mp4 (q_auto,w_720,ac_none)
+  videoWebm?: string; // Cloudinary .webm (q_auto,w_720,ac_none)
 }
 
 const steps: ProcessStep[] = [
@@ -19,28 +20,36 @@ const steps: ProcessStep[] = [
     title: "Hand-Carding & Spinning",
     description: "Raw New Zealand highland fleece is hand-combed and spun onto wooden charkhas, preserving natural wool lanolin for exceptional durability and soft hand-feel.",
     icon: Feather,
-    image: "https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=800&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083910/VID20260512112242_1.jpg",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083910/VID20260512112242_1.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083910/VID20260512112242_1.webm",
   },
   {
     step: "02",
     title: "Upright Loom Knotting",
     description: "Master artisans tie individual knots across vertical cotton warps at densities up to 300 KPSI, following intricate naksha graphs preserved across generations.",
     icon: Sparkles,
-    image: "https://images.pexels.com/photos/27553546/pexels-photo-27553546.jpeg",
+    image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083913/VID20260819173754.jpg",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.webm",
   },
   {
     step: "03",
     title: "Hand Shearing & Relief Carving",
     description: "Using curved steel shears, master craftsmen sculpt pile depths and bevel motifs by hand to produce tactile shadows and architectural dimension.",
     icon: ShieldCheck,
-    image: "https://images.unsplash.com/photo-1596178065887-1198b6148b2b?q=80&w=800&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083914/VID20260501155014.jpg",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.webm",
   },
   {
     step: "04",
     title: "Herbal Washing & Sun-Drying",
     description: "Each rug receives multiple natural washes with gentle soaps, followed by natural sun-drying in open Bhadohi courtyards to temper yarn and impart antique luster.",
     icon: Sun,
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793084288/VID20260304153055.jpg",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793084288/VID20260304153055.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793084288/VID20260304153055.webm",
   },
 ];
 
@@ -73,7 +82,6 @@ function StepMedia({ item }: { item: ProcessStep }) {
       {item.video && (
         <video
           ref={ref}
-          src={item.video}
           poster={item.image}
           muted
           loop
@@ -81,7 +89,10 @@ function StepMedia({ item }: { item: ProcessStep }) {
           preload="none"
           aria-label={item.title}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
-        />
+        >
+          {item.videoWebm && <source src={item.videoWebm} type="video/webm" />}
+          <source src={item.video} type="video/mp4" />
+        </video>
       )}
     </>
   );

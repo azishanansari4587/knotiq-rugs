@@ -33,9 +33,12 @@ export default function CraftVideoShowcase() {
   const posterUrl =
     "https://res.cloudinary.com/ibqqiajv/video/upload/so_0,q_auto,f_auto,w_800/KnotiqRugs/videos/Knots_zhsmuo.jpg";
   const videoWebmUrl =
-    "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,vc_auto,w_1280/KnotiqRugs/videos/Knots_zhsmuo.webm";
+    // "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,vc_auto,w_1280/KnotiqRugs/videos/Knots_zhsmuo.webm";
+    "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_1280/KnotiqRugs/videos/wvr4wtbmuvn1xunr1q7i_u56jzq.webm";
+    
   const videoMp4Url =
-    "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_1280/KnotiqRugs/videos/Knots_zhsmuo.mp4";
+    // "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_1280/KnotiqRugs/videos/Knots_zhsmuo.mp4";
+    "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_1280/KnotiqRugs/videos/wvr4wtbmuvn1xunr1q7i_u56jzq.mp4";
 
   // Lazy load video only when user scrolls near this section
   useEffect(() => {
@@ -232,13 +235,13 @@ export default function CraftVideoShowcase() {
               isPlaying ? "scale-[1.002]" : "scale-100"
             }`}
           >
-            <track
+            {/* <track
               kind="captions"
               src="/captions/knots-en.vtt"
               srcLang="en"
               label="English"
               default
-            />
+            /> */}
             {shouldLoadVideo && (
               <>
                 <source src={videoWebmUrl} type="video/webm" />
