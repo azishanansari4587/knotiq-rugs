@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
@@ -8,7 +6,7 @@ interface AuthShellProps {
   title: string;
   subtitle?: string;
   badge?: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | React.ComponentType<{ className?: string }> | React.ReactNode;
   backHref?: string;
   backLabel?: string;
   children: React.ReactNode;
@@ -20,13 +18,22 @@ export default function AuthShell({
   title,
   subtitle,
   badge = "Knotiq Rugs Atelier",
-  icon: Icon = Sparkles,
+  icon = Sparkles,
   backHref,
   backLabel = "Back to Atelier",
   children,
   footer,
   securityNote,
 }: AuthShellProps) {
+  const renderedIcon = React.isValidElement(icon) ? (
+    icon
+  ) : typeof icon === "function" || (typeof icon === "object" && icon !== null) ? (
+    React.createElement(icon as React.ComponentType<{ className?: string }>, {
+      className: "w-3.5 h-3.5 text-stone-800",
+    })
+  ) : (
+    <Sparkles className="w-3.5 h-3.5 text-stone-800" />
+  );
   return (
     <div className="w-full max-w-md mx-auto">
       {/* Back button if specified */}
@@ -47,7 +54,7 @@ export default function AuthShell({
         {/* Header */}
         <div className="text-center space-y-2.5 mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100/90 border border-stone-200/70 rounded-full text-[11px] font-medium tracking-wider uppercase text-stone-700">
-            <Icon className="w-3.5 h-3.5 text-stone-800" />
+            {renderedIcon}
             <span>{badge}</span>
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl font-normal text-stone-900 tracking-tight">
