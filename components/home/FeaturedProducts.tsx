@@ -61,8 +61,8 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
     if (!products || products.length === 0) return null;
 
     return (
-        <section className="py-20 lg:py-24 bg-bg relative border-t border-line">
-            <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+        <section className="py-20 lg:py-24 bg-bg relative border-t border-line overflow-hidden w-full max-w-full">
+            <div className="max-w-[1280px] mx-auto px-6 lg:px-12 w-full max-w-full">
 
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
@@ -100,10 +100,10 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                 </div>
 
                 {/* Slider Container with Editorial Split Feature */}
-                <div className="relative group/slider">
+                <div className="relative group/slider w-full max-w-full min-w-0">
                     <div
                         ref={scrollRef}
-                        className="flex gap-6 overflow-x-auto scrollbar-hide pb-6 snap-x snap-mandatory"
+                        className="flex gap-6 overflow-x-auto scrollbar-hide pb-6 snap-x snap-mandatory w-full max-w-full"
                         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                     >
                         {/* 0. Editorial In Situ Room Feature Tile */}

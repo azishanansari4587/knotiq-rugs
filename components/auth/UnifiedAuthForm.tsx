@@ -2,23 +2,21 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
 import {
   Mail,
-  Lock,
-  Eye,
-  EyeOff,
   User,
   ArrowRight,
   Loader2,
-  CheckCircle2,
-  Sparkles,
-  ShieldCheck,
   X,
-  KeyRound,
-  FileText,
 } from "lucide-react";
 import { loginUser, registerUser, verifyOtp, forgotPassword } from "@/actions/auth";
 import { toast } from "sonner";
+import PasswordField from "@/components/auth/PasswordField";
+import OtpInput from "@/components/auth/OtpInput";
+import StrengthMeter, { evaluatePassword } from "@/components/auth/StrengthMeter";
+import FormMessage from "@/components/auth/FormMessage";
+import { getSafeRedirectUrl } from "@/lib/auth-redirect";
 
 interface UnifiedAuthFormProps {
   initialTab?: "signin" | "register" | "forgot";
@@ -37,8 +35,10 @@ export default function UnifiedAuthForm({
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const finalRedirect =
-    customRedirect || searchParams?.get("redirect") || (mode === "modal" ? pathname : "/");
+  const finalRedirect = getSafeRedirectUrl(
+    customRedirect || searchParams?.get("redirect"),
+    mode === "modal" ? pathname : "/profile"
+  );
 
   const [activeTab, setActiveTab] = useState<"signin" | "register" | "forgot" | "otp">(
     initialTab
@@ -47,19 +47,18 @@ export default function UnifiedAuthForm({
   // Form Fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [otpCode, setOtpCode] = useState("");
 
   // Validation & Loading
   const [loading, setLoading] = useState(false);
-  const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Esc Key to close modal + Focus Trap
+  // Esc Key to close modal
   useEffect(() => {
     if (mode !== "modal") return;
 
@@ -73,71 +72,51 @@ export default function UnifiedAuthForm({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mode, onClose]);
 
-  const validateEmail = (val: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-  };
-
-  const validateForm = (action: "signin" | "register" | "forgot"): boolean => {
-    const errors: Record<string, string> = {};
-
-    if (!email.trim()) {
-      errors.email = "Email address is required.";
-    } else if (!validateEmail(email)) {
-      errors.email = "Please enter a valid email address.";
-    }
-
-    if (action === "signin" || action === "register") {
-      if (!password) {
-        errors.password = "Password is required.";
-      } else if (password.length < 8) {
-        errors.password = "Password must be at least 8 characters.";
-      }
-    }
-
-    if (action === "register") {
-      if (!firstName.trim()) {
-        errors.firstName = "First name is required.";
-      }
-      if (!lastName.trim()) {
-        errors.lastName = "Last name is required.";
-      }
-      if (password !== confirmPassword) {
-        errors.confirmPassword = "Passwords do not match.";
-      }
-    }
-
-    setInlineErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
+  const validateEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm("signin")) return;
+    setErrorMessage(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMessage("Email address is required.");
+      return;
+    }
+
+    if (!password) {
+      setErrorMessage("Password is required.");
+      return;
+    }
 
     setLoading(true);
     const formData = new FormData();
-    formData.append("email", email);
+    formData.append("email", trimmedEmail);
     formData.append("password", password);
 
     try {
       const res = await loginUser(formData);
       if (res.success) {
-        toast.success("Welcome back to Knotiq Rugs!");
+        toast.success("Signed in successfully!");
         if (mode === "modal") {
           onClose?.();
         }
-        if (res.role === "ADMIN") {
-          window.location.href = "/admin/dashboard";
-        } else {
-          window.location.href = finalRedirect;
+        let dest = finalRedirect;
+        if (res.role === "ADMIN" && (dest === "/" || dest === "/profile")) {
+          dest = "/admin/dashboard";
         }
+        router.push(dest);
+        router.refresh();
       } else {
-        setInlineErrors({ form: res.message || "Invalid credentials." });
-        toast.error(res.message || "Failed to sign in");
+        if (res.message && res.message.toLowerCase().includes("not verified")) {
+          setActiveTab("otp");
+          setErrorMessage("Please enter the verification code sent to your email.");
+        } else {
+          setErrorMessage(res.message);
+        }
       }
     } catch {
-      setInlineErrors({ form: "Network error. Please try again." });
-      toast.error("Something went wrong.");
+      setErrorMessage("Network error during sign in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -145,27 +124,49 @@ export default function UnifiedAuthForm({
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm("register")) return;
+    setErrorMessage(null);
+
+    const trimmedFirst = firstName.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedFirst) {
+      setErrorMessage("First name is required.");
+      return;
+    }
+
+    if (!trimmedEmail || !validateEmail(trimmedEmail)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMessage("Password must be at least 8 characters long.");
+      return;
+    }
+
+    const { score } = evaluatePassword(password);
+    if (score < 2) {
+      setErrorMessage("Please choose a stronger password matching the checklist.");
+      return;
+    }
 
     setLoading(true);
     const formData = new FormData();
-    formData.append("email", email);
+    formData.append("email", trimmedEmail);
     formData.append("password", password);
-    formData.append("firstName", firstName);
-    formData.append("lastName", lastName);
+    formData.append("firstName", trimmedFirst);
+    formData.append("lastName", lastName.trim());
 
     try {
       const res = await registerUser(formData);
       if (res.success) {
-        toast.success(res.message || "Verification code dispatched to your email!");
+        toast.success("Verification code sent to your email!");
         setActiveTab("otp");
       } else {
-        setInlineErrors({ form: res.message || "Registration failed." });
-        toast.error(res.message || "Registration failed");
+        setErrorMessage(res.message);
       }
     } catch {
-      setInlineErrors({ form: "Something went wrong. Please try again." });
-      toast.error("Registration error.");
+      setErrorMessage("Registration failed. Please check your network connection.");
     } finally {
       setLoading(false);
     }
@@ -173,8 +174,10 @@ export default function UnifiedAuthForm({
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!otpCode || otpCode.length < 4) {
-      setInlineErrors({ otp: "Please enter the verification code." });
+    setErrorMessage(null);
+
+    if (otpCode.length < 6) {
+      setErrorMessage("Please enter the complete 6-digit code.");
       return;
     }
 
@@ -182,14 +185,17 @@ export default function UnifiedAuthForm({
     try {
       const res = await verifyOtp(email, otpCode);
       if (res.success) {
-        toast.success("Email verified successfully! Please sign in.");
-        setActiveTab("signin");
+        toast.success("Account verified successfully!");
+        if (mode === "modal") {
+          onClose?.();
+        }
+        router.push(finalRedirect);
+        router.refresh();
       } else {
-        setInlineErrors({ otp: res.message || "Invalid or expired code." });
-        toast.error(res.message || "Verification failed");
+        setErrorMessage(res.message);
       }
     } catch {
-      toast.error("Failed to verify code.");
+      setErrorMessage("Failed to verify code. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -197,23 +203,28 @@ export default function UnifiedAuthForm({
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm("forgot")) return;
+    setErrorMessage(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !validateEmail(trimmedEmail)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
 
     setLoading(true);
     const formData = new FormData();
-    formData.append("email", email);
+    formData.append("email", trimmedEmail);
 
     try {
       const res = await forgotPassword(formData);
       if (res.success) {
-        toast.success(res.message || "Password reset instructions sent to your email!");
-        setActiveTab("signin");
+        setSuccessMessage("If an account exists, a 6-digit reset code has been sent.");
+        toast.success(res.message);
       } else {
-        setInlineErrors({ form: res.message || "Could not process reset request." });
-        toast.error(res.message || "Reset request failed");
+        setErrorMessage(res.message);
       }
     } catch {
-      toast.error("Something went wrong.");
+      setErrorMessage("Could not process reset request. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -222,7 +233,7 @@ export default function UnifiedAuthForm({
   return (
     <div
       ref={modalRef}
-      className={`w-full max-w-md bg-white rounded-xl border border-stone-200 shadow-xl overflow-hidden relative ${
+      className={`w-full max-w-md bg-[#FAF8F5] rounded-2xl border border-stone-200/90 shadow-xl overflow-hidden relative ${
         mode === "modal" ? "max-h-[90vh] overflow-y-auto" : ""
       }`}
     >
@@ -231,7 +242,7 @@ export default function UnifiedAuthForm({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-1.5 text-stone-400 hover:text-stone-900 transition rounded-full hover:bg-stone-100"
+          className="absolute top-4 right-4 z-20 p-1.5 text-stone-400 hover:text-stone-900 transition rounded-full hover:bg-stone-200/50"
           aria-label="Close authentication modal"
         >
           <X className="w-5 h-5" />
@@ -239,8 +250,8 @@ export default function UnifiedAuthForm({
       )}
 
       {/* Top Header */}
-      <div className="bg-[#11142A] text-white p-6 sm:p-8 text-center relative space-y-2">
-        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-amber-300 block">
+      <div className="bg-[#11142A] text-white p-6 sm:p-7 text-center relative space-y-2">
+        <span className="text-[10px] font-mono font-medium tracking-[0.2em] uppercase text-stone-300 block">
           Knotiq Rugs Atelier
         </span>
         <h2 className="font-serif text-2xl sm:text-3xl font-normal text-white">
@@ -252,28 +263,30 @@ export default function UnifiedAuthForm({
             ? "Reset Password"
             : "Verify Email"}
         </h2>
-        <p className="text-xs text-neutral-300 max-w-xs mx-auto">
+        <p className="text-xs text-stone-300 max-w-xs mx-auto">
           {activeTab === "signin"
             ? "Sign in to track custom inquiries and access saved rug specifications."
             : activeTab === "register"
-            ? "Register to preserve quotes, save favorites across devices, and access trade terms."
-            : "Enter your registered email to receive recovery instructions."}
+            ? "Register to preserve custom sizes, save favorites, and track weaving."
+            : activeTab === "forgot"
+            ? "Enter your registered email to receive recovery instructions."
+            : `Enter the 6-digit code sent to ${email || "your email"}`}
         </p>
       </div>
 
-      {/* Tabs */}
-      {(activeTab === "signin" || activeTab === "register") && (
-        <div className="flex border-b border-stone-200 bg-stone-50 text-xs font-semibold">
+      {/* Tab Switcher */}
+      {activeTab !== "otp" && activeTab !== "forgot" && (
+        <div className="flex border-b border-stone-200 bg-stone-100/70 text-xs font-medium">
           <button
             type="button"
             onClick={() => {
               setActiveTab("signin");
-              setInlineErrors({});
+              setErrorMessage(null);
             }}
-            className={`flex-1 py-3 text-center transition ${
+            className={`flex-1 py-3 text-center transition border-b-2 ${
               activeTab === "signin"
-                ? "bg-white text-stone-900 border-b-2 border-[#11142A]"
-                : "text-stone-500 hover:text-stone-900"
+                ? "border-stone-900 text-stone-900 bg-white"
+                : "border-transparent text-stone-500 hover:text-stone-800"
             }`}
           >
             Sign In
@@ -282,114 +295,73 @@ export default function UnifiedAuthForm({
             type="button"
             onClick={() => {
               setActiveTab("register");
-              setInlineErrors({});
+              setErrorMessage(null);
             }}
-            className={`flex-1 py-3 text-center transition ${
+            className={`flex-1 py-3 text-center transition border-b-2 ${
               activeTab === "register"
-                ? "bg-white text-stone-900 border-b-2 border-[#11142A]"
-                : "text-stone-500 hover:text-stone-900"
+                ? "border-stone-900 text-stone-900 bg-white"
+                : "border-transparent text-stone-500 hover:text-stone-800"
             }`}
           >
-            Register
+            Create Account
           </button>
         </div>
       )}
 
-      {/* Account Benefit Reassurance */}
-      <div className="px-6 py-3 bg-stone-50/80 border-b border-stone-100 flex items-center justify-around text-[11px] text-stone-600">
-        <span className="flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-amber-600" />
-          <span>Save Rugs Across Devices</span>
-        </span>
-        <span className="text-stone-300">&bull;</span>
-        <span className="flex items-center gap-1">
-          <FileText className="w-3 h-3 text-emerald-700" />
-          <span>Track Inquiries</span>
-        </span>
-        <span className="text-stone-300">&bull;</span>
-        <span className="flex items-center gap-1">
-          <ShieldCheck className="w-3 h-3 text-blue-700" />
-          <span>Trade Access</span>
-        </span>
-      </div>
-
+      {/* Main Form Body */}
       <div className="p-6 sm:p-8 space-y-5">
-        {inlineErrors.form && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
-            {inlineErrors.form}
-          </div>
-        )}
+        {errorMessage && <FormMessage type="error" message={errorMessage} />}
+        {successMessage && <FormMessage type="success" message={successMessage} />}
 
-        {/* --- SIGN IN FORM --- */}
+        {/* 1. SIGN IN TAB */}
         {activeTab === "signin" && (
-          <form onSubmit={handleSignIn} className="space-y-4">
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Email Address
-              </label>
+          <form onSubmit={handleSignIn} className="space-y-4" noValidate>
+            <div className="space-y-1.5 text-left">
+              <label className="block text-xs font-medium text-stone-700">Email Address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
                 <input
                   type="email"
-                  required
+                  inputMode="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
+                  required
+                  disabled={loading}
+                  className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
                 />
               </div>
-              {inlineErrors.email && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.email}</p>
-              )}
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-stone-700">Password</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab("forgot");
-                    setInlineErrors({});
-                  }}
-                  className="text-xs text-stone-500 hover:text-stone-900 underline"
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span />
+                <Link
+                  href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ""}`}
+                  className="text-xs text-stone-600 hover:text-stone-900 underline underline-offset-2"
                 >
                   Forgot password?
-                </button>
+                </Link>
               </div>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {inlineErrors.password && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.password}</p>
-              )}
+              <PasswordField
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                disabled={loading}
+                required
+              />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#11142A] text-white font-medium text-xs tracking-wider uppercase rounded-sm hover:bg-neutral-800 transition flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+              className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in...</span>
+                  <span>Signing In...</span>
                 </>
               ) : (
                 <>
@@ -401,122 +373,71 @@ export default function UnifiedAuthForm({
           </form>
         )}
 
-        {/* --- REGISTER FORM --- */}
+        {/* 2. REGISTER TAB */}
         {activeTab === "register" && (
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-stone-700 block mb-1">
-                  First Name
-                </label>
+          <form onSubmit={handleRegister} className="space-y-4" noValidate>
+            <div className="grid grid-cols-2 gap-3 text-left">
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-stone-700">First Name</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <User className="absolute left-3 top-3 w-4 h-4 text-stone-400" />
                   <input
                     type="text"
-                    required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Sarah"
-                    className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
+                    placeholder="Jane"
+                    required
+                    disabled={loading}
+                    className="w-full pl-9 pr-2.5 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
                   />
                 </div>
-                {inlineErrors.firstName && (
-                  <p className="text-[11px] text-red-600 mt-1">{inlineErrors.firstName}</p>
-                )}
               </div>
-
-              <div>
-                <label className="text-xs font-medium text-stone-700 block mb-1">
-                  Last Name
-                </label>
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-stone-700">Last Name</label>
                 <input
                   type="text"
-                  required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Jenkins"
-                  className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
+                  placeholder="Doe"
+                  disabled={loading}
+                  className="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
                 />
-                {inlineErrors.lastName && (
-                  <p className="text-[11px] text-red-600 mt-1">{inlineErrors.lastName}</p>
-                )}
               </div>
             </div>
 
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Email Address
-              </label>
+            <div className="space-y-1.5 text-left">
+              <label className="block text-xs font-medium text-stone-700">Email Address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
                 <input
                   type="email"
-                  required
+                  inputMode="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="sarah@studio.com"
-                  className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
+                  placeholder="name@example.com"
+                  required
+                  disabled={loading}
+                  className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
                 />
               </div>
-              {inlineErrors.email && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.email}</p>
-              )}
             </div>
 
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Password (min. 8 characters)
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {inlineErrors.password && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.password}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                  className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
-                />
-              </div>
-              {inlineErrors.confirmPassword && (
-                <p className="text-[11px] text-red-600 mt-1">
-                  {inlineErrors.confirmPassword}
-                </p>
-              )}
+            <div className="space-y-1.5">
+              <PasswordField
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                disabled={loading}
+                required
+              />
+              <StrengthMeter password={password} showRules={false} />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#11142A] text-white font-medium text-xs tracking-wider uppercase rounded-sm hover:bg-neutral-800 transition flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+              className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -533,90 +454,18 @@ export default function UnifiedAuthForm({
           </form>
         )}
 
-        {/* --- FORGOT PASSWORD FORM --- */}
-        {activeTab === "forgot" && (
-          <form onSubmit={handleForgotPassword} className="space-y-4">
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Registered Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-xs text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
-                />
-              </div>
-              {inlineErrors.email && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.email}</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-[#11142A] text-white font-medium text-xs tracking-wider uppercase rounded-sm hover:bg-neutral-800 transition flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending Instructions...</span>
-                </>
-              ) : (
-                <>
-                  <span>Send Recovery Email</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-
-            <div className="text-center pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("signin");
-                  setInlineErrors({});
-                }}
-                className="text-xs text-stone-600 hover:text-stone-950 underline"
-              >
-                &larr; Back to Sign In
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* --- OTP VERIFICATION FORM --- */}
+        {/* 3. OTP TAB */}
         {activeTab === "otp" && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div>
-              <label className="text-xs font-medium text-stone-700 block mb-1">
-                Enter 6-Digit Email Verification Code
-              </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="123456"
-                  maxLength={6}
-                  className="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-sm text-sm tracking-widest font-mono text-center text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-900"
-                />
-              </div>
-              {inlineErrors.otp && (
-                <p className="text-[11px] text-red-600 mt-1">{inlineErrors.otp}</p>
-              )}
+          <form onSubmit={handleVerifyOtp} className="space-y-5" noValidate>
+            <div className="space-y-2 text-center">
+              <label className="block text-xs font-medium text-stone-700">6-Digit Verification Code</label>
+              <OtpInput value={otpCode} onChange={setOtpCode} disabled={loading} autoFocus />
             </div>
 
             <button
               type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-[#11142A] text-white font-medium text-xs tracking-wider uppercase rounded-sm hover:bg-neutral-800 transition flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+              disabled={loading || otpCode.length < 6}
+              className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -624,12 +473,58 @@ export default function UnifiedAuthForm({
                   <span>Verifying...</span>
                 </>
               ) : (
-                <>
-                  <span>Verify Email &amp; Activate</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                "Verify Code"
               )}
             </button>
+
+            <div className="text-center pt-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("register")}
+                className="text-xs text-stone-500 hover:text-stone-800 underline underline-offset-4"
+              >
+                Change registration details
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* 4. FORGOT TAB (Fallback) */}
+        {activeTab === "forgot" && (
+          <form onSubmit={handleForgotPassword} className="space-y-4" noValidate>
+            <div className="space-y-1.5 text-left">
+              <label className="block text-xs font-medium text-stone-700">Account Email</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                <input
+                  type="email"
+                  inputMode="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  required
+                  disabled={loading}
+                  className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send Reset Code"}
+            </button>
+
+            <div className="text-center pt-1">
+              <Link
+                href={`/reset-password${email ? `?email=${encodeURIComponent(email)}` : ""}`}
+                className="text-xs text-stone-700 hover:text-stone-900 underline underline-offset-4 font-medium"
+              >
+                Already have a code? Set new password
+              </Link>
+            </div>
           </form>
         )}
       </div>

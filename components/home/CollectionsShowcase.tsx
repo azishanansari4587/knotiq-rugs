@@ -40,8 +40,8 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
   };
 
   return (
-    <section className="py-16 sm:py-24 bg-surface border-b border-line">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
+    <section className="py-16 sm:py-24 bg-surface border-b border-line overflow-hidden w-full max-w-full">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 w-full max-w-full">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-14 gap-4">
@@ -77,10 +77,10 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
         </div>
 
         {/* Scrollable Container with 4:5 Aspect Ratios */}
-        <div className="relative">
+        <div className="relative w-full max-w-full min-w-0">
           <div
             ref={scrollRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory"
+            className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory w-full max-w-full"
           >
             {collections.map((collection) => {
               const displayName = getCleanCollectionName(collection.name);

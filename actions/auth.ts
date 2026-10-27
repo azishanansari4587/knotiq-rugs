@@ -68,7 +68,7 @@ export async function registerUser(formData: FormData) {
   const hashedPassword = await hash(password, BCRYPT_SALT_ROUNDS);
 
   // Create User (Strictly CUSTOMER role; staff accounts can NEVER be created here)
-  const newUser = await db.user.create({
+  await db.user.create({
     data: {
       firstName,
       lastName: lastName || null,
@@ -150,8 +150,11 @@ export async function verifyOtp(rawEmail: string, rawOtp: string) {
   return { success: true, message: "Account verified and logged in!" };
 }
 
-// 3. LOGIN USER (Multi-tier Rate Limiting + IP Tracking)
-export async function loginUser(formData: FormData) {
+export async function loginUser(formData: FormData): Promise<{
+  success: boolean;
+  message: string;
+  role?: "ADMIN" | "CUSTOMER";
+}> {
   const email = sanitizeEmail(formData.get("email") as string);
   const password = formData.get("password") as string;
 
@@ -207,10 +210,15 @@ export async function loginUser(formData: FormData) {
     const sessionRole = (user.role as "ADMIN" | "CUSTOMER") || "CUSTOMER";
     await setSessionCookie(user.id, sessionRole, user.sessionVersion || 1);
 
-    return { success: true, message: "Logged in successfully!", role: user.role };
-  } catch (error: any) {
-    const errorDetails = error?.message || String(error);
-    console.error("Login Error:", error?.stack || errorDetails);
+    return {
+      success: true,
+      message: "Logged in successfully.",
+      role: sessionRole,
+    };
+  } catch (error: unknown) {
+    const errorDetails = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("Login Error:", errorStack || errorDetails);
     return {
       success: false,
       message: process.env.NODE_ENV === "production"
@@ -306,7 +314,7 @@ export async function resetPassword(formData: FormData) {
   const hashedPassword = await hash(newPassword, BCRYPT_SALT_ROUNDS);
 
   // Update User and increment sessionVersion to invalidate all existing sessions
-  const user = await db.user.update({
+  await db.user.update({
     where: { email },
     data: {
       password: hashedPassword,
@@ -318,4 +326,50 @@ export async function resetPassword(formData: FormData) {
   await clearSessionCookie();
 
   return { success: true, message: "Password updated successfully! Please sign in with your new password." };
+}
+
+// 7. RESEND VERIFICATION OTP (Rate-limited & enumeration-safe)
+export async function resendVerificationOtp(rawEmail: string) {
+  const email = sanitizeEmail(rawEmail);
+  if (!email) return { success: false, message: "Please provide a valid email." };
+
+  const rateLimit = await checkRateLimit(`resend_otp_${email}`, { maxRequests: 3, windowSeconds: 300 });
+  if (!rateLimit.success) {
+    return { success: false, message: `Please wait ${rateLimit.resetSeconds}s before requesting a new code.` };
+  }
+
+  const user = await db.user.findUnique({ where: { email } });
+  if (!user) {
+    // Prevent account enumeration
+    return { success: true, message: "If an account exists, a new verification code has been sent." };
+  }
+
+  if (user.emailVerified) {
+    return { success: false, message: "Email is already verified. Please sign in." };
+  }
+
+  const otp = randomInt(100000, 1000000).toString();
+  const tokenHash = hashOtp(otp);
+  const expires = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+  await db.verificationToken.deleteMany({
+    where: { identifier: email },
+  });
+
+  await db.verificationToken.create({
+    data: { identifier: email, token: tokenHash, expires },
+  });
+
+  const mailResult = await sendVerificationEmail(email, otp);
+  if (!mailResult.success) {
+    console.error("Failed to resend verification email:", mailResult.error);
+    return {
+      success: false,
+      message: process.env.NODE_ENV === "production"
+        ? "Unable to deliver verification email at this moment. Please try again later."
+        : `Verification email failed: ${mailResult.error?.message || "Check SMTP settings."}`,
+    };
+  }
+
+  return { success: true, message: "A new 6-digit verification code has been sent to your email." };
 }

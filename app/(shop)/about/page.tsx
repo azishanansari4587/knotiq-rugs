@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, Award, Globe, HeartHandshake } from "lucide-react";
+import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, HeartHandshake } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ShopByRoom from "@/components/home/ShopByRoom";
 import { siteConfig } from "@/lib/siteConfig";
@@ -115,7 +115,7 @@ export default function AboutPage() {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <div className="bg-bg text-ink selection:bg-surface-raised min-h-screen w-full max-w-full overflow-x-clip">
+    <div className="bg-bg text-ink selection:bg-surface-raised min-h-screen w-full max-w-full">
       {/* =========================================================================
           HERO SECTION
           ========================================================================= */}

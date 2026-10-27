@@ -231,6 +231,8 @@
   html {
     width: 100%;
     max-width: 100%;
+    /* Safety net only: Root-cause overflow bugs have been eliminated across all components.
+       overflow-x: clip is kept strictly as a secondary defensive boundary (does NOT break position:sticky). */
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
@@ -238,6 +240,7 @@
     @apply bg-background text-foreground font-sans;
     width: 100%;
     max-width: 100%;
+    /* Safety net only: Root-cause overflow bugs have been eliminated across all components. */
     overflow-x: clip;
     position: relative;
   }

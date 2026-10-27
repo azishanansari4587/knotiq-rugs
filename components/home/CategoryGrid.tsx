@@ -60,8 +60,8 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-bg border-b border-line">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
+    <section className="py-16 sm:py-24 bg-bg border-b border-line overflow-hidden w-full max-w-full">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 w-full max-w-full">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-14 gap-4">
@@ -97,10 +97,10 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
         </div>
 
         {/* 4-Column Grid on Desktop / Smooth snap scroll on mobile */}
-        <div className="relative">
+        <div className="relative w-full max-w-full min-w-0">
           <div
             ref={scrollRef}
-            className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory"
+            className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory w-full max-w-full"
           >
             {constructionCategories.map((category) => {
               // Ensure clean single title text without duplication

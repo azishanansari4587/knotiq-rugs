@@ -172,13 +172,13 @@ export default function Header({ settings }: HeaderProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full max-w-full ${
         isVisible ? "translate-y-0" : "-translate-y-full"
       } ${headerContainerClass}`}
     >
       {/* 1. SINGLE SLIM ANNOUNCEMENT BAR (ROTATING, NO EMOJIS, QUIET LUXURY) */}
       <div
-        className={`w-full py-1.5 px-4 text-center border-b transition-colors select-none ${
+        className={`w-full py-1.5 px-4 text-center border-b transition-colors select-none overflow-hidden ${
           isTransparent
             ? "border-white/10 bg-black/25 text-white/90"
             : "border-line bg-surface text-ink-muted"
@@ -186,8 +186,8 @@ export default function Header({ settings }: HeaderProps) {
         onMouseEnter={() => setIsAnnouncementPaused(true)}
         onMouseLeave={() => setIsAnnouncementPaused(false)}
       >
-        <div className="max-w-[1280px] mx-auto flex items-center justify-center relative min-h-[22px]">
-          <p className="text-[11px] sm:text-xs font-normal tracking-wide transition-opacity duration-300 font-sans">
+        <div className="max-w-[1280px] mx-auto flex items-center justify-center relative min-h-[22px] overflow-hidden">
+          <p className="text-[11px] sm:text-xs font-normal tracking-wide transition-opacity duration-300 font-sans truncate px-2">
             {announcements[announcementIdx]}
           </p>
         </div>

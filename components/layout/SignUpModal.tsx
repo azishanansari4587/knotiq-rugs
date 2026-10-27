@@ -1,11 +1,16 @@
 "use client";
+
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
-import { ArrowLeft, Loader2, Lock, Mail, User, X } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, User, X, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { registerUser, verifyOtp } from "@/actions/auth"; // Import actions
-import { toast } from "sonner"; // Assuming you use Sonner
+import { registerUser, verifyOtp, resendVerificationOtp } from "@/actions/auth";
+import { toast } from "sonner";
+import OtpInput from "@/components/auth/OtpInput";
+import PasswordField from "@/components/auth/PasswordField";
+import StrengthMeter from "@/components/auth/StrengthMeter";
+import FormMessage from "@/components/auth/FormMessage";
+import CooldownTimer from "@/components/auth/CooldownTimer";
 
 interface SignUpModalProps {
   isOpen: boolean;
@@ -18,26 +23,50 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
   onClose,
   onSwitchToSignIn,
 }) => {
-
   const [step, setStep] = useState<"signup" | "otp">("signup");
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState(""); // Email store karna padega OTP ke liye
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   // Handle Signup Submit
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
+
+    if (!firstName.trim()) {
+      setError("Please enter your first name.");
+      return;
+    }
+
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
     setLoading(true);
-    const formData = new FormData(e.currentTarget);
-    const userEmail = formData.get("email") as string;
-    
+    const formData = new FormData();
+    formData.append("firstName", firstName.trim());
+    formData.append("lastName", lastName.trim());
+    formData.append("email", email.trim());
+    formData.append("password", password);
+
     const res = await registerUser(formData);
     setLoading(false);
 
     if (res.success) {
-      toast.success("OTP sent to your email!");
-      setEmail(userEmail);
-      setStep("otp"); // Switch to OTP View
+      toast.success("Verification code sent to your email!");
+      setStep("otp");
     } else {
+      setError(res.message);
       toast.error(res.message);
     }
   };
@@ -45,22 +74,37 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
   // Handle OTP Submit
   const handleVerify = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
-    const formData = new FormData(e.currentTarget);
-    const otp = formData.get("otp") as string;
+    setError(null);
 
+    if (otp.length < 6) {
+      setError("Please enter the complete 6-digit verification code.");
+      return;
+    }
+
+    setLoading(true);
     const res = await verifyOtp(email, otp);
     setLoading(false);
 
     if (res.success) {
       toast.success("Account verified successfully!");
       onClose();
-      // Yahan automatic login ya switch to sign-in kar sakte ho
       onSwitchToSignIn();
+    } else {
+      setError(res.message);
+      toast.error(res.message);
+    }
+  };
+
+  const handleResend = async () => {
+    const res = await resendVerificationOtp(email);
+    if (res.success) {
+      toast.success(res.message);
     } else {
       toast.error(res.message);
     }
   };
+
+  if (!isOpen) return null;
 
   return createPortal(
     <AnimatePresence mode="wait">
@@ -81,116 +125,128 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.98 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white w-full max-w-[480px] shadow-2xl shadow-stone-900/20 pointer-events-auto relative overflow-hidden"
+              transition={{ duration: 0.3 }}
+              className="bg-[#FAF8F5] border border-stone-200 w-full max-w-[460px] shadow-2xl rounded-2xl pointer-events-auto relative overflow-hidden"
             >
-              {/* Top Decor Line */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-stone-900" />
-
               {/* Close Button */}
               <button
+                type="button"
                 onClick={onClose}
-                className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 transition-transform hover:rotate-90 duration-300 p-1 z-20"
+                aria-label="Close modal"
+                className="absolute top-4 right-4 text-stone-400 hover:text-stone-900 transition p-1.5 z-20 rounded-full hover:bg-stone-200/50"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
 
-              <div className="p-8 md:p-12 relative">
-                {/* Progress Dots */}
-                <div className="flex justify-center gap-2 mb-8">
-                  <div
-                    className={`h-1 rounded-full transition-all duration-500 ${
-                      step === "signup"
-                        ? "w-8 bg-stone-900"
-                        : "w-2 bg-stone-200"
-                    }`}
-                  />
-                  <div
-                    className={`h-1 rounded-full transition-all duration-500 ${
-                      step === "otp" ? "w-8 bg-stone-900" : "w-2 bg-stone-200"
-                    }`}
-                  />
-                </div>
+              <div className="p-6 sm:p-8">
+                {error && (
+                  <div className="mb-4">
+                    <FormMessage type="error" message={error} />
+                  </div>
+                )}
 
                 <AnimatePresence mode="wait">
                   {step === "signup" ? (
                     <motion.div
                       key="signup"
-                      initial={{ opacity: 0, x: -20 }}
+                      initial={{ opacity: 0, x: -15 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-5"
                     >
-                      <div className="text-center mb-10">
-                        <span className="text-[10px] font-bold tracking-[0.2em] text-stone-500 uppercase mb-3 block">
-                          Join the Community
-                        </span>
-                        <h2 className="font-serif text-3xl md:text-4xl text-stone-900">
+                      <div className="text-center space-y-1.5 mb-2">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100 rounded-full text-[11px] font-medium uppercase text-stone-700">
+                          <Sparkles className="w-3 h-3 text-stone-800" />
+                          <span>Atelier Membership</span>
+                        </div>
+                        <h2 className="font-serif text-2xl text-stone-900">
                           Create Account
                         </h2>
                       </div>
 
-                      <form onSubmit={handleSignup} className="space-y-6">
-                        <div className="grid grid-cols-2 gap-5">
-                          <div className="group relative">
-                            <User className="absolute left-0 top-3 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
-                            <input
-                              name="firstName"
-                              required
-                              type="text"
-                              placeholder="FIRST NAME"
-                              className="w-full pl-7 border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent uppercase tracking-wide"
-                            />
+                      <form onSubmit={handleSignup} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-3 text-left">
+                          <div className="space-y-1">
+                            <label className="block text-xs font-medium text-stone-700">First Name</label>
+                            <div className="relative">
+                              <User className="absolute left-3 top-3 w-4 h-4 text-stone-400" />
+                              <input
+                                name="firstName"
+                                required
+                                type="text"
+                                value={firstName}
+                                onChange={(e) => setFirstName(e.target.value)}
+                                placeholder="Jane"
+                                className="w-full pl-9 pr-2.5 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
+                              />
+                            </div>
                           </div>
-                          <div className="group relative">
+                          <div className="space-y-1">
+                            <label className="block text-xs font-medium text-stone-700">Last Name</label>
                             <input
                               name="lastName"
-                              required
                               type="text"
-                              placeholder="LAST NAME"
-                              className="w-full border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent uppercase tracking-wide"
+                              value={lastName}
+                              onChange={(e) => setLastName(e.target.value)}
+                              placeholder="Doe"
+                              className="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
                             />
                           </div>
                         </div>
 
-                        <div className="group relative">
-                          <Mail className="absolute left-0 top-3 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
-                          <input
-                            name="email"
-                            required
-                            type="email"
-                            placeholder="EMAIL ADDRESS"
-                            className="w-full pl-7 border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent tracking-wide"
-                          />
+                        <div className="space-y-1 text-left">
+                          <label className="block text-xs font-medium text-stone-700">Email Address</label>
+                          <div className="relative">
+                            <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                            <input
+                              name="email"
+                              required
+                              type="email"
+                              inputMode="email"
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="name@example.com"
+                              className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
+                            />
+                          </div>
                         </div>
 
-                        <div className="group relative">
-                          <Lock className="absolute left-0 top-3 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
-                          <input
+                        <div className="space-y-1 text-left">
+                          <PasswordField
+                            label="Create Password"
                             name="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Minimum 8 characters"
+                            autoComplete="new-password"
+                            disabled={loading}
                             required
-                            type="password"
-                            placeholder="PASSWORD"
-                            className="w-full pl-7 border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent tracking-wide"
                           />
+                          <StrengthMeter password={password} showRules={false} />
                         </div>
 
                         <button
                           disabled={loading}
                           type="submit"
-                          className="w-full bg-stone-900 text-white py-4 text-xs font-bold tracking-[0.2em] uppercase hover:bg-stone-800 transition-all active:scale-[0.99] flex justify-center items-center gap-2 mt-4"
+                          className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           {loading ? (
-                            <Loader2 className="animate-spin w-4 h-4" />
+                            <>
+                              <Loader2 className="animate-spin w-4 h-4" />
+                              <span>Creating Account...</span>
+                            </>
                           ) : (
-                            "Join Knotiq"
+                            "Join Knotiq Atelier"
                           )}
                         </button>
                       </form>
-                      <div className="text-center mt-8">
+
+                      <div className="text-center pt-2">
                         <button
+                          type="button"
                           onClick={onSwitchToSignIn}
-                          className="text-xs text-stone-500 hover:text-stone-900 transition-colors border-b border-transparent hover:border-stone-900 pb-0.5"
+                          className="text-xs text-stone-600 hover:text-stone-900 underline underline-offset-4"
                         >
                           Already have an account? Sign In
                         </button>
@@ -199,65 +255,56 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
                   ) : (
                     <motion.div
                       key="otp"
-                      initial={{ opacity: 0, x: 20 }}
+                      initial={{ opacity: 0, x: 15 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, x: 15 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-5"
                     >
-                      <div className="text-center mb-10">
-                        <button
-                          onClick={() => setStep("signup")}
-                          className="absolute left-0 top-0 text-stone-400 hover:text-stone-900 transition-colors flex items-center gap-1 text-xs uppercase tracking-widest font-bold"
-                        >
-                          <ArrowLeft className="w-3 h-3" /> Back
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep("signup")}
+                        className="text-stone-500 hover:text-stone-900 transition-colors flex items-center gap-1.5 text-xs font-medium"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" /> Back
+                      </button>
 
-                        <span className="text-[10px] font-bold tracking-[0.2em] text-stone-500 uppercase mb-3 block mt-2">
-                          Verify Your Identity
-                        </span>
-                        <h2 className="font-serif text-3xl md:text-4xl text-stone-900">
-                          Check Email
+                      <div className="text-center space-y-1">
+                        <h2 className="font-serif text-2xl text-stone-900">
+                          Verify Your Email
                         </h2>
-                        <p className="text-stone-500 text-sm font-light mt-4">
-                          We&apos;ve sent a secure code to <br />
-                          <span className="font-medium text-stone-900">
-                            {email}
-                          </span>
+                        <p className="text-stone-600 text-xs">
+                          6-digit code sent to <span className="font-semibold text-stone-900">{email}</span>
                         </p>
                       </div>
 
-                      <form onSubmit={handleVerify} className="space-y-8">
-                        <div className="relative">
-                          <input
-                            name="otp"
-                            required
-                            type="text"
-                            placeholder="0 0 0 0 0 0"
-                            maxLength={6}
-                            className="w-full border-b-2 border-stone-200 py-4 text-center text-3xl font-serif tracking-[0.5em] text-stone-900 placeholder:text-stone-200 focus:outline-none focus:border-stone-900 transition-colors bg-transparent"
-                          />
-                          <p className="text-[10px] text-stone-400 text-center mt-2 uppercase tracking-widest">
-                            Enter 6-Digit Code
-                          </p>
+                      <form onSubmit={handleVerify} className="space-y-4">
+                        <div className="space-y-2 text-left">
+                          <label className="block text-xs font-medium text-stone-700">
+                            6-Digit Security Code
+                          </label>
+                          <OtpInput value={otp} onChange={setOtp} disabled={loading} autoFocus />
                         </div>
 
                         <button
-                          disabled={loading}
+                          disabled={loading || otp.length < 6}
                           type="submit"
-                          className="w-full bg-stone-900 text-white py-4 text-xs font-bold tracking-[0.2em] uppercase hover:bg-stone-800 transition-all active:scale-[0.99] flex justify-center items-center gap-2"
+                          className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           {loading ? (
-                            <Loader2 className="animate-spin w-4 h-4" />
+                            <>
+                              <Loader2 className="animate-spin w-4 h-4" />
+                              <span>Verifying...</span>
+                            </>
                           ) : (
-                            "Verify & Enter"
+                            "Verify & Activate"
                           )}
                         </button>
+
+                        <div className="pt-1">
+                          <CooldownTimer onResend={handleResend} disabled={loading} />
+                        </div>
                       </form>
-                      <div className="text-center mt-6">
-                        <button className="text-xs text-stone-400 hover:text-stone-900 transition-colors">
-                          Didn&apos;t receive code? Resend
-                        </button>
-                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -267,7 +314,7 @@ const SignUpModal: React.FC<SignUpModalProps> = ({
         </>
       )}
     </AnimatePresence>,
-    document.body,
+    document.body
   );
 };
 

@@ -1,10 +1,15 @@
 "use client";
+
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2, Mail, Lock, KeyRound, ArrowLeft } from "lucide-react";
+import { X, Loader2, Mail, ArrowLeft, KeyRound } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { forgotPassword, resetPassword } from "@/actions/auth";
 import { toast } from "sonner";
+import OtpInput from "@/components/auth/OtpInput";
+import PasswordField from "@/components/auth/PasswordField";
+import StrengthMeter from "@/components/auth/StrengthMeter";
+import FormMessage from "@/components/auth/FormMessage";
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -20,13 +25,17 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const [step, setStep] = useState<"email" | "reset">("email");
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   // Step 1: Send OTP
   const handleRequestOtp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
     setLoading(true);
     const formData = new FormData(e.currentTarget);
-    const userEmail = formData.get("email") as string;
+    const userEmail = (formData.get("email") as string || "").trim();
 
     const res = await forgotPassword(formData);
     setLoading(false);
@@ -36,6 +45,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       toast.success("Reset code sent to your email.");
       setStep("reset");
     } else {
+      setError(res.message);
       toast.error(res.message);
     }
   };
@@ -43,10 +53,23 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   // Step 2: Reset Password
   const handleResetPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
+
+    if (otp.length < 6) {
+      setError("Please enter the complete 6-digit code.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
     setLoading(true);
-    const formData = new FormData(e.currentTarget);
-    // Email state se pass kar rahe hain kyunki form mein hidden ho sakta hai
-    formData.append("email", email); 
+    const formData = new FormData();
+    formData.append("email", email);
+    formData.append("otp", otp);
+    formData.append("newPassword", newPassword);
 
     const res = await resetPassword(formData);
     setLoading(false);
@@ -54,9 +77,12 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     if (res.success) {
       toast.success("Password reset successful! Please login.");
       onClose();
-      onBackToSignIn(); // Login screen par le jao
-      setStep("email"); // Reset state
+      onBackToSignIn();
+      setStep("email");
+      setOtp("");
+      setNewPassword("");
     } else {
+      setError(res.message);
       toast.error(res.message);
     }
   };
@@ -82,138 +108,157 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.98 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white w-full max-w-[480px] shadow-2xl shadow-stone-900/20 pointer-events-auto relative overflow-hidden"
+              transition={{ duration: 0.3 }}
+              className="bg-[#FAF8F5] border border-stone-200 w-full max-w-[440px] shadow-2xl rounded-2xl pointer-events-auto relative overflow-hidden"
             >
-              {/* Top Decor Line */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-stone-900" />
-
               {/* Close Button */}
               <button
+                type="button"
                 onClick={onClose}
-                className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 transition-transform hover:rotate-90 duration-300 p-1 z-20"
+                aria-label="Close modal"
+                className="absolute top-4 right-4 text-stone-400 hover:text-stone-900 transition p-1.5 z-20 rounded-full hover:bg-stone-200/50"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
 
-              <div className="p-8 md:p-12 relative">
-                
+              <div className="p-6 sm:p-8">
+                {error && (
+                  <div className="mb-4">
+                    <FormMessage type="error" message={error} />
+                  </div>
+                )}
+
                 <AnimatePresence mode="wait">
                   {step === "email" ? (
-                    // --- STEP 1: EMAIL INPUT ---
                     <motion.div
                       key="step1"
-                      initial={{ opacity: 0, x: -20 }}
+                      initial={{ opacity: 0, x: -15 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-6"
                     >
                       <button
-                          onClick={onBackToSignIn}
-                          className="text-stone-400 hover:text-stone-900 transition-colors flex items-center gap-1 text-xs uppercase tracking-widest font-bold mb-6"
-                        >
-                          <ArrowLeft className="w-3 h-3" /> Back to Login
+                        type="button"
+                        onClick={onBackToSignIn}
+                        className="text-stone-500 hover:text-stone-900 transition-colors flex items-center gap-1.5 text-xs font-medium"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
                       </button>
 
-                      <div className="text-center mb-8">
-                        <span className="text-[10px] font-bold tracking-[0.2em] text-stone-500 uppercase mb-3 block">
-                          Recovery
-                        </span>
-                        <h2 className="font-serif text-3xl text-stone-900">
+                      <div className="text-center space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100 rounded-full text-[11px] font-medium uppercase text-stone-700">
+                          <KeyRound className="w-3 h-3" />
+                          <span>Recovery</span>
+                        </div>
+                        <h2 className="font-serif text-2xl text-stone-900">
                           Forgot Password?
                         </h2>
-                        <p className="text-stone-500 text-sm font-light mt-3">
-                          Enter your email and we&apos;ll send you a code to reset your password.
+                        <p className="text-stone-600 text-xs leading-relaxed max-w-xs mx-auto">
+                          Enter your email to receive a secure 6-digit verification code.
                         </p>
                       </div>
 
-                      <form onSubmit={handleRequestOtp} className="space-y-6">
-                        <div className="group relative">
-                          <Mail className="absolute left-0 top-3 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
-                          <input
-                            name="email"
-                            required
-                            type="email"
-                            placeholder="EMAIL ADDRESS"
-                            className="w-full pl-7 border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent tracking-wide"
-                          />
+                      <form onSubmit={handleRequestOtp} className="space-y-4">
+                        <div className="space-y-1 text-left">
+                          <label className="block text-xs font-medium text-stone-700">
+                            Email Address
+                          </label>
+                          <div className="relative">
+                            <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                            <input
+                              name="email"
+                              required
+                              type="email"
+                              inputMode="email"
+                              placeholder="name@example.com"
+                              className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-stone-300 rounded-lg text-stone-900 focus:outline-hidden focus:border-stone-900 focus:ring-2 focus:ring-stone-200"
+                            />
+                          </div>
                         </div>
 
                         <button
                           disabled={loading}
                           type="submit"
-                          className="w-full bg-stone-900 text-white py-4 text-xs font-bold tracking-[0.2em] uppercase hover:bg-stone-800 transition-all active:scale-[0.99] flex justify-center items-center gap-2 mt-4"
+                          className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
                         >
-                          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Send Code"}
+                          {loading ? (
+                            <>
+                              <Loader2 className="animate-spin w-4 h-4" />
+                              <span>Sending Code...</span>
+                            </>
+                          ) : (
+                            "Send Reset Code"
+                          )}
                         </button>
                       </form>
                     </motion.div>
                   ) : (
-                    // --- STEP 2: OTP & NEW PASSWORD ---
                     <motion.div
                       key="step2"
-                      initial={{ opacity: 0, x: 20 }}
+                      initial={{ opacity: 0, x: 15 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, x: 15 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-5"
                     >
-                      <div className="text-center mb-8">
-                         <button
-                          onClick={() => setStep("email")}
-                          className="text-stone-400 hover:text-stone-900 transition-colors flex items-center gap-1 text-xs uppercase tracking-widest font-bold mb-6 mx-auto"
-                        >
-                          <ArrowLeft className="w-3 h-3" /> Change Email
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep("email")}
+                        className="text-stone-500 hover:text-stone-900 transition-colors flex items-center gap-1.5 text-xs font-medium"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" /> Change Email
+                      </button>
 
-                        <h2 className="font-serif text-3xl text-stone-900">
-                          Reset Password
+                      <div className="text-center space-y-1">
+                        <h2 className="font-serif text-2xl text-stone-900">
+                          Set New Password
                         </h2>
-                        <p className="text-stone-500 text-sm font-light mt-2">
-                          Code sent to <span className="font-medium text-stone-900">{email}</span>
+                        <p className="text-stone-600 text-xs">
+                          Code sent to <span className="font-semibold text-stone-900">{email}</span>
                         </p>
                       </div>
 
-                      <form onSubmit={handleResetPassword} className="space-y-6">
-                        
-                        {/* OTP Input */}
-                        <div className="relative">
-                          <input
-                            name="otp"
-                            required
-                            type="text"
-                            placeholder="0 0 0 0 0 0"
-                            maxLength={6}
-                            className="w-full border-b-2 border-stone-200 py-3 text-center text-2xl font-serif tracking-[0.5em] text-stone-900 placeholder:text-stone-200 focus:outline-none focus:border-stone-900 transition-colors bg-transparent"
-                          />
-                          <p className="text-[10px] text-stone-400 text-center mt-2 uppercase tracking-widest">
-                            Enter 6-Digit Code
-                          </p>
+                      <form onSubmit={handleResetPassword} className="space-y-4">
+                        <div className="space-y-1 text-left">
+                          <label className="block text-xs font-medium text-stone-700">
+                            6-Digit Verification Code
+                          </label>
+                          <OtpInput value={otp} onChange={setOtp} disabled={loading} autoFocus />
                         </div>
 
-                        {/* New Password */}
-                        <div className="group relative mt-6">
-                          <Lock className="absolute left-0 top-3 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
-                          <input
+                        <div className="space-y-1 text-left">
+                          <PasswordField
+                            label="New Password"
                             name="newPassword"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            placeholder="Minimum 8 characters"
+                            autoComplete="new-password"
+                            disabled={loading}
                             required
-                            type="password"
-                            placeholder="NEW PASSWORD"
-                            className="w-full pl-7 border-b border-stone-200 py-3 text-sm placeholder:text-stone-300 focus:outline-none focus:border-stone-900 transition-colors bg-transparent tracking-wide"
                           />
+                          <StrengthMeter password={newPassword} showRules={false} />
                         </div>
 
                         <button
-                          disabled={loading}
+                          disabled={loading || otp.length < 6 || newPassword.length < 8}
                           type="submit"
-                          className="w-full bg-stone-900 text-white py-4 text-xs font-bold tracking-[0.2em] uppercase hover:bg-stone-800 transition-all active:scale-[0.99] flex justify-center items-center gap-2 mt-4"
+                          className="w-full bg-[#11142A] hover:bg-stone-900 text-white py-3 text-xs font-medium tracking-wide uppercase rounded-lg shadow-sm transition flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
                         >
-                          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Set New Password"}
+                          {loading ? (
+                            <>
+                              <Loader2 className="animate-spin w-4 h-4" />
+                              <span>Updating...</span>
+                            </>
+                          ) : (
+                            "Confirm New Password"
+                          )}
                         </button>
                       </form>
                     </motion.div>
                   )}
                 </AnimatePresence>
-                
               </div>
             </motion.div>
           </div>

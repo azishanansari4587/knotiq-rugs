@@ -74,61 +74,61 @@ export default function Footer({ settings }: { settings?: any }) {
   ];
 
   return (
-    <footer className="bg-surface-dark text-ink-on-dark border-t border-line-dark">
+    <footer className="bg-surface-dark text-ink-on-dark border-t border-line-dark w-full max-w-full overflow-hidden">
       {/* 1. QUIET LUXURY TRUST STRIP */}
-      <div className="bg-surface border-b border-line-dark py-8 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-          <div className="flex items-start gap-3.5">
+      <div className="bg-surface border-b border-line-dark py-8 px-4 sm:px-8 lg:px-12 w-full max-w-full overflow-hidden">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <ShieldCheck className="w-4 h-4 text-accent-gold" strokeWidth={1.5} />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Complimentary Shipping
               </h4>
-              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
                 Fully insured worldwide delivery direct to your residence.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <Compass className="w-4 h-4 text-accent-gold" strokeWidth={1.5}/>
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Atelier in Bhadohi
               </h4>
-              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
                 Master weavers preserving authentic generational looms.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <Ruler className="w-4 h-4 text-accent-gold" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Bespoke Custom Sizing
               </h4>
-              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
                 Any scale, shape, and palette crafted to architectural specs.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
+          <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-xs bg-bg border border-line flex items-center justify-center shrink-0 text-ink mt-0.5">
               <Headphones className="w-4 h-4 text-accent-gold" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink font-sans truncate">
                 Dubai Concierge & Trade
               </h4>
-              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans">
+              <p className="text-[12px] text-ink-muted mt-0.5 leading-relaxed font-sans break-words">
                 Dedicated trade desk and designer sample services.
               </p>
             </div>
