@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Knotiq Rugs - Locale-Aware Navigation Utilities
  * Provides helpers for internal routing, path localization, Link, and router actions.

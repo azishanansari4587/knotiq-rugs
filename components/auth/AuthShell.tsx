@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { Link } from "@/lib/i18n/navigation";
 import { ArrowLeft, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
