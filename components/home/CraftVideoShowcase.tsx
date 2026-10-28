@@ -396,10 +396,10 @@ export default function CraftVideoShowcase() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-10 pt-10 border-t border-stone-800">
           <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
             <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
-              300+
+              150K+
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Knots Per Sq. Inch
+              Knots Per Inch
             </span>
             <p className="text-[12px] text-stone-500 mt-1 font-light">
               High-density structural knotting
@@ -408,10 +408,10 @@ export default function CraftVideoShowcase() {
 
           <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
             <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
-              180+
+              50+
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Days on Loom
+              Master Weavers
             </span>
             <p className="text-[12px] text-stone-500 mt-1 font-light">
               Tied knot by knot by master artisans

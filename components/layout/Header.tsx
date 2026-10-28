@@ -260,9 +260,18 @@ export default function Header({ settings }: HeaderProps) {
                           alt="Knotiq Rugs"
                           className="w-8 h-8 object-contain"
                         />
-                        <span className="font-serif text-lg font-medium text-ink">
-                          Knotiq Rugs
-                        </span>
+                        <div className="flex flex-col text-start justify-center">
+                          <span
+                            lang="ar"
+                            dir="rtl"
+                            className="text-[18px] font-sans font-medium tracking-wide leading-none mb-1 text-ink-muted select-none"
+                          >
+                            نوتيك راجز
+                          </span>
+                          <span className="font-serif text-base font-medium text-ink leading-none">
+                            Knotiq Rugs
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -393,9 +402,20 @@ export default function Header({ settings }: HeaderProps) {
                 priority
                 className="w-8 h-8 sm:w-10 sm:h-10 object-contain transition-transform duration-300 group-hover:scale-103"
               />
-              <span className={`font-serif text-lg sm:text-xl font-medium tracking-tight ${textColor}`}>
-                Knotiq Rugs
-              </span>
+              <div className="flex flex-col text-start justify-center">
+                <span
+                  lang="ar"
+                  dir="rtl"
+                  className={`text-[18px] sm:text-[11px] font-sans font-medium tracking-wide leading-none mb-1 select-none transition-colors ${
+                    isTransparent ? "text-white/85" : "text-ink-muted"
+                  }`}
+                >
+                  نوتيك راجز
+                </span>
+                <span className={`font-serif text-base sm:text-lg font-medium tracking-tight leading-none ${textColor}`}>
+                  Knotiq Rugs
+                </span>
+              </div>
             </Link>
           </div>
 
