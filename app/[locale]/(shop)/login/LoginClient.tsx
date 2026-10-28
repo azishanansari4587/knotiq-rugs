@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { Mail, ArrowRight, Loader2, Sparkles, Building2 } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import FormMessage from "@/components/auth/FormMessage";

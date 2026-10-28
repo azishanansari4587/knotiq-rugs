@@ -24,7 +24,7 @@ export default function TopBar() {
                     The Trade Program
                 </Link>
                 <span className="text-gray-600">|</span>
-                <Link href="/signin" className="hover:text-gray-300 transition-colors">
+                <Link href="/login" className="hover:text-gray-300 transition-colors">
                     Sign In
                 </Link>
             </div>

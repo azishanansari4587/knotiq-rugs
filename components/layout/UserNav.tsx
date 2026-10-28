@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { usePathname, useRouter } from "next/navigation"; // 👈 Added usePathname
 import { ShoppingCart, Heart, User, LogOut, Settings, ChartArea, FileText, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { useCartStore } from "@/store/cart-store";
 
 interface UserNavProps {
-    onSignInClick: () => void;
+    onSignInClick?: () => void;
     textColor?: string;
     borderColor?: string;
     buttonHoverBg?: string;
@@ -65,7 +65,7 @@ export default function UserNav({
             if (result.success && result.data) {
                 setIsAuthenticated(true);
                 setUserRole(result.data.role);
-                setTradeStatus((result.data as any).tradeStatus || null);
+                setTradeStatus((result.data as { tradeStatus?: string | null }).tradeStatus || null);
                 setUserName(`${result.data.firstName} ${result.data.lastName}`);
             } else {
                 setIsAuthenticated(false);
@@ -103,13 +103,13 @@ export default function UserNav({
     if (!isAuthenticated) {
         return (
             <div className="hidden sm:flex items-center space-x-4">
-                <button
-                    onClick={onSignInClick}
-                    className={`flex border ${borderColor} ${textColor} px-4 py-1.5 text-xs tracking-wide ${buttonHoverBg} transition-all font-light`}
+                <Link
+                    href="/login"
+                    className={`flex items-center border ${borderColor} ${textColor} px-4 py-1.5 text-xs tracking-wide ${buttonHoverBg} transition-all font-light`}
                 >
                     <User className="w-4 h-4 mr-1.5" />
                     Sign In
-                </button>
+                </Link>
             </div>
         );
     }

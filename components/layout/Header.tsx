@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Search, Menu, ShoppingCart, Heart, X, ChevronRight } from "lucide-react";
+import { Search, Menu, ShoppingCart, Heart, X, ChevronRight, User } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -355,6 +355,15 @@ export default function Header({ settings }: HeaderProps) {
                       {/* Supporting Links */}
                       <div className="pt-2 space-y-2 text-xs text-ink-muted font-sans">
                         <SheetClose asChild>
+                          <Link
+                            href="/login"
+                            className="flex items-center gap-2 py-1.5 px-3 rounded-xs border border-line bg-surface text-ink font-medium hover:border-ink transition-colors"
+                          >
+                            <User className="w-4 h-4 text-ink-muted" />
+                            <span>Sign In / Atelier Account</span>
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
                           <Link href="/company-profile" className="block py-1 hover:text-ink">
                             {tNav("companyProfile")}
                           </Link>
@@ -520,7 +529,6 @@ export default function Header({ settings }: HeaderProps) {
             {/* User Account / Sign In */}
             <div className="hidden sm:block ps-1">
               <UserNav
-                onSignInClick={() => setIsSignInOpen(true)}
                 textColor={textColor}
                 borderColor={isTransparent ? "border-white/30" : "border-line"}
                 buttonHoverBg={hoverBgColor}
