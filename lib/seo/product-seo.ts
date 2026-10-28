@@ -54,6 +54,7 @@ export interface ProductSeoRecord {
   construction?: string | null;
   pileHeight?: string | null;
   backing?: string | null;
+  kpsi?: string | null;
   tags?: unknown;
   faq?: unknown;
   shippingReturnsDetails?: unknown;
@@ -132,18 +133,24 @@ export function resolveProductSpecs(product?: ProductSeoRecord | null) {
   const pileHeight =
     product?.pileHeight ||
     findSpec(/pile\s*height|thickness/i) ||
-    "Standard";
+    null;
 
   const backing =
     product?.backing ||
     findSpec(/backing/i) ||
     null;
 
+  const kpsi =
+    product?.kpsi ||
+    findSpec(/kpsi|knots?\s*(?:per)?\s*(?:sq|square)?\s*(?:in|inch)?/i) ||
+    null;
+
   return {
     material: material.trim(),
     construction: construction.trim(),
-    pileHeight: pileHeight.trim(),
-    backing: backing?.trim() || null,
+    pileHeight: pileHeight ? String(pileHeight).trim() : null,
+    backing: backing ? String(backing).trim() : null,
+    kpsi: kpsi ? String(kpsi).trim() : null,
   };
 }
 

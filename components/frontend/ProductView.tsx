@@ -419,8 +419,8 @@ export default function ProductView({ product, otherColors = [], similarProducts
     }, [product.specs, product.variants, product.id]);
 
     // Overview Specifications
-    const cleanPileHeight = (val: string) => {
-        if (!val) return "10–14 mm";
+    const cleanPileHeight = (val?: string | null) => {
+        if (!val) return null;
         return val.replace(/~/g, "–").replace(/(\d+)\s*[-–]\s*(\d+)\s*mm/gi, "$1–$2 mm");
     };
 
@@ -431,18 +431,30 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const materialValue =
         product.specs?.find(s => /material/i.test(s.name))?.value || "100% Pure New Zealand Wool";
     const rawPileHeight =
-        product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value || "10–14 mm";
+        product.specs?.find(s => /pile\s*height|thickness/i.test(s.name))?.value;
     const pileHeightValue = cleanPileHeight(rawPileHeight);
     const originValue =
         product.specs?.find(s => /origin/i.test(s.name))?.value || "Bhadohi, Uttar Pradesh, India";
+    const kpsiValue =
+        /knotted/i.test(constructionValue)
+            ? product.specs?.find(s => /kpsi|knots?\s*(?:per)?\s*(?:sq|square)?\s*(?:in|inch)?/i.test(s.name))?.value
+            : null;
 
-    // Overview Specifications List (Technique, Material, Pile Height, Origin)
-    const overviewSpecs = useMemo(() => [
-        { id: "spec-technique", name: "Technique", value: constructionValue },
-        { id: "spec-material", name: "Material", value: materialValue },
-        { id: "spec-pile", name: "Pile Height", value: pileHeightValue },
-        { id: "spec-origin", name: "Artisan Origin", value: originValue },
-    ], [constructionValue, materialValue, pileHeightValue, originValue]);
+    // Overview Specifications List (Technique, Material, Pile Height, Origin) - strictly omit null/empty specs
+    const overviewSpecs = useMemo(() => {
+        const list = [
+            { id: "spec-technique", name: "Technique", value: constructionValue },
+            { id: "spec-material", name: "Material", value: materialValue },
+        ];
+        if (pileHeightValue) {
+            list.push({ id: "spec-pile", name: "Pile Height", value: pileHeightValue });
+        }
+        if (kpsiValue) {
+            list.push({ id: "spec-kpsi", name: "Knots Per Sq Inch", value: kpsiValue });
+        }
+        list.push({ id: "spec-origin", name: "Artisan Origin", value: originValue });
+        return list;
+    }, [constructionValue, materialValue, pileHeightValue, kpsiValue, originValue]);
 
     // Dynamic Image Alt Text helper resolving from product.images[] data
     const getImageAltText = (url: string, idx: number) => {

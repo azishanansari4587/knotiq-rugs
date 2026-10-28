@@ -325,36 +325,58 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Semantic Server-Rendered SEO Content Section (Visible HTML with H2 heading hierarchy) */}
       <section className="bg-stone-50/60 border-t border-stone-200 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-12">
-          {/* Section: Craftsmanship & Specifications */}
+          {/* Section: Craftsmanship & Specifications (Truthful concrete facts, hiding any empty fields) */}
           <div className="bg-white border border-[#e6dfd6] rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl sm:text-2xl font-serif text-[#1f1b16] mb-6 flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-[#8a5a2b]" />
               Artisan Craftsmanship & Material Specifications
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 text-sm">
+              {specs.construction && (
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
+                    Construction
+                  </span>
+                  <p className="font-semibold text-stone-900 mt-1">{specs.construction}</p>
+                </div>
+              )}
+              {specs.material && (
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
+                    Material
+                  </span>
+                  <p className="font-semibold text-stone-900 mt-1">{specs.material}</p>
+                </div>
+              )}
+              {specs.pileHeight && (
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
+                    Pile Height
+                  </span>
+                  <p className="font-semibold text-stone-900 mt-1">{specs.pileHeight}</p>
+                </div>
+              )}
+              {/knotted/i.test(specs.construction || "") && specs.kpsi && (
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
+                    Knots Per Sq. Inch
+                  </span>
+                  <p className="font-semibold text-stone-900 mt-1">{specs.kpsi}</p>
+                </div>
+              )}
+              {specs.backing && (
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
+                    Backing
+                  </span>
+                  <p className="font-semibold text-stone-900 mt-1">{specs.backing}</p>
+                </div>
+              )}
               <div>
                 <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
-                  Construction
+                  Artisan Origin
                 </span>
-                <p className="font-semibold text-stone-900 mt-1">{specs.construction}</p>
-              </div>
-              <div>
-                <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
-                  Material
-                </span>
-                <p className="font-semibold text-stone-900 mt-1">{specs.material}</p>
-              </div>
-              <div>
-                <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
-                  Pile Height
-                </span>
-                <p className="font-semibold text-stone-900 mt-1">{specs.pileHeight}</p>
-              </div>
-              <div>
-                <span className="text-xs uppercase tracking-wider text-stone-500 font-medium block">
-                  Backing
-                </span>
-                <p className="font-semibold text-stone-900 mt-1">{specs.backing || "Cotton Latex Weave"}</p>
+                <p className="font-semibold text-stone-900 mt-1">Bhadohi, Uttar Pradesh, India</p>
               </div>
             </div>
             {product.description && (

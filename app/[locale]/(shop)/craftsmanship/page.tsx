@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: CraftsmanshipProps): Promise<
   return {
     title,
     description,
+    // Contains TODO_CONFIRM placeholders for business terms; kept noindex until confirmed
+    robots: { index: false, follow: false },
     alternates: { canonical: alternates.canonical, languages: alternates.languages },
     openGraph: { title, description, url: alternates.canonical, ...ogLocales },
   };

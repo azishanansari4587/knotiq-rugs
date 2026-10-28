@@ -1,9 +1,10 @@
 export interface BlogTemplate {
-  id: "guide" | "comparison" | "how-to" | "faq-led";
+  id: "guide" | "comparison" | "how-to" | "faq-led" | "question-guide";
   name: string;
   description: string;
   defaultTitle: string;
   defaultExcerpt: string;
+  defaultQuickAnswer?: string;
   content: string;
   defaultKeyTakeaways: string[];
   defaultFaq: Array<{ q: string; a: string }>;
@@ -329,6 +330,97 @@ export const BLOG_TEMPLATES: Record<string, BlogTemplate> = {
 <ul>
   <li>International Fair Trade Certified Handloom Artisan Standards.</li>
   <li>Knotiq Technical Specifications &amp; Material Sourcing Archive.</li>
+</ul>`,
+  },
+
+  "question-guide": {
+    id: "question-guide",
+    name: "Question-Title Guide (Answer-First)",
+    description: "GEO/AI-optimized answer-first guide specifically structured around high-intent user questions (What is X, How is X different from Y).",
+    defaultTitle: "What Is a Hand-Tufted Rug and How Is It Different from Hand-Knotted?",
+    defaultExcerpt: "Discover the critical differences between hand-tufted and hand-knotted rugs. Compare construction, durability, price tiers, and how to verify authenticity by examining the backing.",
+    defaultQuickAnswer: "A hand-tufted rug is crafted by punching wool yarn into a canvas foundation using a handheld tufting gun and securing it with latex glue and cloth backing. In contrast, a hand-knotted rug is woven knot-by-knot on an upright loom without adhesive, lasting 50–100+ years as an authentic heirloom.",
+    defaultKeyTakeaways: [
+      "Hand-tufted rugs use a mechanized punch tool and latex adhesive, while hand-knotted rugs are woven knot-by-knot on a vertical loom.",
+      "A hand-knotted rug lasts 50–100+ years and can be professionally washed; a tufted rug lasts 7–10 years before latex backing deteriorates.",
+      "Check the reverse side: hand-knotted rugs display the exact pile pattern on the back, whereas tufted rugs are covered with cotton scrim or canvas.",
+    ],
+    defaultFaq: [
+      {
+        q: "How can you instantly tell if a rug is hand-tufted or hand-knotted?",
+        a: "Flip the corner. If the reverse is covered with a glued fabric cloth backing, it is hand-tufted. If the back reveals individual woven knots and the exact pattern as the front with no glue, it is genuine hand-knotted.",
+      },
+      {
+        q: "Why do hand-tufted rugs shed more than hand-knotted rugs?",
+        a: "Tufted rugs have cut fiber loops held only by latex glue, releasing loose yarn sheared during manufacturing. Hand-knotted rugs have tied warp knots that lock yarn firmly in place.",
+      },
+      {
+        q: "Can a hand-tufted rug be washed with water?",
+        a: "Never soak a hand-tufted rug in water. Moisture breaks down the latex rubber adhesive and causes mold between the backing layers. Hand-knotted rugs, conversely, are traditionally washed in water.",
+      },
+    ],
+    content: `<p><strong>Quick Answer:</strong> A hand-tufted rug is crafted by punching wool yarn into a canvas foundation using a handheld tufting gun and securing it with latex glue and cloth backing. In contrast, a hand-knotted rug is woven knot-by-knot on an upright loom without adhesive, lasting 50–100+ years as an authentic heirloom.</p>
+
+<h2>What Is a Hand-Tufted Rug?</h2>
+<p>A hand-tufted rug is created by stretching a pre-woven cotton canvas onto a vertical frame. An artisan follows a stenciled cartoon pattern, using a handheld tufting tool to shoot wool yarn loops into the canvas backing. Once complete, a secondary cloth backing is glued to the rear using liquid latex to anchor the loops, and the face is sheared flat.</p>
+
+<h2>What Is a Hand-Knotted Rug?</h2>
+<p>A hand-knotted rug is an authentic woven textile created entirely by hand on a traditional vertical loom. Warp threads (vertical) and weft threads (horizontal) form the foundational grid. Master weavers tie individual knots around adjacent warp strings, packing each row tightly with a heavy iron comb. No glue, latex, or secondary backing cloth is ever used.</p>
+
+<h2>Side-by-Side Comparison: Hand-Tufted vs Hand-Knotted</h2>
+<table border="1" style="width:100%; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 8px; text-align: left;">Characteristic</th>
+      <th style="padding: 8px; text-align: left;">Hand-Tufted Rug</th>
+      <th style="padding: 8px; text-align: left;">Hand-Knotted Rug</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 8px;"><strong>Weaving Technique</strong></td>
+      <td style="padding: 8px;">Punching yarn into canvas with handheld gun</td>
+      <td style="padding: 8px;">Individual knots tied by hand onto loom warps</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;"><strong>Backing &amp; Adhesive</strong></td>
+      <td style="padding: 8px;">Latex glue with cotton scrim cloth backing</td>
+      <td style="padding: 8px;">No glue; knots visible on reverse side</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;"><strong>Lifespan &amp; Durability</strong></td>
+      <td style="padding: 8px;">7 to 10 years (limited by latex degradation)</td>
+      <td style="padding: 8px;">50 to 100+ years (multi-generational heirloom)</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;"><strong>Shedding Behavior</strong></td>
+      <td style="padding: 8px;">Moderate to heavy shedding in first 6 months</td>
+      <td style="padding: 8px;">Minimal shedding after initial vacuuming</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;"><strong>Investment &amp; Value</strong></td>
+      <td style="padding: 8px;">Budget-friendly contemporary decor</td>
+      <td style="padding: 8px;">Heirloom asset that appreciates in vintage appeal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Tell the Difference: The 3-Second Backing Test</h2>
+<p>You can identify whether a rug is tufted or knotted with complete accuracy by performing three simple sensory checks:</p>
+<ul>
+  <li><strong>1. The Backing Check:</strong> Flip the edge over. If there is a glued canvas cloth backing, it is tufted. If you see the mirror image of the front pattern in raw wool knots, it is knotted.</li>
+  <li><strong>2. The Flexibility Check:</strong> Try folding the rug. Hand-knotted rugs are supple and roll easily like thick fabric. Hand-tufted rugs are stiff due to the hardened latex glue layer.</li>
+  <li><strong>3. The Fringe Inspection:</strong> On a hand-knotted piece, fringes are the actual exposed foundation warp threads. On a tufted piece, fringes are sewn or glued on separately.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+<p><strong>Q: Is a hand-tufted rug considered handmade?</strong><br />A: Hand-tufted rugs involve artisan skill to operate the handheld gun, but they are categorized as semi-handmade because the pile is not woven into the foundation.</p>
+<p><strong>Q: Which rug is better for pets and children?</strong><br />A: For high-traffic family spaces where accidental stains occur, hand-knotted wool is more stain-resistant and can be professionally immersed and washed without dissolving adhesive.</p>
+
+<h2>Sources &amp; Quality Standards</h2>
+<ul>
+  <li>Craftmark Certified Handicrafts Standards for Indian Handmade Carpets.</li>
+  <li>All India Carpet Manufacturers' Association (AICMA) Weave Classification Guidelines.</li>
 </ul>`,
   },
 };

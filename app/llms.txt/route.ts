@@ -21,6 +21,9 @@ Knotiq is an Indian luxury rug atelier and manufacturer catering to discerning h
 
 ## Editorial & Guides
 - [Knotiq Journal & Guides](${SITE_URL}/blog): In-depth articles on knot counts (KPSI), pile heights, wool sourcing, sizing guides, and rug placement.
+- [Hand-Tufted vs. Hand-Knotted vs. Flat-Weave Guide](${SITE_URL}/compare/hand-tufted-vs-hand-knotted-vs-flat-weave): Master side-by-side comparison of rug construction, longevity, backing inspection, and care.
+- [Rug Size Chart & Architectural Placement Guide](${SITE_URL}/size-guide): Standard dimensions in feet and centimeters across living rooms, bedrooms, dining tables, and runners.
+- [How to Import Rugs from India (B2B Trade Guide)](${SITE_URL}/trade/how-to-import-rugs-from-india): B2B direct sourcing, Incoterms 2020 rules (DAP, FOB, CIF), HS codes, and customs documentation.
 - [Craftsmanship & Weaving](${SITE_URL}/craftsmanship): Explaining the hand-knotting tradition, Persian vs. Tibetan knots, and finishing steps.
 - [Rug Care & Preservation](${SITE_URL}/care-guide): Stain removal protocol, rotation schedules, and professional cleaning advice.
 

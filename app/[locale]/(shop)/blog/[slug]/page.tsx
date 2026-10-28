@@ -13,7 +13,9 @@ import {
   ExternalLink,
   ShieldCheck,
   CheckCircle2,
+  Sparkles,
 } from "lucide-react";
+import { parseKeyTakeaways, extractQuickAnswerFromHtml } from "@/lib/blog-quick-answer";
 import { db } from "@/lib/db";
 import { buildSeoTitle, buildSeoDescription, getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
 import { sanitizeBlogHtml } from "@/lib/sanitize-html";
@@ -146,9 +148,19 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
   const faqItems: { q: string; a: string }[] = Array.isArray(post.faq)
     ? (post.faq as any[]).filter((f: any) => f.q?.trim() && f.a?.trim())
     : [];
-  const keyTakeaways: string[] = Array.isArray(post.keyTakeaways)
-    ? (post.keyTakeaways as string[])
-    : [];
+
+  const parsedTakeaways = parseKeyTakeaways(post.keyTakeaways);
+  const effectiveQuickAnswer =
+    parsedTakeaways.quickAnswer ||
+    extractQuickAnswerFromHtml(post.content || "");
+  const keyTakeaways: string[] =
+    parsedTakeaways.bullets.length > 0
+      ? parsedTakeaways.bullets
+      : Array.isArray(post.keyTakeaways)
+      ? (post.keyTakeaways as string[]).filter(
+          (k) => typeof k === "string" && !k.startsWith("QUICK_ANSWER:")
+        )
+      : [];
 
   // Related posts (same category or tags)
   const [relatedPosts, relatedProducts] = await Promise.all([
@@ -231,7 +243,7 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
     ...(post.wordCount ? { wordCount: post.wordCount } : {}),
     ...(category?.name ? { articleSection: category.name } : {}),
     ...(keywordsList.length ? { keywords: keywordsList.join(", ") } : {}),
-    ...(keyTakeaways.length ? { abstract: keyTakeaways.join(" ") } : {}),
+    ...(effectiveQuickAnswer ? { abstract: effectiveQuickAnswer } : keyTakeaways.length ? { abstract: keyTakeaways.join(" ") } : {}),
     ...(post.reviewer
       ? {
           reviewedBy: {
@@ -255,7 +267,13 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
     ],
   };
 
-  const faqJsonLd = faqItems.length > 0
+  const isQuestionTitle = post.title.endsWith("?") || /^(what|how|why|which|can|is|are|do|does)/i.test(post.title);
+  const leadQuestionFaq = effectiveQuickAnswer && isQuestionTitle
+    ? [{ q: post.title, a: effectiveQuickAnswer }]
+    : [];
+  const allFaqItems = [...leadQuestionFaq, ...faqItems.filter(f => f.q.trim() !== post.title.trim())];
+
+  const faqJsonLd = allFaqItems.length > 0
     ? {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -375,6 +393,25 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
                     className="object-cover"
                   />
                 </div>
+              )}
+
+                            {/* Quick Answer / At-a-Glance Takeaway (Server-Rendered Answer-First) */}
+              {effectiveQuickAnswer && (
+                <aside
+                  aria-label="Quick Answer"
+                  className="mb-8 p-6 sm:p-7 bg-[#faf8f5] rounded-2xl border border-[#e8dfd3] shadow-xs relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 w-1.5 h-full bg-[#8a5a2b]" />
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <Sparkles className="w-4 h-4 text-[#8a5a2b] shrink-0" />
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-[#8a5a2b]">
+                      Quick Answer • At-a-Glance Takeaway
+                    </span>
+                  </div>
+                  <p className="font-serif text-base sm:text-lg text-[#1f1b16] leading-relaxed font-normal">
+                    {effectiveQuickAnswer}
+                  </p>
+                </aside>
               )}
 
               {/* Key Takeaways */}

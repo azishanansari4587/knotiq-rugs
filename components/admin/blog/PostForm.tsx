@@ -65,6 +65,7 @@ import {
 } from "@/actions/admin-blog";
 import { SITE_URL } from "@/lib/seo";
 import { BLOG_TEMPLATES, BlogTemplate } from "@/lib/blog-templates";
+import { parseKeyTakeaways, serializeKeyTakeaways, countWords } from "@/lib/blog-quick-answer";
 
 interface PostFormProps {
   initialData?: any;
@@ -122,13 +123,17 @@ export default function PostForm({
   const [serpDevice, setSerpDevice] = useState<"desktop" | "mobile">("desktop");
   const [reviewer, setReviewer] = useState(initialData?.reviewer || "");
   const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
+
+  const initialParsed = useMemo(() => parseKeyTakeaways(initialData?.keyTakeaways), [initialData]);
+  const [quickAnswer, setQuickAnswer] = useState<string>(initialParsed.quickAnswer || "");
 
   // Structured Content
   const [faq, setFaq] = useState<Array<{ q: string; a: string }>>(
     Array.isArray(initialData?.faq) ? initialData.faq : []
   );
   const [keyTakeaways, setKeyTakeaways] = useState<string[]>(
-    Array.isArray(initialData?.keyTakeaways) ? initialData.keyTakeaways : []
+    initialParsed.bullets
   );
 
   // Related Commerce
@@ -275,6 +280,10 @@ export default function PostForm({
     if (faq.length === 0 && tmpl.defaultFaq) {
       setFaq([...tmpl.defaultFaq]);
     }
+    setSelectedTemplateId(tmpl.id);
+    if (tmpl.defaultQuickAnswer && !quickAnswer.trim()) {
+      setQuickAnswer(tmpl.defaultQuickAnswer);
+    }
     setIsTemplateDialogOpen(false);
     toast.success(`"${tmpl.name}" template applied!`);
   };
@@ -350,8 +359,29 @@ export default function PostForm({
     const hasTable = /<table[^>]*>/i.test(content);
     const hasList = /<(ul|ol)[^>]*>/i.test(content);
 
+    const quickAnswerWordCount = countWords(quickAnswer);
+    const hasSources = /sources|references|bibliography|citations/i.test(content);
+
     // Checklist criteria
     const criteria = [
+      {
+        id: "quick-answer",
+        label: "Answer-First: Quick Answer executive summary provided (40–60 words)",
+        passed: quickAnswerWordCount >= 30 && quickAnswerWordCount <= 75,
+        weight: 15,
+      },
+      {
+        id: "geo-structure",
+        label: "GEO: Comparison table or structured specification list",
+        passed: hasTable || hasList,
+        weight: 10,
+      },
+      {
+        id: "sources-cited",
+        label: "Authority: Master craft guild standards or sources cited",
+        passed: hasSources,
+        weight: 5,
+      },
       {
         id: "kw-title",
         label: "Focus keyword in article title",
@@ -475,7 +505,7 @@ export default function PostForm({
             ? new Date(initialData.publishedAt).toISOString()
             : new Date().toISOString(),
           faq: faq.filter((f) => f.q.trim() && f.a.trim()),
-          keyTakeaways: keyTakeaways.filter((t) => t.trim()),
+          keyTakeaways: serializeKeyTakeaways(quickAnswer, keyTakeaways.filter((t) => t.trim())),
           relatedProductIds,
           relatedCollectionIds,
         };
@@ -760,6 +790,55 @@ export default function PostForm({
               onChange={setContent}
               onSearchProducts={searchProductItems}
             />
+          </div>
+
+                    {/* Quick Answer (Answer-First Executive Summary for AI & Search Snippets) */}
+          <div className="bg-white border border-stone-200 rounded-xl p-5 shadow-xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-serif text-base font-semibold text-stone-900">
+                    Quick Answer (Answer-First Executive Summary)
+                  </h3>
+                  {selectedTemplateId && (selectedTemplateId === "guide" || selectedTemplateId === "question-guide") && (
+                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-800 border-amber-300">
+                      Required for Guide
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Direct 40–60 word answer to the primary user query. Rendered at the top of the post and extracted by AI search models.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs">
+                <span className={`font-mono font-medium px-2 py-0.5 rounded-md ${
+                  countWords(quickAnswer) >= 40 && countWords(quickAnswer) <= 60
+                    ? "bg-emerald-100 text-emerald-800 font-bold"
+                    : countWords(quickAnswer) > 0
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-stone-100 text-stone-500"
+                }`}>
+                  {countWords(quickAnswer)} words ({quickAnswer.length} chars)
+                </span>
+                <span className="text-stone-400 text-[11px] hidden sm:inline">
+                  (Goal: 40–60 words)
+                </span>
+              </div>
+            </div>
+
+            <Textarea
+              rows={3}
+              placeholder="Provide a direct, authoritative 40–60 word answer resolving the primary question before expanding into historical or technical nuance..."
+              value={quickAnswer}
+              onChange={(e) => setQuickAnswer(e.target.value)}
+              className="text-xs leading-relaxed"
+            />
+            {selectedTemplateId && (selectedTemplateId === "guide" || selectedTemplateId === "question-guide") && !quickAnswer.trim() && (
+              <p className="text-[11px] text-amber-600 flex items-center gap-1 font-medium">
+                <AlertCircle className="w-3.5 h-3.5" />
+                Guide templates require an answer-first Quick Answer before publishing.
+              </p>
+            )}
           </div>
 
           {/* Key Takeaways Builder */}
