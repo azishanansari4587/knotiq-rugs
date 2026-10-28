@@ -369,6 +369,7 @@ export function buildProductJsonLd(product: ProductSeoRecord, slug: string) {
       name: "Knotiq Rugs",
     },
     material: specs.material,
+    countryOfOrigin: "IN",
     additionalProperty: additionalProperties,
     offers: {
       "@type": "Offer",

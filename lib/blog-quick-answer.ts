@@ -97,3 +97,4 @@ export function extractQuickAnswerFromHtml(html: string): string | null {
   }
   return null;
 }
+

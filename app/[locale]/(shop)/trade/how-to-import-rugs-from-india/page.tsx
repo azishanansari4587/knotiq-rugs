@@ -311,3 +311,4 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
     </>
   );
 }
+

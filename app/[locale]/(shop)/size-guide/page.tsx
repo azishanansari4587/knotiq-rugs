@@ -328,3 +328,4 @@ export default async function RugSizeGuidePage({ params }: SizeGuideProps) {
     </>
   );
 }
+

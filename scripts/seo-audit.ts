@@ -720,14 +720,14 @@ function analyzeAudit(results: CrawlResult[], sitemapUrl: string): AuditSummary 
 /**
  * Format markdown report summary
  */
-function generateMarkdownSummary(summary: AuditSummary): string {
+function generateMarkdownSummary(summary: AuditSummary, diffMarkdown: string = ""): string {
   const { issues } = summary;
   return `# SEO Crawl Audit Summary (${summary.auditDate})
 
 **Target Origin:** \`${summary.targetOrigin}\`
 **Sitemap:** \`${summary.sitemapUrl}\`
 **Total URLs Crawled:** **${summary.totalUrls}**
-
+${diffMarkdown ? `\n${diffMarkdown.trim()}\n` : ""}
 ---
 
 ## 1. HTTP Status Overview
@@ -871,6 +871,97 @@ ${
 `;
 }
 
+
+interface AuditReportForDiff {
+  auditDate: string;
+  totalUrls: number;
+  statusCodes?: Record<string, number>;
+  issues: {
+    brokenUrls: Array<{ url: string; status: number }>;
+    redirectChains: Array<{ url: string; hops: number; chain?: string[] }>;
+    missingCanonical: string[];
+    orphanPages: Array<{ url: string; inboundCount: number }>;
+    jsonLdErrors?: Array<{ url: string; error: string }>;
+  };
+}
+
+interface AuditDiff {
+  previousDate: string;
+  currentDate: string;
+  totalUrlsChange: number;
+  newBrokenUrls: Array<{ url: string; status: number }>;
+  resolvedBrokenUrls: string[];
+  newRedirectChains: Array<{ url: string; hops: number }>;
+  resolvedRedirectChains: string[];
+  newMissingCanonicals: string[];
+  resolvedMissingCanonicals: string[];
+  newOrphans: string[];
+  resolvedOrphans: string[];
+}
+
+function compareAuditReports(prev: AuditReportForDiff, curr: AuditReportForDiff): AuditDiff {
+  const prevBroken = new Set(prev.issues?.brokenUrls?.map((b) => b.url) || []);
+  const currBroken = new Set(curr.issues?.brokenUrls?.map((b) => b.url) || []);
+
+  const newBrokenUrls = (curr.issues?.brokenUrls || []).filter((b) => !prevBroken.has(b.url));
+  const resolvedBrokenUrls = Array.from(prevBroken).filter((u) => !currBroken.has(u));
+
+  const prevChains = new Set(prev.issues?.redirectChains?.map((c) => c.url) || []);
+  const currChains = new Set(curr.issues?.redirectChains?.map((c) => c.url) || []);
+  const newRedirectChains = (curr.issues?.redirectChains || [])
+    .filter((c) => !prevChains.has(c.url))
+    .map((c) => ({ url: c.url, hops: c.hops }));
+  const resolvedRedirectChains = Array.from(prevChains).filter((u) => !currChains.has(u));
+
+  const prevCanonicals = new Set(prev.issues?.missingCanonical || []);
+  const currCanonicals = new Set(curr.issues?.missingCanonical || []);
+  const newMissingCanonicals = Array.from(currCanonicals).filter((u) => !prevCanonicals.has(u));
+  const resolvedMissingCanonicals = Array.from(prevCanonicals).filter((u) => !currCanonicals.has(u));
+
+  const prevOrphans = new Set(prev.issues?.orphanPages?.map((o) => o.url) || []);
+  const currOrphans = new Set(curr.issues?.orphanPages?.map((o) => o.url) || []);
+  const newOrphans = Array.from(currOrphans).filter((u) => !prevOrphans.has(u));
+  const resolvedOrphans = Array.from(prevOrphans).filter((u) => !currOrphans.has(u));
+
+  return {
+    previousDate: prev.auditDate || "Unknown",
+    currentDate: curr.auditDate || "Unknown",
+    totalUrlsChange: (curr.totalUrls || 0) - (prev.totalUrls || 0),
+    newBrokenUrls,
+    resolvedBrokenUrls,
+    newRedirectChains,
+    resolvedRedirectChains,
+    newMissingCanonicals,
+    resolvedMissingCanonicals,
+    newOrphans,
+    resolvedOrphans,
+  };
+}
+
+function formatAuditDiffMarkdown(diff: AuditDiff): string {
+  const isClean =
+    diff.newBrokenUrls.length === 0 &&
+    diff.newRedirectChains.length === 0 &&
+    diff.newMissingCanonicals.length === 0 &&
+    diff.newOrphans.length === 0;
+
+  return `
+## Technical SEO Audit Diff (${diff.previousDate} → ${diff.currentDate})
+- **Total URLs Delta:** ${diff.totalUrlsChange >= 0 ? "+" + diff.totalUrlsChange : diff.totalUrlsChange}
+- **New Broken URLs (4xx/5xx):** ${diff.newBrokenUrls.length}
+- **Resolved Broken URLs:** ${diff.resolvedBrokenUrls.length}
+- **New Redirect Chains:** ${diff.newRedirectChains.length}
+- **New Missing Canonical Tags:** ${diff.newMissingCanonicals.length}
+- **New Orphan Pages:** ${diff.newOrphans.length}
+
+${isClean ? "> [!NOTE]\n> **No regressions detected between audits. All health metrics preserved.**\n" : ""}
+${diff.newBrokenUrls.length > 0 ? `### ⚠️ New Broken URLs:\n${diff.newBrokenUrls.map((b) => `- [HTTP ${b.status}] \`${b.url}\``).join("\n")}\n` : ""}
+${diff.newRedirectChains.length > 0 ? `### ⚠️ New Redirect Chains:\n${diff.newRedirectChains.map((c) => `- \`${c.url}\` (${c.hops} hops)`).join("\n")}\n` : ""}
+${diff.newMissingCanonicals.length > 0 ? `### ⚠️ New Missing Canonicals:\n${diff.newMissingCanonicals.map((u) => `- \`${u}\``).join("\n")}\n` : ""}
+${diff.newOrphans.length > 0 ? `### ⚠️ New Orphan Pages:\n${diff.newOrphans.map((u) => `- \`${u}\``).join("\n")}\n` : ""}
+`;
+}
+
 async function main() {
   const startTime = Date.now();
   console.log("=================================================");
@@ -890,14 +981,55 @@ async function main() {
   const jsonPath = path.join(reportsDir, `seo-audit-${today}.json`);
   const mdPath = path.join(reportsDir, `seo-audit-${today}.md`);
 
+  // Detect prior report to compute diff
+  let priorReport: any = null;
+  if (fs.existsSync(jsonPath)) {
+    try {
+      priorReport = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    } catch {}
+  } else {
+    const existingReports = fs
+      .readdirSync(reportsDir)
+      .filter((f) => f.startsWith("seo-audit-") && f.endsWith(".json"))
+      .sort();
+    if (existingReports.length > 0) {
+      try {
+        const lastFile = existingReports[existingReports.length - 1];
+        priorReport = JSON.parse(fs.readFileSync(path.join(reportsDir, lastFile), "utf8"));
+      } catch {}
+    }
+  }
+
+  let diffMarkdown = "";
+  let auditDiff: AuditDiff | null = null;
+  if (priorReport) {
+    try {
+      auditDiff = compareAuditReports(priorReport, summary as any);
+      diffMarkdown = formatAuditDiffMarkdown(auditDiff);
+    } catch (e) {
+      console.warn("[SEO Audit] Failed to compute report diff:", e);
+    }
+  }
+
   fs.writeFileSync(jsonPath, JSON.stringify(summary, null, 2), "utf8");
-  const markdownContent = generateMarkdownSummary(summary);
+  const markdownContent = generateMarkdownSummary(summary, diffMarkdown);
   fs.writeFileSync(mdPath, markdownContent, "utf8");
 
   const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
   console.log(`\nAudit completed in ${durationSec}s.`);
   console.log(`JSON Report: ${jsonPath}`);
   console.log(`Markdown Report: ${mdPath}`);
+
+  if (auditDiff) {
+    console.log("\n--- AUDIT REGRESSION DIFF (vs prior) ---");
+    console.log(`Comparing with: ${auditDiff.previousDate}`);
+    console.log(`Total URLs Delta: ${auditDiff.totalUrlsChange >= 0 ? "+" + auditDiff.totalUrlsChange : auditDiff.totalUrlsChange}`);
+    console.log(`New Broken URLs: ${auditDiff.newBrokenUrls.length}`);
+    console.log(`New Redirect Chains: ${auditDiff.newRedirectChains.length}`);
+    console.log(`New Missing Canonicals: ${auditDiff.newMissingCanonicals.length}`);
+    console.log(`New Orphan Pages: ${auditDiff.newOrphans.length}`);
+  }
+
   console.log("\n--- AUDIT SUMMARY HIGHLIGHTS ---");
   console.log(`Total URLs: ${summary.totalUrls}`);
   console.log(`Status 200: ${summary.statusCodes["200"] || 0}`);
