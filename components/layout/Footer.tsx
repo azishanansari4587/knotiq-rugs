@@ -244,10 +244,26 @@ export default function Footer({ settings }: { settings?: any }) {
               </li>
               <li>
                 <Link
+                  href="/category/hand-loom-rugs"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Hand-Loom Rugs
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/category/flat-weave-rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
                   {tFooter("columns.flatWeave")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/offers"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Offers & Promos
                 </Link>
               </li>
               <li>
@@ -318,6 +334,38 @@ export default function Footer({ settings }: { settings?: any }) {
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
                   {tFooter("columns.careGuide")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Journal & Guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/faq"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Trade & Sizing FAQ
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/connect"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Atelier Concierge
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/journey"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Artisan Journey
                 </Link>
               </li>
               <li>
@@ -411,6 +459,12 @@ export default function Footer({ settings }: { settings?: any }) {
             >
               {tFooter("bottomLegal.cookies")}
             </button>
+            <Link href="/cookies" className="hover:text-ink-on-dark transition-colors">
+              Cookies
+            </Link>
+            <Link href="/data-deletion" className="hover:text-ink-on-dark transition-colors">
+              Data Deletion
+            </Link>
             <Link href="/sitemap" className="hover:text-ink-on-dark transition-colors">
               {tFooter("bottomLegal.sitemap")}
             </Link>

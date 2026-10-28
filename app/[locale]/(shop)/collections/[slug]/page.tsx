@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
-import { getCollectionBySlug } from "@/actions/collection";
+import { getCollectionBySlug, getCollections } from "@/actions/collection";
+import { getLocalizedPath } from "@/lib/i18n/paths";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { getGlobalSettings } from "@/actions/global-settings";
 
@@ -86,7 +90,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CollectionPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug, locale = "en" } = await params;
 
   if (!slug) return notFound();
 
@@ -101,6 +105,9 @@ export default async function CollectionPage({ params }: PageProps) {
   // Fetch global settings for price visibility
   const settings = await getGlobalSettings();
   const isPriceVisible = settings.isPriceVisible;
+
+  const allCollections = await getCollections();
+  const relatedCollections = Array.isArray(allCollections) ? allCollections.filter((c: any) => c.slug !== slug).slice(0, 3) : [];
 
   // Retrieve unique SEO content, guides, and FAQs if defined for this collection
   const seoData = getCollectionSeoData(slug);
@@ -188,6 +195,28 @@ export default async function CollectionPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: collectionSchemaJson }}
       />
+
+      {/* --- BREADCRUMBS & TOP GUIDE BANNER --- */}
+      <div className="container mx-auto px-6 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3 border-b border-stone-200">
+          <Breadcrumbs
+            items={[
+              { name: "Home", href: "/" },
+              { name: "Collections", href: "/collections" },
+              { name: serializedCollection.name },
+            ]}
+            locale={locale}
+            renderJsonLd={false}
+          />
+          <Link
+            href={getLocalizedPath("/care-guide", locale as any)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a5a2b] hover:underline"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Buying & Care Guide: Atelier Maintenance →</span>
+          </Link>
+        </div>
+      </div>
 
       {/* --- SECTION 1: ELEGANT HERO --- */}
       <section className="relative pb-12 md:pb-16 overflow-hidden">

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import dynamic from "next/dynamic";
 import { Heart } from "lucide-react";
 import { toggleWishlistAction } from "@/actions/wishlist";
@@ -24,9 +24,9 @@ interface ProductCardProps {
         id: string;
         name: string;
         slug: string;
-        basePrice: any;
+        basePrice: number | string | null | unknown;
         images: { url: string; color?: string | null }[];
-        variants?: { color?: string | null; size?: string | null; price?: any }[];
+        variants?: { color?: string | null; size?: string | null; price?: number | string | null | unknown }[];
         specs?: { name: string; value: string }[];
         category?: { name: string };
         shortDesc?: string | null;

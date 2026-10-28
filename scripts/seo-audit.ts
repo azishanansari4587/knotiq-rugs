@@ -79,6 +79,7 @@ interface AuditSummary {
     jsonLdErrors: Array<{ url: string; error: string }>;
     imagesMissingAlt: Array<{ url: string; count: number; samples: string[] }>;
     brokenInternalLinks: Array<{ source: string; target: string; status: number }>;
+    orphanPages: Array<{ url: string; inboundCount: number }>;
   };
   results: CrawlResult[];
 }
@@ -645,6 +646,44 @@ function analyzeAudit(results: CrawlResult[], sitemapUrl: string): AuditSummary 
     }
   }
 
+  function normalizeUrlPath(u: string): string {
+    try {
+      const p = new URL(u).pathname.replace(/\/+$/, "");
+      return p === "" ? "/" : p;
+    } catch {
+      return u;
+    }
+  }
+
+  // Inbound links map & Orphan Pages detection
+  const inboundCountMap = new Map<string, number>();
+  for (const r of results) {
+    const norm = normalizeUrlPath(r.url);
+    inboundCountMap.set(norm, 0);
+  }
+
+  for (const r of results) {
+    const sourceNorm = normalizeUrlPath(r.url);
+    for (const link of r.internalLinks) {
+      const targetNorm = normalizeUrlPath(link);
+      if (inboundCountMap.has(targetNorm) && targetNorm !== sourceNorm) {
+        inboundCountMap.set(targetNorm, (inboundCountMap.get(targetNorm) || 0) + 1);
+      }
+    }
+  }
+
+  const orphanPages: Array<{ url: string; inboundCount: number }> = [];
+  for (const r of results) {
+    const norm = normalizeUrlPath(r.url);
+    const count = inboundCountMap.get(norm) || 0;
+    const isRoot = norm === "/" || norm === "/ar";
+    if (count === 0 && !isRoot) {
+      if (!orphanPages.some((o) => normalizeUrlPath(o.url) === norm)) {
+        orphanPages.push({ url: r.url, inboundCount: 0 });
+      }
+    }
+  }
+
   const today = new Date().toISOString().split("T")[0];
 
   return {
@@ -672,6 +711,7 @@ function analyzeAudit(results: CrawlResult[], sitemapUrl: string): AuditSummary 
       jsonLdErrors,
       imagesMissingAlt,
       brokenInternalLinks,
+      orphanPages,
     },
     results,
   };
@@ -867,6 +907,7 @@ async function main() {
   console.log(`Hreflang Errors: ${summary.issues.hreflangReciprocityErrors.length}`);
   console.log(`JSON-LD Errors: ${summary.issues.jsonLdErrors.length}`);
   console.log(`Images Missing Alt Pages: ${summary.issues.imagesMissingAlt.length}`);
+  console.log(`Orphan Pages: ${summary.issues.orphanPages.length}`);
   console.log("=================================================");
 }
 

@@ -4,8 +4,9 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useSearchParams, useParams } from "next/navigation";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { Link } from "@/lib/i18n/navigation";
 import {
     Minus,
     Plus,
@@ -141,6 +142,8 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
     // Get URL search params
     const searchParams = useSearchParams();
+    const params = useParams();
+    const currentLocale = (params?.locale as string) || "en";
     const urlSelectedColor = searchParams.get('selectedColor');
 
     const lightGalleryRef = useRef<any>(null);
@@ -588,11 +591,17 @@ export default function ProductView({ product, otherColors = [], similarProducts
     return (
         <div className=" bg-white">
             {/* Breadcrumb */}
-            <div className="container mx-auto px-4 pt-36 border-b mb-8">
-                <div className="text-sm text-stone-500">
-                    <Link href={product.category.slug} className="hover:text-stone-900 transition-colors">{product.category.name}</Link>{" "}
-                    / <span className='text-stone-900 font-medium uppercase'>{product.name}</span>
-                </div>
+            <div className="container mx-auto px-4 pt-32 pb-4 mb-8 border-b border-stone-200">
+                <Breadcrumbs
+                    items={[
+                        { name: "Home", href: "/" },
+                        { name: "Rugs", href: "/rugs" },
+                        ...(product.category ? [{ name: product.category.name, href: `/category/${product.category.slug}` }] : []),
+                        { name: product.name },
+                    ]}
+                    locale={currentLocale}
+                    renderJsonLd={false}
+                />
             </div>
             {/* <Separator /> */}
 

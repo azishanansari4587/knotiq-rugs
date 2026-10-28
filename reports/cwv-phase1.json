@@ -2,7 +2,7 @@
   {
     "label": "Home",
     "url": "http://localhost:3000/",
-    "lcpSec": 2.18,
+    "lcpSec": 1.64,
     "lcpElement": "IMG",
     "cls": 0,
     "pageWeightKb": 1332,
@@ -13,10 +13,10 @@
   {
     "label": "Category",
     "url": "http://localhost:3000/category/flat-weave-rugs",
-    "lcpSec": 5.5,
+    "lcpSec": 3.73,
     "lcpElement": "IMG",
-    "cls": 0,
-    "pageWeightKb": 1311,
+    "cls": 0.0053,
+    "pageWeightKb": 1312,
     "imgKb": 796,
     "jsKb": 180,
     "cssKb": 0
@@ -24,20 +24,20 @@
   {
     "label": "Product",
     "url": "http://localhost:3000/product/verdana-medallion-botanical-rug",
-    "lcpSec": 2.43,
-    "lcpElement": "P",
-    "cls": 0.01,
-    "pageWeightKb": 772,
-    "imgKb": 257,
-    "jsKb": 180,
+    "lcpSec": 3.96,
+    "lcpElement": "IMG",
+    "cls": 0,
+    "pageWeightKb": 869,
+    "imgKb": 353,
+    "jsKb": 181,
     "cssKb": 0
   },
   {
     "label": "Blog Post",
     "url": "http://localhost:3000/blog/master-guide-hand-knotted-wool-silk-rugs",
-    "lcpSec": 4.59,
+    "lcpSec": 2.23,
     "lcpElement": "IMG",
-    "cls": 0,
+    "cls": 0.0023,
     "pageWeightKb": 685,
     "imgKb": 170,
     "jsKb": 180,
@@ -46,12 +46,12 @@
   {
     "label": "Cart",
     "url": "http://localhost:3000/cart",
-    "lcpSec": 1.89,
+    "lcpSec": 1.05,
     "lcpElement": "P",
     "cls": 0,
-    "pageWeightKb": 627,
+    "pageWeightKb": 628,
     "imgKb": 112,
-    "jsKb": 180,
+    "jsKb": 181,
     "cssKb": 0
   }
 ]

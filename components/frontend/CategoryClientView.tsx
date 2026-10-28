@@ -18,7 +18,7 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
 import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 
 interface CategoryClientViewProps {
     products: any[];

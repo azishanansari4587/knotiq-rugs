@@ -1,8 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getCollections } from "@/actions/collection";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import type { Metadata } from "next";
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
@@ -42,12 +43,22 @@ export async function generateMetadata({ params }: CollectionsPageProps): Promis
 
 export const revalidate = 60;
 
-export default async function CollectionsPage() {
+export default async function CollectionsPage({ params }: CollectionsPageProps) {
+  const { locale = "en" } = (await params) || {};
   const collections = await getCollections();
 
   return (
     <div className="bg-[#faf9f6] min-h-screen text-stone-900 pt-28 lg:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 pb-3 border-b border-stone-200">
+          <Breadcrumbs
+            items={[
+              { name: "Home", href: "/" },
+              { name: "Collections" },
+            ]}
+            locale={locale}
+          />
+        </div>
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">

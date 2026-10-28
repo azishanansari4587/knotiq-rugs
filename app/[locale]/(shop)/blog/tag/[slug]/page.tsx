@@ -6,6 +6,7 @@ import { getPostsByTag } from "@/actions/blog-public";
 import { getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogPagination } from "@/components/blog/BlogControls";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function TagArchivePage({ params, searchParams }: Props) {
-  const { slug } = await params;
+  const { slug, locale = "en" } = (await params) as any;
   const { page } = await searchParams;
   const pageNum = Math.max(1, parseInt(page || "1") || 1);
   const result = await getPostsByTag(slug, pageNum);
@@ -54,17 +55,22 @@ export default async function TagArchivePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
-      />
+
 
       <div className="min-h-screen bg-bg">
         <header className="pt-28 pb-12 px-4 sm:px-6 lg:px-8 border-b border-line">
           <div className="max-w-7xl mx-auto">
-            <Link href="/blog" className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink transition-colors mb-6">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Journal
-            </Link>
+            <div className="mb-6 pb-2 border-b border-line">
+              <Breadcrumbs
+                items={[
+                  { name: "Home", href: "/" },
+                  { name: "Blog", href: "/blog" },
+                  { name: `#${tag.name}` },
+                ]}
+                locale={locale}
+                renderJsonLd={true}
+              />
+            </div>
             <div className="flex items-center gap-2 mb-2">
               <Tag className="w-4 h-4 text-accent-terracotta" />
               <p className="text-eyebrow text-accent-terracotta">Tag</p>

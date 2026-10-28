@@ -21,7 +21,10 @@ import {
 } from "@/lib/seo/product-seo";
 import { normalizeAvailableShapes, getVariantsForShape } from "@/lib/rug-sizes";
 import Link from "next/link";
-import { ExternalLink, ShieldCheck, Truck, RefreshCw, HelpCircle, Ruler } from "lucide-react";
+import { ExternalLink, ShieldCheck, Truck, RefreshCw, HelpCircle, Ruler, BookOpen, ArrowRight } from "lucide-react";
+import { getCategoryGuideLink } from "@/lib/seo/internal-links";
+import { getLocalizedPath } from "@/lib/i18n/paths";
+import Image from "next/image";
 
 interface ProductPageProps {
   params: Promise<{
@@ -166,7 +169,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 export const revalidate = 3600;
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = await params;
+  const { slug, locale = "en" } = await params;
   const product = await resolveProductOrRedirect(slug);
 
   if (!product) {
@@ -274,6 +277,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   );
 
   const productInWishlist = await isInWishlist(product.id);
+  const guideLink = getCategoryGuideLink(product.category?.slug);
+  const serverRelatedRugs = similarProducts.slice(0, 4);
 
   // Active promotional offer resolution
   const activeOffersMap = await getActiveOffersForProducts([
@@ -491,6 +496,81 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     </p>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+                    {/* Section: Relevant Artisan Buying & Care Guide */}
+          <div className="bg-stone-100/90 border border-stone-200 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#8a5a2b] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" />
+                Artisan Guide & Sizing Consultation
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl text-stone-900 font-medium">
+                {guideLink.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                {guideLink.excerpt}
+              </p>
+            </div>
+            <Link
+              href={getLocalizedPath(guideLink.href, locale as any)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-stone-900 hover:bg-[#8a5a2b] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-sm"
+            >
+              <span>Explore Guide</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Section: Server-Rendered Related Artisan Rugs (Indexable HTML) */}
+          {serverRelatedRugs.length > 0 && (
+            <div className="bg-white border border-[#e6dfd6] rounded-2xl p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-stone-400">
+                    Handcrafted Coordination
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-serif text-[#1f1b16] mt-1">
+                    Related Heirloom Rugs
+                  </h2>
+                </div>
+                {product.category && (
+                  <Link
+                    href={getLocalizedPath(`/category/${product.category.slug}`, locale as any)}
+                    className="text-xs font-semibold text-[#8a5a2b] hover:underline"
+                  >
+                    View all {product.category.name} →
+                  </Link>
+                )}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                {serverRelatedRugs.map((rel: any) => {
+                  const relImg = rel.images?.[0]?.url || "/placeholder-rug.jpg";
+                  return (
+                    <Link
+                      key={rel.id}
+                      href={getLocalizedPath(`/product/${rel.slug}`, locale as any)}
+                      className="group block rounded-xl overflow-hidden border border-stone-200/80 bg-stone-50/50 hover:bg-stone-50 transition-colors p-3"
+                    >
+                      <div className="relative aspect-3/4 rounded-lg overflow-hidden bg-stone-200 mb-3">
+                        <Image
+                          src={relImg}
+                          alt={`${rel.name} handcrafted artisan rug`}
+                          fill
+                          sizes="(max-width: 640px) 50vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                      <h3 className="font-serif font-medium text-xs sm:text-sm text-stone-900 group-hover:text-[#8a5a2b] transition-colors truncate">
+                        {rel.name}
+                      </h3>
+                      <p className="text-[11px] text-stone-500 mt-0.5 truncate">
+                        {rel.construction || product.category?.name || "Handcrafted Rug"}
+                      </p>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}

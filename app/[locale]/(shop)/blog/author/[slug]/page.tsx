@@ -7,6 +7,7 @@ import { getPostsByAuthor } from "@/actions/blog-public";
 import { getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogPagination } from "@/components/blog/BlogControls";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function AuthorArchivePage({ params, searchParams }: Props) {
-  const { slug } = await params;
+  const { slug, locale = "en" } = (await params) as any;
   const { page } = await searchParams;
   const pageNum = Math.max(1, parseInt(page || "1") || 1);
   const result = await getPostsByAuthor(slug, pageNum);
@@ -82,10 +83,7 @@ export default async function AuthorArchivePage({ params, searchParams }: Props)
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
-      />
+
 
       <div className="min-h-screen bg-bg">
         <header className="pt-28 pb-12 px-4 sm:px-6 lg:px-8 border-b border-line">

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { CONSTRUCTION_CARE_DATA, STAIN_SOS_GUIDE } from "@/lib/care-data";
 import { siteConfig } from "@/lib/siteConfig";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 export default function CareGuidePage() {
   const constructionKeys = Object.keys(CONSTRUCTION_CARE_DATA);
@@ -62,6 +63,17 @@ export default function CareGuidePage() {
           </p>
         </div>
       </section>
+
+      {/* --- BREADCRUMBS --- */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-8 pb-2">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Care Guide" },
+          ]}
+          renderJsonLd={true}
+        />
+      </div>
 
       {/* =========================================================================
           2. THE 4 GOLDEN RULES OF RUG CARE

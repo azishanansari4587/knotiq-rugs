@@ -4,7 +4,12 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import CategoryClientView from "@/components/frontend/CategoryClientView";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, BookOpen, HelpCircle } from "lucide-react";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { getCategoryGuideLink, getRelatedCategories } from "@/lib/seo/internal-links";
+import { getLocalizedPath } from "@/lib/i18n/paths";
+import { getCategoryFaqs } from "@/lib/seo/category-seo-data";
+import { SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import { buildSeoTitle, buildSeoDescription, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import { getLocalizedCategory } from "@/lib/i18n/catalog";
@@ -135,7 +140,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
-    const { slug } = await params;
+    const { slug, locale = "en" } = await params;
     const normalizedSlug = slug.toLowerCase();
 
     if (normalizedSlug === "rugs" || normalizedSlug === "all-rugs") {
@@ -227,6 +232,10 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
     if (!category) return notFound();
 
+    const guideLink = getCategoryGuideLink(slug);
+    const categoryFaqs = getCategoryFaqs(slug);
+    const relatedCategories = getRelatedCategories(slug);
+
     const clearFilterUrl = `/category/${slug}`;
 
     const isRugCategory =
@@ -289,6 +298,21 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         ],
     };
 
+    if (categoryFaqs.length > 0) {
+        (categorySchema["@graph"] as any[]).push({
+            "@type": "FAQPage",
+            "@id": `${SITE_URL}/category/${slug}#faq`,
+            mainEntity: categoryFaqs.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: {
+                    "@type": "Answer",
+                    text: f.answerPlain,
+                },
+            })),
+        });
+    }
+
     const categorySchemaJson = JSON.stringify(categorySchema).replace(/</g, "\\u003c");
 
     return (
@@ -328,6 +352,28 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 </div>
             </section>
 
+            {/* --- BREADCRUMBS & TOP BUYING GUIDE BANNER --- */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3 border-b border-stone-200">
+                    <Breadcrumbs
+                        items={[
+                            { name: "Home", href: "/" },
+                            { name: "Rugs", href: "/rugs" },
+                            { name: category.name },
+                        ]}
+                        locale={locale}
+                        renderJsonLd={false}
+                    />
+                    <Link
+                        href={getLocalizedPath(guideLink.href, locale as any)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a5a2b] hover:underline"
+                    >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Guide: {guideLink.title} →</span>
+                    </Link>
+                </div>
+            </div>
+
             {/* --- MAIN CONTENT & RUG CATEGORY TABS --- */}
             <CategoryClientView
                 products={allRugProducts}
@@ -337,6 +383,70 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 clearFilterUrl={clearFilterUrl}
                 isRugCategory={isRugCategory}
             />
+
+            {/* --- CATEGORY FAQS --- */}
+            {categoryFaqs.length > 0 && (
+                <section className="bg-white border-t border-stone-200 py-16 px-4 sm:px-6 lg:px-8 mt-12">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-10">
+                            <span className="text-[11px] font-bold uppercase tracking-widest text-stone-400">
+                                Atelier Knowledge
+                            </span>
+                            <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1 flex items-center justify-center gap-2">
+                                <HelpCircle className="w-6 h-6 text-[#8a5a2b]" />
+                                Frequently Asked Questions: {category.name}
+                            </h2>
+                        </div>
+                        <div className="space-y-4">
+                            {categoryFaqs.map((faq, idx) => (
+                                <div
+                                    key={idx}
+                                    className="p-5 rounded-2xl bg-stone-50 border border-stone-200"
+                                >
+                                    <h3 className="font-serif font-semibold text-stone-900 text-base sm:text-lg mb-2">
+                                        {faq.question}
+                                    </h3>
+                                    <div
+                                        className="text-stone-600 text-xs sm:text-sm leading-relaxed"
+                                        dangerouslySetInnerHTML={{ __html: faq.answerHtml }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {/* --- RELATED CATEGORIES HORIZONTAL CROSS-LINKING --- */}
+            <section className="bg-[#f7f5f0] border-t border-stone-200 py-16 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-10">
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-stone-400">
+                            Weaving Disciplines
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">
+                            Explore Other Artisan Weaves
+                        </h2>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        {relatedCategories.map((rel) => (
+                            <Link
+                                key={rel.slug}
+                                href={getLocalizedPath(`/category/${rel.slug}`, locale as any)}
+                                className="group block p-6 rounded-2xl bg-white border border-stone-200/80 hover:border-[#8a5a2b] hover:shadow-md transition-all"
+                            >
+                                <h3 className="font-serif text-lg font-semibold text-stone-900 group-hover:text-[#8a5a2b] transition-colors flex items-center justify-between mb-2">
+                                    <span>{rel.name}</span>
+                                    <span className="text-stone-400 group-hover:translate-x-1 transition-transform">→</span>
+                                </h3>
+                                <p className="text-xs text-stone-600 leading-relaxed">
+                                    {rel.description}
+                                </p>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            </section>
 
         </div>
     );

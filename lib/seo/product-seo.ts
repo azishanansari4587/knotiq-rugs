@@ -430,12 +430,18 @@ export function buildProductJsonLd(product: ProductSeoRecord, slug: string) {
       {
         "@type": "ListItem",
         position: 2,
-        name: product.category?.name || "Rugs",
-        item: `${SITE_URL}/${product.category?.slug ? `category/${product.category.slug}` : "rugs"}`,
+        name: "Rugs",
+        item: `${SITE_URL}/rugs`,
       },
       {
         "@type": "ListItem",
         position: 3,
+        name: product.category?.name || "Handcrafted Rugs",
+        item: `${SITE_URL}/${product.category?.slug ? `category/${product.category.slug}` : "rugs"}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
         name: product.name,
         item: productUrl,
       },

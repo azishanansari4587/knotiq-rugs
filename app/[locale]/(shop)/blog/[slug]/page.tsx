@@ -28,6 +28,7 @@ import { addHeadingAnchors } from "@/lib/blog-toc";
 import { FaqAccordion } from "@/components/blog/FaqAccordion";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { PostCard } from "@/components/blog/PostCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BlogViewTracker from "@/components/blog/BlogViewTracker";
 import TrackedProductLink from "@/components/blog/TrackedProductLink";
 import Newsletter from "@/components/layout/Newsletter";
@@ -117,7 +118,7 @@ export const revalidate = 86400; // 24h fallback ISR; on-demand on publish
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function SingleBlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params;
+  const { slug, locale = "en" } = await params;
   const post = await getPostBySlug(slug);
 
   if (!post) {
@@ -161,6 +162,30 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
       Array.isArray(post.relatedProductIds) ? (post.relatedProductIds as string[]) : []
     ),
   ]);
+
+  let displayProducts = relatedProducts;
+  if (displayProducts.length < 4) {
+    const existingIds = displayProducts.map((p: any) => p.id);
+    const backfill = await db.product.findMany({
+      where: {
+        id: { notIn: existingIds },
+        isArchived: false,
+      },
+      take: 4 - displayProducts.length,
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        shortDesc: true,
+        images: {
+          take: 1,
+          select: { url: true, altText: true },
+        },
+      },
+    });
+    displayProducts = [...displayProducts, ...backfill];
+  }
 
   const pubDate = new Date(post.publishedAt);
   const updDate = new Date(post.updatedAt);
@@ -249,10 +274,7 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c") }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
-      />
+
       {faqJsonLd && (
         <script
           type="application/ld+json"
@@ -265,23 +287,19 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
 
       <div className="min-h-screen bg-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
-          {/* Back + breadcrumb */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ink-muted mb-8 flex-wrap">
-            <Link href="/blog" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors font-medium">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Journal
-            </Link>
-            {category && (
-              <>
-                <span>/</span>
-                <Link href={`/blog/category/${category.slug}`} className="hover:text-ink transition-colors">
-                  {category.name}
-                </Link>
-              </>
-            )}
-            <span>/</span>
-            <span className="text-ink truncate max-w-[200px]">{post.title}</span>
-          </nav>
+          {/* Breadcrumbs */}
+          <div className="mb-8 pb-3 border-b border-line">
+            <Breadcrumbs
+              items={[
+                { name: "Home", href: "/" },
+                { name: "Blog", href: "/blog" },
+                ...(category ? [{ name: category.name, href: `/blog/category/${category.slug}` }] : []),
+                { name: post.title },
+              ]}
+              locale={locale}
+              renderJsonLd={true}
+            />
+          </div>
 
           {/* Two-column layout: article left, TOC right */}
           <div className="lg:grid lg:grid-cols-[1fr_260px] lg:gap-14 xl:grid-cols-[1fr_280px]">
@@ -483,14 +501,14 @@ export default async function SingleBlogPostPage({ params }: BlogPostPageProps) 
               )}
 
               {/* Related products CTA */}
-              {relatedProducts.length > 0 && (
+              {displayProducts.length > 0 && (
                 <section aria-labelledby="related-products-heading" className="mt-16 pt-10 border-t border-line">
                   <p className="text-eyebrow text-[11px] text-accent-terracotta mb-2">From the Collection</p>
                   <h2 id="related-products-heading" className="font-serif text-2xl font-medium text-ink mb-6">
                     Rugs You May Love
                   </h2>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    {relatedProducts.map((product: any) => {
+                    {displayProducts.map((product: any) => {
                       const img = product.images?.[0];
                       return (
                         <TrackedProductLink
