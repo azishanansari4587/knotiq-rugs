@@ -160,6 +160,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
+        <meta name="facebook-domain-verification" content="xgwho38v4fe4kngxbav3djaw3fz9ka" />
         <ConsentInitScript nonce={nonce} />
       </head>
       <body
