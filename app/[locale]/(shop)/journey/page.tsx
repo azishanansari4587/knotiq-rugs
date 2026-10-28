@@ -23,19 +23,26 @@ const ibmMono = IBM_Plex_Mono({
   variable: "--font-journey-mono",
 });
 
-export const metadata: Metadata = {
-  title: "Artisanal Rug Heritage | Loom Craft Story | Knotiq Rugs",
-  description:
-    "Discover the story of Knotiq Rugs from Bhadohi traditional looms to global homes. Meet the master weavers behind our generational rug artistry.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/journey",
-  },
-  openGraph: {
-    title: "Journey of Knotiq Rugs - Since 2005",
-    description:
-      "From a single loom in Bhadohi to Dubai and homes worldwide. Discover the artisans, heritage, and crafts behind Knotiq Rugs.",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface JourneyProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: JourneyProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/journey", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "رحلة نوتيك راجز التراثية | تاريخ حياكة السجاد بأنوال بهادوهي | Knotiq Rugs" : "Artisanal Rug Heritage | Loom Craft Story | Knotiq Rugs";
+  const description = isAr ? "اكتشف قصة نوتيك راجز وبدايتها بأنوال بهادوهي وصولاً لبيوت العالم الفاخرة. وتعرف على الحرفيين المتوارثين لحرفة السجاد اليدوي." : "Discover the story of Knotiq Rugs from Bhadohi traditional looms to global homes. Meet the master weavers behind our generational rug artistry.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 
 const rugTypes = [

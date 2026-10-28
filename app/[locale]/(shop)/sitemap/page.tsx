@@ -3,23 +3,26 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { buildSeoTitle, buildSeoDescription, getCanonicalUrl } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: buildSeoTitle("HTML Sitemap", "Complete Rug Directory"),
-  description: buildSeoDescription(
-    "Explore the complete HTML sitemap of Knotiq Rugs. Browse handcrafted rugs by type, material, style, size, room, and signature collections.",
-    "Factory in Bhadohi, India, concierge in Dubai, UAE. Insured worldwide delivery."
-  ),
-  alternates: {
-    canonical: getCanonicalUrl("/sitemap"),
-  },
-  openGraph: {
-    title: "HTML Sitemap | Knotiq Rugs",
-    description:
-      "Explore the complete HTML sitemap of Knotiq Rugs. Handcrafted rugs by type, material, room, and size with bespoke customization.",
-    url: getCanonicalUrl("/sitemap"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface SitemapProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: SitemapProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/sitemap", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "خريطة الموقع ودليل السجاد الكامل | نوتيك راجز Knotiq Rugs" : buildSeoTitle("HTML Sitemap", "Complete Rug Directory");
+  const description = isAr ? "تصفح خريطة الموقع الكاملة لمتجر نوتيك راجز. استكشف السجاد اليدوي حسب نوع الصنع، الخامة، التصميم المعماري، والمقاس." : buildSeoDescription("Explore the complete HTML sitemap of Knotiq Rugs. Browse handcrafted rugs by type, material, style, size, room, and signature collections.", "Factory in Bhadohi, India, concierge in Dubai, UAE. Insured worldwide delivery.");
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 import { SITE_LINKS, getActiveSocialLinks, getActiveMarketplaceLinks } from "@/lib/site-links";
 

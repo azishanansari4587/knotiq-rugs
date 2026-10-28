@@ -4,20 +4,26 @@ import type { Metadata } from "next";
 import { getCanonicalUrl } from "@/lib/seo";
 import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | GDPR, CCPA & DPDP Data Protection | Knotiq Rugs",
-  description:
-    "Review Knotiq Rugs' privacy policy detailing our strict data protection protocols, cookie management, age verification, third-party SDK audit, and data deletion rights.",
-  alternates: {
-    canonical: getCanonicalUrl("/privacy"),
-  },
-  openGraph: {
-    title: "Privacy Policy | Knotiq Rugs",
-    description: "Enterprise data protection, zero data selling, and consumer rights for luxury rug clientele.",
-    url: getCanonicalUrl("/privacy"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface PrivacyProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: PrivacyProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/privacy", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "سياسة الخصوصية وحماية البيانات الشخصية | نوتيك راجز Knotiq Rugs" : "Privacy Policy | GDPR, CCPA & DPDP Data Protection | Knotiq Rugs";
+  const description = isAr ? "تعرف على سياسة الخصوصية الصارمة لدى نوتيك راجز، حماية البيانات وفق معايير GDPR وDPDP، وحقوق حذف السجلات." : "Review Knotiq Rugs' privacy policy detailing our strict data protection protocols, cookie management, age verification, third-party SDK audit, and data deletion rights.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export default function PrivacyPage() {
   return (

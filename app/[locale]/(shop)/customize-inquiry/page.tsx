@@ -2,21 +2,6 @@ import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import CustomizeInquiryClient from "@/components/customize/CustomizeInquiryClient";
 
-export const metadata: Metadata = {
-  title: "Design a Custom Rug | Bespoke Loom Commissions | Knotiq Rugs",
-  description:
-    "Commission a bespoke handmade rug directly from master weavers in Bhadohi. Specify custom dimensions, shapes, noble fibers, and tailored dye palettes.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/customize-inquiry",
-  },
-  openGraph: {
-    title: "Bespoke Rug Commission Atelier | Knotiq Rugs",
-    description:
-      "Collaborate directly with our master weavers in Bhadohi. Custom dimensions, pure New Zealand wool, mulberry silk, and architectural palettes.",
-    url: "https://www.knotiqrugs.com/customize-inquiry",
-  },
-};
-
 function CustomizeInquirySkeleton() {
   return (
     <div className="max-w-4xl mx-auto px-6 pb-28 animate-pulse">

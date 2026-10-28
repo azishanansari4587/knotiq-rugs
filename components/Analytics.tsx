@@ -35,9 +35,9 @@ export default function Analytics({ nonce }: { nonce?: string } = {}) {
                 </>
             )}
 
-            {/* --- Microsoft Clarity --- */}
+            {/* --- Microsoft Clarity (lazyOnload to prevent blocking main-thread hydration and improve INP) --- */}
             {CLARITY_PROJECT_ID && (
-                <Script id="microsoft-clarity" strategy="afterInteractive" nonce={nonce}>
+                <Script id="microsoft-clarity" strategy="lazyOnload" nonce={nonce}>
                     {`
             (function(c,l,a,r,i,t,y){
               c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

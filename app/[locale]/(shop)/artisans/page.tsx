@@ -5,14 +5,26 @@ import Link from "next/link";
 import { getActiveArtisans } from "@/actions/artisan";
 import { UserCheck, MapPin, Award, Sparkles, ChevronRight, HeartHandshake } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Master Rug Artisans | Traditional Weaving | Knotiq Rugs",
-  description:
-    "Meet the skilled artisans and master weavers behind Knotiq Rugs. Celebrating heritage hand-knotting traditions and ethical artisan craftsmanship in Bhadohi, India.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/artisans",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface ArtisansProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: ArtisansProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/artisans", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "حرفيو ونسّاجو السجاد اليدوي | نقابة بهادوهي | نوتيك راجز Knotiq Rugs" : "Master Rug Artisans | Traditional Weaving | Knotiq Rugs";
+  const description = isAr ? "تعرف على أمهر الحرفيين والنسّاجين خلف سجاد نوتيك راجز. نحتفي بالتراث الأصيل للحياكة اليدوية بأنوال بهادوهي، الهند." : "Meet the skilled artisans and master weavers behind Knotiq Rugs. Celebrating heritage hand-knotting traditions and ethical artisan craftsmanship in Bhadohi, India.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export const revalidate = 60;
 

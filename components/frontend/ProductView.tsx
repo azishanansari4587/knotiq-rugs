@@ -54,11 +54,12 @@ import 'lightgallery/css/lg-zoom.css';
 import 'lightgallery/css/lg-pager.css';
 
 // Custom Components
-import CustomSizeModal from "../admin/product/CustomSizeModal";
-import RugCustomizer from "@/components/customizer/RugCustomizer";
+import dynamic from "next/dynamic";
+const CustomSizeModal = dynamic(() => import("../admin/product/CustomSizeModal"), { ssr: false });
+const RugCustomizer = dynamic(() => import("@/components/customizer/RugCustomizer"), { ssr: false });
 import ArtisanCard from "@/components/frontend/ArtisanCard";
 import SeeInRoomCard from "@/components/frontend/SeeInRoomCard";
-import OrderSwatchModal from "@/components/modals/OrderSwatchModal";
+const OrderSwatchModal = dynamic(() => import("@/components/modals/OrderSwatchModal"), { ssr: false });
 
 // Server Actions
 import { addToCartAction } from "@/actions/cart";
@@ -1183,7 +1184,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
                                 </AccordionTrigger>
 
-                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                <AccordionContent forceMount className="text-stone-600 leading-relaxed space-y-2 pt-2">
                                     <p>{product.description}</p>
                                 </AccordionContent>
                             </AccordionItem>
@@ -1243,7 +1244,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
                                 </AccordionTrigger>
 
-                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2 text-xs sm:text-sm">
+                                <AccordionContent forceMount className="text-stone-600 leading-relaxed space-y-2 pt-2 text-xs sm:text-sm">
                                     {product.careInstructions ? (
                                         <div className="whitespace-pre-line">
                                             {product.careInstructions}
@@ -1281,7 +1282,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     <Minus className="custom-icon h-4 w-4 shrink-0 text-stone-900 hidden group-data-[state=open]:block" />
                                 </AccordionTrigger>
 
-                                <AccordionContent className="text-stone-600 leading-relaxed space-y-2 pt-2">
+                                <AccordionContent forceMount className="text-stone-600 leading-relaxed space-y-2 pt-2">
                                     {product.shippingReturns ? (
                                         <div className="whitespace-pre-line">
                                             {product.shippingReturns}

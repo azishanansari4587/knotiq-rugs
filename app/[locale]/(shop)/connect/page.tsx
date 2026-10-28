@@ -17,21 +17,26 @@ import {
   IconBrandPinterest as Pinterest,
 } from "@/components/ui/brand-icons";
 
-export const metadata: Metadata = {
-  title: "Connect With Us | Official Social Channels & Marketplaces | Knotiq Rugs",
-  description:
-    "Connect with Knotiq Rugs on Instagram, Pinterest, LinkedIn, Facebook, and WhatsApp. Explore our verified marketplace channels, loom stories, and design journals.",
-  alternates: {
-    canonical: getCanonicalUrl("/connect"),
-  },
-  openGraph: {
-    title: "Connect With Knotiq Rugs | Official Channels",
-    description:
-      "Follow our artisanal weaving journey and connect with master carpet weavers from Bhadohi, India to the world.",
-    url: getCanonicalUrl("/connect"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface ConnectProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: ConnectProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/connect", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "تواصل معنا عبر القنوات الرسمية ومنصات الأتيليه | نوتيك راجز Knotiq Rugs" : "Connect With Us | Official Social Channels & Marketplaces | Knotiq Rugs";
+  const description = isAr ? "تواصل مع نوتيك راجز عبر انستغرام، بينترست، لينكد إن، وواتساب. استكشف قنواتنا المعتمدة وقصص الأنوال في بهادوهي." : "Connect with Knotiq Rugs on Instagram, Pinterest, LinkedIn, Facebook, and WhatsApp. Explore our verified marketplace channels, loom stories, and design journals.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export const revalidate = 86400; // 24 hours
 

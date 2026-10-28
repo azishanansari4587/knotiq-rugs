@@ -3,20 +3,26 @@ import Link from "next/link";
 import { RotateCcw, ShieldCheck, CheckCircle2, Clock, Truck, ArrowRight, Sparkles } from "lucide-react";
 import { getCanonicalUrl } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Refund & Return Policy | 100% Transparent Guarantee | Knotiq Rugs",
-  description:
-    "Review our crystal-clear return and refund policy. Enjoy complimentary insured delivery, zero hidden restocking fees, and our 7-day inspection guarantee on handcrafted rugs.",
-  alternates: {
-    canonical: getCanonicalUrl("/refund-policy"),
-  },
-  openGraph: {
-    title: "Refund & Return Policy | Knotiq Rugs",
-    description: "Fair, transparent refund policies with zero hidden fees for artisan handcrafted rugs.",
-    url: getCanonicalUrl("/refund-policy"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface RefundPolicyProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: RefundPolicyProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/refund-policy", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "سياسة الإرجاع واسترداد الأموال | ضمان الشفافية الكاملة | نوتيك راجز Knotiq Rugs" : "Refund & Return Policy | 100% Transparent Guarantee | Knotiq Rugs";
+  const description = isAr ? "اطلع على سياسة الاسترجاع الواضحة بدون رسوم خفية، مع فترة فحص منزلية لمدة 7 أيام وتغطية تأمينية للشحن الدولي." : "Review our crystal-clear return and refund policy. Enjoy complimentary insured delivery, zero hidden restocking fees, and our 7-day inspection guarantee on handcrafted rugs.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export default function RefundPolicyPage() {
   return (

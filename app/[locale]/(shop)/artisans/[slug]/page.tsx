@@ -6,22 +6,32 @@ import Link from "next/link";
 import { getArtisanBySlug } from "@/actions/artisan";
 import ProductCard from "@/components/ProductCard";
 import { MapPin, Award, UserCheck, Sparkles, ArrowLeft, HeartHandshake } from "lucide-react";
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
 interface ArtisanDetailPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: string }>;
 }
 
 export async function generateMetadata({ params }: ArtisanDetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale = "en" } = await params;
   const artisan = await getArtisanBySlug(slug);
+  if (!artisan) return { title: "Artisan Not Found | Knotiq Rugs" };
 
-  if (!artisan) {
-    return { title: "Artisan Not Found | Knotiq Rugs" };
-  }
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates(`/artisans/${artisan.slug}`, locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr
+    ? `الحرفي ${artisan.name} | معلّم نسج السجاد اليدوي | نوتيك راجز Knotiq Rugs`
+    : `${artisan.name} - Master Rug Artisan | Knotiq Rugs`;
+  const description = isAr
+    ? `تعرف على مسيرة وقصص السجاد المحاك يدوياً بأنوال بهادوهي بأنامل الحرفي ${artisan.name}. خبرة ${artisan.experience} في ${artisan.location}.`
+    : `Discover the story and hand-knotted rugs crafted by ${artisan.name}, a master weaver with ${artisan.experience} experience in ${artisan.location}.`;
 
   return {
-    title: `${artisan.name} - Master Rug Artisan | Knotiq Rugs`,
-    description: `Discover the story and hand-knotted rugs crafted by ${artisan.name}, a master weaver with ${artisan.experience} experience in ${artisan.location}.`,
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
   };
 }
 

@@ -18,20 +18,32 @@ import { db } from "@/lib/db";
 
 export const revalidate = 3600; // 1h fallback; on-demand revalidation on publish
 
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
 interface BlogPageProps {
+  params: Promise<{ locale?: string }>;
   searchParams: Promise<{ page?: string; q?: string }>;
 }
 
-export async function generateMetadata({ searchParams }: BlogPageProps): Promise<Metadata> {
-  const { page } = await searchParams;
+export async function generateMetadata({ params, searchParams }: BlogPageProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const { page, q } = await searchParams;
   const pageNum = parseInt(page || "1") || 1;
-  const canonical = pageNum > 1 ? getCanonicalUrl(`/blog?page=${pageNum}`) : getCanonicalUrl("/blog");
+  const basePath = pageNum > 1 ? `/blog?page=${pageNum}` : "/blog";
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates(basePath, locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "مدونة نوتيك راجز | مقالات السجاد اليدوي وتصاميم الديكور المعماري | Knotiq Rugs" : "The Knotiq Journal | Artisan Rug Guides, Craft & Design";
+  const description = isAr ? "مقالات متخصصة في كثافة العقد، خامات الصوف والحرير، إرشادات اختيار مقاسات السجاد، ورعاية التحف المنسوجة يدوياً." : "Master weaver insights, hand-knotted carpet guides, luxury wool care rituals, and interior styling inspirations — from Bhadohi to your home.";
+
+  const hasFilterOrSearch = Boolean(q || pageNum > 1);
+
   return {
-    title: "The Knotiq Journal | Artisan Rug Guides, Craft & Design",
-    description:
-      "Master weaver insights, hand-knotted carpet guides, luxury wool care rituals, and interior styling inspirations — from Bhadohi to your home.",
+    title,
+    description,
     alternates: {
-      canonical,
+      canonical: alternates.canonical,
+      languages: alternates.languages,
       types: {
         "application/rss+xml": `${SITE_URL}/blog/rss.xml`,
         "application/atom+xml": `${SITE_URL}/blog/atom.xml`,
@@ -39,13 +51,13 @@ export async function generateMetadata({ searchParams }: BlogPageProps): Promise
       },
     },
     openGraph: {
-      title: "The Knotiq Journal",
-      description:
-        "Artisan craft stories, rug care guides, and design inspirations from Knotiq Rugs.",
-      url: canonical,
+      title,
+      description,
+      url: alternates.canonical,
+      ...ogLocales,
       type: "website",
     },
-    ...(pageNum > 1 && { robots: { index: false } }),
+    ...(hasFilterOrSearch && { robots: { index: false, follow: true } }),
   };
 }
 

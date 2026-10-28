@@ -3,20 +3,26 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getCanonicalUrl } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Transparent Pricing & Fair Policies | Knotiq Rugs",
-  description:
-    "Read our terms of service detailing our zero hidden fees policy, authentic handmade craftsmanship warranties, order terms, and dispute resolution guidelines.",
-  alternates: {
-    canonical: getCanonicalUrl("/terms"),
-  },
-  openGraph: {
-    title: "Terms of Service | Knotiq Rugs",
-    description: "Transparent terms, fair customer warranties, and authentic handmade carpet standards.",
-    url: getCanonicalUrl("/terms"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface TermsProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: TermsProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/terms", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "شروط الخدمة والاتفاقية القانونية | نوتيك راجز Knotiq Rugs" : "Terms of Service | Transparent Pricing & Fair Policies | Knotiq Rugs";
+  const description = isAr ? "اطلع على شروط الخدمة وسياسة الشفافية الكاملة بدون رسوم خفية، وضمانات الحياكة اليدوية الأصيلة من نوتيك راجز." : "Read our terms of service detailing our zero hidden fees policy, authentic handmade craftsmanship warranties, order terms, and dispute resolution guidelines.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export default function TermsPage() {
   return (

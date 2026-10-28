@@ -15,21 +15,26 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/lib/siteConfig";
 
-export const metadata: Metadata = {
-  title: "Artisan Craftsmanship & Material Specifications | Knotiq Rugs",
-  description:
-    "Explore the authentic artisan craftsmanship of Knotiq Rugs in Bhadohi, India. Detailed knot density standards, New Zealand wool specs, pile heights, and ethical loom practices.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/craftsmanship",
-  },
-  openGraph: {
-    title: "Artisan Craftsmanship & Material Specifications | Knotiq Rugs",
-    description:
-      "Handcrafted in Bhadohi, India. Generational knotting techniques, premium New Zealand wool, and ethical loom standards.",
-    url: "https://www.knotiqrugs.com/craftsmanship",
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface CraftsmanshipProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: CraftsmanshipProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/craftsmanship", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "أصالة الحرفة اليدوية والمواصفات المعمارية للسجاد | نوتيك راجز Knotiq Rugs" : "Artisan Craftsmanship & Material Specifications | Knotiq Rugs";
+  const description = isAr ? "استكشف أسرار الحياكة اليدوية الأصيلة بأنوال بهادوهي، كثافة العقد لكل بوصة مربعة، مواصفات صوف نيوزيلندا وحرير التوت الطبيعي." : "Explore the authentic artisan craftsmanship of Knotiq Rugs in Bhadohi, India. Detailed knot density standards, New Zealand wool specs, pile heights, and ethical loom practices.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 const CRAFT_DISCIPLINES = [
   {

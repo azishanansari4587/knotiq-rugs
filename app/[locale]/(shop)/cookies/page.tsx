@@ -4,20 +4,26 @@ import { Cookie, ShieldCheck, Settings, Eye, Info, CheckCircle2, Lock, ArrowRigh
 import { getCanonicalUrl } from "@/lib/seo";
 import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy | Transparency & Tracking Controls | Knotiq Rugs",
-  description:
-    "Understand how Knotiq Rugs uses cookies, local storage, and tracking technologies to safeguard your experience, prevent fraud, and manage your cookie preferences.",
-  alternates: {
-    canonical: getCanonicalUrl("/cookies"),
-  },
-  openGraph: {
-    title: "Cookie Policy | Knotiq Rugs",
-    description: "Detailed breakdown of essential and analytics cookies used on Knotiq Rugs.",
-    url: getCanonicalUrl("/cookies"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface CookiesProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: CookiesProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/cookies", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "سياسة ملفات تعريف الارتباط والتحكم بالخصوصية | نوتيك راجز Knotiq Rugs" : "Cookie Policy | Transparency & Tracking Controls | Knotiq Rugs";
+  const description = isAr ? "تعرف على كيفية استخدام نوتيك راجز لملفات تعريف الارتباط وتقنيات التتبع الأساسية والتحليلية وكيفية إدارة تفضيلاتك." : "Understand how Knotiq Rugs uses cookies, local storage, and tracking technologies to safeguard your experience, prevent fraud, and manage your cookie preferences.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export default function CookiePolicyPage() {
   return (

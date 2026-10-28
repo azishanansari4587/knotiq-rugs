@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   images: {
-    unoptimized: true,
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
     formats: ["image/avif", "image/webp"],
     deviceSizes: [360, 414, 540, 640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
@@ -118,7 +119,8 @@ const nextConfig: NextConfig = {
       { source: "/pages/contact-us", destination: "/contact", permanent: true },
       // 301 Permanent: Legacy / Shopify-style policy aliases
       { source: "/policies/shipping-policy", destination: "/shipping", permanent: true },
-      { source: "/policies/refund-policy", destination: "/returns", permanent: true },
+      { source: "/policies/refund-policy", destination: "/refund-policy", permanent: true },
+      { source: "/returns", destination: "/refund-policy", permanent: true },
       { source: "/policies/privacy-policy", destination: "/privacy", permanent: true },
       { source: "/policies/terms-of-service", destination: "/terms", permanent: true },
       { source: "/privacy-policy", destination: "/privacy", permanent: true },

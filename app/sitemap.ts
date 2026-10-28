@@ -270,7 +270,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Blog category archives (skip thin ones below MIN_POSTS_INDEX)
     ...blogCategories
-      .filter((c: any) => (c._count?.posts ?? 0) >= MIN_POSTS_INDEX)
+      .filter((c: any) => (c.posts?.length ?? 0) >= MIN_POSTS_INDEX)
       .flatMap((c: any) =>
         makeLocalizedEntry({
           path: `/blog/category/${c.slug}`,
@@ -282,7 +282,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Blog tag archives (skip thin ones)
     ...blogTags
-      .filter((t: any) => (t._count?.posts ?? 0) >= MIN_POSTS_INDEX)
+      .filter((t: any) => (t.posts?.length ?? 0) >= MIN_POSTS_INDEX)
       .flatMap((t: any) =>
         makeLocalizedEntry({
           path: `/blog/tag/${t.slug}`,
@@ -294,7 +294,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Blog author archives
     ...blogAuthors
-      .filter((a: any) => (a._count?.posts ?? 0) >= 1)
+      .filter((a: any) => (a.posts?.length ?? 0) >= 1)
       .flatMap((a: any) =>
         makeLocalizedEntry({
           path: `/blog/author/${a.slug}`,

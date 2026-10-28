@@ -15,7 +15,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { db } from "@/lib/db";
-import { buildSeoTitle, buildSeoDescription, getCanonicalUrl, SITE_URL } from "@/lib/seo";
+import { buildSeoTitle, buildSeoDescription, getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
 import { sanitizeBlogHtml } from "@/lib/sanitize-html";
 import {
   getPostBySlug,
@@ -33,13 +33,13 @@ import TrackedProductLink from "@/components/blog/TrackedProductLink";
 import Newsletter from "@/components/layout/Newsletter";
 
 interface BlogPostPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: string }>;
 }
 
 // ─── Metadata ──────────────────────────────────────────────────────────────────
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const post = await getPostBySlug(slug);
 
   if (!post) {
@@ -66,7 +66,8 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       post.excerpt,
       `Read ${post.title} on The Knotiq Journal. Master weaver craftsmanship, rug sizing guides, and atelier narratives.`
     );
-  const canonical = post.canonicalUrl || getCanonicalUrl(`/blog/${post.slug}`);
+  const localizedAlternates = getLocalizedAlternates(`/blog/${post.slug}`, locale);
+  const canonical = post.canonicalUrl || localizedAlternates.canonical;
   const image = post.ogImage || post.coverImage || `${SITE_URL}/og-image.jpg`;
 
   return {
@@ -75,6 +76,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     keywords: post.focusKeyword ? [post.focusKeyword, ...tagNames] : tagNames.length ? tagNames : undefined,
     alternates: {
       canonical,
+      languages: localizedAlternates.languages,
       types: {
         "application/rss+xml": `${SITE_URL}/blog/rss.xml`,
         "application/atom+xml": `${SITE_URL}/blog/atom.xml`,

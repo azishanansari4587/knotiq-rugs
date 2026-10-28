@@ -153,8 +153,32 @@ export default function CraftVideoShowcase() {
     }, 3500);
   };
 
+  const videoSchema = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: "The Art of Hand-Knotting: Generational Loom Craftsmanship",
+    description: "Step inside our Bhadohi atelier where millions of individual knots become timeless heirloom rugs.",
+    thumbnailUrl: [posterUrl],
+    uploadDate: "2026-01-01T00:00:00Z",
+    contentUrl: videoMp4Url,
+    embedUrl: "https://www.knotiqrugs.com/#craft-video",
+    publisher: {
+      "@type": "Organization",
+      name: "Knotiq Rugs",
+      url: "https://www.knotiqrugs.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.knotiqrugs.com/android-chrome-512x512.png",
+      },
+    },
+  };
+
   return (
-    <section className="relative py-20 lg:py-28 bg-[#0E0C0A] text-white overflow-hidden">
+    <section id="craft-video" className="relative py-20 lg:py-28 bg-[#0E0C0A] text-white overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema) }}
+      />
       {/* Background Decorative Ambient Glows */}
       <div className="absolute top-1/4 -left-40 w-96 h-96 bg-amber-700/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 -right-40 w-96 h-96 bg-amber-600/10 rounded-full blur-[140px] pointer-events-none" />

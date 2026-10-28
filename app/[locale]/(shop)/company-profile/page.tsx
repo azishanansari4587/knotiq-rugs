@@ -27,28 +27,26 @@ const ibmMono = IBM_Plex_Mono({
 import Image from "next/image";
 import TradeBriefForm from "@/components/trade/TradeBriefForm";
 
-export const metadata: Metadata = {
-  title: "Company Profile & Trade Manufacturing Capabilities | Knotiq Rugs",
-  description:
-    "Explore Knotiq Rugs manufacturing facilities in Bhadohi, 5 weaving craft capabilities, certified sustainable production, and wholesale trade terms.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/company-profile",
-  },
-  openGraph: {
-    title: "Knotiq Rugs - Company Profile & Manufacturing Capabilities",
-    description:
-      "Explore Knotiq Rugs manufacturing facilities, capabilities, 5 weaving crafts, and trade terms for designers, retailers, and hospitality.",
-    url: "https://www.knotiqrugs.com/company-profile",
-    images: [
-      {
-        url: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Knotiq Rugs Loom Manufacturing Facilities in Bhadohi",
-      },
-    ],
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface CompanyProfileProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: CompanyProfileProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/company-profile", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "ملف الشركة والقدرات التصنيعية | أنوال بهادوهي | نوتيك راجز Knotiq Rugs" : "Company Profile & Trade Manufacturing Capabilities | Knotiq Rugs";
+  const description = isAr ? "تعرف على مصانع وأنوال نوتيك راجز في بهادوهي، قدرات الحياكة اليدوية الخمس، التوريد التجاري المستدام، وشروط التعاون الفندقي." : "Explore Knotiq Rugs manufacturing facilities in Bhadohi, 5 weaving craft capabilities, certified sustainable production, and wholesale trade terms.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales, images: [{ url: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg", width: 1200, height: 630, alt: "Knotiq Rugs Loom Manufacturing Facilities in Bhadohi" }] },
+  };
+}
 
 export default function CompanyProfilePage() {
   const factoryGallery = [

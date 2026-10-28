@@ -8,6 +8,19 @@ import { DEFAULT_LOCALE, isValidLocale } from '@/lib/i18n/config';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // 0. HOST CANONICALIZATION (Single-hop 301 redirect to https://www.knotiqrugs.com)
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  const proto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '');
+  const isProductionDomain = host === 'knotiqrugs.com' || host === 'www.knotiqrugs.com';
+  if (isProductionDomain && (host === 'knotiqrugs.com' || proto === 'http')) {
+    const canonicalTarget = new URL(
+      request.nextUrl.pathname + request.nextUrl.search,
+      'https://www.knotiqrugs.com'
+    );
+    return NextResponse.redirect(canonicalTarget, 301);
+  }
+
+
   // 1. ADMIN ROUTE PROTECTION (Bypasses locale handling)
   if (pathname.startsWith('/admin')) {
     const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;

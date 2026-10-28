@@ -1,21 +1,41 @@
 import type { Metadata } from "next";
 import FAQClient from "@/components/faq/FAQClient";
 import { FAQ_DATA } from "@/lib/faq-data";
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Rug FAQ and Buying Guide | Delivery Info | Knotiq Rugs",
-  description:
-    "Find answers to frequently asked questions about handmade rug ordering, custom sizing, international delivery times, and carpet maintenance tips.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/faq",
-  },
-  openGraph: {
-    title: "Rug FAQ and Buying Guide | Knotiq Rugs",
-    description:
-      "Frequently asked questions about bespoke handmade carpets, custom sizing, materials, and international shipping from Bhadohi & Dubai.",
-    url: "https://www.knotiqrugs.com/faq",
-  },
-};
+interface FAQPageProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: FAQPageProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/faq", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+
+  const title = isAr
+    ? "الأسئلة الشائعة ودليل شراء السجاد | نوتيك راجز Knotiq Rugs"
+    : "Rug FAQ and Buying Guide | Delivery Info | Knotiq Rugs";
+
+  const description = isAr
+    ? "إجابات شاملة لجميع الاستفسارات حول تفصيل السجاد اليدوي، أوقات الشحن الدولي، المقاسات الخاصة، وطرق الحفاظ على السجاد الفاخر."
+    : "Find answers to frequently asked questions about handmade rug ordering, custom sizing, international delivery times, and carpet maintenance tips.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: alternates.canonical,
+      languages: alternates.languages,
+    },
+    openGraph: {
+      title,
+      description,
+      url: alternates.canonical,
+      ...ogLocales,
+    },
+  };
+}
 
 export default function FAQPage() {
   // Rich JSON-LD FAQ Schema
@@ -43,19 +63,22 @@ export default function FAQPage() {
       {/* Header Section */}
       <div className="pt-28 lg:pt-36 pb-10 bg-white border-b border-stone-100">
         <header className="px-5 sm:px-8 text-center max-w-4xl mx-auto space-y-4">
-          <span className="text-xs font-bold tracking-[0.2em] text-stone-400 uppercase block">
-            Support &amp; Specifications
-          </span>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl text-stone-900 tracking-tight">
-            Frequently Asked Questions &amp; Buying Guide
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-stone-100 text-stone-600 rounded-full text-xs font-medium tracking-wide uppercase">
+            <span>Client Concierge &bull; FAQ</span>
+          </div>
+
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-stone-900 leading-tight">
+            Frequently Asked Questions
           </h1>
-          <p className="text-stone-600 font-light text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            Everything you need to know about commissioning custom rugs, international lead times, artisan fiber maintenance, and trade procurement.
+
+          <p className="text-stone-600 text-sm sm:text-base font-light max-w-2xl mx-auto leading-relaxed">
+            Everything you need to know about our handcrafted rugs, bespoke customization,
+            shipping to 50+ countries, and white-glove delivery from Bhadohi and Dubai.
           </p>
         </header>
       </div>
 
-      {/* Interactive Client Component */}
+      {/* Interactive FAQ Client Section */}
       <FAQClient />
     </div>
   );

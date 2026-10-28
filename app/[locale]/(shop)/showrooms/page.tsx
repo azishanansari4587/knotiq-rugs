@@ -5,14 +5,28 @@ import { MapPin, Clock, Phone, Navigation, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AppointmentModal from "@/components/AppointmentModal";
 
-export const metadata: Metadata = {
-  title: "Luxury Rug Showrooms | Private Appointments | Knotiq Rugs",
-  description:
-    "Visit our luxury rug showrooms and studio galleries. Schedule private viewing appointments to feel textures, inspect samples, and meet designers.",
-  alternates: {
-    canonical: "https://www.knotiqrugs.com/showrooms",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+// TODO_CONFIRM: Showroom addresses and operating hours require owner confirmation before public indexing.
+interface ShowroomsProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: ShowroomsProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/showrooms", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "معارض السجاد الفاخر والمواعيد الخاصة | نوتيك راجز Knotiq Rugs" : "Luxury Rug Showrooms | Private Appointments | Knotiq Rugs";
+  const description = isAr ? "تفضل بزيارة معارض وصالات عرض نوتيك راجز. احجز موعداً خاصاً لتجربة خامات السجاد اليدوي ومعاينة عينات الصوف والحرير." : "Visit our luxury rug showrooms and studio galleries. Schedule private viewing appointments to feel textures, inspect samples, and meet designers.";
+  return {
+    title,
+    description,
+    robots: { index: false, follow: true },
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 // --- DUMMY DATA (Apne asli address yahan daal dena) ---
 const showrooms = [

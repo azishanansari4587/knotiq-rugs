@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Tag } from "lucide-react";
 import { getPostsByTag } from "@/actions/blog-public";
-import { getCanonicalUrl, SITE_URL } from "@/lib/seo";
+import { getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogPagination } from "@/components/blog/BlogControls";
 

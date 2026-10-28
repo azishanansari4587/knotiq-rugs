@@ -5,20 +5,26 @@ import { db } from "@/lib/db";
 import { getCanonicalUrl } from "@/lib/seo";
 import { ArrowRight, Tag, Clock } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Special Offers & Atelier Privileges | Knotiq Rugs",
-  description:
-    "Discover seasonal offers, bespoke trial privileges, and limited-edition discounts on handcrafted luxury wool and silk carpets from Knotiq Rugs.",
-  alternates: {
-    canonical: getCanonicalUrl("/offers"),
-  },
-  openGraph: {
-    title: "Special Offers | Knotiq Rugs",
-    description: "Exclusive artisan rug promotions, worldwide trial benefits, and trade savings.",
-    url: getCanonicalUrl("/offers"),
-    type: "website",
-  },
-};
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
+interface OffersProps {
+  params: Promise<{ locale?: string }>;
+}
+
+export async function generateMetadata({ params }: OffersProps): Promise<Metadata> {
+  const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates("/offers", locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? "العروض الحصرية ومزايا الأتيليه | نوتيك راجز Knotiq Rugs" : "Special Offers & Atelier Privileges | Knotiq Rugs";
+  const description = isAr ? "اكتشف العروض الموسمية، مزايا تجربة السجاد الخاصة، والخصومات المحدودة على السجاد اليدوي الفاخر من نوتيك راجز." : "Discover seasonal offers, bespoke trial privileges, and limited-edition discounts on handcrafted luxury wool and silk carpets from Knotiq Rugs.";
+  return {
+    title,
+    description,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    openGraph: { title, description, url: alternates.canonical, ...ogLocales },
+  };
+}
 
 export const revalidate = 3600; // 1 hour
 

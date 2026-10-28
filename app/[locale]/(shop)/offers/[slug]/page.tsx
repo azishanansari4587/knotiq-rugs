@@ -6,12 +6,14 @@ import { db } from "@/lib/db";
 import { getCanonicalUrl } from "@/lib/seo";
 import { Tag, Clock, ArrowLeft, CheckCircle2 } from "lucide-react";
 
+import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+
 interface OfferPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: string }>;
 }
 
 export async function generateMetadata({ params }: OfferPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale = "en" } = await params;
   const offer = await (db as any).offer.findUnique({
     where: { slug },
   });
@@ -29,16 +31,24 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
     };
   }
 
+  const isAr = locale === "ar";
+  const alternates = getLocalizedAlternates(`/offers/${offer.slug}`, locale);
+  const ogLocales = getOpenGraphLocales(locale);
+  const title = isAr ? `${offer.title} | عرض حصري | نوتيك راجز Knotiq Rugs` : `${offer.title} | Exclusive Offer | Knotiq Rugs`;
+  const description = offer.description || `Exclusive limited-time offer on Knotiq Rugs handcrafted carpets. Valid until ${offer.validUntil.toISOString().split("T")[0]}.`;
+
   return {
-    title: `${offer.title} | Exclusive Offer | Knotiq Rugs`,
-    description: offer.description || `Exclusive limited-time offer on Knotiq Rugs handcrafted carpets. Valid until ${offer.validUntil.toISOString().split("T")[0]}.`,
+    title,
+    description,
     alternates: {
-      canonical: getCanonicalUrl(`/offers/${offer.slug}`),
+      canonical: alternates.canonical,
+      languages: alternates.languages,
     },
     openGraph: {
-      title: `${offer.title} | Knotiq Rugs`,
-      description: offer.description || "Limited-time atelier offer on artisan handcrafted rugs.",
-      url: getCanonicalUrl(`/offers/${offer.slug}`),
+      title,
+      description,
+      url: alternates.canonical,
+      ...ogLocales,
       images: offer.image ? [{ url: offer.image }] : undefined,
     },
   };
