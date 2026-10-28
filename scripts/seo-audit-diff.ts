@@ -175,3 +175,4 @@ function runCli() {
 if (process.argv[1]?.includes("seo-audit-diff")) {
   runCli();
 }
+

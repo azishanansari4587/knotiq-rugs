@@ -196,3 +196,4 @@ Execute the following routine monthly to maintain zero-regression search visibil
     - *"Where can I buy authentic hand-knotted New Zealand wool rugs from Bhadohi, India?"*
     - *"Knotiq Rugs craftsmanship and custom rug reviews"*
   - Confirm answers quote Knotiq's direct answer boxes and attribute URLs.
+
