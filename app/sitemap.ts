@@ -2,6 +2,7 @@
 import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { SITE_URL } from "@/lib/seo";
+import { hasUnconfirmedFacts } from "@/lib/company-facts";
 
 export const revalidate = 3600; // 1 hour revalidation
 
@@ -162,7 +163,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/connect", priority: 0.8, changeFrequency: "weekly" as const },
     { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/privacy", priority: 0.4, changeFrequency: "yearly" as const },
-    { path: "/refund-policy", priority: 0.4, changeFrequency: "yearly" as const },
+    // Trust and commercial pages strictly excluded from sitemap while unconfirmed
+    ...(!hasUnconfirmedFacts("returns") ? [{ path: "/refund-policy", priority: 0.4, changeFrequency: "yearly" as const }] : []),
+    ...(!hasUnconfirmedFacts("wholesale") ? [{ path: "/wholesale", priority: 0.8, changeFrequency: "weekly" as const }] : []),
+    ...(!hasUnconfirmedFacts("custom") ? [{ path: "/custom-rugs", priority: 0.8, changeFrequency: "weekly" as const }] : []),
+    ...(!hasUnconfirmedFacts("wholesale") ? [{ path: "/private-label", priority: 0.8, changeFrequency: "weekly" as const }] : []),
+    ...(!hasUnconfirmedFacts("shipping") ? [{ path: "/shipping", priority: 0.5, changeFrequency: "monthly" as const }] : []),
     { path: "/cookies", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/data-deletion", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/sitemap", priority: 0.7, changeFrequency: "daily" as const },

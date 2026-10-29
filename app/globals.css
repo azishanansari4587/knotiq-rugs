@@ -423,6 +423,15 @@
   color: #fbbf24;
 }
 
+/* Responsive Prose Tables on Mobile */
+.prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Knotiq Blog Inline Product Card & Callout */
 .knotiq-product-card {
   background-color: var(--surface, #FAF7F2);

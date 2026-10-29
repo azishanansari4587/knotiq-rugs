@@ -46,7 +46,8 @@ export default function Header({ settings }: HeaderProps) {
   const primaryNav = [
     { text: tNav("rugs"), href: "/rugs", hasMegaMenu: true },
     { text: tNav("collections"), href: "/collections" },
-    { text: tNav("custom"), href: "/customize-inquiry" },
+    { text: "Custom Rugs", href: "/custom-rugs" },
+    { text: "Wholesale", href: "/wholesale" },
     { text: tNav("trade"), href: "/trade", badge: tNav("tradeBadge") },
     { text: tNav("about"), href: "/about" },
     { text: tNav("contact"), href: "/contact" },
@@ -361,6 +362,36 @@ export default function Header({ settings }: HeaderProps) {
                           >
                             <User className="w-4 h-4 text-ink-muted" />
                             <span>Sign In / Atelier Account</span>
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/wholesale" className="block py-1 text-accent-terracotta font-medium hover:underline">
+                            Wholesale Manufacturing (B2B)
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/custom-rugs" className="block py-1 font-medium hover:text-ink">
+                            Bespoke Custom Rugs
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/private-label" className="block py-1 hover:text-ink">
+                            Private Label &amp; OEM
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/size-guide" className="block py-1 hover:text-ink">
+                            Rug Size Guide (ft + cm)
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/shipping" className="block py-1 hover:text-ink">
+                            Shipping &amp; Worldwide Delivery
+                          </Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Link href="/refund-policy" className="block py-1 hover:text-ink">
+                            Return &amp; Refund Policy
                           </Link>
                         </SheetClose>
                         <SheetClose asChild>

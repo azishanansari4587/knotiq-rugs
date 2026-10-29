@@ -306,6 +306,38 @@ export default function Footer({ settings }: { settings?: any }) {
               </li>
               <li>
                 <Link
+                  href="/wholesale"
+                  className="text-accent-gold hover:underline transition-colors"
+                >
+                  Wholesale Manufacturing (B2B)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/custom-rugs"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Bespoke Custom Rugs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/private-label"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Private Label &amp; OEM
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/size-guide"
+                  className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
+                >
+                  Rug Size Guide (ft + cm)
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/trade/portal"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
