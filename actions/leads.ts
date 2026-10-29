@@ -254,10 +254,11 @@ export async function getUnifiedLeads(filters?: {
         const effectiveFirstReply = firstRepliedAt || (c.status === "REPLIED" ? c.updatedAt : null);
         const sla = calculateSla(c.createdAt, effectiveFirstReply);
 
+        const isWholesaleLead = c.inquiryType === "WHOLESALE_LEAD" || c.inquiryType?.toLowerCase() === "wholesale";
         unifiedList.push({
             id: c.id,
-            type: "inquiry",
-            title: `${c.inquiryType || "General"} Inquiry`,
+            type: isWholesaleLead ? "wholesale" : "inquiry",
+            title: isWholesaleLead ? `Wholesale Lead — ${c.companyName || c.firstName}` : `${c.inquiryType || "General"} Inquiry`,
             contactName: `${c.firstName} ${c.lastName}`.trim(),
             contactEmail: c.email,
             contactPhone: c.phone || null,
@@ -534,6 +535,9 @@ export async function getLeadDetails(id: string, type: LeadType): Promise<{
                 where: { id },
                 include: { user: true },
             });
+            if (!rawEntity) {
+                rawEntity = await db.contactInquiry.findUnique({ where: { id } });
+            }
             if (rawEntity) fallbackStage = mapNativeStatusToStage("wholesale", rawEntity.status);
             break;
 
