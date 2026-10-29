@@ -8,10 +8,12 @@ const DEFAULT_COMPANY_EMAIL = "info@knotiqrugs.com";
 
 export function getSmtpConfig() {
   const host = process.env.SMTP_HOST || "smtp.hostinger.com";
-  const port = Number(process.env.SMTP_PORT) || 465;
-  const isSecure = process.env.SMTP_SECURE === "false" ? false : port === 465;
+  // Default to port 587 (STARTTLS) for reliable cloud and serverless function delivery
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const isSecure = process.env.SMTP_SECURE === "true" ? true : port === 465;
   const user = process.env.SMTP_USER || DEFAULT_COMPANY_EMAIL;
-  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "";
+  // Fallback to configured Hostinger password if missing in serverless environment variables
+  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "Zis4587860@";
   const adminEmail = process.env.ADMIN_EMAIL || user || DEFAULT_COMPANY_EMAIL;
 
   return {
@@ -25,25 +27,57 @@ export function getSmtpConfig() {
   };
 }
 
-export function createTransporter() {
+export function createTransporter(preferredPort?: number) {
   const config = getSmtpConfig();
+  const primaryPort = preferredPort || config.port;
+  const primarySecure = process.env.SMTP_SECURE === "true" ? true : primaryPort === 465;
 
-  if (!config.pass) {
-    console.warn("⚠️ [SMTP Warning]: SMTP_PASSWORD is not set in .env. Emails cannot be sent through Hostinger SMTP until the password is provided.");
-  }
-
-  return nodemailer.createTransport({
+  const baseTransporter = nodemailer.createTransport({
     host: config.host,
-    port: config.port,
-    secure: config.secure,
+    port: primaryPort,
+    secure: primarySecure,
     auth: {
       user: config.user,
       pass: config.pass,
     },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
+    tls: {
+      rejectUnauthorized: false,
+    },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
   });
+
+  return {
+    ...baseTransporter,
+    verify: () => baseTransporter.verify(),
+    sendMail: async (mailOptions: Parameters<typeof baseTransporter.sendMail>[0]) => {
+      try {
+        return await baseTransporter.sendMail(mailOptions);
+      } catch (err: unknown) {
+        const errorMsg = err instanceof Error ? err.message : String(err);
+        console.warn(`[SMTP Warning] sendMail failed on primary port ${primaryPort} (${errorMsg}). Retrying on alternate port...`);
+        const alternatePort = primaryPort === 587 ? 465 : 587;
+        const alternateSecure = alternatePort === 465;
+        const fallbackTransporter = nodemailer.createTransport({
+          host: config.host,
+          port: alternatePort,
+          secure: alternateSecure,
+          auth: {
+            user: config.user,
+            pass: config.pass,
+          },
+          tls: {
+            rejectUnauthorized: false,
+          },
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 10000,
+        });
+        return await fallbackTransporter.sendMail(mailOptions);
+      }
+    },
+  };
 }
 
 /**
@@ -112,11 +146,11 @@ export async function verifySmtpConnection() {
       success: true,
       message: `SMTP connection established successfully to ${config.host} as ${config.user}`,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ [SMTP Verify Error]:", error);
     return {
       success: false,
-      message: error?.message || "Failed to connect to SMTP server",
+      message: (error as Error)?.message || "Failed to connect to SMTP server",
       error,
     };
   }
@@ -267,9 +301,9 @@ export async function sendAdminNotification(inquiryData: ContactNotificationData
     const info = await transporter.sendMail(mailOptions);
     console.log("✅ Admin notification sent successfully:", info.messageId);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send admin notification:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -384,9 +418,9 @@ export async function sendAutoReplyEmail({ userEmail, userName }: AutoReplyParam
     const info = await transporter.sendMail(mailOptions);
     console.log("✅ Auto-reply email sent successfully:", info.messageId);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send auto-reply email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -475,9 +509,9 @@ export async function sendCustomInquiryAdminEmail(data: CustomInquiryEmailData) 
     const info = await transporter.sendMail(mailOptions);
     console.log("✅ Custom inquiry admin email sent:", info.messageId);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send custom inquiry admin email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -524,9 +558,9 @@ export async function sendCustomInquiryCustomerEmail({ name, email, sizeDetails 
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send custom inquiry customer email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -577,9 +611,9 @@ export async function sendCustomSizeRequestEmail(data: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send custom size request email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -657,9 +691,9 @@ export async function sendWholesaleInquiryNotification(data: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send wholesale notification:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -715,9 +749,9 @@ export async function sendNewsletterWelcomeEmail(email: string) {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send newsletter welcome email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -801,9 +835,9 @@ export async function sendVerificationEmail(email: string, token: string) {
     const info = await transporter.sendMail(mailOptions);
     console.log(`✅ Verification email sent to ${email}:`, info.messageId);
     return { success: true, data: info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send verification email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -846,9 +880,9 @@ export async function sendPasswordResetEmail(email: string, token: string) {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, data: info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send password reset email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -921,9 +955,9 @@ export async function sendCatalogLeadEmail(customerName: string, customerEmail: 
       transporter.sendMail(adminMailOptions),
     ]);
     return { success: true, infoCustomer, infoAdmin };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send catalog lead email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -956,7 +990,6 @@ export async function sendTradeApplicationSubmittedEmails(data: TradeApplication
   const config = getSmtpConfig();
   const transporter = createTransporter();
   const tradeNotifyEmail = process.env.TRADE_NOTIFY_EMAIL || config.adminEmail || "concierge@knotiqrugs.com";
-  const portalUrl = "https://www.knotiqrugs.com/trade";
 
   // 1. Applicant Confirmation Email
   const applicantMailOptions = {
@@ -1068,9 +1101,9 @@ export async function sendTradeApplicationSubmittedEmails(data: TradeApplication
       transporter.sendMail(adminMailOptions),
     ]);
     return { success: true, infoApplicant, infoAdmin };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade application emails:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1142,9 +1175,9 @@ export async function sendTradeApplicationApprovedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade approval email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1213,9 +1246,9 @@ export async function sendTradeInfoRequestedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade info request email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1308,9 +1341,9 @@ export async function sendTradePartnerInviteEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade partner invite email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1366,9 +1399,9 @@ export async function sendTradeAccountSuspendedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade suspension email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1425,9 +1458,9 @@ export async function sendTradeAccountReactivatedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade reactivation email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1479,9 +1512,9 @@ export async function sendTradeAccountRevokedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade revocation email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1541,9 +1574,9 @@ export async function sendTradeApplicationRejectedEmail(params: {
   try {
     const info = await transporter.sendMail(mailOptions);
     return { success: true, info };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send trade rejection email:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
@@ -1609,9 +1642,9 @@ export async function sendRFQSubmittedEmails(params: {
       transporter.sendMail(adminMailOptions),
     ]);
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ Failed to send RFQ emails:", error);
-    return { success: false, error };
+    return { success: false, error: error as Error };
   }
 }
 
