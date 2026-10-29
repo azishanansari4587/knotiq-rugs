@@ -3,19 +3,13 @@ import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
-import { INCOTERMS_REGISTRY } from "@/lib/incoterms";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
-  Truck,
   Globe,
-  ShieldCheck,
   PackageCheck,
   RotateCcw,
-  Clock,
   HelpCircle,
   ArrowRight,
-  FileText,
-  AlertCircle,
   AlertTriangle,
 } from "lucide-react";
 

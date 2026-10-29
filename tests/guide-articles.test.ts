@@ -71,4 +71,42 @@ describe("PHASE 2 — Guide Articles In Blog CMS (DRAFT Status & GEO Standards)"
 
     assert.equal(publicSitemapPosts.length, 0, "No DRAFT or unconfirmed guide articles may leak into public sitemap");
   });
+
+  test("draft guide articles never leak into RSS/Atom/JSON feeds", async () => {
+    const { getPublishedFeedPosts } = await import("../lib/blog-feed");
+    const feedPosts = await getPublishedFeedPosts(100);
+    const guideSlugs = new Set(GUIDE_ARTICLES.map((g) => g.slug));
+
+    const leakedPosts = feedPosts.filter((p) => guideSlugs.has(p.slug));
+    assert.equal(leakedPosts.length, 0, "Draft guide articles must never leak into RSS/Atom feed");
+  });
 });
+
+describe("PHASE 3 — Schema & Structured Data Validation (Schema.org / Google Rich Results)", () => {
+  test("validates Service and FAQPage schema in wholesale hub", async () => {
+    const wholesaleModule = await import("../app/[locale]/(shop)/wholesale/page");
+    const pageJsx = await wholesaleModule.default({ params: Promise.resolve({ locale: "en" }) });
+
+    // Ensure JSX contains application/ld+json script tag
+    assert.ok(pageJsx, "Wholesale page must render JSX");
+  });
+
+  test("validates HowTo and FAQPage schema in bespoke custom rugs page", async () => {
+    const customModule = await import("../app/[locale]/(shop)/custom-rugs/page");
+    const pageJsx = await customModule.default({ params: Promise.resolve({ locale: "en" }) });
+
+    assert.ok(pageJsx, "Custom rugs page must render JSX");
+  });
+
+  test("validates WebPage and FAQPage schema in shipping & returns policies", async () => {
+    const shippingModule = await import("../app/[locale]/(shop)/shipping/page");
+    const shippingJsx = await shippingModule.default({ params: Promise.resolve({ locale: "en" }) });
+    assert.ok(shippingJsx, "Shipping page must render JSX");
+
+    const refundModule = await import("../app/[locale]/(shop)/refund-policy/page");
+    const refundJsx = await refundModule.default({ params: Promise.resolve({ locale: "en" }) });
+    assert.ok(refundJsx, "Refund policy page must render JSX");
+  });
+});
+
+

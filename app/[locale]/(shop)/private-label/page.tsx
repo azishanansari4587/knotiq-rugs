@@ -6,16 +6,11 @@ import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   Tag,
-  Shield,
-  Building,
   PackageCheck,
-  FileCheck2,
   CheckCircle2,
   ArrowRight,
   HelpCircle,
-  Sparkles,
   Lock,
-  Layers,
   AlertTriangle,
 } from "lucide-react";
 
@@ -313,7 +308,7 @@ export default async function PrivateLabelPage({ params }: PrivateLabelPageProps
           <div className="p-6 bg-surface border border-line rounded-xs">
             <h4 className="font-serif text-lg font-medium mb-2">Boutique Retail Brands</h4>
             <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
-              Expand your home decor catalog with bespoke rug collections carrying your brand's unique design language and labels.
+              Expand your home decor catalog with bespoke rug collections carrying your brand&apos;s unique design language and labels.
             </p>
           </div>
           <div className="p-6 bg-surface border border-line rounded-xs">

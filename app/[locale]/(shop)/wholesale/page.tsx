@@ -9,15 +9,8 @@ import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo
 import {
   Factory,
   CheckCircle2,
-  Ship,
-  ShieldCheck,
-  Package,
-  Layers,
   ArrowRight,
   HelpCircle,
-  Clock,
-  Sparkles,
-  FileText,
   AlertTriangle,
 } from "lucide-react";
 

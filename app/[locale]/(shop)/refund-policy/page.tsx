@@ -5,16 +5,10 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
-  RotateCcw,
   ShieldAlert,
-  Camera,
   Truck,
-  CheckCircle2,
   HelpCircle,
   ArrowRight,
-  FileText,
-  Clock,
-  ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
 

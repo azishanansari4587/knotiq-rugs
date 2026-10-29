@@ -169,7 +169,7 @@ export async function submitWholesaleLead(
       message: "Thank you! Your wholesale inquiry has been submitted. Our export director will review your details and respond within 24 business hours.",
       leadId: record.id,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[submitWholesaleLead] Error:", err);
     return {
       success: false,

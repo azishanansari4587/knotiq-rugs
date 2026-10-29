@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import AboutClient from "@/components/about/AboutClient";
 import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -41,14 +40,7 @@ export async function generateMetadata({ params }: AboutProps): Promise<Metadata
   };
 }
 
-export default async function AboutPage({ params }: AboutProps) {
-  const { locale = "en" } = (await params) || {};
-  const isAr = locale === "ar";
-
-  const breadcrumbItems = [
-    { label: isAr ? "الرئيسية" : "Home", href: "/" },
-    { label: isAr ? "عن الشركة" : "About Knotiq" },
-  ];
+export default async function AboutPage() {
 
   const jsonLd = {
     "@context": "https://schema.org",

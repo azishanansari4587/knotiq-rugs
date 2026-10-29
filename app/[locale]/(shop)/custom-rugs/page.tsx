@@ -2,21 +2,16 @@ import React from "react";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
-  Compass,
   Palette,
   Layers,
-  Sparkles,
   Clock,
-  CheckCircle2,
   HelpCircle,
   ArrowRight,
-  ShieldCheck,
   Eye,
   SlidersHorizontal,
-  Scissors,
   AlertTriangle,
 } from "lucide-react";
 
