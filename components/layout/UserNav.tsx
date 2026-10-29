@@ -3,8 +3,8 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "@/lib/i18n/navigation";
-import { usePathname, useRouter } from "next/navigation"; // 👈 Added usePathname
-import { ShoppingCart, Heart, User, LogOut, Settings, ChartArea, FileText, Briefcase } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { User, LogOut, Settings, ChartArea, FileText, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -14,10 +14,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { getUserProfile, logoutUser } from "@/actions/user";
 import { toast } from "sonner";
-import { useCartStore } from "@/store/cart-store";
 
 interface UserNavProps {
     onSignInClick?: () => void;
@@ -40,10 +38,6 @@ export default function UserNav({
     const [tradeStatus, setTradeStatus] = useState<string | null>(null);
     const [userName, setUserName] = useState<string>("");
 
-    // Use Cart Store instead of local state
-    const cartCount = useCartStore((state) => state.cartCount);
-    const syncCartCount = useCartStore((state) => state.syncCartCount);
-
     const [isLoading, setIsLoading] = useState(true);
 
     // Helper function to check if a link is active
@@ -54,10 +48,7 @@ export default function UserNav({
 
     useEffect(() => {
         checkAuthStatus();
-        if (isAuthenticated) {
-            syncCartCount();
-        }
-    }, [isAuthenticated, syncCartCount]);
+    }, []);
 
     const checkAuthStatus = async () => {
         try {
@@ -115,41 +106,7 @@ export default function UserNav({
     }
 
     return (
-        <>
-            <div className="flex items-center space-x-3">
-                {/* --- QUOTE LIST (CART) ICON --- */}
-                <Link href="/cart">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        title="Quote List (Inquire Items)"
-                        aria-label="Quote List (Inquire Items)"
-                        className={`relative ${textColor} transition-all duration-200 
-                        ${isActive('/cart') ? activeBoxStyle : "hover:bg-stone-100"}`}
-                    >
-                        <ShoppingCart className="w-5 h-5" />
-                        {cartCount > 0 && (
-                            <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px] bg-stone-900">
-                                {cartCount > 9 ? "9+" : cartCount}
-                            </Badge>
-                        )}
-                    </Button>
-                </Link>
-
-                {/* --- WISHLIST ICON --- */}
-                <Link href="/wishlist">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className={`transition-all duration-200 ${textColor} 
-                        ${isActive('/wishlist') ? activeBoxStyle : "hover:bg-stone-100"}`}
-                    >
-                        <Heart className="w-5 h-5" />
-                    </Button>
-                </Link>
-
-                {/* --- PROFILE DROPDOWN --- */}
-                <DropdownMenu>
+        <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="ghost"
@@ -241,7 +198,5 @@ export default function UserNav({
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div>
-        </>
     );
 }
