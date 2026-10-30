@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   Tag,
@@ -53,7 +53,6 @@ export async function generateMetadata({ params }: PrivateLabelPageProps): Promi
 export default async function PrivateLabelPage({ params }: PrivateLabelPageProps) {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
-  const hasUnconfirmed = hasUnconfirmedFacts("wholesale");
 
   const breadcrumbItems = [
     { name: isAr ? "الرئيسية" : "Home", href: "/" },
@@ -149,22 +148,7 @@ export default async function PrivateLabelPage({ params }: PrivateLabelPageProps
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      {/* Admin Notice */}
-      {hasUnconfirmed && (
-        <div className="max-w-6xl mx-auto px-6 mb-8">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xs flex items-center justify-between text-xs text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>
-                <strong>Admin Fact Notice:</strong> This page is marked <code>noindex</code> until private label MOQ and branding fee terms are confirmed in <code>docs/facts-needed.md</code>.
-              </span>
-            </div>
-            <span className="uppercase tracking-widest text-[10px] font-medium bg-amber-200/50 px-2 py-0.5 rounded-xs">
-              Needs Facts
-            </span>
-          </div>
-        </div>
-      )}
+      
 
       {/* 1. Answer-First Hero Header */}
       <section className="max-w-6xl mx-auto px-6 pb-12 sm:pb-16">

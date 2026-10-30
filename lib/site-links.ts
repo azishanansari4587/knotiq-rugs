@@ -45,7 +45,7 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
   },
   whatsapp: {
     platform: "whatsapp",
-    url: "https://wa.me/971582549695",
+    url: "https://wa.me/971544829117",
     label: "WhatsApp Chat",
     enabled: true,
     category: "social",

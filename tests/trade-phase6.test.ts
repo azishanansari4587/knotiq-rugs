@@ -157,9 +157,9 @@ describe("Phase 6: Emails, Notifications, and WhatsApp Deep Links Test Suite", (
     });
 
     it("cleans phone numbers into pure digits for wa.me format", () => {
-      assert.strictEqual(cleanWhatsAppNumber("+971 58 254 9695"), "971582549695");
+      assert.strictEqual(cleanWhatsAppNumber("+971 544829117"), "971544829117");
       assert.strictEqual(cleanWhatsAppNumber("+44 (0) 20 7946 0991"), "4402079460991");
-      assert.strictEqual(cleanWhatsAppNumber(null), "971582549695");
+      assert.strictEqual(cleanWhatsAppNumber(null), "971544829117");
     });
 
     it("builds polite, contextual pre-filled messages for diverse topics", () => {

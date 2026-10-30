@@ -10,7 +10,7 @@ interface WhatsAppFloatingButtonProps {
 }
 
 export default function WhatsAppFloatingButton({
-    phoneNumber = "971582549695",
+    phoneNumber = "971544829117",
     settings,
 }: WhatsAppFloatingButtonProps) {
     const pathname = usePathname();
@@ -27,7 +27,7 @@ export default function WhatsAppFloatingButton({
         phoneNumber;
 
     // Clean phone digits for wa.me URL
-    const cleanNumber = configuredPhone.replace(/[^0-9]/g, "") || "971582549695";
+    const cleanNumber = configuredPhone.replace(/[^0-9]/g, "") || "971544829117";
 
     // Dynamic contextual message based on current page
     let defaultMessage = "Hello Knotiq Rugs, I would like to inquire about your handcrafted rugs.";

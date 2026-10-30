@@ -209,7 +209,7 @@ export default function TermsPage() {
             <div className="space-y-3 flex-1">
               <h2 className="text-2xl font-serif text-ink font-medium">8. Governing Law &amp; Dispute Resolution</h2>
               <p className="text-sm sm:text-base leading-relaxed font-light">
-                These terms are governed by and construed in accordance with the laws of India, without regard to conflict of law principles. In the event of any inquiry or dispute, we encourage direct consultation with our concierge team at <strong>concierge@knotiqrugs.com</strong> or <strong>+971 58 254 9695</strong> to achieve an amicable, fair resolution before resorting to formal arbitration.
+                These terms are governed by and construed in accordance with the laws of India, without regard to conflict of law principles. In the event of any inquiry or dispute, we encourage direct consultation with our concierge team at <strong>concierge@knotiqrugs.com</strong> or <strong>+971 544829117</strong> to achieve an amicable, fair resolution before resorting to formal arbitration.
               </p>
             </div>
           </section>

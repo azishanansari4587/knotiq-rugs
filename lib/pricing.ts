@@ -136,7 +136,7 @@ export function getWhatsAppQuoteUrl(params: {
   color?: string | null;
 }): string {
   const { productName, sizeDescription, shape, color } = params;
-  const phone = siteConfig.contact.whatsappNumber || "971582549695";
+  const phone = siteConfig.contact.whatsappNumber || "971544829117";
 
   const details: string[] = [];
   if (sizeDescription) details.push(`Size: ${sizeDescription}`);

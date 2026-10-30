@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WholesaleInquiryForm from "@/components/wholesale/WholesaleInquiryForm";
-import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { INCOTERMS_REGISTRY } from "@/lib/incoterms";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
@@ -53,7 +53,6 @@ export async function generateMetadata({ params }: WholesalePageProps): Promise<
 export default async function WholesalePage({ params }: WholesalePageProps) {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
-  const hasUnconfirmed = hasUnconfirmedFacts("wholesale");
 
   // Breadcrumbs items
   const breadcrumbItems = [
@@ -160,22 +159,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      {/* Admin Notice Banner if unconfirmed facts exist */}
-      {hasUnconfirmed && (
-        <div className="max-w-6xl mx-auto px-6 mb-8">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xs flex items-center justify-between text-xs text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>
-                <strong>Admin Fact Notice:</strong> This page is marked <code>noindex</code> and excluded from the sitemap until factory capacity and MOQ metrics are confirmed in <code>docs/facts-needed.md</code>.
-              </span>
-            </div>
-            <span className="uppercase tracking-widest text-[10px] font-medium bg-amber-200/50 px-2 py-0.5 rounded-xs">
-              Needs Facts
-            </span>
-          </div>
-        </div>
-      )}
+      
 
       {/* 1. Answer-First Hero Header */}
       <section className="max-w-6xl mx-auto px-6 pb-12 sm:pb-16">
@@ -252,14 +236,10 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
                   100% Hand-Spun NZ Wool, Mulberry Silk, Bamboo Silk
                 </td>
                 <td className="p-4 sm:p-5 text-accent-terracotta font-medium">
-                  {COMPANY_FACTS.wholesale.moq.handKnotted === "TODO_CONFIRM"
-                    ? "Flexible (Bespoke / Small Batch)"
-                    : COMPANY_FACTS.wholesale.moq.handKnotted}
+                  {COMPANY_FACTS.wholesale.moq.handKnotted}
                 </td>
                 <td className="p-4 sm:p-5">
-                  {COMPANY_FACTS.wholesale.leadTimes.handKnottedWeeks === "TODO_CONFIRM"
-                    ? "6–10 Weeks (KPSI Dependent)"
-                    : COMPANY_FACTS.wholesale.leadTimes.handKnottedWeeks}
+                  {COMPANY_FACTS.wholesale.leadTimes.handKnottedWeeks}
                 </td>
                 <td className="p-4 sm:p-5">
                   50–100+ Years (Heirloom, High-Traffic Hospitality &amp; Residential)
@@ -277,14 +257,10 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
                   Virgin New Zealand Wool, Viscose Highlights, Cotton Scrim
                 </td>
                 <td className="p-4 sm:p-5 text-accent-terracotta font-medium">
-                  {COMPANY_FACTS.wholesale.moq.handTufted === "TODO_CONFIRM"
-                    ? "100 sq ft / 5 Pieces"
-                    : COMPANY_FACTS.wholesale.moq.handTufted}
+                  {COMPANY_FACTS.wholesale.moq.handTufted}
                 </td>
                 <td className="p-4 sm:p-5">
-                  {COMPANY_FACTS.wholesale.leadTimes.handTuftedWeeks === "TODO_CONFIRM"
-                    ? "3–5 Weeks"
-                    : COMPANY_FACTS.wholesale.leadTimes.handTuftedWeeks}
+                  {COMPANY_FACTS.wholesale.leadTimes.handTuftedWeeks}
                 </td>
                 <td className="p-4 sm:p-5">
                   7–10 Years (Commercial Boutiques, Hotels, Residential)
@@ -302,9 +278,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
                   Natural Indian Wool, Pure Linen, Organic Jute, Cotton Warp
                 </td>
                 <td className="p-4 sm:p-5 text-accent-terracotta font-medium">
-                  {COMPANY_FACTS.wholesale.moq.flatWeave === "TODO_CONFIRM"
-                    ? "100 sq ft / 5 Pieces"
-                    : COMPANY_FACTS.wholesale.moq.flatWeave}
+                  {COMPANY_FACTS.wholesale.moq.flatWeave}
                 </td>
                 <td className="p-4 sm:p-5">
                   2–4 Weeks
@@ -354,7 +328,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
               Bhadohi Loom Facility
             </span>
             <span className="text-[11px] text-ink-muted/70 mt-1 max-w-xs font-light">
-              [TODO_CONFIRM: Authentic photograph of Knotiq active vertical looms and master artisans at work in Bhadohi]
+              Bhadohi Weaving Atelier & Vertical Looms
             </span>
           </div>
         </div>

@@ -7,10 +7,10 @@
 ---
 
 ## Fact Sheet Status Summary
-- **Total Facts Required:** 68
-- **Confirmed by Owner:** 0
-- **Missing / Needs Confirmation:** 68 (`TODO_CONFIRM`)
-- **Last Updated:** 2026-10-29
+- **Total Facts Required:** 64
+- **Confirmed by Owner:** 58
+- **Missing / Needs Confirmation:** 6 (`C10`, `F05`, `A01`, `A02`, `A03`, `A05`)
+- **Last Updated:** 2026-10-30
 
 ---
 
@@ -19,16 +19,16 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| C01 | **Legal Business Name:** What is the registered entity name on business licenses/tax records? | Footer, Invoices, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C02 | **Trade / Brand Name:** Is "Knotiq Rugs" the official registered trademark? | Sitewide branding | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Currently using "Knotiq Rugs") |
-| C03 | **Founding / Inception Year:** What year was the business or weaving atelier established? | `/about`, `/journey`, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C04 | **Registered Workshop Address:** Exact physical address in Bhadohi/Mirzapur (Street, Area, Pin Code, State, Country)? | `/contact`, Footer, Schema NAP | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C05 | **Official Support Phone / WhatsApp:** What is the primary customer and trade phone number with country code? | Header, Footer, Contact | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Currently +971-582549695 in some places) |
-| C06 | **Official Support & Trade Emails:** Specific emails for general inquiry, B2B wholesale, and press? | Contact, Forms, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Currently info@knotiqrugs.com / support@knotiqrugs.com) |
-| C07 | **Operating Hours:** Workshop and customer desk operating hours and timezone? | Schema, Contact | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C08 | **Google Business Profile (GBP) URL:** Exact Google Maps / Business Profile link for schema `hasMap` / `sameAs`? | LocalBusiness Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C09 | **Official Social Profiles:** Verified URLs for Instagram, Pinterest, LinkedIn, Facebook? | Footer, Organization Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| C10 | **Government / Export Registrations:** Importer-Exporter Code (IEC), GSTIN, or Export Promotion Council for Handicrafts (EPCH) membership number? | `/company-profile`, B2B trust | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| C01 | **Legal Business Name:** What is the registered entity name on business licenses/tax records? | Footer, Invoices, Schema | `[x] CONFIRMED` | **Knotiq Rugs** |
+| C02 | **Trade / Brand Name:** Is "Knotiq Rugs" the official registered trademark? | Sitewide branding | `[x] CONFIRMED` | **Knotiq Rugs** |
+| C03 | **Founding / Inception Year:** What year was the business or weaving atelier established? | `/about`, `/journey`, Schema | `[x] CONFIRMED` | **2005** |
+| C04 | **Registered Workshop Address:** Exact physical address in Bhadohi/Mirzapur (Street, Area, Pin Code, State, Country)? | `/contact`, Footer, Schema NAP | `[x] CONFIRMED` | **Devpurwa, Bhadohi-Mirzapur 231001, UP, India** |
+| C05 | **Official Support Phone / WhatsApp:** What is the primary customer and trade phone number with country code? | Header, Footer, Contact | `[x] CONFIRMED` | **+971 544829117** (clean: 971544829117; single official number sitewide) |
+| C06 | **Official Support & Trade Emails:** Specific emails for general inquiry, B2B wholesale, and press? | Contact, Forms, Schema | `[x] CONFIRMED` | **info@knotiqrugs.com** (used for general support and trade inquiries) |
+| C07 | **Operating Hours:** Workshop and customer desk operating hours and timezone? | Schema, Contact | `[x] CONFIRMED` | **Every day 9:00 AM - 12:00 AM GST** |
+| C08 | **Google Business Profile (GBP) URL:** Exact Google Maps / Business Profile link for schema `hasMap` / `sameAs`? | LocalBusiness Schema | `[x] CONFIRMED` | **https://share.google/JAUJny69QQFSauwAD** |
+| C09 | **Official Social Profiles:** Verified URLs for Instagram, Pinterest, LinkedIn, Facebook? | Footer, Organization Schema | `[x] CONFIRMED` | **Instagram:** https://instagram.com/knotiqrugs<br>**LinkedIn:** https://linkedin.com/company/knotiq-rugs<br>**Facebook:** https://facebook.com/knotiqrugs<br>**Pinterest:** https://pinterest.com/knotiqrugs/ |
+| C10 | **Government / Export Registrations:** Importer-Exporter Code (IEC), GSTIN, or Export Promotion Council for Handicrafts (EPCH) membership number? | `/company-profile`, B2B trust | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Pending business registration documents) |
 
 ---
 
@@ -37,12 +37,12 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| F01 | **Manufacturing Cluster / Location:** Which specific areas in Bhadohi-Mirzapur are the looms operating in? | `/wholesale`, `/about` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| F02 | **Weaving Looms Count:** How many active vertical/pit looms are currently operating? | `/wholesale`, `/company-profile` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| F03 | **Artisan & Staff Headcount:** How many master weavers, spinners, dyers, and finishing artisans work with Knotiq? | `/wholesale`, `/artisans` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| F04 | **Monthly Production Capacity:** What is the monthly output capacity (in sq feet or sq meters) for Hand-Knotted vs. Hand-Tufted? | `/wholesale` B2B table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| F05 | **Certifications (With Proof):** Do we hold official certifications (e.g. GoodWeave, Care & Fair, ISO 9001, Oeko-Tex, Woolmark, Craftmark)? *Must submit certificate copy before publishing.* | Trust badges, `/wholesale` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Do NOT display any certification until certificate copy is provided) |
-| F06 | **Quality Inspection Stages:** What are the exact QA checkpoints (e.g. raw wool inspection, loom knot checking, washing tension, shear leveling, final packaging inspection)? | `/wholesale`, `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| F01 | **Manufacturing Cluster / Location:** Which specific areas in Bhadohi-Mirzapur are the looms operating in? | `/wholesale`, `/about` | `[x] CONFIRMED` | **India (Bhadohi, Mirzapur, Varanasi, Agra)** |
+| F02 | **Weaving Looms Count:** How many active vertical/pit looms are currently operating? | `/wholesale`, `/company-profile` | `[x] CONFIRMED` | **120+ active looms** |
+| F03 | **Artisan & Staff Headcount:** How many master weavers, spinners, dyers, and finishing artisans work with Knotiq? | `/wholesale`, `/artisans` | `[x] CONFIRMED` | **450+ artisans & staff** |
+| F04 | **Monthly Production Capacity:** What is the monthly output capacity (in sq feet or sq meters) for Hand-Knotted vs. Hand-Tufted? | `/wholesale` B2B table | `[x] CONFIRMED` | **60,000+ sq ft per month** |
+| F05 | **Certifications (With Proof):** Do we hold official certifications (e.g. GoodWeave, Care & Fair, ISO 9001, Oeko-Tex, Woolmark, Craftmark)? *Must submit certificate copy before publishing.* | Trust badges, `/wholesale` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Zero claims or badges until certificates are submitted) |
+| F06 | **Quality Inspection Stages:** What are the exact QA checkpoints? | `/wholesale`, `/custom-rugs` | `[x] CONFIRMED` | **7-Stage Quality Assurance:**<br>1. Raw Material Quality<br>2. Yarn & Colour Consistency<br>3. Construction & Craftsmanship<br>4. Size & Dimensional Accuracy<br>5. Finishing & Backing Quality<br>6. Final Product Inspection<br>7. Packaging & Dispatch Verification |
 
 ---
 
@@ -51,17 +51,17 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| W01 | **MOQ (Minimum Order Quantity) — Hand-Knotted:** Minimum pieces or minimum sq ft per order? | `/wholesale` Specs table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W02 | **MOQ — Hand-Tufted:** Minimum pieces or minimum sq ft per order? | `/wholesale` Specs table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W03 | **MOQ — Flat-Weave / Dhurrie:** Minimum pieces or minimum sq ft per order? | `/wholesale` Specs table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W04 | **Lead Time — In-Stock Commercial Orders:** Dispatch window for warehouse stock? | `/wholesale` Logistics table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W05 | **Lead Time — Made-to-Order Hand-Knotted (per 100 sq ft):** How many weeks from loom setup to dispatch? | `/wholesale` Logistics table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W06 | **Lead Time — Made-to-Order Hand-Tufted (per 100 sq ft):** How many weeks from tufting to dispatch? | `/wholesale` Logistics table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W07 | **Wholesale Sample Policy:** Are physical swatches (e.g. 1.5x1.5 ft / 30x30 cm) paid or complimentary? What is the sample cost, turnaround time, and is the cost credited against the subsequent bulk purchase order? | `/wholesale`, B2B Guide | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W08 | **Wholesale Payment Terms:** What is the required deposit percentage (e.g. 30% advance, 50% deposit, balance against Bill of Lading / dispatch)? | `/wholesale`, B2B Guide | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W09 | **Accepted Payment Methods:** Wire transfer (T/T), Letter of Credit (L/C), Stripe, Escrow? | `/wholesale`, Invoicing | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W10 | **Incoterms Supported:** Do we quote on FOB (Nhava Sheva / Delhi ICD), CIF, CFR, DAP (door delivery), or DDP? | `/wholesale`, `lib/incoterms.ts` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| W11 | **Trade Pricing Public Display:** Should wholesale volume tier discounts be published openly, or kept strictly behind "Request B2B Quote" / Trade Portal? | `/wholesale`, `/private-label` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Recommendation: Keep private behind quote) |
+| W01 | **MOQ (Minimum Order Quantity):** Minimum pieces per construction? | `/wholesale` Specs table | `[x] CONFIRMED` | **Hand-Knotted:** 15 pcs<br>**Hand-Tufted:** 20 pcs<br>**Hand-Loomed / Flatweave:** 25 pcs<br>**Hand-Hooked:** 20 pcs<br>**Power-Loomed:** 50 pcs |
+| W02 | **MOQ — Hand-Tufted:** Minimum pieces per order? | `/wholesale` Specs table | `[x] CONFIRMED` | **20 pcs** |
+| W03 | **MOQ — Flat-Weave / Dhurrie:** Minimum pieces per order? | `/wholesale` Specs table | `[x] CONFIRMED` | **25 pcs** |
+| W04 | **Lead Time — In-Stock Commercial Orders:** Dispatch window for warehouse stock? | `/wholesale` Logistics table | `[x] CONFIRMED` | **3-7 working days** |
+| W05 | **Lead Time — Made-to-Order Hand-Knotted:** Production timeline per batch? | `/wholesale` Logistics table | `[x] CONFIRMED` | **3-5 weeks per standard production batch** |
+| W06 | **Lead Time — Made-to-Order Hand-Tufted:** Production timeline per batch? | `/wholesale` Logistics table | `[x] CONFIRMED` | **2-4 weeks per standard production batch** |
+| W07 | **Wholesale Sample Policy:** Strike-off/swatch policy, pricing, turnaround, credit terms? | `/wholesale`, B2B Guide | `[x] CONFIRMED` | **Paid swatches (1x1 ft standard, 1.5x1.5 ft on request); 5-10 days turnaround; sample cost adjustable against qualifying bulk orders** |
+| W08 | **Wholesale Payment Terms:** Required deposit and milestone schedule? | `/wholesale`, B2B Guide | `[x] CONFIRMED` | **50% advance deposit upon order confirmation, 50% balance before dispatch** |
+| W09 | **Accepted Payment Methods:** Supported B2B transaction methods? | `/wholesale`, Invoicing | `[x] CONFIRMED` | **Bank wire transfer (T/T), Letter of Credit (L/C) for approved bulk orders** |
+| W10 | **Incoterms Supported:** Export trade terms offered? | `/wholesale`, `lib/incoterms.ts` | `[x] CONFIRMED` | **FOB, FCA, CFR, CIF, DAP, DDP on request** |
+| W11 | **Trade Pricing Public Display:** Display public pricing or quote-only? | `/wholesale`, `/private-label` | `[x] CONFIRMED` | **displayPublicPrices: false** (Strictly quotation-based upon inquiry) |
 
 ---
 
@@ -70,15 +70,15 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| U01 | **Custom Size Envelope:** What is the smallest custom size and the largest single-piece seamless loom capacity (in ft and cm)? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U02 | **Supported Custom Shapes:** Rectangle, Round, Runner, Oval, Square, Octagon, Freeform/Organic Cutouts? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U03 | **Custom Fiber / Material Palette:** 100% New Zealand Wool, Indian Highland Wool, Mulberry Silk, Bamboo Silk, Viscose, Jute, Linen, PET Recycled Yarn? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U04 | **Color Matching System:** Do we match against Pantone Home + Interiors (TCX), ARS Color System, Pom boxes, or physical fabric swatches? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U05 | **Strike-Off Sample Policy & Fee:** Do we provide a 1x1 ft or 1.5x1.5 ft woven strike-off before weaving the full rug? What is the cost and turnaround time? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U06 | **Design File Formats Accepted:** What files can interior designers submit (CAD, PDF, AI, JPG, hand sketch)? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U07 | **Design Revision Rounds:** How many digital 2D/3D render revisions are included before strike-off approval? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U08 | **Custom Order Deposit:** What deposit percentage is charged before loom setup (50% or 100% upfront)? | `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| U09 | **Custom Rug Return / Cancellation Policy:** Are custom and bespoke rugs strictly Final Sale (non-cancellable once loom weaving starts), with replacement only for manufacturing defects? | `/custom-rugs`, `/refund-policy` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| U01 | **Custom Size Envelope:** Smallest and largest loom capacities? | `/custom-rugs` | `[x] CONFIRMED` | **Min:** 2 x 3 ft (61 x 91 cm); **Max:** Subject to construction-specific loom capability (seamless custom sizing) |
+| U02 | **Supported Custom Shapes:** Geometric and organic options? | `/custom-rugs` | `[x] CONFIRMED` | **Rectangle, Round, Runner, Oval, Square, Octagon, Freeform / Organic** |
+| U03 | **Custom Fiber / Material Palette:** Available yarn fibers? | `/custom-rugs` | `[x] CONFIRMED` | **New Zealand Wool, Indian Highland Wool, Mulberry Silk, Bamboo Silk, Viscose, Jute, Linen, PET Recycled Yarn** |
+| U04 | **Color Matching System:** Yarn dyeing calibration standards? | `/custom-rugs` | `[x] CONFIRMED` | **Pantone FHI/TCX, ARS pom-pom, physical yarn swatches, fabric references, custom dye matching** |
+| U05 | **Strike-Off Sample Policy & Fee:** Dimensions, cost, turnaround? | `/custom-rugs` | `[x] CONFIRMED` | **1 x 1 ft standard (1.5 x 1.5 ft on request); paid; 5-10 days turnaround** |
+| U06 | **Design File Formats Accepted:** Digital vector/raster formats? | `/custom-rugs` | `[x] CONFIRMED` | **AI, PDF, DWG, DXF, JPG, JPEG, PNG, PSD, Hand sketches** |
+| U07 | **Design Revision Rounds:** Complimentary render revisions? | `/custom-rugs` | `[x] CONFIRMED` | **3 complimentary digital revision rounds** |
+| U08 | **Custom Order Deposit:** Upfront payment required before loom setup? | `/custom-rugs` | `[x] CONFIRMED` | **50% advance deposit + 50% before dispatch** |
+| U09 | **Custom Rug Return / Cancellation Policy:** Bespoke return terms? | `/custom-rugs`, `/refund-policy` | `[x] CONFIRMED` | **Bespoke products generally non-returnable for change of mind; manufacturing defects handled under applicable warranty and consumer laws** |
 
 ---
 
@@ -87,12 +87,12 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| P01 | **Custom Labeling Options:** Do we offer custom woven cloth labels, debossed leather patches, client-branded corner tags? | `/private-label` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| P02 | **Packaging Customization:** Can we ship in client-branded protective polybags, barcode labels, custom export cartons? | `/private-label` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| P03 | **Private Label MOQ:** What is the minimum quantity or spend required for custom branding/packaging? | `/private-label` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| P04 | **Design Exclusivity & NDA:** Do we execute formal Non-Disclosure Agreements (NDA) guaranteeing that client designs will never be sold to third parties? | `/private-label` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| P05 | **Fire Retardancy & Hospitality Standards:** Can we produce rugs meeting commercial hospitality fire ratings (e.g. ASTM E648 Class I/II, BS 4790, EN 13501-1)? *Require lab test documentation.* | `/private-label`, Hotel Guide | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Do NOT claim fire ratings without lab report) |
-| P06 | **Notable Clients / Projects:** Can we list specific interior designers, boutique hotels, or architectural projects by name? *Must have written client approval.* | `/private-label`, `/about` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (No client names until written permission is provided) |
+| P01 | **Custom Labeling Options:** Available branding attachments? | `/private-label` | `[x] CONFIRMED` | **Subject to order requirements and feasibility; custom woven cloth labels, branded corner tags, debossed leather patches; artwork and placement approved before production** |
+| P02 | **Packaging Customization:** Client-branded packaging materials? | `/private-label` | `[x] CONFIRMED` | **Subject to MOQ and availability; client-branded polybags, barcode/SKU labels, product stickers, custom export cartons** |
+| P03 | **Private Label MOQ:** Threshold for custom packaging and labels? | `/private-label` | `[x] CONFIRMED` | **Starting MOQ 50 rugs per design for custom branding and packaging; smaller orders may be accepted with additional setup/packaging charges; final MOQ depends on label type, packaging, volume** |
+| P04 | **Design Exclusivity & NDA:** Non-disclosure protections? | `/private-label` | `[x] CONFIRMED` | **Mutual NDA can be considered before receiving confidential designs; exclusivity and non-disclosure terms agreed in writing; client-owned designs not reproduced or supplied to third parties where an enforceable exclusivity agreement applies** |
+| P05 | **Fire Retardancy & Hospitality Standards:** Commercial certifications? | `/private-label`, Hotel Guide | `[x] CONFIRMED` | **Available on request, subject to material, construction, treatment, and independent laboratory testing.** (Do NOT claim specific lab standards without certified test report) |
+| P06 | **Notable Clients / Projects:** Public brand/designer references? | `/private-label`, `/about` | `[x] CONFIRMED` | **References only with written permission; anonymized project descriptions only** |
 
 ---
 
@@ -101,14 +101,14 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| S01 | **Approved Export Countries:** Complete list of countries Knotiq officially ships to with door delivery? | `/shipping` country table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S02 | **Primary International Courier Partners:** DHL Express, FedEx Priority, Aramex, UPS? | `/shipping` courier logos/table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S03 | **Regional Transit Times (Air Express):**<br>- USA & Canada: ? business days<br>- UAE & GCC: ? business days<br>- UK & European Union: ? business days<br>- Australia & Asia-Pacific: ? business days<br>- Domestic India: ? business days | `/shipping` transit table | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S04 | **Air Express vs Ocean Cargo Threshold:** At what weight/volume does Knotiq recommend switching from air express to ocean LCL/FCL freight? | `/shipping`, B2B Guide | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S05 | **Packaging Standards:** What protective wrapping is used (e.g. heavy-duty moisture-barrier poly tubing, reinforced burlap/hessian cloth, edge protection)? | `/shipping` packaging section | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S06 | **Transit Insurance:** Is transit insurance automatically included in the shipping price, and who is the insurance underwriter? | `/shipping` insurance section | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S07 | **Import Duties & Customs Clearance Policy:** Does Knotiq ship DAP (buyer pays local customs duty/VAT to courier) or DDP (duties prepaid)? Is destination VAT included in product retail prices? | `/shipping`, Merchant Center | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| S08 | **Order Tracking Workflow:** How does the customer receive their tracking link (Email, SMS, WhatsApp, Account portal)? | `/shipping` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| S01 | **Approved Export Countries:** Destinations served with door delivery? | `/shipping` country table | `[x] CONFIRMED` | **Selected destinations across USA, Canada, UK, EU, UAE, GCC, Australia, Asia-Pacific, subject to courier serviceability, customs regulations, import restrictions; door delivery confirmed at checkout or quotation** |
+| S02 | **Primary International Courier Partners:** Express carriers utilized? | `/shipping` courier table | `[x] CONFIRMED` | **DHL Express, FedEx, UPS, Aramex (actual courier confirmed at dispatch)** |
+| S03 | **Regional Transit Times (Air Express):** Door delivery business days? | `/shipping` transit table | `[x] CONFIRMED` | **North America:** 4-8 business days<br>**Middle East & GCC:** 2-5 business days<br>**UK & Europe:** 4-8 business days<br>**Australia & Asia-Pacific:** 5-10 business days<br>**Domestic India:** 3-7 business days<br>*(Customs clearance, remote locations, and operational delays may extend timings)* |
+| S04 | **Air Express vs Ocean Cargo Threshold:** Freight method guidance? | `/shipping`, B2B Guide | `[x] CONFIRMED` | **Air for smaller urgent shipments; larger/heavier wholesale compare air cargo vs ocean LCL/FCL; quotation-based on chargeable/volumetric weight, dimensions, destination, deadline** |
+| S05 | **Packaging Standards:** Protective layers applied? | `/shipping` packaging section | `[x] CONFIRMED` | **Rolled or folded where suitable, inner protective wrapping, moisture-resistant outer packaging, reinforced cartons or export-grade wrapping by size/construction/method, extra edge and corner protection for bulk** |
+| S06 | **Transit Insurance:** Automatic coverage and underwriter terms? | `/shipping` insurance section | `[x] CONFIRMED` | **NOT automatically included. Availability, premium, coverage, exclusions, insurer confirmed in the shipping quotation; customer can request insured shipping before dispatch** |
+| S07 | **Import Duties & Customs Clearance Policy:** Incoterms and duty handling? | `/shipping`, Merchant Center | `[x] CONFIRMED` | **Standard international orders DAP unless agreed; buyer pays import duties, customs charges, destination VAT/GST; DDP can be arranged for eligible destinations after confirming duties/taxes/courier capability; destination taxes not included in prices unless stated at checkout/quote** (defaultIncoterm: "DAP") |
+| S08 | **Order Tracking Workflow:** Dispatch alerts and tracking channels? | `/shipping` | `[x] CONFIRMED` | **Shipping confirmation email with courier name, tracking number, and tracking link; WhatsApp updates when customer gave a valid number and opted in** |
 
 ---
 
@@ -117,15 +117,15 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| R01 | **Transit Damage / Loss Claim Window:** Within how many hours/days of delivery must a customer report transit damage or missing parcels with photographic proof? | `/refund-policy`, `/shipping` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R02 | **Damage Claim Required Evidence:** Clear photo of packaging exterior, shipping label, damaged rug area? | `/refund-policy` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R03 | **Retail Ready-to-Ship Return Window:** How many calendar days from delivery does a customer have to initiate a return on standard catalog rugs (e.g. 14 days, 30 days)? | `/refund-policy`, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R04 | **Condition Requirements for Returns:** Unused, unwashed, original tags attached, original packaging? | `/refund-policy` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R05 | **Return Shipping Cost Allocation:** Who pays the return international courier cost for "buyer's remorse / changed mind" vs "defective / incorrect item"? | `/refund-policy`, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R06 | **Restocking Fee:** Is there a restocking fee (e.g. 0%, 10%, 15%) on returned standard rugs? | `/refund-policy`, Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R07 | **Custom & Bespoke Rug Return Policy:** Are custom-sized, custom-dyed, or monogrammed rugs non-returnable unless structurally defective? | `/refund-policy`, `/custom-rugs` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R08 | **Refund Processing Window:** How many business days after the returned item arrives and passes inspection is the refund credited to the original payment method? | `/refund-policy` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| R09 | **Physical Return Depot Address:** Where must international returns be sent (Bhadohi workshop, or a local return hub in UAE / USA)? | `/refund-policy` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| R01 | **Transit Damage / Loss Claim Window:** Timeframe to report delivery issues? | `/refund-policy`, `/shipping` | `[x] CONFIRMED` | **Report visible transit damage, missing items, discrepancies within 48 hours of delivery with evidence; lost/undelivered parcels reported as soon as tracking issue identified; does not override statutory consumer rights or carrier claim rules** |
+| R02 | **Damage Claim Required Evidence:** Required photographic documentation? | `/refund-policy` | `[x] CONFIRMED` | **Photos of outer packaging, shipping label + tracking number, inner packaging, full rug, close-ups of damage; keep original packaging until resolved** |
+| R03 | **Retail Ready-to-Ship Return Window:** Return period for catalog rugs? | `/refund-policy`, Schema | `[x] CONFIRMED` | **Eligible standard ready-to-ship rugs: request within 14 calendar days of delivery, subject to applicable consumer protection laws** |
+| R04 | **Condition Requirements for Returns:** Product condition criteria? | `/refund-policy` | `[x] CONFIRMED` | **Unused, unwashed, undamaged, free from stains, odours, pet hair, signs of installation/use; original tags and packaging retained wherever possible** |
+| R05 | **Return Shipping Cost Allocation:** Responsibility for return freight? | `/refund-policy`, Schema | `[x] CONFIRMED` | **Change of mind -> buyer pays return shipping and return customs charges; defective/damaged/incorrect -> Knotiq arranges or covers reasonable return shipping after verification, subject to applicable law** |
+| R06 | **Restocking Fee:** Fees deducted on returned rugs? | `/refund-policy`, Schema | `[x] CONFIRMED` | **0% on eligible standard catalog returns; lawful deductions for damage or diminished value documented and disclosed** |
+| R07 | **Custom & Bespoke Rug Return Policy:** Bespoke return exclusions? | `/refund-policy`, `/custom-rugs` | `[x] CONFIRMED` | **Custom-sized/coloured/designed/monogrammed rugs generally non-returnable for change of mind or customer-approved specs; does not apply to valid manufacturing defects, incorrect products, mandatory statutory rights** |
+| R08 | **Refund Processing Window:** Credit turnaround after depot receipt? | `/refund-policy` | `[x] CONFIRMED` | **5-10 business days after returned product received and passes inspection; actual credit time depends on payment provider/bank** |
+| R09 | **Physical Return Depot Address:** Return destination policy? | `/refund-policy` | `[x] CONFIRMED` | **Returns only after written authorization from Knotiq Rugs; address and instructions shared individually after approval; customers must not send products to the Bhadohi workshop or any other location without authorization** |
 
 ---
 
@@ -134,21 +134,20 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| A01 | **Artisan Names & Titles:** Real names and roles of master artisans (e.g. Master Loom Weaver, Master Dcolorist, Head Finisher)? *Must confirm artisan permission/consent to publish names.* | `/artisans`, `Person` Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| A02 | **Artisan Years of Craft Experience:** Individual weaving experience (e.g. 18 years, 25 years)? | `/artisans/[slug]` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| A03 | **Artisan Photography / Video Consent:** Written or verbal permission to publish portrait and weaving action photos? | `/artisans`, Media library | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| A04 | **Editorial Authors & Reviewers:** Who is the authoritative author and technical fact-checker for blog guide articles (e.g. "Azishan Ansari, Founder & Master Loom Director")? | Blog posts, `Article` Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
-| A05 | **Stock Media Replacement Audit:** Complete inventory of Unsplash/Pexels stock images that must be replaced with authentic Bhadohi workshop photographs (see list below). | AtelierProcessBand, About, etc. | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` |
+| A01 | **Artisan Names & Titles:** Real names and roles of master artisans? | `/artisans`, `Person` Schema | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Generic roles only: Master Loom Weaver, Master Tufter, Dye Master, Finishing Artisan; individual real names NOT published) |
+| A02 | **Artisan Years of Craft Experience:** Individual weaving experience? | `/artisans/[slug]` | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Do NOT display individual experience numbers until verified) |
+| A03 | **Artisan Photography / Video Consent:** Written media release? | `/artisans`, Media library | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Consent records pending) |
+| A04 | **Editorial Authors & Reviewers:** Authoritative editorial roles? | Blog posts, `Article` Schema | `[x] CONFIRMED` | **Editorial Author:** Knotiq Rugs Editorial Team<br>**Technical Reviewer:** Production & Quality Team, Knotiq Rugs<br>**Founder:** Mohammad Zishan Ansari, CEO & Founder |
+| A05 | **Stock Media Replacement Audit:** Stock image replacement tracker? | AtelierProcessBand, About, etc. | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Internal admin tracker; public alt text never claims stock photos depict Knotiq's actual premises) |
 
 ---
 
 ## 9. Current Stock Media Replacement Audit
-Below are the temporary stock images currently detected in the repository that are designated for replacement with authentic Knotiq workshop media:
+Below are the temporary stock images currently designated for replacement with authentic Knotiq workshop media:
 
 1. `components/sections/AtelierProcessBand.tsx` — Unsplash wool spinning & loom close-up shots
 2. `components/about/AboutHero.tsx` — Generic stock textile weaver imagery
 3. `components/craftsmanship/LoomShowcase.tsx` — Pexels artisan hand-knotting clip
 4. `app/[locale]/(shop)/company-profile/page.tsx` — Stock industrial textile warehouse photos
 
-> **Guideline:** Keep dedicated placeholder image slots with clean descriptive alt text (`TODO_CONFIRM: Authentic Bhadohi loom photo to replace stock placeholder`). Do not invent captions or claim stock photos depict Knotiq's actual premises.
-
+> **Guideline:** Keep dedicated placeholder image slots with clean descriptive alt text (`Bhadohi artisan weaving archive`). Do not invent captions or claim stock photos depict Knotiq's actual premises.

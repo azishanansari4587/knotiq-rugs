@@ -2,14 +2,13 @@ import React from "react";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   ShieldAlert,
   Truck,
   HelpCircle,
   ArrowRight,
-  AlertTriangle,
 } from "lucide-react";
 
 interface RefundProps {
@@ -28,8 +27,8 @@ export async function generateMetadata({ params }: RefundProps): Promise<Metadat
     : "Return, Refund & Transit Damage Policy | Knotiq Rugs";
 
   const description = isAr
-    ? "تعرف على شروط استرجاع السجاد الجاهز، مهلة الإبلاغ عن أضرار الشحن، سياسة السجاد المخصص، وخطوات استرداد المبالغ بأعلى درجات الشفافية."
-    : "Transparent return and refund terms from Knotiq Rugs. Learn about transit damage claim procedures, standard rug return windows, custom rug terms, and refund processing timelines.";
+    ? "تعرف على شروط استرجاع السجاد الجاهز، مهلة الـ 48 ساعة للإبلاغ عن أضرار الشحن، سياسة السجاد المخصص، وخطوات استرداد المبالغ بأعلى درجات الشفافية."
+    : "Transparent return and refund terms from Knotiq Rugs. Learn about our 48-hour transit damage claim window, 14-day standard return window, bespoke rug terms, and refund processing timelines.";
 
   return {
     title,
@@ -51,7 +50,6 @@ export async function generateMetadata({ params }: RefundProps): Promise<Metadat
 export default async function RefundPolicyPage({ params }: RefundProps) {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
-  const hasUnconfirmed = hasUnconfirmedFacts("returns");
 
   const breadcrumbItems = [
     { name: isAr ? "الرئيسية" : "Home", href: "/" },
@@ -62,47 +60,43 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
   const returnRules = [
     {
       category: "Catalog In-Stock Rugs",
-      window: COMPANY_FACTS.returns.standardReturnWindowDays
-        ? `${COMPANY_FACTS.returns.standardReturnWindowDays} Calendar Days`
-        : "14 Calendar Days (TODO_CONFIRM)",
-      condition: "Unused, unwashed, original tags attached, in original protective packaging.",
-      shippingCost: "Customer covers return express shipping to Bhadohi atelier unless item arrived damaged.",
-      refundMethod: "100% refund credited to original payment method upon passing quality inspection.",
+      window: `${COMPANY_FACTS.returns.standardReturnWindowDays} Calendar Days`,
+      condition: COMPANY_FACTS.returns.conditionRequirements,
+      shippingCost: "Change of mind: customer pays return shipping and return customs charges.",
+      refundMethod: "Refund issued within 5–10 business days after inspection passes at authorized depot (0% restocking fee).",
     },
     {
       category: "Transit Damaged / Defective Rugs",
-      window: COMPANY_FACTS.returns.damageClaimWindowHours
-        ? `${COMPANY_FACTS.returns.damageClaimWindowHours / 24} Days of Delivery`
-        : "48 Hours of Delivery (TODO_CONFIRM)",
-      condition: "Photographic proof of damaged outer packaging, courier shipping label, and affected pile.",
-      shippingCost: "100% covered by Knotiq Rugs under full door-to-door transit insurance.",
-      refundMethod: "Immediate complimentary repair, re-weaving replacement, or full 100% refund.",
+      window: `${COMPANY_FACTS.returns.damageClaimWindowHours} Hours of Delivery`,
+      condition: "Clear photos of outer packaging, courier label with tracking number, inner wrap, full rug, and damaged area.",
+      shippingCost: "Arranged or covered by Knotiq Rugs after photographic verification, subject to applicable law.",
+      refundMethod: "Complimentary repair, replacement weaving, or full refund.",
     },
     {
       category: "Bespoke & Custom Commission Rugs",
       window: "Final Sale",
-      condition: "Manufactured to individual scale, custom dye formulas, or personalized monograms.",
-      shippingCost: "Non-returnable for change-of-mind. Covered only for verifiable structural defects.",
-      refundMethod: "Defective custom pieces are repaired or re-woven under our master artisan guarantee.",
+      condition: "Woven to custom dimensions, bespoke color codes, or individualized specifications.",
+      shippingCost: "Non-returnable for change of mind. Valid manufacturing defects handled under warranty and consumer law.",
+      refundMethod: "Manufacturing defect correction or replacement.",
     },
   ];
 
   const faqs = [
     {
       q: "What should I do if my package arrives visibly damaged by the courier?",
-      a: "Inspect the outer burlap/poly wrap before signing with the courier driver. If visible punctures or tears are present, note 'Received Damaged' on the courier receipt, take 3 clear photographs of the exterior packaging and shipping label, and email them to info@knotiqrugs.com within 48 hours.",
+      a: "Inspect the outer packaging upon delivery. If visible damage is present, note 'Received Damaged' with the courier, take clear photos of the packaging, shipping label, and affected pile, and email info@knotiqrugs.com within 48 hours of delivery.",
     },
     {
       q: "How long does it take for my refund to be processed?",
-      a: "Once your returned rug arrives at our Bhadohi depot and passes physical inspection for unwashed, unused condition (typically within 2 business days), your refund is initiated immediately. Financial institutions generally take 5 to 7 business days to reflect the credit.",
+      a: "Refunds are processed within 5 to 10 business days after the returned product is received and successfully passes physical inspection. Exact bank or payment provider credit timing depends on your financial institution.",
     },
     {
       q: "Where do returned items need to be shipped?",
-      a: "All returns must be consigned to our certified quality depot in Bhadohi, Uttar Pradesh, India. Please contact support@knotiqrugs.com prior to dispatch to receive formal Return Merchandise Authorization (RMA) documentation and export labels.",
+      a: "Returns are accepted only after prior written authorization from Knotiq Rugs. The specific return depot address and customs return instructions are shared individually upon RMA issuance. Do not send products to the Bhadohi workshop or any other location without written authorization.",
     },
     {
       q: "Are shipping fees refundable on standard returns?",
-      a: "For standard change-of-mind returns on catalog items, the original outward shipping cost incurred by Knotiq is deducted from the refund total, and the customer is responsible for return courier transit.",
+      a: "For change-of-mind returns on eligible standard catalog items, the customer is responsible for return international courier costs and any return customs duties. Eligible catalog items have a 0% restocking fee.",
     },
   ];
 
@@ -160,23 +154,6 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      {/* Admin Notice */}
-      {hasUnconfirmed && (
-        <div className="max-w-5xl mx-auto px-6 mb-8">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xs flex items-center justify-between text-xs text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>
-                <strong>Admin Fact Notice:</strong> This policy page contains unconfirmed return windows and damage claim hours. Marked <code>noindex</code> until confirmed in <code>docs/facts-needed.md</code>.
-              </span>
-            </div>
-            <span className="uppercase tracking-widest text-[10px] font-medium bg-amber-200/50 px-2 py-0.5 rounded-xs">
-              Needs Facts
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* 1. Header & Answer-First Summary */}
       <section className="max-w-5xl mx-auto px-6 pb-10">
         <span className="text-eyebrow text-accent-terracotta block mb-2 font-sans">
@@ -192,7 +169,7 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
             Quick Answer / Policy Summary
           </span>
           <p className="text-sm sm:text-base text-ink font-serif leading-relaxed italic">
-            Standard ready-to-ship catalog rugs may be returned within 14 calendar days of delivery in unused, original condition. Transit damage or courier loss must be reported with photos within 48 hours of delivery for full insurance replacement or 100% refund. Bespoke and custom-sized rugs are strictly Final Sale unless structurally defective.
+            Standard ready-to-ship catalog rugs may be requested for return within 14 calendar days of delivery in unused, original condition. Transit damage, discrepancies, or courier loss must be reported with photographic evidence within 48 hours of delivery. Bespoke and custom-sized rugs are strictly Final Sale unless structurally defective.
           </p>
         </div>
       </section>
@@ -273,10 +250,10 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
             <ShieldAlert className="w-6 h-6 text-accent-terracotta flex-shrink-0" />
             <div>
               <h3 className="font-serif text-xl sm:text-2xl text-ink font-medium">
-                Step-by-Step Transit Damage Claim Protocol
+                Step-by-Step Delivery Damage &amp; Discrepancy Protocol
               </h3>
               <p className="text-xs sm:text-sm text-ink-muted font-light mt-0.5">
-                All shipments are 100% insured. Follow these 3 steps to validate an insurance claim:
+                Report transit damage or discrepancies within 48 hours of delivery:
               </p>
             </div>
           </div>
@@ -288,7 +265,7 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
               </span>
               <h4 className="font-serif text-base font-medium text-ink">Inspect Upon Delivery</h4>
               <p className="text-xs text-ink-muted font-light leading-relaxed">
-                Before signing with the DHL/FedEx driver, examine the outer canvas packaging. If torn or damp, sign as &quot;Damaged Package&quot;.
+                Before signing with the courier driver, examine outer packaging. If torn, punctured, or damp, note &quot;Damaged Package&quot; on the receipt.
               </p>
             </div>
 
@@ -298,7 +275,7 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
               </span>
               <h4 className="font-serif text-base font-medium text-ink">Photograph Evidence</h4>
               <p className="text-xs text-ink-muted font-light leading-relaxed">
-                Take 3 clear photos: 1 of the outer box/canvas, 1 of the courier tracking label, and 1 of the affected rug pile area.
+                Take clear photos of outer packaging, courier label with tracking number, inner packaging, the full rug, and damaged areas. Keep all original packaging until resolved.
               </p>
             </div>
 
@@ -308,7 +285,7 @@ export default async function RefundPolicyPage({ params }: RefundProps) {
               </span>
               <h4 className="font-serif text-base font-medium text-ink">Notify Within 48 Hours</h4>
               <p className="text-xs text-ink-muted font-light leading-relaxed">
-                Email photos and your order number to <a href="mailto:info@knotiqrugs.com" className="underline">info@knotiqrugs.com</a>. Our claims team responds within 24 hours.
+                Email photos and your order number to <a href="mailto:info@knotiqrugs.com" className="underline">info@knotiqrugs.com</a>. Our client care team responds within 24 hours.
               </p>
             </div>
           </div>

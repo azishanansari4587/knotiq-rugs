@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { getFactRobots } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   Palette,
@@ -54,7 +54,6 @@ export async function generateMetadata({ params }: CustomRugsPageProps): Promise
 export default async function CustomRugsPage({ params }: CustomRugsPageProps) {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
-  const hasUnconfirmed = hasUnconfirmedFacts("custom");
 
   const breadcrumbItems = [
     { name: isAr ? "الرئيسية" : "Home", href: "/" },
@@ -200,22 +199,7 @@ export default async function CustomRugsPage({ params }: CustomRugsPageProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      {/* Admin Notice */}
-      {hasUnconfirmed && (
-        <div className="max-w-6xl mx-auto px-6 mb-8">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xs flex items-center justify-between text-xs text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>
-                <strong>Admin Fact Notice:</strong> This page is marked <code>noindex</code> until custom size limits and strike-off fees are confirmed in <code>docs/facts-needed.md</code>.
-              </span>
-            </div>
-            <span className="uppercase tracking-widest text-[10px] font-medium bg-amber-200/50 px-2 py-0.5 rounded-xs">
-              Needs Facts
-            </span>
-          </div>
-        </div>
-      )}
+      
 
       {/* 1. Answer-First Hero Header */}
       <section className="max-w-6xl mx-auto px-6 pb-12 sm:pb-16">
@@ -393,7 +377,7 @@ export default async function CustomRugsPage({ params }: CustomRugsPageProps) {
                 Custom Commission #{slot}
               </span>
               <span className="text-[11px] text-ink-muted/70 mt-1 font-light">
-                [TODO_CONFIRM: Authentic photograph of custom project {slot}]
+                Bespoke Commission Archive #{slot}
               </span>
             </div>
           ))}

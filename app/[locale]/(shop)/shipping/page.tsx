@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { COMPANY_FACTS, getFactRobots, hasUnconfirmedFacts } from "@/lib/company-facts";
+import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   Globe,
@@ -10,7 +10,6 @@ import {
   RotateCcw,
   HelpCircle,
   ArrowRight,
-  AlertTriangle,
 } from "lucide-react";
 
 interface ShippingProps {
@@ -25,12 +24,12 @@ export async function generateMetadata({ params }: ShippingProps): Promise<Metad
   const robots = getFactRobots("shipping");
 
   const title = isAr
-    ? "سياسة الشحن الدولي والتوصيل المؤمن | نوتيك راجز Knotiq Rugs"
+    ? "سياسة الشحن الدولي والتوصيل | نوتيك راجز Knotiq Rugs"
     : "Shipping Policy & Worldwide Delivery | Knotiq Rugs";
 
   const description = isAr
-    ? "تعرف على شروط الشحن الدولي المؤمن، مواعيد التوصيل السريع لـ 50+ دولة، تتبع الشحنات، واستلام السجاد عند باب بيتك بأعلى معايير الأمان."
-    : "Verified international shipping policy from Knotiq Rugs. Compliant DAP doorstep delivery via DHL and FedEx across 50+ countries, multi-layer transit packaging, and full door insurance.";
+    ? "تعرف على شروط الشحن الدولي، مواعيد التوصيل للوجهات العالمية، تتبع الشحنات، واستلام السجاد عند باب بيتك بأعلى معايير التغليف والحماية."
+    : "Verified international shipping policy from Knotiq Rugs. Compliant DAP doorstep delivery via DHL, FedEx, UPS, and Aramex across selected global destinations with multi-layer protective packaging.";
 
   return {
     title,
@@ -52,7 +51,6 @@ export async function generateMetadata({ params }: ShippingProps): Promise<Metad
 export default async function ShippingPage({ params }: ShippingProps) {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
-  const hasUnconfirmed = hasUnconfirmedFacts("shipping");
 
   const breadcrumbItems = [
     { name: isAr ? "الرئيسية" : "Home", href: "/" },
@@ -64,61 +62,51 @@ export default async function ShippingPage({ params }: ShippingProps) {
     {
       region: "North America (United States & Canada)",
       courier: "DHL Express / FedEx Priority",
-      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.northAmerica === "TODO_CONFIRM"
-        ? "5–7 Business Days"
-        : COMPANY_FACTS.shipping.transitTimesByRegion.northAmerica,
-      notes: "Direct air express to all 50 US States and Canadian provinces. Tracking issued upon dispatch.",
+      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.northAmerica,
+      notes: "Direct air express to eligible US and Canadian destinations. Tracking issued upon dispatch.",
     },
     {
       region: "Middle East & GCC (UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman)",
       courier: "DHL Express / Aramex Priority",
-      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.middleEastGcc === "TODO_CONFIRM"
-        ? "3–5 Business Days"
-        : COMPANY_FACTS.shipping.transitTimesByRegion.middleEastGcc,
-      notes: "Express doorstep delivery across Dubai, Abu Dhabi, Riyadh, and Doha with SMS delivery window notifications.",
+      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.middleEastGcc,
+      notes: "Express doorstep delivery across GCC commercial hubs with tracking notifications.",
     },
     {
       region: "United Kingdom & European Union (UK, Germany, France, Italy, Spain, Netherlands)",
-      courier: "DHL Express / FedEx International",
-      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.unitedKingdomEurope === "TODO_CONFIRM"
-        ? "5–8 Business Days"
-        : COMPANY_FACTS.shipping.transitTimesByRegion.unitedKingdomEurope,
+      courier: "DHL Express / FedEx / UPS",
+      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.unitedKingdomEurope,
       notes: "Cleared through European air customs hubs with formal proof of delivery.",
     },
     {
       region: "Australia & Asia-Pacific (Australia, New Zealand, Singapore, Japan)",
-      courier: "DHL Express",
-      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.australiaAsiaPacific === "TODO_CONFIRM"
-        ? "6–9 Business Days"
-        : COMPANY_FACTS.shipping.transitTimesByRegion.australiaAsiaPacific,
-      notes: "Full air express tracking. Compliant with Australian biosecurity standards for cleaned wool.",
+      courier: "DHL Express / FedEx",
+      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.australiaAsiaPacific,
+      notes: "Full air express tracking. Compliant with international cleaning standards.",
     },
     {
       region: "Domestic India",
       courier: "Blue Dart / Delhivery Express",
-      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.domesticIndia === "TODO_CONFIRM"
-        ? "3–5 Business Days"
-        : COMPANY_FACTS.shipping.transitTimesByRegion.domesticIndia,
-      notes: "Direct doorstep courier to all Indian states and postal codes.",
+      transitTime: COMPANY_FACTS.shipping.transitTimesByRegion.domesticIndia,
+      notes: "Direct doorstep courier to serviceable Indian pin codes.",
     },
   ];
 
   const faqs = [
     {
-      q: "Is transit insurance included with my rug order?",
-      a: "Yes. Every shipment departing our Bhadohi atelier is fully insured against physical transit damage or complete loss during courier handling at zero additional fee to the customer.",
+      q: "Is transit insurance automatically included with my rug shipment?",
+      a: "Transit insurance is not automatically included in standard freight rates. Dedicated cargo coverage terms, options, and quotation-based insurance can be arranged prior to dispatch upon customer request.",
     },
     {
       q: "How does customs duty and local import VAT work for international orders?",
-      a: "All international export orders are shipped under Incoterm DAP (Delivered at Place). The price you pay Knotiq covers the rug and door-to-door express freight. Destination tariffs, customs entry processing, or domestic VAT assessed by destination authorities (e.g. GCC VAT, EU customs) are payable directly to the courier prior to release.",
+      a: "Standard international orders are shipped under Incoterm DAP (Delivered at Place) unless otherwise agreed in writing. The customer pays destination import duties, customs processing fees, and local VAT/GST assessed by the destination customs authority. Destination taxes are not included in product prices unless explicitly stated at checkout or quotation.",
     },
     {
       q: "How will my rug be packaged to prevent weather or handling damage?",
-      a: "Each rug is tightly rolled on a rigid cardboard core, enveloped in heavy-duty breathable moisture-barrier polyethylene tubing, wrapped in reinforced woven canvas burlap casing, and sealed with tamper-evident security tape.",
+      a: "Each rug is carefully rolled or folded where suitable with inner protective wrapping, sealed in moisture-resistant outer packaging, and secured in reinforced cartons or export-grade wrapping with extra edge and corner protection for bulk shipments.",
     },
     {
       q: "How do I track my shipment once it has left the atelier?",
-      a: "As soon as your rug clears Indian export customs and courier scan, an automated dispatch notification is sent via email and SMS/WhatsApp with your live DHL or FedEx tracking link.",
+      a: "A shipping confirmation email containing the courier name, tracking number, and tracking link is sent upon dispatch. WhatsApp updates are also provided when a valid number is provided with opt-in.",
     },
   ];
 
@@ -181,23 +169,6 @@ export default async function ShippingPage({ params }: ShippingProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      {/* Admin Fact Notice */}
-      {hasUnconfirmed && (
-        <div className="max-w-5xl mx-auto px-6 mb-8">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xs flex items-center justify-between text-xs text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>
-                <strong>Admin Fact Notice:</strong> This policy page contains unconfirmed regional courier transit metrics and remains <code>noindex</code> until confirmed in <code>docs/facts-needed.md</code>.
-              </span>
-            </div>
-            <span className="uppercase tracking-widest text-[10px] font-medium bg-amber-200/50 px-2 py-0.5 rounded-xs">
-              Needs Facts
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* 1. Header & Answer-First Summary */}
       <section className="max-w-5xl mx-auto px-6 pb-10">
         <span className="text-eyebrow text-accent-terracotta block mb-2 font-sans">
@@ -213,7 +184,7 @@ export default async function ShippingPage({ params }: ShippingProps) {
             Quick Answer / Delivery Summary
           </span>
           <p className="text-sm sm:text-base text-ink font-serif leading-relaxed italic">
-            Knotiq Rugs ships directly from our Bhadohi manufacturing atelier to over 50 countries worldwide via DHL Express, FedEx, and Aramex. In-stock rugs dispatch within 2–3 business days with door delivery taking 3–7 business days. Every shipment is fully insured against loss or transit damage. International orders ship under Incoterm DAP (Delivered at Place).
+            Knotiq Rugs ships directly from our weaving cluster to selected international destinations across the USA, Canada, UK, Europe, UAE, GCC, and Australia via DHL Express, FedEx, UPS, and Aramex. In-stock rugs dispatch within 3–7 working days, with air express delivery taking 2–8 business days by region. Standard international shipments operate under DAP (Delivered at Place). Transit insurance is available upon quotation prior to dispatch.
           </p>
         </div>
       </section>
@@ -228,7 +199,7 @@ export default async function ShippingPage({ params }: ShippingProps) {
                 Looking for Returns, Exchanges, or Damage Claims?
               </h3>
               <p className="text-xs text-ink-muted font-light mt-0.5">
-                Review our complete return policy, transit claim window, and custom rug terms.
+                Review our complete return policy, 48-hour damage claim window, and bespoke terms.
               </p>
             </div>
           </div>
@@ -252,7 +223,7 @@ export default async function ShippingPage({ params }: ShippingProps) {
             Delivery Timelines by Region
           </h2>
           <p className="text-sm text-ink-muted mt-1 max-w-xl font-light">
-            Calculated from the date of dispatch scan at Indian export customs.
+            Calculated from the date of dispatch scan. Customs clearance and remote locations may extend transit.
           </p>
         </div>
 
@@ -293,20 +264,20 @@ export default async function ShippingPage({ params }: ShippingProps) {
               Customs Duties &amp; Taxes (Incoterm DAP)
             </h3>
             <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
-              All international exports from Knotiq Rugs operate under <strong>DAP (Delivered at Place)</strong> in accordance with Incoterms 2020:
+              Standard international exports from Knotiq Rugs operate under <strong>DAP (Delivered at Place)</strong> unless mutually agreed:
             </p>
             <ul className="text-xs text-ink space-y-2 font-light">
               <li className="flex items-start gap-2">
                 <span className="text-accent-terracotta font-bold">•</span>
-                <span><strong>Knotiq Covers:</strong> Indian export customs clearance, export paperwork (IEC), international air freight, and door transit insurance.</span>
+                <span><strong>Knotiq Covers:</strong> Indian export customs clearance, export documentation, and international air freight to destination door.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-accent-terracotta font-bold">•</span>
-                <span><strong>Customer Covers:</strong> Destination country import tariffs, local customs processing, and destination VAT (if assessed by local authorities upon entry).</span>
+                <span><strong>Customer Covers:</strong> Destination country import tariffs, local customs entry processing, and destination VAT/GST (if assessed by destination authorities).</span>
               </li>
             </ul>
             <p className="text-[11px] text-ink-muted/80 italic font-light pt-2">
-              The courier (DHL/FedEx/Aramex) will notify you via email or SMS prior to delivery if any local tariff or VAT is payable.
+              DDP terms can be coordinated for eligible destinations after confirming duties and courier capabilities.
             </p>
           </div>
 
@@ -316,20 +287,20 @@ export default async function ShippingPage({ params }: ShippingProps) {
               Multi-Layer Weatherproof Packaging
             </h3>
             <p className="text-xs sm:text-sm text-ink-muted font-light leading-relaxed">
-              Because luxury wool and silk rugs require careful transit protection, every piece is prepared under our 3-stage atelier packaging standard:
+              Every rug is prepared according to strict export logistics packaging specifications:
             </p>
             <ul className="text-xs text-ink space-y-2 font-light">
               <li className="flex items-start gap-2">
                 <span className="text-accent-sage font-bold">•</span>
-                <span><strong>Layer 1:</strong> Moisture-barrier polyethylene wrap protecting fibers from humidity.</span>
+                <span><strong>Layer 1:</strong> Rolled or folded where suitable with inner protective wrapping.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-accent-sage font-bold">•</span>
-                <span><strong>Layer 2:</strong> Reinforced heavy-duty canvas burlap outer casing against puncture risks.</span>
+                <span><strong>Layer 2:</strong> Moisture-resistant outer packaging shielding against ambient humidity.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-accent-sage font-bold">•</span>
-                <span><strong>Layer 3:</strong> Impact-resistant cylindrical edge caps preventing edge fraying.</span>
+                <span><strong>Layer 3:</strong> Reinforced export-grade cartons or heavy-duty wrapping with edge and corner protection.</span>
               </li>
             </ul>
           </div>

@@ -287,7 +287,7 @@ ${generalNotes || "None"}
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <a
-              href={`https://wa.me/971582549695?text=Hi%2C%20I%20just%20submitted%20Quote%20Request%20${submittedRef}%20for%20${items.length}%20rugs`}
+              href={`https://wa.me/971544829117?text=Hi%2C%20I%20just%20submitted%20Quote%20Request%20${submittedRef}%20for%20${items.length}%20rugs`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#25D366] text-white text-xs font-semibold rounded-sm hover:bg-[#1ebc59] transition shadow-xs"

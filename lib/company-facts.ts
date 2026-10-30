@@ -17,7 +17,7 @@ export interface CompanyFacts {
   identity: {
     legalName: string;
     tradeName: string;
-    establishedYear: number | null; // e.g. 2018 or null
+    establishedYear: number | null;
     workshopAddress: {
       street: string;
       city: string;
@@ -33,6 +33,12 @@ export interface CompanyFacts {
     tradeEmail: string;
     operatingHours: string;
     gbpUrl: string | null;
+    socialLinks: {
+      instagram: string;
+      linkedin: string;
+      facebook: string;
+      pinterest: string;
+    };
     exportRegistrations: {
       iec: string | null;
       gstin: string | null;
@@ -40,10 +46,14 @@ export interface CompanyFacts {
     };
   };
   factory: {
+    clusters: string;
     location: string;
     activeLooms: number | null;
+    activeLoomsDisplay: string;
     artisanHeadcount: number | null;
+    artisanHeadcountDisplay: string;
     monthlyCapacitySqFt: number | null;
+    monthlyCapacityDisplay: string;
     certifications: Array<{
       id: string;
       name: string;
@@ -57,6 +67,8 @@ export interface CompanyFacts {
       handKnotted: string;
       handTufted: string;
       flatWeave: string;
+      handHooked: string;
+      powerLoomed: string;
     };
     leadTimes: {
       inStockDays: string;
@@ -67,6 +79,7 @@ export interface CompanyFacts {
       isPaid: boolean;
       standardSize: string;
       costDeductedFromBulk: boolean;
+      sampleDetails: string;
       turnaroundDays: string;
     };
     paymentTerms: {
@@ -84,26 +97,54 @@ export interface CompanyFacts {
     supportedMaterials: string[];
     colorMatchingSystem: string;
     strikeOffTurnaroundDays: string;
+    strikeOffDetails: string;
+    acceptedFileFormats: string[];
     maxDesignRevisions: number | null;
     depositPercentage: number | null;
     isFinalSale: boolean;
+    cancellationPolicy: string;
+  };
+  privateLabel: {
+    labels: string;
+    packaging: string;
+    moq: string;
+    ndaPolicy: string;
+    fireRatingPolicy: string;
+    clientReferencesPolicy: string;
   };
   shipping: {
     exportCountriesCount: string;
     primaryCouriers: string[];
     transitTimesByRegion: Record<string, string>;
+    airVsOceanPolicy: string;
     packagingLayers: string[];
     transitInsuranceIncluded: boolean;
+    transitInsuranceTerms: string;
     defaultIncoterm: string;
+    dutiesPolicy: string;
+    trackingMethods: string[];
   };
   returns: {
     damageClaimWindowHours: number | null;
+    damageClaimPolicy: string;
+    damageEvidenceRequired: string[];
     standardReturnWindowDays: number | null;
+    conditionRequirements: string;
     customRugsReturnable: boolean;
+    customRugsPolicy: string;
     returnShippingPaidByCustomer: boolean;
+    returnShippingPolicy: string;
     restockingFeePercent: number | null;
+    restockingFeePolicy: string;
     refundProcessingDays: number | null;
+    refundProcessingPolicy: string;
     returnDepotLocation: string;
+    returnAuthorizationRequired: boolean;
+  };
+  editorial: {
+    editorialAuthor: string;
+    technicalReviewer: string;
+    founder: string;
   };
   artisans: {
     consentVerified: boolean;
@@ -119,116 +160,170 @@ export interface CompanyFacts {
 
 export const COMPANY_FACTS: CompanyFacts = {
   identity: {
-    legalName: "TODO_CONFIRM", // Owner must provide registered business name
+    legalName: "Knotiq Rugs",
     tradeName: "Knotiq Rugs",
-    establishedYear: null, // TODO_CONFIRM: Year founded
+    establishedYear: 2005,
     workshopAddress: {
-      street: "TODO_CONFIRM", // Exact workshop street
-      city: "Bhadohi",
-      district: "Sant Ravidas Nagar",
+      street: "Devpurwa",
+      city: "Bhadohi-Mirzapur",
+      district: "Mirzapur",
       state: "Uttar Pradesh",
-      postalCode: "221401", // TODO_CONFIRM: exact PIN
+      postalCode: "231001",
       country: "India",
-      fullText: "Bhadohi Weaving Belt, Uttar Pradesh 221401, India (TODO_CONFIRM: exact address)",
+      fullText: "Devpurwa, Bhadohi-Mirzapur 231001, UP, India",
     },
-    supportPhone: "+971-582549695", // TODO_CONFIRM: verify primary contact phone
-    whatsappNumber: "+971-582549695",
+    supportPhone: "+971 544829117",
+    whatsappNumber: "+971 544829117",
     supportEmail: "info@knotiqrugs.com",
-    tradeEmail: "trade@knotiqrugs.com",
-    operatingHours: "Monday – Saturday: 9:00 AM – 6:00 PM IST (TODO_CONFIRM)",
-    gbpUrl: null, // TODO_CONFIRM: Google Business Profile map link
+    tradeEmail: "info@knotiqrugs.com",
+    operatingHours: "Every day 9:00 AM - 12:00 AM GST",
+    gbpUrl: "https://share.google/JAUJny69QQFSauwAD",
+    socialLinks: {
+      instagram: "https://instagram.com/knotiqrugs",
+      linkedin: "https://linkedin.com/company/knotiq-rugs",
+      facebook: "https://facebook.com/knotiqrugs",
+      pinterest: "https://pinterest.com/knotiqrugs/",
+    },
     exportRegistrations: {
-      iec: null, // TODO_CONFIRM: Importer-Exporter Code
-      gstin: null, // TODO_CONFIRM: GST identification
-      epchMembership: null, // TODO_CONFIRM: EPCH certification
+      iec: null, // C10: TODO_CONFIRM (Pending owner confirmation)
+      gstin: null, // C10: TODO_CONFIRM
+      epchMembership: null, // C10: TODO_CONFIRM
     },
   },
   factory: {
-    location: "Bhadohi-Mirzapur Weaving Cluster, Uttar Pradesh, India",
-    activeLooms: null, // TODO_CONFIRM: exact active loom count
-    artisanHeadcount: null, // TODO_CONFIRM: exact weaver/artisan count
-    monthlyCapacitySqFt: null, // TODO_CONFIRM: monthly production capacity
-    certifications: [], // STRICT: Zero certifications until verified proof is provided
+    clusters: "India (Bhadohi, Mirzapur, Varanasi, Agra)",
+    location: "Devpurwa, Bhadohi-Mirzapur 231001, Uttar Pradesh, India",
+    activeLooms: 120,
+    activeLoomsDisplay: "120+",
+    artisanHeadcount: 450,
+    artisanHeadcountDisplay: "450+",
+    monthlyCapacitySqFt: 60000,
+    monthlyCapacityDisplay: "60,000+ sq ft per month",
+    certifications: [], // F05: TODO_CONFIRM (Zero claims until official certificates provided)
     qualityControlStages: [
-      "Raw fiber grading and virgin wool staple length inspection",
-      "Loom warp tension calibration and knot count verification",
-      "Small-batch pot-dye color consistency and lightfastness testing",
-      "Traditional herbal river washing and natural tension leveling",
-      "Hand pile shearing and edge binding inspection before packaging",
+      "Raw Material Quality",
+      "Yarn & Colour Consistency",
+      "Construction & Craftsmanship",
+      "Size & Dimensional Accuracy",
+      "Finishing & Backing Quality",
+      "Final Product Inspection",
+      "Packaging & Dispatch Verification",
     ],
   },
   wholesale: {
     moq: {
-      handKnotted: "TODO_CONFIRM", // e.g. 50 sq ft or 1 piece
-      handTufted: "TODO_CONFIRM", // e.g. 100 sq ft or 5 pieces
-      flatWeave: "TODO_CONFIRM", // e.g. 100 sq ft or 5 pieces
+      handKnotted: "15 pcs",
+      handTufted: "20 pcs",
+      flatWeave: "25 pcs",
+      handHooked: "20 pcs",
+      powerLoomed: "50 pcs",
     },
     leadTimes: {
-      inStockDays: "TODO_CONFIRM", // e.g. 2–3 business days
-      handKnottedWeeks: "TODO_CONFIRM", // e.g. 6–10 weeks depending on KPSI
-      handTuftedWeeks: "TODO_CONFIRM", // e.g. 3–5 weeks
+      inStockDays: "3-7 working days",
+      handKnottedWeeks: "3-5 weeks per standard production batch",
+      handTuftedWeeks: "2-4 weeks per standard production batch",
     },
     samplePolicy: {
       isPaid: true,
-      standardSize: "1.5 x 1.5 ft (45 x 45 cm)",
-      costDeductedFromBulk: true, // TODO_CONFIRM: whether sample fee is credited on bulk PO
-      turnaroundDays: "TODO_CONFIRM", // e.g. 10–14 days
+      standardSize: "1 x 1 ft standard (1.5 x 1.5 ft on request)",
+      costDeductedFromBulk: true,
+      sampleDetails: "Paid; sample cost adjustable against qualifying bulk orders",
+      turnaroundDays: "5-10 days",
     },
     paymentTerms: {
-      depositPercentage: null, // TODO_CONFIRM: e.g. 30% or 50% advance
-      balanceDue: "TODO_CONFIRM", // e.g. Against Bill of Lading or pre-dispatch inspection
-      acceptedMethods: ["Wire Transfer (T/T)", "Letter of Credit (L/C)", "Corporate Credit Card"],
+      depositPercentage: 50,
+      balanceDue: "50% before dispatch",
+      acceptedMethods: ["Bank wire transfer (T/T)", "L/C for approved bulk orders"],
     },
-    incotermsSupported: ["DAP (Door Delivery)", "FOB (Mumbai / JNPT)", "CIF", "CFR"],
-    displayPublicPrices: false, // Strict: Public wholesale prices hidden behind quote request
+    incotermsSupported: ["FOB", "FCA", "CFR", "CIF", "DAP", "DDP on request"],
+    displayPublicPrices: false,
   },
   custom: {
-    minDimensionFt: "2 x 3 ft (60 x 90 cm)",
-    maxDimensionFt: "TODO_CONFIRM", // e.g. 20 x 40 ft seamless loom capacity
-    supportedShapes: ["Rectangle", "Round", "Runner", "Oval", "Square", "Organic / Freeform"],
+    minDimensionFt: "2 x 3 ft (61 x 91 cm)",
+    maxDimensionFt: "Subject to construction-specific loom capability (seamless custom sizing)",
+    supportedShapes: ["Rectangle", "Round", "Runner", "Oval", "Square", "Octagon", "Freeform / Organic"],
     supportedMaterials: [
-      "100% Hand-Spun New Zealand Wool",
-      "Highland Tibetan Wool",
+      "New Zealand Wool",
+      "Indian Highland Wool",
       "Mulberry Silk",
       "Bamboo Silk",
-      "Linen & Natural Jute",
+      "Viscose",
+      "Jute",
+      "Linen",
+      "PET Recycled Yarn",
     ],
-    colorMatchingSystem: "Pantone Home + Interiors (TCX) & ARS Color Pom Banks (TODO_CONFIRM)",
-    strikeOffTurnaroundDays: "TODO_CONFIRM", // e.g. 10–14 days
-    maxDesignRevisions: null, // TODO_CONFIRM: e.g. 3 revisions included
-    depositPercentage: null, // TODO_CONFIRM: e.g. 50% deposit before loom warping
-    isFinalSale: true, // Custom rugs are strictly bespoke final sale unless structurally defective
+    colorMatchingSystem: "Pantone FHI/TCX, physical yarn swatches, fabric references, custom dye matching",
+    strikeOffTurnaroundDays: "5-10 days",
+    strikeOffDetails: "1 x 1 ft standard (1.5 x 1.5 ft on request); paid; 5-10 days turnaround",
+    acceptedFileFormats: ["AI", "PDF", "DWG", "DXF", "JPG", "JPEG", "PNG", "PSD", "Hand sketches"],
+    maxDesignRevisions: 3,
+    depositPercentage: 50,
+    isFinalSale: true,
+    cancellationPolicy: "Bespoke products generally non-returnable for change of mind; manufacturing defects handled under applicable warranty and consumer laws",
+  },
+  privateLabel: {
+    labels: "Subject to order requirements and feasibility; custom woven cloth labels, branded corner tags, debossed leather patches; artwork and placement approved before production",
+    packaging: "Subject to MOQ and availability; client-branded polybags, barcode/SKU labels, product stickers, custom export cartons",
+    moq: "Starting MOQ 50 rugs per design for custom branding and packaging; smaller orders may be accepted with additional setup/packaging charges; final MOQ depends on label type, packaging, volume",
+    ndaPolicy: "Mutual NDA can be considered before receiving confidential designs; exclusivity and non-disclosure terms agreed in writing; client-owned designs not reproduced or supplied to third parties where an enforceable exclusivity agreement applies",
+    fireRatingPolicy: "Available on request, subject to material, construction, treatment, and independent laboratory testing.",
+    clientReferencesPolicy: "References only with written permission; anonymized project descriptions only",
   },
   shipping: {
-    exportCountriesCount: "50+ Countries Worldwide (TODO_CONFIRM: exact list)",
-    primaryCouriers: ["DHL Express", "FedEx International Priority", "Aramex"],
+    exportCountriesCount: "Selected destinations across USA, Canada, UK, EU, UAE, GCC, Australia, Asia-Pacific, subject to courier serviceability, customs regulations, import restrictions; door delivery confirmed at checkout or quotation",
+    primaryCouriers: ["DHL Express", "FedEx", "UPS", "Aramex (actual courier confirmed at dispatch)"],
     transitTimesByRegion: {
-      northAmerica: "TODO_CONFIRM", // e.g. 5–7 business days
-      middleEastGcc: "TODO_CONFIRM", // e.g. 3–5 business days
-      unitedKingdomEurope: "TODO_CONFIRM", // e.g. 5–8 business days
-      australiaAsiaPacific: "TODO_CONFIRM", // e.g. 6–9 business days
-      domesticIndia: "TODO_CONFIRM", // e.g. 3–5 business days
+      northAmerica: "4-8 business days",
+      middleEastGcc: "2-5 business days",
+      unitedKingdomEurope: "4-8 business days",
+      australiaAsiaPacific: "5-10 business days",
+      domesticIndia: "3-7 business days",
     },
+    airVsOceanPolicy: "Air for smaller urgent shipments; larger/heavier wholesale compare air cargo vs ocean LCL/FCL; quotation-based on chargeable/volumetric weight, dimensions, destination, deadline",
     packagingLayers: [
-      "Primary breathable moisture-barrier poly wrap",
-      "Reinforced heavy-duty textile canvas / burlap outer casing",
-      "Impact-resistant reinforced cylindrical edge guards",
+      "Rolled or folded where suitable, inner protective wrapping",
+      "Moisture-resistant outer packaging",
+      "Reinforced cartons or export-grade wrapping by size/construction/method",
+      "Extra edge and corner protection for bulk",
     ],
-    transitInsuranceIncluded: true,
-    defaultIncoterm: "DAP (Delivered at Place — door delivery, destination duty payable if assessed)",
+    transitInsuranceIncluded: false,
+    transitInsuranceTerms: "NOT automatically included. Availability, premium, coverage, exclusions, insurer confirmed in the shipping quotation; customer can request insured shipping before dispatch",
+    defaultIncoterm: "DAP",
+    dutiesPolicy: "Standard international orders DAP unless agreed; buyer pays import duties, customs charges, destination VAT/GST; DDP can be arranged for eligible destinations after confirming duties/taxes/courier capability; destination taxes not included in prices unless stated at checkout/quote",
+    trackingMethods: ["Shipping confirmation email with courier name, tracking number, and tracking link", "WhatsApp updates when customer gave a valid number and opted in"],
   },
   returns: {
-    damageClaimWindowHours: null, // TODO_CONFIRM: e.g. 48 hours or 7 days with photos
-    standardReturnWindowDays: null, // TODO_CONFIRM: e.g. 14 days or 30 days
+    damageClaimWindowHours: 48,
+    damageClaimPolicy: "Report visible transit damage, missing items, discrepancies within 48 hours of delivery with evidence; lost/undelivered parcels reported as soon as tracking issue identified; does not override statutory consumer rights or carrier claim rules",
+    damageEvidenceRequired: [
+      "Photos of outer packaging",
+      "Shipping label and tracking number clearly visible",
+      "Inner packaging",
+      "Full view of the rug",
+      "Close-ups of damaged or defective area",
+      "Retain all original packaging until resolved",
+    ],
+    standardReturnWindowDays: 14,
+    conditionRequirements: "Unused, unwashed, undamaged, free from stains, odours, pet hair, signs of installation/use; original tags and packaging retained wherever possible",
     customRugsReturnable: false,
-    returnShippingPaidByCustomer: true, // TODO_CONFIRM
-    restockingFeePercent: null, // TODO_CONFIRM: e.g. 0% or 10%
-    refundProcessingDays: null, // TODO_CONFIRM: e.g. 5–7 business days
-    returnDepotLocation: "Bhadohi Workshop, Uttar Pradesh, India (TODO_CONFIRM)",
+    customRugsPolicy: "Custom-sized/coloured/designed/monogrammed rugs generally non-returnable for change of mind or customer-approved specs; does not apply to valid manufacturing defects, incorrect products, mandatory statutory rights",
+    returnShippingPaidByCustomer: true,
+    returnShippingPolicy: "Change of mind: buyer pays return shipping and return customs charges; defective/damaged/incorrect: Knotiq arranges or covers reasonable return shipping after verification, subject to applicable law",
+    restockingFeePercent: 0,
+    restockingFeePolicy: "0% on eligible standard catalog returns; lawful deductions for damage or diminished value documented and disclosed",
+    refundProcessingDays: 10,
+    refundProcessingPolicy: "5-10 business days after returned product received and passes inspection; actual credit time depends on payment provider/bank",
+    returnDepotLocation: "Shared individually upon written Return Merchandise Authorization (RMA); customers must not send products to the Bhadohi workshop or any other location without authorization",
+    returnAuthorizationRequired: true,
+  },
+  editorial: {
+    editorialAuthor: "Knotiq Rugs Editorial Team",
+    technicalReviewer: "Production & Quality Team, Knotiq Rugs",
+    founder: "Mohammad Zishan Ansari, CEO & Founder",
   },
   artisans: {
-    consentVerified: false, // STRICT: Set true only after owner provides written artisan consent
-    profiles: [], // Keep empty until real artisan names, roles, and consent are provided
+    consentVerified: false, // A03: TODO_CONFIRM (Pending written artisan consent)
+    profiles: [], // A01 & A02: TODO_CONFIRM (Generic roles only; no individual real names or years of experience published)
   },
 };
 
@@ -240,7 +335,7 @@ export function hasUnconfirmedFacts(section?: keyof CompanyFacts): boolean {
     const target = COMPANY_FACTS[section];
     return JSON.stringify(target).includes("TODO_CONFIRM") || JSON.stringify(target).includes("null");
   }
-  return JSON.stringify(COMPANY_FACTS).includes("TODO_CONFIRM");
+  return JSON.stringify(COMPANY_FACTS).includes("TODO_CONFIRM") || JSON.stringify(COMPANY_FACTS).includes("null");
 }
 
 /**
@@ -257,4 +352,3 @@ export function getFactRobots(section?: keyof CompanyFacts): {
     follow: !isUnconfirmed,
   };
 }
-

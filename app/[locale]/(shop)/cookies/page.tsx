@@ -259,7 +259,7 @@ export default function CookiePolicyPage() {
               <p><strong>Atelier &amp; Manufacturing:</strong> Station Road, Bhadohi, Uttar Pradesh 221401, India</p>
               <p><strong>Global Concierge:</strong> Dubai, United Arab Emirates</p>
               <p><strong>Privacy Email:</strong> <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a></p>
-              <p><strong>Concierge WhatsApp:</strong> +971 58 254 9695</p>
+              <p><strong>Concierge WhatsApp:</strong> +971 544829117</p>
             </div>
 
             <div className="pt-4 flex flex-wrap gap-4 items-center">

@@ -5,7 +5,7 @@ const DEFAULT_SETTINGS = {
     isPriceVisible: true,
     storeName: "Knotiq Rugs",
     supportEmail: "info@knotiqrugs.com",
-    supportPhone: "+971582549695",
+    supportPhone: "+971 544829117",
     socialLinks: null,
     heroTitle: "Handcrafted Luxury Wool Rugs",
     heroDescription: "Every piece tells a story of heritage, hand-knotted to perfection for the modern home.",

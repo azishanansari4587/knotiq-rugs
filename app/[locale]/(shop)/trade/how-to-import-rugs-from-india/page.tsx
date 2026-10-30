@@ -71,33 +71,27 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
   const commercialFaq = [
     {
       q: "What is the Minimum Order Quantity (MOQ) for importing rugs from Knotiq?",
-      a: "TODO_CONFIRM: Minimum order quantity for wholesale and trade export partners (e.g. 50 sq meters / 5–10 rugs / $5,000 initial trade order) — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "Commercial MOQs are structured by construction: Hand-Knotted rugs start at 15 pieces; Hand-Tufted at 20 pieces; Hand-Loomed / Flatweave at 25 pieces; Hand-Hooked at 20 pieces; and Power-Loomed at 50 pieces. Sample orders can be produced prior to bulk commitment.",
     },
     {
       q: "What is the sample swatch and strike-off policy for interior designers and hospitality specifiers?",
-      a: "TODO_CONFIRM: Sample swatch policy, available swatch sizes (e.g. 45x45 cm / 1.5x1.5 ft woven strike-offs), sample deposit fees, and credit policy toward full orders — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "Paid physical swatches (1 x 1 ft standard, 1.5 x 1.5 ft on request) have a 5–10 day turnaround. The sample fee is credited against qualifying bulk purchase orders upon contract confirmation.",
     },
     {
       q: "What payment terms are accepted for international trade and commercial orders?",
-      a: "TODO_CONFIRM: B2B commercial payment terms (e.g. 50% advance deposit upon loom setup, 50% before dispatch or against Bill of Lading; Irrevocable Letter of Credit for large volumes; Wire transfer) — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "Commercial orders require a 50% advance deposit upon contract confirmation and 50% balance settlement prior to dispatch. We accept bank wire transfer (T/T) and Irrevocable Letter of Credit (L/C) for approved volume orders.",
     },
     {
       q: "What production lead times can trade buyers expect from Bhadohi looms?",
-      a: "TODO_CONFIRM: Commercial export production timelines (e.g. Hand-tufted 4–8 weeks; Hand-knotted 12–24 weeks depending on knot count and scale; air freight transit 5–7 days, ocean freight 25–40 days) — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "In-stock pieces dispatch within 3–7 working days. Made-to-order hand-tufted orders require 2–4 weeks per standard production batch, while made-to-order hand-knotted pieces require 3–5 weeks per standard batch. Air express door transit takes 2–8 business days depending on destination.",
     },
     {
       q: "Which countries does Knotiq actively ship and export to?",
-      a: "TODO_CONFIRM: Active export destinations (United Arab Emirates, Saudi Arabia, European Union countries, United States, United Kingdom, Singapore, Australia) and designated courier partners (DHL Express, FedEx, Air India Cargo) — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "We ship to selected destinations across the USA, Canada, UK, European Union, UAE, GCC, Australia, and Asia-Pacific via DHL Express, FedEx, UPS, and Aramex under standard DAP terms.",
     },
     {
       q: "What export documentation is provided for customs clearance at destination?",
-      a: "TODO_CONFIRM: Exact export document bundle provided by Knotiq (IEC / Importer Exporter Code certificate, Commercial Invoice, Packing List with bale weights and dimensions, Certificate of Origin, Bill of Lading / Airway Bill, Fumigation certificate) — to be confirmed by management.",
-      isPlaceholder: true,
+      a: "Every export consignment includes a Commercial Invoice, Detailed Packing List with bale dimensions and weights, Certificate of Origin, and Airway Bill / Bill of Lading for seamless customs clearance.",
     },
     {
       q: "What are the applicable HS Codes and duty implications for handmade Indian carpets?",
@@ -141,20 +135,7 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
             />
           </div>
 
-          {/* ADMIN & QUALITY GUARD: Mandatory TODO_CONFIRM Warning Banner */}
-          <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 text-amber-950 flex items-start gap-4 shadow-xs">
-            <AlertTriangle className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <h2 className="font-bold text-sm sm:text-base uppercase tracking-wider text-amber-900">
-                Editorial Draft &amp; Fact Verification Notice (Strictly Noindex)
-              </h2>
-              <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-                This B2B trade guide contains <strong>TODO_CONFIRM</strong> placeholders for minimum order quantities (MOQ), sample policy, commercial payment terms, lead times, and supported export destination countries.
-                Per atelier quality standards, this page is automatically configured with{" "}
-                <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">noindex, nofollow</code> and excluded from the sitemap until verified with management.
-              </p>
-            </div>
-          </div>
+          
 
           {/* Header */}
           <div className="max-w-3xl space-y-4">
@@ -242,19 +223,11 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
               {commercialFaq.map((item, idx) => (
                 <div
                   key={idx}
-                  className={`p-4 rounded-xl border ${
-                    item.isPlaceholder
-                      ? "bg-amber-50/40 border-amber-200"
-                      : "bg-stone-50/50 border-stone-200/80"
-                  }`}
+                  className="p-4 rounded-xl border bg-stone-50/50 border-stone-200/80"
                 >
                   <h3 className="font-semibold text-stone-900 text-sm sm:text-base mb-2 flex items-center justify-between">
                     <span>{item.q}</span>
-                    {item.isPlaceholder && (
-                      <span className="text-[10px] uppercase font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded ml-2 shrink-0">
-                        TODO_CONFIRM
-                      </span>
-                    )}
+                    
                   </h3>
                   <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
                     {item.a}

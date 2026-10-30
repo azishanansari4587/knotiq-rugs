@@ -113,7 +113,7 @@ export default async function ShopLayout({
   // 👇 Use cached settings instead of fresh DB query
   const settings = await getCachedSettings();
 
-  const phone = settings?.supportPhone || "+971582549695";
+  const phone = settings?.supportPhone || "+971 544829117";
 
   const orgWebsiteSchema = {
     "@context": "https://schema.org",

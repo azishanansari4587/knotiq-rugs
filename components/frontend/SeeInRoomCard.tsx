@@ -15,12 +15,12 @@ export default function SeeInRoomCard({
   productName,
   productImage,
   selectedSize,
-  phone = "9725855703",
+  phone = "971544829117",
 }: SeeInRoomCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Direct WhatsApp URL generator
-  const cleanPhone = phone.replace(/\D/g, "") || "9725855703";
+  const cleanPhone = phone.replace(/\D/g, "") || "971544829117";
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
   const sizeText = selectedSize ? ` (Size: ${selectedSize})` : "";
   const messageText = `Hi Knotiq Rugs Design Team! 👋\n\nI want to see "${productName}"${sizeText} in my room.\n\nHere is my room photo. Please send me a 3D visualization preview.\nProduct Link: ${currentUrl}`;

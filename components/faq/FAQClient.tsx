@@ -158,7 +158,7 @@ export default function FAQClient() {
 
               <div className="space-y-3 pt-2">
                 <a
-                  href="https://wa.me/971582549695?text=Hi%2C%20I%20have%20a%20question%20about%20Knotiq%20Rugs"
+                  href="https://wa.me/971544829117?text=Hi%2C%20I%20have%20a%20question%20about%20Knotiq%20Rugs"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3.5 p-3 rounded-lg border border-stone-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group"
@@ -190,7 +190,7 @@ export default function FAQClient() {
                 </a>
 
                 <a
-                  href="tel:+971582549695"
+                  href="tel:+971 544829117"
                   className="flex items-center gap-3.5 p-3 rounded-lg border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition group"
                 >
                   <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-800 shrink-0">

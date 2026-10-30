@@ -517,19 +517,19 @@ export default function CompanyProfilePage() {
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-amber-300 shrink-0" />
-                <a href="tel:+971582549695" className="text-sm text-neutral-200 hover:text-white">
-                  +971 58 254 9695 (UAE Commercial Desk)
+                <a href="tel:+971 544829117" className="text-sm text-neutral-200 hover:text-white">
+                  +971 544829117 (UAE Commercial Desk)
                 </a>
               </div>
               <div className="flex items-center gap-3">
                 <WhatsApp className="w-4 h-4 text-[#25D366] shrink-0" />
                 <a
-                  href="https://wa.me/971582549695"
+                  href="https://wa.me/971544829117"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-[#25D366] hover:underline"
                 >
-                  WhatsApp Trade Concierge (+971 58 254 9695)
+                  WhatsApp Trade Concierge (+971 544829117)
                 </a>
               </div>
               <div className="pt-2">

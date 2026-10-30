@@ -137,7 +137,7 @@ export default async function RootLayout({
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+971582549695",
+            telephone: "+971 544829117",
             contactType: "customer service",
             availableLanguage: ["English", "Hindi", "Arabic"],
           },

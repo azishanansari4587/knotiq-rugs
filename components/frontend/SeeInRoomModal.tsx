@@ -27,10 +27,10 @@ export default function SeeInRoomModal({
   productName,
   productImage,
   selectedSize,
-  phone = "9725855703",
+  phone = "971544829117",
 }: SeeInRoomModalProps) {
   // Format WhatsApp phone number (clean digits)
-  const cleanPhone = phone.replace(/\D/g, "") || "9725855703";
+  const cleanPhone = phone.replace(/\D/g, "") || "971544829117";
 
   // Build pre-filled WhatsApp message
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";

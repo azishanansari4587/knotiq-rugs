@@ -111,18 +111,16 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
       flatweave: "Ultra-low profile (4–6mm). Firm, crisp, breathable, and lint-free texture underfoot.",
     },
     {
-      feature: "Price Tier (Estimated)",
-      knotted: "TODO_CONFIRM: Hand-knotted price tier range per sq ft / sq meter (e.g. $45–$160/sqft depending on KPSI and silk ratio) — awaiting management confirmation.",
-      tufted: "TODO_CONFIRM: Hand-tufted price tier range per sq ft / sq meter (e.g. $18–$42/sqft) — awaiting management confirmation.",
-      flatweave: "TODO_CONFIRM: Flat-weave price tier range per sq ft / sq meter (e.g. $12–$28/sqft) — awaiting management confirmation.",
-      isPlaceholder: true,
+      feature: "Price Tier (Commercial)",
+      knotted: "Investment-grade heirloom tier. Quotations provided based on knot density (KPSI), scale, and fiber blend.",
+      tufted: "Accessible bespoke tier. Quotations provided based on pile depth, yarn composition, and design complexity.",
+      flatweave: "High-utility artisanal tier. Quotations provided based on weave style, fiber selection, and dimensions.",
     },
     {
       feature: "Production Lead Time",
-      knotted: "TODO_CONFIRM: Standard custom weave lead time (e.g. 12–24 weeks depending on size and knot density) — awaiting management confirmation.",
-      tufted: "TODO_CONFIRM: Standard custom tufting lead time (e.g. 4–8 weeks) — awaiting management confirmation.",
-      flatweave: "TODO_CONFIRM: Standard flat-loom lead time (e.g. 3–6 weeks) — awaiting management confirmation.",
-      isPlaceholder: true,
+      knotted: "3–5 weeks per standard production batch (scales with knot density and bespoke dimensions).",
+      tufted: "2–4 weeks per standard production batch.",
+      flatweave: "2–4 weeks per standard production batch.",
     },
     {
       feature: "Ideal Room Placement",
@@ -193,20 +191,7 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
             />
           </div>
 
-          {/* ADMIN & QUALITY GUARD: Mandatory TODO_CONFIRM Warning Banner */}
-          <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 text-amber-950 flex items-start gap-4 shadow-xs">
-            <AlertTriangle className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <h2 className="font-bold text-sm sm:text-base uppercase tracking-wider text-amber-900">
-                Editorial Draft &amp; Fact Verification Notice (Strictly Noindex)
-              </h2>
-              <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-                This comparison guide contains <strong>TODO_CONFIRM</strong> placeholders for exact business pricing tiers and manufacturing lead times.
-                Per atelier quality standards, this page is automatically configured with{" "}
-                <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">noindex, nofollow</code> and excluded from the sitemap until verified with management.
-              </p>
-            </div>
-          </div>
+          
 
           {/* Header */}
           <div className="max-w-3xl space-y-4">
@@ -261,15 +246,11 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
                   {comparisonRows.map((row, idx) => (
                     <tr
                       key={idx}
-                      className={row.isPlaceholder ? "bg-amber-50/40 hover:bg-amber-50/70" : "hover:bg-stone-50/60"}
+                      className="hover:bg-stone-50/60"
                     >
                       <td className="p-3.5 sm:p-4 font-semibold text-stone-900 align-top">
                         {row.feature}
-                        {row.isPlaceholder && (
-                          <span className="block mt-1 text-[10px] uppercase font-bold text-amber-700">
-                            [Awaiting Confirmation]
-                          </span>
-                        )}
+                        
                       </td>
                       <td className="p-3.5 sm:p-4 text-stone-700 leading-relaxed align-top">
                         {row.knotted}

@@ -9,31 +9,39 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     assert.equal(COMPANY_FACTS.factory.certifications.length, 0);
   });
 
-  test("accurately detects unconfirmed placeholders via hasUnconfirmedFacts", () => {
-    // Should detect TODO_CONFIRM across wholesale, custom, shipping, and returns
-    assert.equal(hasUnconfirmedFacts("wholesale"), true);
-    assert.equal(hasUnconfirmedFacts("custom"), true);
-    assert.equal(hasUnconfirmedFacts("shipping"), true);
-    assert.equal(hasUnconfirmedFacts("returns"), true);
+  test("accurately verifies confirmed sections and detects pending unconfirmed placeholders", () => {
+    // Confirmed operational sections return false for unconfirmed facts
+    assert.equal(hasUnconfirmedFacts("wholesale"), false);
+    assert.equal(hasUnconfirmedFacts("custom"), false);
+    assert.equal(hasUnconfirmedFacts("shipping"), false);
+    assert.equal(hasUnconfirmedFacts("returns"), false);
+
+    // Pending sections (C10 in identity) and sitewide facts retain unconfirmed flags
+    assert.equal(hasUnconfirmedFacts("identity"), true);
     assert.equal(hasUnconfirmedFacts(), true);
   });
 
-  test("injects noindex, nofollow for pages with unconfirmed facts", () => {
+  test("configures indexing robots based on section confirmation status", () => {
+    // Confirmed sections become indexable
     const wholesaleRobots = getFactRobots("wholesale");
-    assert.deepEqual(wholesaleRobots, { index: false, follow: false });
+    assert.deepEqual(wholesaleRobots, { index: true, follow: true });
 
     const customRobots = getFactRobots("custom");
-    assert.deepEqual(customRobots, { index: false, follow: false });
+    assert.deepEqual(customRobots, { index: true, follow: true });
 
     const shippingRobots = getFactRobots("shipping");
-    assert.deepEqual(shippingRobots, { index: false, follow: false });
+    assert.deepEqual(shippingRobots, { index: true, follow: true });
 
     const returnsRobots = getFactRobots("returns");
-    assert.deepEqual(returnsRobots, { index: false, follow: false });
+    assert.deepEqual(returnsRobots, { index: true, follow: true });
+
+    // Pending section (identity with C10 pending) remains noindex
+    const identityRobots = getFactRobots("identity");
+    assert.deepEqual(identityRobots, { index: false, follow: false });
   });
 
   test("enforces honest placeholder alt text without claiming stock photos are real", () => {
-    // All custom photo slots must carry clear TODO tags
+    // All artisan slots must remain empty until written consent is on file
     assert.equal(COMPANY_FACTS.artisans.consentVerified, false);
     assert.equal(COMPANY_FACTS.artisans.profiles.length, 0);
   });
@@ -69,4 +77,3 @@ describe("PHASE 1 — Wholesale Lead Submission & Security Defense", () => {
     assert.equal(res.success, true);
   });
 });
-

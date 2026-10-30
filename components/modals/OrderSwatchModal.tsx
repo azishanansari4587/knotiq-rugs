@@ -92,7 +92,7 @@ export default function OrderSwatchModal({
     onClose();
   };
 
-  const whatsAppConfirmationUrl = `https://wa.me/971582549695?text=${encodeURIComponent(
+  const whatsAppConfirmationUrl = `https://wa.me/971544829117?text=${encodeURIComponent(
     `Hello Knotiq Rugs, I have submitted a sample swatch request for "${product.name}" in ${colorway}. Please verify courier dispatch to ${city}, ${country}.`
   )}`;
 

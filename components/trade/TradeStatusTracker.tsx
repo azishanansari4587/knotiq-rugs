@@ -676,7 +676,7 @@ export function TradeStatusTracker({
               </div>
               <div className="flex items-center gap-3">
                 <a
-                  href="https://wa.me/971582549695"
+                  href="https://wa.me/971544829117"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-800 hover:bg-stone-50 transition-colors flex items-center gap-1.5"

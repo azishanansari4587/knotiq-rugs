@@ -375,7 +375,7 @@ export default function CategoryClientView({
                                         <span>Request Custom Hand-Hooked Rug</span>
                                     </Link>
                                     <a
-                                        href="https://wa.me/971582549695?text=Hello%20Knotiq%20Rugs,%20I%20am%20interested%20in%20a%20custom%20Hand-Hooked%20rug"
+                                        href="https://wa.me/971544829117?text=Hello%20Knotiq%20Rugs,%20I%20am%20interested%20in%20a%20custom%20Hand-Hooked%20rug"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 bg-white text-stone-800 border border-stone-300 font-medium px-7 py-3.5 rounded-full hover:bg-stone-50 transition-colors shadow-xs text-sm"

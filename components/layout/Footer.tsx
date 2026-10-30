@@ -72,7 +72,7 @@ export default function Footer({ settings }: { settings?: any }) {
     },
     {
       label: "Chat with Knotiq Rugs Concierge on WhatsApp",
-      href: SITE_LINKS.whatsapp?.url || "https://wa.me/971582549695",
+      href: SITE_LINKS.whatsapp?.url || "https://wa.me/971544829117",
       icon: WhatsApp,
     },
   ];

@@ -40,8 +40,8 @@ export function getTradeAccountManager(managerIdOrName?: string | null): TradeAc
     name: "Knotiq Trade Concierge",
     title: "Global Trade & Hospitality Lead",
     email: "concierge@knotiqrugs.com",
-    phone: "+971 58 254 9695",
-    whatsapp: "971582549695",
+    phone: "+971 544829117",
+    whatsapp: "971544829117",
   };
 }
 
@@ -49,7 +49,7 @@ export function getTradeAccountManager(managerIdOrName?: string | null): TradeAc
  * Cleans phone number for wa.me format (digits only, no '+' or spaces).
  */
 export function cleanWhatsAppNumber(phone?: string | null): string {
-  if (!phone) return "971582549695";
+  if (!phone) return "971544829117";
   return phone.replace(/\D/g, "");
 }
 
@@ -97,14 +97,14 @@ export function generateWhatsAppDeepLink(params: WhatsAppDeepLinkParams): {
   prefilledText: string;
 } {
   const manager = params.manager || getTradeAccountManager();
-  const rawNumber = manager.whatsapp || manager.phone || "971582549695";
+  const rawNumber = manager.whatsapp || manager.phone || "971544829117";
   const cleanNumber = cleanWhatsAppNumber(rawNumber);
   const text = buildWhatsAppMessage({ ...params, manager });
   const encodedText = encodeURIComponent(text);
 
   return {
     url: `https://wa.me/${cleanNumber}?text=${encodedText}`,
-    displayNumber: manager.phone || "+971 58 254 9695",
+    displayNumber: manager.phone || "+971 544829117",
     managerName: manager.name,
     managerTitle: manager.title,
     prefilledText: text,

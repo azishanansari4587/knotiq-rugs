@@ -79,7 +79,7 @@ export default function PrivacyPage() {
                 <p><strong>Atelier &amp; Manufacturing Hub:</strong> Station Road, Bhadohi, Uttar Pradesh 221401, India</p>
                 <p><strong>Global Concierge Hub:</strong> Dubai, United Arab Emirates</p>
                 <p><strong>Official Contact Email:</strong> <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a></p>
-                <p><strong>Concierge WhatsApp:</strong> +971 58 254 9695</p>
+                <p><strong>Concierge WhatsApp:</strong> +971 544829117</p>
               </div>
             </div>
           </section>

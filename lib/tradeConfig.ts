@@ -279,8 +279,8 @@ export const tradeConfig: TradeProgramConfig = {
       name: "Knotiq Trade Concierge",
       title: "Global Trade & Hospitality Lead",
       email: "concierge@knotiqrugs.com",
-      phone: "+971 58 254 9695",
-      whatsapp: "971582549695",
+      phone: "+971 544829117",
+      whatsapp: "971544829117",
     },
     {
       id: "mgr-europe",

@@ -962,7 +962,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             </span>
                                         </span>
                                         <a
-                                            href={`https://wa.me/971582549695?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a home trial for: ${product.name}${selectedSizeDescription ? ` (${selectedSizeDescription})` : ""}`)}`}
+                                            href={`https://wa.me/971544829117?text=${encodeURIComponent(`Hi Knotiq Rugs, I would like to book a home trial for: ${product.name}${selectedSizeDescription ? ` (${selectedSizeDescription})` : ""}`)}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1 font-medium text-accent-navy hover:underline"

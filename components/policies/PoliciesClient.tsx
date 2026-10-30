@@ -320,7 +320,7 @@ export default function PoliciesClient() {
               <span>Email Support</span>
             </Link>
             <Link
-              href="https://wa.me/9715855703"
+              href="https://wa.me/971544829117"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-full bg-[#2a835f] hover:bg-[#226c4e] text-white transition-colors shadow-xs"
