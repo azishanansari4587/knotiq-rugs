@@ -166,18 +166,27 @@ export default function AboutClient() {
           <div className="relative aspect-4/5 sm:aspect-square w-full">
             <div className="hidden sm:block absolute inset-0 border border-line translate-x-3 translate-y-3 rounded-xs pointer-events-none" />
             <div className="relative w-full h-full bg-surface-raised overflow-hidden rounded-xs border border-line shadow-lg">
-              <Image
+              {/* <Image
                 src={FAMILY.image}
                 alt={FAMILY.imageAlt}
                 fill
                 className="object-cover"
+              /> */}
+              <video
+                src={FAMILY.image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover"
+                aria-label={FAMILY.imageAlt}
               />
             </div>
-            {FAMILY.caption && (
+            {/* {FAMILY.caption && (
               <p className="text-[11px] text-ink-muted italic pt-3 text-center">
                 {FAMILY.caption}
               </p>
-            )}
+            )} */}
           </div>
 
           <div className="space-y-6">
