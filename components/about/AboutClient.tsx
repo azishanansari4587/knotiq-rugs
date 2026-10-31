@@ -26,7 +26,7 @@ const FAMILY = {
     "What began as a quiet family workshop in Bhadohi has evolved into a global luxury atelier with international concierge coordination in Dubai. Yet our core remains untouched: we know our master artisans by name, inspect every knot and selvedge with our own hands, and treat each commissioned carpet as an heirloom destined for your home.",
     "Today, Knotiq Rugs creates hand-knotted, hand-tufted, handloom, and bespoke architectural rugs for discerning homeowners, interior design studios, and luxury hospitality destinations across the world.",
   ],
-  image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/4_b94uqn.jpg?w=1200&auto=format&fit=crop",
+  image: "https://res.cloudinary.com/ibqqiajv/video/upload/v1792487475/KnotiqRugs/videos/sirdrwivm2d7yke4isgn.mp4?w=1200&auto=format&fit=crop",
   imageAlt: "Master weavers at upright looms in Bhadohi atelier (Archival portrait; flagged for studio reshoot)",
   caption: "Master weavers at upright timber looms, Bhadohi atelier (Archival portrait — flagged for dedicated studio reshoot)",
 };
@@ -74,7 +74,7 @@ const PROCESS_STEPS = [
   {
     number: "02",
     title: "Eco Dyeing & CAD Graphing",
-    image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/1_i6tqos.jpg?w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486515/KnotiqRugs/general/1_i6tqos.jpg?w=1200&auto=format&fit=crop",
     desc: "Yarn is pot-dyed with certified low-impact Swiss pigment formulations to match precise Pantone references, while master draughtsmen draft knot-by-knot naksha graphs.",
   },
   {

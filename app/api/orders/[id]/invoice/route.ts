@@ -60,8 +60,8 @@ export async function GET(
     const legalEntity =
       taxProfile?.legalEntityName ||
       (settings as any)?.legalEntityName ||
-      "Knotiq Rugs Private Limited";
-    const gstin = taxProfile?.gstin || (settings as any)?.gstin || "09AABCK1234F1Z5";
+      "Knotiq Rugs";
+    const gstin = taxProfile?.gstin || (settings as any)?.gstin || "09BSRPA4868E1ZE";
     const lutNumber = taxProfile?.lutNumber || (settings as any)?.lutNumber || "AD090324001942L";
     const iec = taxProfile?.iec || (settings as any)?.iec || "0512009841";
     const invoicePrefix = taxProfile?.invoicePrefix || (settings as any)?.invoicePrefix || "KR-";

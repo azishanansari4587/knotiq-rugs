@@ -278,7 +278,7 @@ export default async function RugSizeGuidePage({ params }: SizeGuideProps) {
                 Custom Architectural Sizing Limits
               </h4>
               <p className="text-amber-950 leading-relaxed">
-                Minimum custom scale starts at 2 x 3 ft (61 x 91 cm). Maximum seamless dimensions are subject to continuous loom capability per construction. Our studio accommodates bespoke mansion scales, palace runners, and organic freeform contours.
+                Minimum custom scale starts at 1.5 x 1.5 ft (45 x 45 cm). Maximum seamless dimensions are subject to continuous loom capability per construction. Our studio accommodates bespoke mansion scales, palace runners, and organic freeform contours.
               </p>
               <p className="pt-1">
                 <Link

@@ -8,9 +8,9 @@
 
 ## Fact Sheet Status Summary
 - **Total Facts Required:** 64
-- **Confirmed by Owner:** 58
-- **Missing / Needs Confirmation:** 6 (`C10`, `F05`, `A01`, `A02`, `A03`, `A05`)
-- **Last Updated:** 2026-10-30
+- **Confirmed by Owner:** 59
+- **Missing / Needs Confirmation:** 5 (`F05`, `A01`, `A02`, `A03`, `A05`)
+- **Last Updated:** 2026-10-31
 
 ---
 
@@ -28,7 +28,7 @@
 | C07 | **Operating Hours:** Workshop and customer desk operating hours and timezone? | Schema, Contact | `[x] CONFIRMED` | **Every day 9:00 AM - 12:00 AM GST** |
 | C08 | **Google Business Profile (GBP) URL:** Exact Google Maps / Business Profile link for schema `hasMap` / `sameAs`? | LocalBusiness Schema | `[x] CONFIRMED` | **https://share.google/JAUJny69QQFSauwAD** |
 | C09 | **Official Social Profiles:** Verified URLs for Instagram, Pinterest, LinkedIn, Facebook? | Footer, Organization Schema | `[x] CONFIRMED` | **Instagram:** https://instagram.com/knotiqrugs<br>**LinkedIn:** https://linkedin.com/company/knotiq-rugs<br>**Facebook:** https://facebook.com/knotiqrugs<br>**Pinterest:** https://pinterest.com/knotiqrugs/ |
-| C10 | **Government / Export Registrations:** Importer-Exporter Code (IEC), GSTIN, or Export Promotion Council for Handicrafts (EPCH) membership number? | `/company-profile`, B2B trust | `[ ] MISSING (TODO_CONFIRM)` | `TODO_CONFIRM` (Pending business registration documents) |
+| C10 | **Government / Export Registrations:** Importer-Exporter Code (IEC), GSTIN, or Export Promotion Council for Handicrafts (EPCH) membership number? | `/company-profile`, B2B trust | `[x] CONFIRMED` | **GSTIN: 09BSRPA4868E1ZE** <br> **License No: 58115** |
 
 ---
 
@@ -70,7 +70,7 @@
 
 | ID | Field / Question | Target Pages / Code Usage | Status | Owner Response / Confirmed Value |
 |---|---|---|---|---|
-| U01 | **Custom Size Envelope:** Smallest and largest loom capacities? | `/custom-rugs` | `[x] CONFIRMED` | **Min:** 2 x 3 ft (61 x 91 cm); **Max:** Subject to construction-specific loom capability (seamless custom sizing) |
+| U01 | **Custom Size Envelope:** Smallest and largest loom capacities? | `/custom-rugs` | `[x] CONFIRMED` | **Min:** 1.5 x 1.5 ft (45 x 45 cm); **Max:** Subject to construction-specific loom capability (seamless custom sizing) |
 | U02 | **Supported Custom Shapes:** Geometric and organic options? | `/custom-rugs` | `[x] CONFIRMED` | **Rectangle, Round, Runner, Oval, Square, Octagon, Freeform / Organic** |
 | U03 | **Custom Fiber / Material Palette:** Available yarn fibers? | `/custom-rugs` | `[x] CONFIRMED` | **New Zealand Wool, Indian Highland Wool, Mulberry Silk, Bamboo Silk, Viscose, Jute, Linen, PET Recycled Yarn** |
 | U04 | **Color Matching System:** Yarn dyeing calibration standards? | `/custom-rugs` | `[x] CONFIRMED` | **Pantone FHI/TCX, ARS pom-pom, physical yarn swatches, fabric references, custom dye matching** |

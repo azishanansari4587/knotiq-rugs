@@ -28,6 +28,7 @@ import Image from "next/image";
 import TradeBriefForm from "@/components/trade/TradeBriefForm";
 
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+import { COMPANY_FACTS } from "@/lib/company-facts";
 
 interface CompanyProfileProps {
   params: Promise<{ locale?: string }>;

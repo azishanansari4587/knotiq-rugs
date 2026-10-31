@@ -40,9 +40,10 @@ export interface CompanyFacts {
       pinterest: string;
     };
     exportRegistrations: {
-      iec: string | null;
-      gstin: string | null;
-      epchMembership: string | null;
+      gstin: string;
+      licenseNo: string;
+      iec?: string;
+      epchMembership?: string;
     };
   };
   factory: {
@@ -185,9 +186,8 @@ export const COMPANY_FACTS: CompanyFacts = {
       pinterest: "https://pinterest.com/knotiqrugs/",
     },
     exportRegistrations: {
-      iec: null, // C10: TODO_CONFIRM (Pending owner confirmation)
-      gstin: null, // C10: TODO_CONFIRM
-      epchMembership: null, // C10: TODO_CONFIRM
+      gstin: "09BSRPA4868E1ZE", // C10: CONFIRMED
+      licenseNo: "58115", // C10: CONFIRMED
     },
   },
   factory: {
@@ -239,7 +239,7 @@ export const COMPANY_FACTS: CompanyFacts = {
     displayPublicPrices: false,
   },
   custom: {
-    minDimensionFt: "2 x 3 ft (61 x 91 cm)",
+    minDimensionFt: "1.5 x 1.5 ft (45 x 45 cm)",
     maxDimensionFt: "Subject to construction-specific loom capability (seamless custom sizing)",
     supportedShapes: ["Rectangle", "Round", "Runner", "Oval", "Square", "Octagon", "Freeform / Organic"],
     supportedMaterials: [
@@ -252,7 +252,7 @@ export const COMPANY_FACTS: CompanyFacts = {
       "Linen",
       "PET Recycled Yarn",
     ],
-    colorMatchingSystem: "Pantone FHI/TCX, physical yarn swatches, fabric references, custom dye matching",
+    colorMatchingSystem: "Pantone FHI/TCX, ARS pom-pom, physical yarn swatches, fabric references, custom dye matching",
     strikeOffTurnaroundDays: "5-10 days",
     strikeOffDetails: "1 x 1 ft standard (1.5 x 1.5 ft on request); paid; 5-10 days turnaround",
     acceptedFileFormats: ["AI", "PDF", "DWG", "DXF", "JPG", "JPEG", "PNG", "PSD", "Hand sketches"],
@@ -332,10 +332,18 @@ export const COMPANY_FACTS: CompanyFacts = {
  */
 export function hasUnconfirmedFacts(section?: keyof CompanyFacts): boolean {
   if (section) {
+    if (section === "artisans") {
+      return !COMPANY_FACTS.artisans.consentVerified || COMPANY_FACTS.artisans.profiles.length === 0;
+    }
     const target = COMPANY_FACTS[section];
     return JSON.stringify(target).includes("TODO_CONFIRM") || JSON.stringify(target).includes("null");
   }
-  return JSON.stringify(COMPANY_FACTS).includes("TODO_CONFIRM") || JSON.stringify(COMPANY_FACTS).includes("null");
+  return (
+    !COMPANY_FACTS.artisans.consentVerified ||
+    COMPANY_FACTS.factory.certifications.length === 0 ||
+    JSON.stringify(COMPANY_FACTS).includes("TODO_CONFIRM") ||
+    JSON.stringify(COMPANY_FACTS).includes("null")
+  );
 }
 
 /**

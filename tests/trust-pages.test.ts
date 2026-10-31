@@ -15,9 +15,10 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     assert.equal(hasUnconfirmedFacts("custom"), false);
     assert.equal(hasUnconfirmedFacts("shipping"), false);
     assert.equal(hasUnconfirmedFacts("returns"), false);
+    assert.equal(hasUnconfirmedFacts("identity"), false); // C10 confirmed (GSTIN & License No)
 
-    // Pending sections (C10 in identity) and sitewide facts retain unconfirmed flags
-    assert.equal(hasUnconfirmedFacts("identity"), true);
+    // Pending sections (artisans) and sitewide facts retain unconfirmed flags
+    assert.equal(hasUnconfirmedFacts("artisans"), true);
     assert.equal(hasUnconfirmedFacts(), true);
   });
 
@@ -35,9 +36,12 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     const returnsRobots = getFactRobots("returns");
     assert.deepEqual(returnsRobots, { index: true, follow: true });
 
-    // Pending section (identity with C10 pending) remains noindex
     const identityRobots = getFactRobots("identity");
-    assert.deepEqual(identityRobots, { index: false, follow: false });
+    assert.deepEqual(identityRobots, { index: true, follow: true });
+
+    // Pending artisans section remains noindex
+    const artisansRobots = getFactRobots("artisans");
+    assert.deepEqual(artisansRobots, { index: false, follow: false });
   });
 
   test("enforces honest placeholder alt text without claiming stock photos are real", () => {
