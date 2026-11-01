@@ -7,6 +7,12 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-session";
 import { releaseOrderStock } from "@/lib/checkout/stock";
 import {
+  verifyDispatchAllowed,
+  triggerStage2ReadyForDispatch,
+  triggerStage3PostDelivery,
+  markInstallmentPaid,
+} from "@/lib/milestone-plan/service";
+import {
   sendOrderConfirmationEmail,
   sendPaymentReceivedEmail,
   sendWireInstructionsEmail,
@@ -46,6 +52,12 @@ export async function getAdminOrderDetails(orderId: string) {
         },
         events: {
           orderBy: { createdAt: "desc" },
+        },
+        paymentPlan: {
+          include: {
+            installments: { orderBy: { stage: "asc" } },
+            events: { orderBy: { createdAt: "desc" } },
+          },
         },
         user: {
           select: {
@@ -359,6 +371,15 @@ export async function updateOrderTrackingAndFulfillAction(input: {
       return { success: false, error: "Order not found" };
     }
 
+    // Enforce Milestone Dispatch Guard: Order cannot be shipped if Stage 2 is unpaid
+    const dispatchCheck = await verifyDispatchAllowed(order.id);
+    if (!dispatchCheck.allowed) {
+      return {
+        success: false,
+        error: dispatchCheck.reason || "Dispatch is blocked. Milestone Stage 2 (40% Pre-Dispatch) has not been paid.",
+      };
+    }
+
     const estDate = input.estimatedDelivery ? new Date(input.estimatedDelivery) : undefined;
 
     await db.$transaction(async (tx) => {
@@ -507,5 +528,144 @@ export async function resendCustomerEmailAction(input: {
     }
   } catch (err: any) {
     return { success: false, error: err.message };
+  }
+}
+
+
+/**
+ * 7. Admin Action: Trigger Milestone Stage 2 (Ready for Dispatch)
+ */
+export async function triggerMilestoneStage2Action(orderId: string) {
+  try {
+    const adminSession = await requireAdmin();
+    const result = await triggerStage2ReadyForDispatch(orderId, adminSession.userId);
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath(`/orders/${orderId}`);
+    return {
+      success: true,
+      message: "Stage 2 triggered successfully! Payment link generated and customer notified.",
+      token: (result as any).token,
+    };
+  } catch (err: any) {
+    console.error("Error triggering Stage 2:", err);
+    return { success: false, error: err.message || "Failed to trigger Stage 2." };
+  }
+}
+
+/**
+ * 8. Admin Action: Trigger Milestone Stage 3 (Delivery Confirmed)
+ */
+export async function triggerMilestoneStage3Action(orderId: string) {
+  try {
+    const adminSession = await requireAdmin();
+    const result = await triggerStage3PostDelivery(orderId, adminSession.userId);
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath(`/orders/${orderId}`);
+    return {
+      success: true,
+      message: "Stage 3 triggered successfully! 7-day post-delivery link generated and emailed.",
+      token: (result as any).token,
+    };
+  } catch (err: any) {
+    console.error("Error triggering Stage 3:", err);
+    return { success: false, error: err.message || "Failed to trigger Stage 3." };
+  }
+}
+
+/**
+ * 9. Admin Action: Get Brand-Tailored WhatsApp Concierge Text for Milestone Links
+ */
+export async function getMilestoneWhatsAppTextAction(orderId: string, stage: number) {
+  try {
+    await requireAdmin();
+    const order = await db.order.findUnique({
+      where: { id: orderId },
+      include: {
+        user: true,
+        paymentPlan: {
+          include: {
+            installments: true,
+          },
+        },
+      },
+    });
+
+    if (!order || !order.paymentPlan) {
+      return { success: false, error: "Milestone plan not found for this order." };
+    }
+
+    const installment = order.paymentPlan.installments.find((i: any) => i.stage === stage);
+    if (!installment || !installment.paymentLinkToken) {
+      return { success: false, error: `Stage ${stage} payment link token is not yet generated.` };
+    }
+
+    const customerName = order.user?.firstName || "Valued Collector";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://knotiqrugs.com";
+    const paymentUrl = `${appUrl}/checkout/milestone/${installment.paymentLinkToken}`;
+    const amountFormatted = `${order.currency} ${Number(installment.amountDecimal).toLocaleString("en-IN")}`;
+
+    let messageText = "";
+    if (stage === 2) {
+      messageText = `Namaste ${customerName},\n\nGreetings from Knotiq Rugs Atelier. Your bespoke rug for Order #${order.orderNumber} has successfully passed our master weaver quality inspection and is now crated for dispatch.\n\nAs per our 3-stage milestone agreement, please settle Stage 2 (40% Pre-Dispatch: ${amountFormatted}) using your secure link below:\n${paymentUrl}\n\nOnce settled, insured air dispatch will be initiated immediately with live courier tracking.\n\nWarm regards,\nKnotiq Rugs Concierge`;
+    } else {
+      messageText = `Namaste ${customerName},\n\nGreetings from Knotiq Rugs Atelier. We trust your rug for Order #${order.orderNumber} has arrived safely and is illuminating your living space.\n\nAs per our milestone agreement, your final 10% completion installment (${amountFormatted}) is due within 7 days:\n${paymentUrl}\n\nThank you for championing authentic Bhadohi craft.\n\nWarm regards,\nKnotiq Rugs Concierge`;
+    }
+
+    return {
+      success: true,
+      whatsappText: messageText,
+      paymentUrl,
+      phone: order.phone || order.user?.phone || "",
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to generate WhatsApp copy." };
+  }
+}
+
+/**
+ * 10. Admin Action: Mark Milestone Installment Paid Manually (Offline Wire / Cheque)
+ */
+export async function markMilestoneInstallmentPaidAction(input: {
+  installmentId: string;
+  referenceNumber: string;
+  notes?: string;
+}) {
+  try {
+    const adminSession = await requireAdmin();
+
+    const installment = await (db as any).paymentInstallment.findUnique({
+      where: { id: input.installmentId },
+      include: { plan: true },
+    });
+
+    if (!installment) {
+      return { success: false, error: "Installment not found." };
+    }
+
+    await markInstallmentPaid({
+      installmentId: input.installmentId,
+      paymentId: input.referenceNumber.trim(),
+      provider: "wire" as any,
+    });
+
+    await (db as any).paymentPlanEvent.create({
+      data: {
+        planId: installment.planId,
+        actor: "ADMIN",
+        actorId: adminSession.userId,
+        type: `STAGE_${installment.stage}_MANUAL_PAID`,
+        metadata: {
+          referenceNumber: input.referenceNumber.trim(),
+          notes: input.notes,
+        },
+      },
+    });
+
+    revalidatePath(`/admin/orders/${installment.plan.orderId}`);
+    revalidatePath(`/orders/${installment.plan.orderId}`);
+
+    return { success: true, message: `Stage ${installment.stage} marked as paid successfully.` };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to mark installment paid." };
   }
 }

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
 import { markRoomPreviewPaid } from "@/lib/room-preview/service";
+import { markInstallmentPaid } from "@/lib/milestone-plan/service";
 
 export const runtime = "nodejs";
 
@@ -115,6 +116,59 @@ export async function POST(req: NextRequest) {
 
                 if (!order) {
                     console.warn(`[Razorpay Webhook] Order not found for payment ${payment?.id} or rzp_order ${razorpayOrderId}`);
+                    break;
+                }
+
+                const isMilestone = notes.paymentPlanType === "MILESTONE_50_40_10" || Boolean(notes.stage) || (order as any).paymentMode === "MILESTONE";
+                const stageNum = notes.stage ? parseInt(notes.stage, 10) : 1;
+                const installmentId = (notes.installmentId as string) || undefined;
+
+                if (isMilestone) {
+                    const paidAmount = payment?.amount ? payment.amount / 100 : Number(order.totalAmount);
+                    const paidCurrency = payment?.currency ? payment.currency.toUpperCase() : "INR";
+
+                    await markInstallmentPaid({
+                        installmentId,
+                        orderId: order.id,
+                        stage: stageNum,
+                        paymentId: payment?.id || razorpayOrderId,
+                        provider: "razorpay",
+                    });
+
+                    await (db as any).orderPayment.create({
+                        data: {
+                            orderId: order.id,
+                            provider: "razorpay",
+                            providerPaymentId: payment?.id || razorpayOrderId,
+                            amount: paidAmount,
+                            currency: paidCurrency,
+                            status: "PAID",
+                            rawEventId: eventId,
+                        },
+                    });
+
+                    await (db as any).orderEvent.create({
+                        data: {
+                            orderId: order.id,
+                            type: "MILESTONE_INSTALLMENT_PAID",
+                            actor: "WEBHOOK",
+                            data: {
+                                stage: stageNum,
+                                provider: "razorpay",
+                                paymentId: payment?.id,
+                                razorpayOrderId,
+                                amount: paidAmount,
+                                currency: paidCurrency,
+                                eventId,
+                            },
+                        },
+                    });
+
+                    if (stageNum === 1 && order.userId) {
+                        await (db as any).cartItem.deleteMany({
+                            where: { cart: { userId: order.userId } },
+                        });
+                    }
                     break;
                 }
 

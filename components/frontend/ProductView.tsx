@@ -42,6 +42,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
+import { ProductMilestoneBanner } from "@/components/frontend/ProductMilestoneBanner";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 // LightGallery Imports
@@ -926,6 +927,13 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     </div>
                                 )}
                             </div>
+
+                            {/* Milestone 3-Stage Payment Banner */}
+                            <ProductMilestoneBanner
+                                price={activeOffer && activeOffer.salePrice < price ? activeOffer.salePrice : price}
+                                isPriced={isPriced}
+                                isCustomSize={selectedSizeDescription?.toLowerCase().includes("custom")}
+                            />
 
                             {/* Free Worldwide Shipping & Export Lead Time Clarity */}
                             <div className="mt-4 p-4 rounded-xs bg-surface border border-line flex flex-col gap-2.5 text-xs">

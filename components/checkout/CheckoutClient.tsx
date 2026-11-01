@@ -22,6 +22,7 @@ import {
     Mail,
     Lock,
     ExternalLink,
+    Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
@@ -39,6 +40,7 @@ import {
     AvailableShippingRateOption,
 } from "@/actions/checkout";
 import { CouponInput } from "@/components/checkout/CouponInput";
+import { MilestonePlanExplainerDialog } from "@/components/checkout/MilestonePlanExplainerDialog";
 import {
     resolveCountryCode,
     COMMON_DESTINATION_COUNTRIES,
@@ -142,6 +144,11 @@ export default function CheckoutClient({
 
     // Guest details
     const [guestEmail, setGuestEmail] = useState<string>(userEmail || "");
+
+    // Payment plan selection (Full vs 3-Stage Milestone)
+    const [paymentPlanType, setPaymentPlanType] = useState<"FULL" | "MILESTONE_50_40_10">("FULL");
+    const [agreedToMilestoneTerms, setAgreedToMilestoneTerms] = useState(false);
+    const [isMilestoneExplainerOpen, setIsMilestoneExplainerOpen] = useState(false);
 
     // Selected payment method
     const [selectedPayment, setSelectedPayment] = useState<"stripe" | "razorpay" | "cod" | "wire">(
@@ -446,6 +453,18 @@ export default function CheckoutClient({
 
             const billingAddress = isBillingSameAsShipping ? null : billingAddressForm;
 
+            if (paymentPlanType === "MILESTONE_50_40_10" && !agreedToMilestoneTerms) {
+                toast.error("Please confirm your agreement to the 3-stage Milestone Payment Plan terms.");
+                setIsProcessing(false);
+                return;
+            }
+
+            if (paymentPlanType === "MILESTONE_50_40_10" && isGuest) {
+                toast.error("Please sign in or create an account to use the 3-stage milestone payment plan.");
+                setIsProcessing(false);
+                return;
+            }
+
             // Call server action to create checkout order with full audit tracking & stock reservation
             const result = await createCheckoutOrder({
                 shippingAddress,
@@ -456,6 +475,8 @@ export default function CheckoutClient({
                 couponCode: appliedCoupon?.code || null,
                 shippingRateId: selectedShippingRateId || null,
                 currency: currency,
+                paymentPlanType,
+                milestoneConsent: paymentPlanType === "MILESTONE_50_40_10" ? agreedToMilestoneTerms : undefined,
             });
 
             if (!result.success) {
@@ -1314,8 +1335,141 @@ export default function CheckoutClient({
                                         </Button>
                                     </div>
                                 ) : !stripeClientSecret && !razorpayOrderId ? (
-                                    <div className="space-y-3">
-                                        {enabledPaymentMethods.map((method) => (
+                                    <div className="space-y-4">
+                                        {/* Milestone vs Full Payment Plan Selector Card */}
+                                        <div className="p-4 rounded-xl border border-stone-300 bg-stone-50/70 space-y-3">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs font-mono uppercase tracking-wider text-amber-900 font-semibold flex items-center gap-1.5">
+                                                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                                                    Payment Schedule
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsMilestoneExplainerOpen(true)}
+                                                    className="text-xs text-stone-600 hover:text-stone-900 underline font-medium"
+                                                >
+                                                    How 3-stage payment works
+                                                </button>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div
+                                                    onClick={() => {
+                                                        setPaymentPlanType("FULL");
+                                                    }}
+                                                    className={`p-3.5 rounded-lg border-2 cursor-pointer transition-all ${
+                                                        paymentPlanType === "FULL"
+                                                            ? "border-stone-900 bg-white shadow-xs"
+                                                            : "border-stone-200 bg-white/50 hover:border-stone-300"
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center gap-2.5">
+                                                        <input
+                                                            type="radio"
+                                                            checked={paymentPlanType === "FULL"}
+                                                            onChange={() => setPaymentPlanType("FULL")}
+                                                            className="w-4 h-4 text-stone-900 focus:ring-stone-900"
+                                                        />
+                                                        <div>
+                                                            <p className="text-xs font-semibold text-stone-900">
+                                                                Pay in Full (100%)
+                                                            </p>
+                                                            <p className="text-[11px] text-stone-500">
+                                                                Settle entire order today
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div
+                                                    onClick={() => {
+                                                        setPaymentPlanType("MILESTONE_50_40_10");
+                                                        if (selectedPayment === "wire" || selectedPayment === "cod") {
+                                                            setSelectedPayment("stripe");
+                                                        }
+                                                    }}
+                                                    className={`p-3.5 rounded-lg border-2 cursor-pointer transition-all ${
+                                                        paymentPlanType === "MILESTONE_50_40_10"
+                                                            ? "border-stone-900 bg-white shadow-xs"
+                                                            : "border-stone-200 bg-white/50 hover:border-stone-300"
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center gap-2.5">
+                                                        <input
+                                                            type="radio"
+                                                            checked={paymentPlanType === "MILESTONE_50_40_10"}
+                                                            onChange={() => {
+                                                                setPaymentPlanType("MILESTONE_50_40_10");
+                                                                if (selectedPayment === "wire" || selectedPayment === "cod") {
+                                                                    setSelectedPayment("stripe");
+                                                                }
+                                                            }}
+                                                            className="w-4 h-4 text-stone-900 focus:ring-stone-900"
+                                                        />
+                                                        <div>
+                                                            <div className="flex items-center gap-1.5">
+                                                                <p className="text-xs font-semibold text-stone-900">
+                                                                    Pay in 3 Stages
+                                                                </p>
+                                                                <span className="text-[10px] font-mono bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded font-medium">
+                                                                    50/40/10
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-[11px] text-stone-500">
+                                                                50% now · 40% dispatch · 10% delivery
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Milestone 3-Stage Breakdown Breakdown */}
+                                            {paymentPlanType === "MILESTONE_50_40_10" && (
+                                                <div className="mt-3 p-3.5 rounded-lg bg-white border border-stone-200 space-y-2.5 text-xs">
+                                                    <div className="flex justify-between items-center text-stone-900 font-medium pb-2 border-b border-stone-100">
+                                                        <span>Stage 1: Deposit (50%) &bull; Due Today</span>
+                                                        <span className="font-semibold text-stone-900">
+                                                            {formatMoney(Math.floor(effectiveTotal * 0.5), currency)}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-stone-600">
+                                                        <span>Stage 2: Pre-Dispatch (40%) &bull; Before Dispatch</span>
+                                                        <span>{formatMoney(Math.floor(effectiveTotal * 0.4), currency)}</span>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-stone-600">
+                                                        <span>Stage 3: Completion (10%) &bull; 7 Days Post-Delivery</span>
+                                                        <span>{formatMoney(effectiveTotal - Math.floor(effectiveTotal * 0.5) - Math.floor(effectiveTotal * 0.4), currency)}</span>
+                                                    </div>
+
+                                                    {isGuest && (
+                                                        <div className="mt-2 p-2.5 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                                                            Note: Staged payment requires a registered customer account so subsequent installment links can be managed securely.
+                                                        </div>
+                                                    )}
+
+                                                    <label className="flex items-start gap-2.5 pt-2 border-t border-stone-100 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={agreedToMilestoneTerms}
+                                                            onChange={(e) => setAgreedToMilestoneTerms(e.target.checked)}
+                                                            className="w-4 h-4 mt-0.5 text-stone-900 rounded border-stone-300 focus:ring-stone-900"
+                                                        />
+                                                        <span className="text-[11px] text-stone-600 leading-snug">
+                                                            I agree to the Milestone Payment Plan terms (50% deposit now to initiate weaving, 40% prior to dispatch, and 10% within 7 days of home delivery).
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <MilestonePlanExplainerDialog
+                                            isOpen={isMilestoneExplainerOpen}
+                                            onClose={() => setIsMilestoneExplainerOpen(false)}
+                                        />
+
+                                        {enabledPaymentMethods
+                                            .filter((m) => paymentPlanType === "FULL" || (m.provider === "stripe" || m.provider === "razorpay"))
+                                            .map((method) => (
                                             <div
                                                 key={method.provider}
                                                 onClick={() => setSelectedPayment(method.provider)}
@@ -1411,6 +1565,8 @@ export default function CheckoutClient({
                                                     <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                                                     Authorizing Payment...
                                                 </>
+                                            ) : paymentPlanType === "MILESTONE_50_40_10" ? (
+                                                `Place Order • Pay Deposit ${formatMoney(Math.floor(effectiveTotal * 0.5), currency)} (50%)`
                                             ) : (
                                                 `Place Order • ${formatMoney(effectiveTotal, currency)}`
                                             )}
