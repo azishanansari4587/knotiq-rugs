@@ -30,8 +30,8 @@ const steps: ProcessStep[] = [
     description: "Master artisans tie individual knots across vertical cotton warps at densities up to 300 KPSI, following intricate naksha graphs preserved across generations.",
     icon: Sparkles,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083913/VID20260819173754.jpg",
-    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.mp4",
-    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.webm",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.webm",
   },
   {
     step: "03",
@@ -39,8 +39,9 @@ const steps: ProcessStep[] = [
     description: "Using curved steel shears, master craftsmen sculpt pile depths and bevel motifs by hand to produce tactile shadows and architectural dimension.",
     icon: ShieldCheck,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083914/VID20260501155014.jpg",
-    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.mp4",
-    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.webm",
+    video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.mp4",
+    videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.webm",
+
   },
   {
     step: "04",

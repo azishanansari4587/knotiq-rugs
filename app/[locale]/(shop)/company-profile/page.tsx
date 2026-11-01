@@ -54,22 +54,22 @@ export default function CompanyProfilePage() {
     {
       title: "Master Vertical Looms",
       caption: "High-tensile vertical steel loom pit in Bhadohi capable of widths up to 6.5 meters.",
-      image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1774041443/catalogues/gjr1wan7bjbjy978rg76.jpg?q=85&w=1200&auto=format&fit=crop",
+      image: "https://res.cloudinary.com/ibqqiajv/video/upload/v1793083914/VID20260501155014.mp4?q=85&w=1200&auto=format&fit=crop",
     },
     {
       title: "Virgin Fiber Selection",
       caption: "Sorting long-staple New Zealand wool and pure mulberry filament silk before spinning.",
-      image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/1_i6tqos.jpg?q=85&w=1200&auto=format&fit=crop",
+      image: "https://res.cloudinary.com/ibqqiajv/video/upload/v1793518421/Untitled_design_1.mp4?q=85&w=1200&auto=format&fit=crop",
     },
     {
       title: "Small-Batch Pot Dyeing",
       caption: "Colorists formulating custom azo-free shades aligned to master Pantone and ARS color pompom references.",
-      image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/2_w6jlpt.jpg?q=85&w=1200&auto=format&fit=crop",
+      image: "https://res.cloudinary.com/ibqqiajv/video/upload/v1793083910/VID20260512112242_1.mp4?q=85&w=1200&auto=format&fit=crop",
     },
     {
       title: "Artisan Hand-Detailing",
       caption: "Hand shearing, beveling, and multi-stage relief carving to give dimensional depth to every motif.",
-      image: "https://res.cloudinary.com/dp5e3rgbl/image/upload/v1790879558/3_bihki9.jpg?q=85&w=1200&auto=format&fit=crop",
+      image: "https://res.cloudinary.com/ibqqiajv/video/upload/v1793517728/VID20260822084137.mp4?q=85&w=1200&auto=format&fit=crop",
     },
   ];
 
@@ -369,12 +369,22 @@ export default function CompanyProfilePage() {
                 className="group relative overflow-hidden bg-[var(--card)] border border-[var(--line)] rounded-sm flex flex-col"
               >
                 <div className="relative aspect-4/3 w-full overflow-hidden bg-neutral-200">
-                  <Image
+                  {/* <Image
                     src={item.image}
                     alt={item.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  /> */}
+                  <video
+                    src={item.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    aria-label={item.title}
                   />
                 </div>
                 <figcaption className="p-5 border-t border-[var(--line)]">
