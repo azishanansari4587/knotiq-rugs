@@ -1769,3 +1769,69 @@ model TaxRule {
 
 
 
+
+enum RoomPreviewStatus {
+  PENDING_PAYMENT
+  PAID_AWAITING_PHOTO
+  PHOTO_RECEIVED
+  DELIVERED
+  REFUND_PENDING
+  REFUNDED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+model RoomPreviewRequest {
+  id              String            @id @default(uuid())
+  publicId        String            @unique
+  productId       String?
+  productName     String
+  productSlug     String?
+  productImage    String?
+  selectedSize    String?
+  customerEmail   String
+  customerName    String?
+  customerNote    String?           @db.Text
+  consentAccepted Boolean           @default(true)
+  amount          Decimal           @default(2.00) @db.Decimal(10, 2)
+  currency        String            @default("USD")
+  status          RoomPreviewStatus @default(PENDING_PAYMENT)
+  paymentProvider String?
+  paymentId       String?
+  paymentOrderId  String?
+  paidAt          DateTime?
+  whatsappPhone   String?
+  photoReceivedAt DateTime?
+  slaDueAt        DateTime?
+  deliveredAt     DateTime?
+  deliveredVia    String            @default("whatsapp")
+  deliveryNotes   String?           @db.Text
+  rejectionReason String?           @db.Text
+  accessToken     String            @unique
+  reminderSentAt  DateTime?
+  refundId        String?
+  refundedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  events          RoomPreviewEvent[]
+
+  @@index([status, createdAt])
+  @@index([customerEmail])
+  @@index([publicId])
+}
+
+model RoomPreviewEvent {
+  id         String             @id @default(uuid())
+  requestId  String
+  fromStatus String?
+  toStatus   String
+  actor      String
+  note       String?            @db.Text
+  createdAt  DateTime           @default(now())
+
+  request    RoomPreviewRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}

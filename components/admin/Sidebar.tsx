@@ -75,6 +75,7 @@ export const navigationGroups: NavGroup[] = [
     title: "Sales",
     items: [
       { label: "Orders", icon: ShoppingCart, href: "/admin/orders" },
+      { label: "Room Previews ($2)", icon: Sparkles, href: "/admin/room-previews" },
       { label: "Customers", icon: Users, href: "/admin/customers" },
       { label: "Payment Reports", icon: Receipt, href: "/admin/reports" },
     ],

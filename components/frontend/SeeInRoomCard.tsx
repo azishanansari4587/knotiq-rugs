@@ -1,92 +1,110 @@
 "use client";
 
 import React, { useState } from "react";
-import { Camera, Sparkles, Send, Clock, ShieldCheck } from "lucide-react";
+import { Eye, ArrowRight } from "lucide-react";
 import SeeInRoomModal from "./SeeInRoomModal";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface SeeInRoomCardProps {
+  productId?: string;
+  productSlug?: string;
   productName: string;
   productImage?: string;
   selectedSize?: string;
+  availableSizes?: string[];
   phone?: string;
 }
 
 export default function SeeInRoomCard({
+  productId,
+  productSlug,
   productName,
   productImage,
   selectedSize,
+  availableSizes,
   phone = "971544829117",
 }: SeeInRoomCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // Direct WhatsApp URL generator
-  const cleanPhone = phone.replace(/\D/g, "") || "971544829117";
-  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
-  const sizeText = selectedSize ? ` (Size: ${selectedSize})` : "";
-  const messageText = `Hi Knotiq Rugs Design Team! 👋\n\nI want to see "${productName}"${sizeText} in my room.\n\nHere is my room photo. Please send me a 3D visualization preview.\nProduct Link: ${currentUrl}`;
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`;
+  const t = useTranslations("product");
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-stone-950 to-stone-950 p-5 border border-amber-500/30 shadow-xl my-6">
-        {/* Background Ambient Glow */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-surface border border-line rounded-lg p-5 sm:p-6 transition-all duration-150 hover:border-line-strong hover:shadow-xs motion-reduce:transition-none my-6 text-ink">
+        {/* Top Row: Eyebrow + Neutral SLA */}
+        <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 pb-3 border-b border-line/60">
+          <div className="flex items-center gap-2">
+            <Eye className="w-5 h-5 text-accent-gold shrink-0 stroke-[1.5]" aria-hidden="true" />
+            <span className="text-xs font-sans font-medium uppercase tracking-wider text-ink-muted">
+              {t("roomPreview.eyebrow") || "ROOM PREVIEW"}
+            </span>
+          </div>
 
-        {/* Top Header & Live Badge */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            Visual Room Assistance
-          </span>
-
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-            <Clock className="w-3 h-3 animate-pulse text-emerald-400" />
-            ⚡ Preview in 30 Mins
+          <span className="text-[11px] font-sans text-ink-muted">
+            {t("roomPreview.sla") || "Preview delivered within 1 hour of receiving your photo (9 AM–12 AM GST)"}
           </span>
         </div>
 
-        {/* Main Title & Subtitle */}
-        <div className="flex items-start gap-3.5 my-2">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30 shadow-inner">
-            <Camera className="w-5 h-5" />
-          </div>
+        {/* Headline & Price */}
+        <div className="mt-3.5 flex flex-wrap items-baseline gap-2.5">
+          <h3 className="font-serif text-2xl sm:text-[26px] font-normal text-ink tracking-tight leading-snug">
+            {t("roomPreview.headline") || "See this rug in your room"}
+          </h3>
+          <span className="inline-flex items-center text-xs font-sans font-semibold px-2 py-0.5 rounded-xs border border-line-strong bg-surface-raised text-ink">
+            {t("roomPreview.price") || "$2"}
+          </span>
+        </div>
 
-          <div>
-            <h3 className="text-base font-serif font-bold text-stone-100 tracking-tight">
-              See This Rug In Your Room
-            </h3>
-            <p className="text-xs text-stone-300 font-light leading-relaxed mt-0.5">
-              Send us your room photo & we&apos;ll show this rug in your room within 30 minutes!
-            </p>
+        {/* Body Description */}
+        <p className="mt-2 text-sm text-ink-muted font-sans leading-relaxed max-w-prose">
+          {t("roomPreview.body") || "Pay $2, then send a photo of your room on WhatsApp. Our interior team sends back a preview of this rug in your space."}
+        </p>
+
+        {/* 3-Step Strip (Horizontal Compact, Mobile Responsive) */}
+        <div className="my-4 py-3 border-y border-line/70 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-serif font-semibold text-accent-gold text-base shrink-0">1</span>
+            <span className="text-ink font-sans font-medium">{t("roomPreview.step1") || "Pay $2"}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-serif font-semibold text-accent-gold text-base shrink-0">2</span>
+            <span className="text-ink font-sans font-medium">{t("roomPreview.step2") || "Send photo on WhatsApp"}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-serif font-semibold text-accent-gold text-base shrink-0">3</span>
+            <span className="text-ink font-sans font-medium">{t("roomPreview.step3") || "Get your preview"}</span>
           </div>
         </div>
 
-        {/* CTA Buttons */}
-        <div className="mt-4 pt-3 border-t border-stone-800/80 flex flex-col sm:flex-row items-center gap-2">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:flex-1"
-          >
-            <button className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-950/40 transition-colors">
-              <Send className="w-3.5 h-3.5" />
-              Send Room Photo On WhatsApp
-            </button>
-          </a>
-
+        {/* CTA Button & Secondary Link */}
+        <div className="space-y-2.5">
           <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
-            className="w-full sm:w-auto px-4 h-11 bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-xs rounded-xl transition-colors border border-stone-700"
+            className="w-full h-11 bg-accent-navy hover:bg-accent-navy-hover text-white font-sans text-xs tracking-wider uppercase font-medium rounded-xs flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-navy focus-visible:ring-offset-2 cursor-pointer shadow-xs active:scale-[0.99]"
+            aria-label="Order room preview for $2"
           >
-            How It Works
+            <span>{t("roomPreview.cta") || "Preview in my room — $2"}</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
           </button>
+
+          <div className="text-center pt-0.5">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="text-xs text-ink-muted hover:text-ink underline underline-offset-4 cursor-pointer transition-colors bg-transparent border-0 p-0 font-sans"
+            >
+              {t("roomPreview.howItWorks") || "How it works"}
+            </button>
+          </div>
         </div>
 
-        {/* Trust Note */}
-        <div className="mt-2.5 flex items-center justify-center gap-2 text-[10px] text-stone-400">
-          <ShieldCheck className="w-3 h-3 text-amber-400" />
-          <span>100% Free Service • Photorealistic 3D Preview by Interior Designers</span>
+        {/* Trust Row */}
+        <div className="mt-3.5 pt-3 border-t border-line/60 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-ink-muted text-center font-sans">
+          <span>{t("roomPreview.trust1") || "Pay first, photo on WhatsApp"}</span>
+          <span className="text-line-strong select-none" aria-hidden="true">·</span>
+          <span>{t("roomPreview.trust2") || "Sent by our interior team"}</span>
+          <span className="text-line-strong select-none" aria-hidden="true">·</span>
+          <span>{t("roomPreview.trust3") || "No photo upload on the website"}</span>
         </div>
       </div>
 
@@ -94,9 +112,12 @@ export default function SeeInRoomCard({
       <SeeInRoomModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        productId={productId}
+        productSlug={productSlug}
         productName={productName}
         productImage={productImage}
         selectedSize={selectedSize}
+        availableSizes={availableSizes}
         phone={phone}
       />
     </>

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { db } from "@/lib/db";
 import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
+import { markRoomPreviewPaid } from "@/lib/room-preview/service";
 
 export const runtime = "nodejs";
 
@@ -87,6 +88,22 @@ export async function POST(req: NextRequest) {
                 const payment = payload.payload?.payment?.entity;
                 const razorpayOrderId = payment?.order_id || payload.payload?.order?.entity?.id;
                 const orderIdFromNotes = payment?.notes?.orderId || payload.payload?.order?.entity?.notes?.orderId;
+
+                // Check if payment is for a Room Preview ($2) order
+                const notes = payment?.notes || payload.payload?.order?.entity?.notes || {};
+                const roomPreviewId = notes.roomPreviewId || null;
+                const roomPreviewPublicId = notes.publicId || null;
+
+                if (notes.type === 'room_preview' || roomPreviewId || roomPreviewPublicId) {
+                    await markRoomPreviewPaid({
+                        id: roomPreviewId || undefined,
+                        publicId: roomPreviewPublicId || undefined,
+                        paymentId: payment?.id || eventId,
+                        paymentProvider: 'razorpay',
+                        paymentOrderId: razorpayOrderId,
+                    });
+                    break;
+                }
 
                 // Find matching internal order
                 let order = null;

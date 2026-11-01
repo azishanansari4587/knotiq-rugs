@@ -1,4 +1,4 @@
-import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail, ShieldAlert, ArrowRight, UserX, Building2, SlidersHorizontal } from "lucide-react";
+import { Lock, Eye, CreditCard, Share2, Cookie, UserCheck, Mail, ShieldAlert, ArrowRight, UserX, Building2, SlidersHorizontal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCanonicalUrl } from "@/lib/seo";
@@ -151,6 +151,29 @@ export default function PrivacyPage() {
               <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs sm:text-sm text-emerald-900">
                 <strong>Zero Financial Storage:</strong> Knotiq Rugs never sees, stores, or processes raw credit or debit card numbers on our servers. All sensitive financial authentication is handled directly by Stripe and Razorpay under bank-grade tokenization.
               </div>
+            </div>
+          </section>
+
+          <hr className="border-stone-100" />
+
+          {/* Room Preview ($2) & WhatsApp Visualization Media Policy */}
+          <section className="flex gap-5">
+            <div className="hidden md:block">
+              <div className="h-10 w-10 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+                <Sparkles className="h-5 w-5 text-stone-600" />
+              </div>
+            </div>
+            <div className="space-y-3 flex-1">
+              <h2 className="text-2xl font-serif text-stone-900 font-medium">Bespoke Room Preview ($2) &amp; WhatsApp Media Policy</h2>
+              <p className="text-sm sm:text-base leading-relaxed">
+                When you order our bespoke <strong>Room Preview ($2)</strong> service to visualize a carpet inside your home:
+              </p>
+              <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base marker:text-amber-800">
+                <li><strong>No Website Photo Uploads:</strong> You do NOT upload your private room photos to our web servers. Room photographs are shared directly with our interior studio over WhatsApp (protected by WhatsApp end-to-end transport encryption).</li>
+                <li><strong>Strict Exclusive Purpose:</strong> Your room photograph is utilized strictly and exclusively by our interior design studio to scale and render your visualization preview.</li>
+                <li><strong>Zero Marketing Reuse Without Consent:</strong> Our internal policy strictly prohibits using customer home interior photos for marketing, advertising, social media, or public portfolios unless separate, affirmative written consent is given.</li>
+                <li><strong>Media Retention &amp; Deletion:</strong> Room preview media received via WhatsApp is retained for up to 30 days [TODO_CONFIRM: exact retention window with owner] to facilitate follow-up size consultations and revisions, after which you may request immediate deletion by emailing <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a> or messaging our WhatsApp concierge desk.</li>
+              </ul>
             </div>
           </section>
 

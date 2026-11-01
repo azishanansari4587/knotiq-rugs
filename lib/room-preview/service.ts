@@ -1,0 +1,505 @@
+import crypto from "crypto";
+import { db } from "@/lib/db";
+import Stripe from "stripe";
+import Razorpay from "razorpay";
+import {
+  ROOM_PREVIEW_STATUS,
+  RoomPreviewStatusType,
+  canTransition,
+  ROOM_PREVIEW_PRICE_USD,
+  ROOM_PREVIEW_PRICE_INR,
+  buildRoomPreviewWhatsAppUrl,
+  getOfficialWhatsAppDigits,
+} from "./constants";
+import {
+  sendRoomPreviewPaymentConfirmedEmail,
+  sendRoomPreviewDeliveredEmail,
+} from "./emails";
+
+/**
+ * Generate cryptographically secure unguessable publicId (e.g. RP-B7X9M2Q4)
+ */
+export function generateRoomPreviewPublicId(): string {
+  const randomChars = crypto.randomBytes(4).toString("hex").toUpperCase();
+  return `RP-${randomChars}`;
+}
+
+/**
+ * Generate unguessable private access token for IDOR protection
+ */
+export function generateAccessToken(): string {
+  return crypto.randomBytes(24).toString("hex");
+}
+
+export interface CreateRoomPreviewInput {
+  productId?: string | null;
+  productName: string;
+  productSlug?: string | null;
+  productImage?: string | null;
+  selectedSize?: string | null;
+  customerEmail: string;
+  customerName?: string | null;
+  customerNote?: string | null;
+  consentAccepted: boolean;
+  paymentProvider: "stripe" | "razorpay";
+  currency?: string;
+}
+
+/**
+ * Helper to fetch payment credentials from db.paymentMethod
+ */
+async function getPaymentCredentials(provider: "stripe" | "razorpay") {
+  const method = await db.paymentMethod.findUnique({
+    where: { provider },
+  });
+  const creds = method?.credentials as any;
+  return {
+    isActive: method?.isEnabled ?? false,
+    credentials: creds,
+  };
+}
+
+/**
+ * Initialize Stripe client
+ */
+async function getStripeClient(): Promise<{ stripe: Stripe; webhookSecret?: string }> {
+  const { credentials } = await getPaymentCredentials("stripe");
+  const secretKey = credentials?.secretKey || process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) {
+    throw new Error("Stripe secret key is not configured");
+  }
+  return {
+    stripe: new Stripe(secretKey, { apiVersion: "2026-01-28.clover" }),
+    webhookSecret: credentials?.webhookSecret || process.env.STRIPE_WEBHOOK_SECRET,
+  };
+}
+
+/**
+ * Initialize Razorpay client
+ */
+async function getRazorpayClient(): Promise<{ rzp: Razorpay; keyId: string }> {
+  const { credentials } = await getPaymentCredentials("razorpay");
+  const keyId = credentials?.keyId || process.env.RAZORPAY_KEY_ID;
+  const keySecret = credentials?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    throw new Error("Razorpay credentials are not configured");
+  }
+  return {
+    rzp: new Razorpay({ key_id: keyId, key_secret: keySecret }),
+    keyId,
+  };
+}
+
+/**
+ * Create a new Room Preview order in PENDING_PAYMENT state and initiate gateway intent
+ */
+export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
+  if (!input.customerEmail || !input.customerEmail.includes("@")) {
+    throw new Error("A valid email address is required");
+  }
+  if (!input.productName) {
+    throw new Error("Product name is required");
+  }
+  if (!input.consentAccepted) {
+    throw new Error("You must agree to send your room photo on WhatsApp to proceed");
+  }
+
+  // Server-authoritative pricing (never trust client)
+  const isINR = input.paymentProvider === "razorpay" || input.currency === "INR";
+  const currency = isINR ? "INR" : "USD";
+  const amount = isINR ? ROOM_PREVIEW_PRICE_INR : ROOM_PREVIEW_PRICE_USD;
+
+  let publicId = generateRoomPreviewPublicId();
+  // Ensure uniqueness
+  let collision = await (db as any).roomPreviewRequest.findUnique({ where: { publicId } });
+  while (collision) {
+    publicId = generateRoomPreviewPublicId();
+    collision = await (db as any).roomPreviewRequest.findUnique({ where: { publicId } });
+  }
+
+  const accessToken = generateAccessToken();
+
+  // Create database record
+  const request = await (db as any).roomPreviewRequest.create({
+    data: {
+      publicId,
+      productId: input.productId || null,
+      productName: input.productName,
+      productSlug: input.productSlug || null,
+      productImage: input.productImage || null,
+      selectedSize: input.selectedSize || null,
+      customerEmail: input.customerEmail.trim().toLowerCase(),
+      customerName: input.customerName?.trim() || null,
+      customerNote: input.customerNote?.trim() || null,
+      consentAccepted: true,
+      amount,
+      currency,
+      status: ROOM_PREVIEW_STATUS.PENDING_PAYMENT,
+      paymentProvider: input.paymentProvider,
+      accessToken,
+      events: {
+        create: {
+          toStatus: ROOM_PREVIEW_STATUS.PENDING_PAYMENT,
+          actor: "customer",
+          note: `Room preview order initiated for ${input.productName}`,
+        },
+      },
+    },
+  });
+
+  // Create gateway intent/order
+  let clientSecret: string | null = null;
+  let razorpayOrderId: string | null = null;
+  let publishableKey: string | null = null;
+
+  if (input.paymentProvider === "stripe") {
+    const { stripe } = await getStripeClient();
+    const amountInCents = Math.round(ROOM_PREVIEW_PRICE_USD * 100); // 200 cents ($2.00)
+
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: amountInCents,
+      currency: "usd",
+      receipt_email: input.customerEmail,
+      metadata: {
+        type: "room_preview",
+        roomPreviewId: request.id,
+        publicId: request.publicId,
+        productName: input.productName,
+      },
+      description: `Room Preview ($2) - ${request.publicId} (${input.productName})`,
+    });
+
+    clientSecret = paymentIntent.client_secret;
+    await (db as any).roomPreviewRequest.update({
+      where: { id: request.id },
+      data: { paymentId: paymentIntent.id },
+    });
+
+    const stripeMethod = await db.paymentMethod.findUnique({ where: { provider: "stripe" } });
+    publishableKey = (stripeMethod?.credentials as any)?.publishableKey || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || null;
+  } else if (input.paymentProvider === "razorpay") {
+    const { rzp, keyId } = await getRazorpayClient();
+    const amountInPaise = Math.round(ROOM_PREVIEW_PRICE_INR * 100);
+
+    const rzpOrder = await rzp.orders.create({
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: request.publicId,
+      notes: {
+        type: "room_preview",
+        roomPreviewId: request.id,
+        publicId: request.publicId,
+      },
+    });
+
+    razorpayOrderId = rzpOrder.id;
+    publishableKey = keyId;
+
+    await (db as any).roomPreviewRequest.update({
+      where: { id: request.id },
+      data: { paymentOrderId: rzpOrder.id },
+    });
+  }
+
+  return {
+    id: request.id,
+    publicId: request.publicId,
+    accessToken: request.accessToken,
+    amount,
+    currency,
+    clientSecret,
+    razorpayOrderId,
+    publishableKey,
+    productName: request.productName,
+    selectedSize: request.selectedSize,
+  };
+}
+
+/**
+ * Transition Room Preview order to PAID_AWAITING_PHOTO (Called exclusively by verified webhooks!)
+ */
+export async function markRoomPreviewPaid(params: {
+  id?: string;
+  publicId?: string;
+  paymentId: string;
+  paymentProvider: "stripe" | "razorpay";
+  paymentOrderId?: string;
+}) {
+  const whereClause = params.id
+    ? { id: params.id }
+    : params.publicId
+    ? { publicId: params.publicId }
+    : null;
+
+  if (!whereClause) {
+    throw new Error("Request identifier required to mark paid");
+  }
+
+  const existing = await (db as any).roomPreviewRequest.findUnique({
+    where: whereClause,
+  });
+
+  if (!existing) {
+    throw new Error(`RoomPreviewRequest not found: ${JSON.stringify(whereClause)}`);
+  }
+
+  // Idempotency: If already marked paid or past, ignore duplicate webhook safely
+  if (existing.status !== ROOM_PREVIEW_STATUS.PENDING_PAYMENT) {
+    console.log(`[RoomPreview] Request ${existing.publicId} is already in state ${existing.status}, skipping duplicate paid event`);
+    return existing;
+  }
+
+  const updated = await (db as any).roomPreviewRequest.update({
+    where: { id: existing.id },
+    data: {
+      status: ROOM_PREVIEW_STATUS.PAID_AWAITING_PHOTO,
+      paidAt: new Date(),
+      paymentId: params.paymentId || existing.paymentId,
+      paymentOrderId: params.paymentOrderId || existing.paymentOrderId,
+      events: {
+        create: {
+          fromStatus: existing.status,
+          toStatus: ROOM_PREVIEW_STATUS.PAID_AWAITING_PHOTO,
+          actor: "webhook",
+          note: `Payment verified via ${params.paymentProvider} webhook (${params.paymentId})`,
+        },
+      },
+    },
+  });
+
+  // Trigger customer payment confirmation email with WhatsApp action button
+  await sendRoomPreviewPaymentConfirmedEmail({
+    publicId: updated.publicId,
+    customerEmail: updated.customerEmail,
+    customerName: updated.customerName,
+    productName: updated.productName,
+    selectedSize: updated.selectedSize,
+    accessToken: updated.accessToken,
+    productSlug: updated.productSlug,
+  });
+
+  return updated;
+}
+
+/**
+ * Admin action: Customer sent room photo on WhatsApp -> Start SLA!
+ */
+export async function markPhotoReceived(params: {
+  id: string;
+  adminEmail: string;
+  whatsappPhone?: string;
+  notes?: string;
+}) {
+  const existing = await (db as any).roomPreviewRequest.findUnique({
+    where: { id: params.id },
+  });
+
+  if (!existing) {
+    throw new Error("Room Preview request not found");
+  }
+
+  if (existing.status !== ROOM_PREVIEW_STATUS.PAID_AWAITING_PHOTO) {
+    throw new Error(`Cannot mark photo received: current status is ${existing.status}`);
+  }
+
+  // Standard SLA: 2 hours from photo receipt time
+  const photoReceivedAt = new Date();
+  const slaDueAt = new Date(photoReceivedAt.getTime() + 2 * 60 * 60 * 1000);
+
+  const updated = await (db as any).roomPreviewRequest.update({
+    where: { id: params.id },
+    data: {
+      status: ROOM_PREVIEW_STATUS.PHOTO_RECEIVED,
+      photoReceivedAt,
+      slaDueAt,
+      whatsappPhone: params.whatsappPhone?.trim() || existing.whatsappPhone,
+      events: {
+        create: {
+          fromStatus: existing.status,
+          toStatus: ROOM_PREVIEW_STATUS.PHOTO_RECEIVED,
+          actor: `admin:${params.adminEmail}`,
+          note: params.notes || "Photo received on WhatsApp. Visualisation work initiated (SLA timer started).",
+        },
+      },
+    },
+  });
+
+  return updated;
+}
+
+/**
+ * Admin action: Mark delivered -> Preview was sent to customer on WhatsApp!
+ */
+export async function markDelivered(params: {
+  id: string;
+  adminEmail: string;
+  deliveryNotes?: string;
+}) {
+  const existing = await (db as any).roomPreviewRequest.findUnique({
+    where: { id: params.id },
+  });
+
+  if (!existing) {
+    throw new Error("Room Preview request not found");
+  }
+
+  if (
+    existing.status !== ROOM_PREVIEW_STATUS.PHOTO_RECEIVED &&
+    existing.status !== ROOM_PREVIEW_STATUS.PAID_AWAITING_PHOTO
+  ) {
+    throw new Error(`Cannot mark delivered from status ${existing.status}`);
+  }
+
+  const updated = await (db as any).roomPreviewRequest.update({
+    where: { id: params.id },
+    data: {
+      status: ROOM_PREVIEW_STATUS.DELIVERED,
+      deliveredAt: new Date(),
+      deliveredVia: "whatsapp",
+      deliveryNotes: params.deliveryNotes?.trim() || null,
+      events: {
+        create: {
+          fromStatus: existing.status,
+          toStatus: ROOM_PREVIEW_STATUS.DELIVERED,
+          actor: `admin:${params.adminEmail}`,
+          note: params.deliveryNotes || "3D visual preview delivered to customer on WhatsApp",
+        },
+      },
+    },
+  });
+
+  // Send delivery notification email with link to add rug to cart
+  await sendRoomPreviewDeliveredEmail({
+    publicId: updated.publicId,
+    customerEmail: updated.customerEmail,
+    customerName: updated.customerName,
+    productName: updated.productName,
+    selectedSize: updated.selectedSize,
+    accessToken: updated.accessToken,
+    productSlug: updated.productSlug,
+  });
+
+  return updated;
+}
+
+/**
+ * Admin action: Reject & Refund (e.g. photo unusable or customer requested cancel)
+ */
+export async function rejectAndRefund(params: {
+  id: string;
+  adminEmail: string;
+  reason: string;
+}) {
+  const existing = await (db as any).roomPreviewRequest.findUnique({
+    where: { id: params.id },
+  });
+
+  if (!existing) {
+    throw new Error("Room Preview request not found");
+  }
+
+  let refundId: string | null = null;
+
+  // Process gateway refund if paid
+  if (existing.paidAt && existing.paymentId) {
+    try {
+      if (existing.paymentProvider === "stripe") {
+        const { stripe } = await getStripeClient();
+        const refund = await stripe.refunds.create({
+          payment_intent: existing.paymentId,
+          reason: "requested_by_customer",
+        });
+        refundId = refund.id;
+      } else if (existing.paymentProvider === "razorpay") {
+        const { rzp } = await getRazorpayClient();
+        const refund = await rzp.payments.refund(existing.paymentId, {
+          notes: { publicId: existing.publicId, reason: params.reason },
+        });
+        refundId = (refund as any)?.id || null;
+      }
+    } catch (err: any) {
+      console.error(`[RoomPreview Refund] Failed to trigger gateway refund for ${existing.publicId}:`, err);
+    }
+  }
+
+  const updated = await (db as any).roomPreviewRequest.update({
+    where: { id: params.id },
+    data: {
+      status: ROOM_PREVIEW_STATUS.REJECTED,
+      rejectionReason: params.reason,
+      refundId,
+      refundedAt: refundId ? new Date() : null,
+      events: {
+        create: {
+          fromStatus: existing.status,
+          toStatus: ROOM_PREVIEW_STATUS.REJECTED,
+          actor: `admin:${params.adminEmail}`,
+          note: `Rejected & Refunded: ${params.reason}. Refund ID: ${refundId || "Manual"}`,
+        },
+      },
+    },
+  });
+
+  return updated;
+}
+
+/**
+ * Customer status query with strict IDOR token verification
+ */
+export async function getRoomPreviewStatus(params: {
+  publicId: string;
+  accessToken: string;
+}) {
+  if (!params.publicId || !params.accessToken) {
+    return null;
+  }
+
+  const request = await (db as any).roomPreviewRequest.findFirst({
+    where: {
+      publicId: params.publicId,
+      accessToken: params.accessToken,
+    },
+    select: {
+      publicId: true,
+      productName: true,
+      productSlug: true,
+      productImage: true,
+      selectedSize: true,
+      customerEmail: true,
+      amount: true,
+      currency: true,
+      status: true,
+      paidAt: true,
+      photoReceivedAt: true,
+      slaDueAt: true,
+      deliveredAt: true,
+      deliveredVia: true,
+      rejectionReason: true,
+      createdAt: true,
+    },
+  });
+
+  if (!request) {
+    return null;
+  }
+
+  // CRITICAL PRIVACY & SECURITY:
+  // WhatsApp button link MUST ONLY be provided when status is PAID_AWAITING_PHOTO or later!
+  // Unpaid requests NEVER receive the WhatsApp link.
+  const isPaid = request.status !== ROOM_PREVIEW_STATUS.PENDING_PAYMENT;
+  const whatsappUrl = isPaid
+    ? buildRoomPreviewWhatsAppUrl({
+        publicId: request.publicId,
+        productName: request.productName,
+        selectedSize: request.selectedSize,
+      })
+    : null;
+
+  return {
+    ...request,
+    isPaid,
+    whatsappUrl,
+    officialNumber: "+971 544829117",
+    officialNumberDigits: getOfficialWhatsAppDigits(),
+  };
+}

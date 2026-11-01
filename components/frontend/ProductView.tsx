@@ -1181,12 +1181,15 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                         {/* See This Rug In Your Room WhatsApp Feature */}
 
-                        {/* <SeeInRoomCard
+                                                <SeeInRoomCard
+                            productId={product.id}
+                            productSlug={product.slug}
                             productName={product.name}
                             productImage={currentImages[0] || product.images[0]?.url}
-                            selectedSize={selectedSize || undefined}
+                            selectedSize={selectedSizeDescription || undefined}
+                            availableSizes={product.variants?.map((v: any) => v.size).filter(Boolean)}
                             phone={supportPhone}
-                        /> */}
+                        />
 
                         <Separator className="bg-stone-200" />
 

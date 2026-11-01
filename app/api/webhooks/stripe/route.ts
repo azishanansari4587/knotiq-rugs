@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { db } from "@/lib/db";
 import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
+import { markRoomPreviewPaid } from "@/lib/room-preview/service";
 
 export const runtime = "nodejs";
 
@@ -79,6 +80,19 @@ export async function POST(req: NextRequest) {
         switch (event.type) {
             case "payment_intent.succeeded": {
                 const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                // Check if this payment is for a Room Preview ($2) order
+                const roomPreviewId = (paymentIntent.metadata?.roomPreviewId as string) || null;
+                const roomPreviewPublicId = (paymentIntent.metadata?.publicId as string) || null;
+                if (paymentIntent.metadata?.type === 'room_preview' || roomPreviewId || roomPreviewPublicId) {
+                    await markRoomPreviewPaid({
+                        id: roomPreviewId || undefined,
+                        publicId: roomPreviewPublicId || undefined,
+                        paymentId: paymentIntent.id,
+                        paymentProvider: 'stripe',
+                    });
+                    break;
+                }
+
                 const orderId = (paymentIntent.metadata?.orderId as string) || null;
 
                 if (!orderId) {
