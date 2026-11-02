@@ -46,8 +46,28 @@ export interface MilestoneEligibilityResult {
 }
 
 /**
+ * Detects whether a variant size or specification string corresponds to a sample swatch.
+ */
+export function isSampleOrSwatchSize(size?: string | null): boolean {
+  if (!size) return false;
+  const s = size.toLowerCase().trim();
+  if (/\b(?:sample|swatch|strike-?off)\b/i.test(s)) return true;
+  // Small sample swatch physical dimensions (1.5x1.5 ft, 12x12 in, 18x18 in, 30x30 cm, 45x45 cm)
+  if (/\b1\.5\s*[x×]\s*1\.5\b/i.test(s)) return true;
+  if (/\b18\s*(?:"|''|in|inch)?\s*[x×]\s*18\b/i.test(s)) return true;
+  if (/\b12\s*(?:"|''|in|inch)?\s*[x×]\s*12\b/i.test(s)) return true;
+  if (/\b45\s*(?:cm)?\s*[x×]\s*45\b/i.test(s)) return true;
+  if (/\b30\s*(?:cm)?\s*[x×]\s*30\b/i.test(s)) return true;
+  return false;
+}
+
+/**
  * Checks whether an order is eligible for standard 3-stage milestone payment plan.
  * Server-authoritative (never trust client flags).
+ * 
+ * Invariants:
+ * - Valid for ALL standard catalog rug sizes (regardless of minimum price).
+ * - Excludes sample swatches, bespoke/custom sizes, trade orders, and standalone services.
  */
 export function checkMilestoneEligibility(
   params: MilestoneEligibilityParams
@@ -98,25 +118,35 @@ export function checkMilestoneEligibility(
 
       if (isCustomKeyword) {
         reasons.push(
-          `Item "${line.productName || line.name || "Custom Item"}" has custom specifications. Staged payments are available exclusively for catalog-standard sizes only.`
+          `Item "${line.productName || line.name || "Custom Item"}" has custom specifications. Staged payments are available exclusively for catalog-standard sizes.`
         );
       }
 
-      const isExcludedItem =
+      const isSampleSwatch =
+        isSampleOrSwatchSize(line.size) ||
         cat.includes("swatch") ||
         cat.includes("sample") ||
-        cat.includes("preview") ||
-        slug.includes("room-preview") ||
         slug.includes("swatch") ||
         slug.includes("sample") ||
-        slug.includes("gift") ||
         name.includes("swatch") ||
-        name.includes("sample") ||
-        name.includes("preview");
+        name.includes("sample");
 
-      if (isExcludedItem) {
+      if (isSampleSwatch) {
         reasons.push(
-          `Item "${line.productName || line.name || "Sample/Service"}" is an atelier service/swatch and cannot be purchased on an installment plan. Swatches and services are excluded.`
+          `Item "${line.productName || line.name || "Sample Swatch"}" (${line.size || "sample size"}) is a material sample swatch. Milestone staged payment (50/40/10) is valid for all standard rug sizes, but sample swatches must be paid in full.`
+        );
+      }
+
+      const isExcludedService =
+        cat.includes("preview") ||
+        slug.includes("room-preview") ||
+        slug.includes("gift") ||
+        name.includes("room preview") ||
+        name.includes("preview consultation");
+
+      if (isExcludedService) {
+        reasons.push(
+          `Item "${line.productName || line.name || "Service"}" is an atelier service and cannot be purchased on an installment plan.`
         );
       }
     }
@@ -128,14 +158,19 @@ export function checkMilestoneEligibility(
     ? params.totalAmount
     : params.totalAmount * (DEFAULT_FALLBACK_RATES["USD"] || 0.012) / (DEFAULT_FALLBACK_RATES[currency] || 1.0);
 
-  const minUsd = params.settings?.milestoneMinOrderUsd ?? DEFAULT_MILESTONE_MIN_ORDER_USD;
-  const maxUsd = params.settings?.milestoneMaxOrderUsd ?? DEFAULT_MILESTONE_MAX_ORDER_USD;
+  const minUsd = params.settings?.milestoneMinOrderUsd != null
+    ? Number(params.settings.milestoneMinOrderUsd)
+    : DEFAULT_MILESTONE_MIN_ORDER_USD;
+  const maxUsd = params.settings?.milestoneMaxOrderUsd != null
+    ? Number(params.settings.milestoneMaxOrderUsd)
+    : DEFAULT_MILESTONE_MAX_ORDER_USD;
 
-  if (totalUsd < minUsd) {
+  // Staged payments are valid for all standard rug sizes (0 min floor by default)
+  if (minUsd > 0 && totalUsd < minUsd) {
     reasons.push(`Minimum order value for staged payments is $${minUsd} USD.`);
   }
 
-  if (totalUsd > maxUsd) {
+  if (maxUsd > 0 && totalUsd > maxUsd) {
     reasons.push(`Order total exceeds the maximum threshold limit ($${maxUsd} USD) for staged payments.`);
   }
 

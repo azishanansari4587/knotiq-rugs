@@ -56,7 +56,8 @@ export const INSTALLMENT_STATUS = {
 } as const;
 
 // Default threshold settings (configurable in db.settings)
-export const DEFAULT_MILESTONE_MIN_ORDER_USD = 500;
+// All standard catalog sizes are valid regardless of minimum price (sample swatches excluded).
+export const DEFAULT_MILESTONE_MIN_ORDER_USD = 0;
 export const DEFAULT_MILESTONE_MAX_ORDER_USD = 15000;
 export const MIN_ORDER_AMOUNT_USD = DEFAULT_MILESTONE_MIN_ORDER_USD;
 export const MAX_ORDER_AMOUNT_USD = DEFAULT_MILESTONE_MAX_ORDER_USD;

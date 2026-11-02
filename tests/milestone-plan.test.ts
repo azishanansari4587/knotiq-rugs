@@ -155,7 +155,7 @@ describe("Milestone Payment Plan — Invariant Eligibility Checks", () => {
     });
 
     assert.equal(res.eligible, false);
-    assert.match(res.reason!, /catalog-standard sizes only/i);
+    assert.match(res.reason!, /catalog-standard sizes/i);
   });
 
   test("strictly rejects swatches strike-offs and sample products", async () => {
@@ -174,7 +174,7 @@ describe("Milestone Payment Plan — Invariant Eligibility Checks", () => {
     });
 
     assert.equal(res.eligible, false);
-    assert.match(res.reason!, /swatches.*excluded/i);
+    assert.match(res.reason!, /sample.*swatch|swatches/i);
   });
 
   test("strictly rejects Room Preview ($2) consultations", async () => {
@@ -193,16 +193,56 @@ describe("Milestone Payment Plan — Invariant Eligibility Checks", () => {
     });
 
     assert.equal(res.eligible, false);
-    assert.match(res.reason!, /services.*excluded/i);
+    assert.match(res.reason!, /services.*cannot be placed on an installment plan|service/i);
   });
 
-  test("strictly rejects orders below minimum floor ($500 USD equivalent)", async () => {
+  test("approves small standard catalog rug sizes under $500 (e.g. 2x3 or 3x5 for $180)", async () => {
+    const smallStandardItem = {
+      ...eligibleItem,
+      size: "2 x 3 ft (60 x 90 cm)",
+    };
+
+    const res = await checkMilestoneEligibility({
+      userId: "usr_123",
+      cartItems: [smallStandardItem],
+      destinationCountry: "US",
+      currency: "USD",
+      totalAmount: 180,
+    });
+
+    assert.equal(res.eligible, true);
+    assert.equal(res.reason, undefined);
+  });
+
+  test("strictly rejects sample swatches by variant size (e.g. Sample - 1.5 x 1.5)", async () => {
+    const sampleSizeItem = {
+      ...eligibleItem,
+      productName: "Serapi Heritage Hand-Knotted Rug",
+      size: "Sample - 1.5 x 1.5",
+    };
+
+    const res = await checkMilestoneEligibility({
+      userId: "usr_123",
+      cartItems: [sampleSizeItem],
+      destinationCountry: "US",
+      currency: "USD",
+      totalAmount: 35,
+    });
+
+    assert.equal(res.eligible, false);
+    assert.match(res.reason!, /sample.*swatch/i);
+  });
+
+  test("strictly rejects orders below explicit admin minimum floor when configured in settings", async () => {
     const res = await checkMilestoneEligibility({
       userId: "usr_123",
       cartItems: [eligibleItem],
       destinationCountry: "US",
       currency: "USD",
       totalAmount: 350,
+      settings: {
+        milestoneMinOrderUsd: 500,
+      },
     });
 
     assert.equal(res.eligible, false);
@@ -227,7 +267,7 @@ describe("Milestone Payment Plan — Dispatch Guard & Protocol Constants", () =>
   test("constants reflect documented policy values", () => {
     assert.equal(DEFAULT_PAYMENT_LINK_VALIDITY_DAYS, 14);
     assert.equal(DEFAULT_STAGE_3_DUE_DAYS_AFTER_DELIVERY, 7);
-    assert.equal(MIN_ORDER_AMOUNT_USD, 500);
+    assert.equal(MIN_ORDER_AMOUNT_USD, 0);
     assert.equal(MAX_ORDER_AMOUNT_USD, 15000);
     assert.match(DISPATCH_BLOCKED_REASON, /Stage 2.*must be completed before.*dispatch/i);
   });

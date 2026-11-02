@@ -9,16 +9,37 @@ interface ProductMilestoneBannerProps {
   price: number;
   isPriced: boolean;
   isCustomSize?: boolean;
+  isSampleSize?: boolean;
 }
 
 export function ProductMilestoneBanner({
   price,
   isPriced,
   isCustomSize = false,
+  isSampleSize = false,
 }: ProductMilestoneBannerProps) {
   const [isExplainerOpen, setIsExplainerOpen] = useState(false);
 
   if (!isPriced || price <= 0) return null;
+
+  if (isSampleSize) {
+    return (
+      <div className="mt-3 p-3 bg-surface border border-line rounded-xs text-[11px] text-ink-muted flex items-center justify-between">
+        <span>Staged milestone payment (50% / 40% / 10%) is valid for all standard rug sizes. Sample swatches are payable in full.</span>
+        <button
+          type="button"
+          onClick={() => setIsExplainerOpen(true)}
+          className="text-accent-navy hover:underline shrink-0 ml-2 font-medium cursor-pointer"
+        >
+          How it works
+        </button>
+        <MilestonePlanExplainerDialog
+          isOpen={isExplainerOpen}
+          onClose={() => setIsExplainerOpen(false)}
+        />
+      </div>
+    );
+  }
 
   if (isCustomSize) {
     return (
@@ -27,7 +48,7 @@ export function ProductMilestoneBanner({
         <button
           type="button"
           onClick={() => setIsExplainerOpen(true)}
-          className="text-accent-navy hover:underline shrink-0 ml-2 font-medium"
+          className="text-accent-navy hover:underline shrink-0 ml-2 font-medium cursor-pointer"
         >
           How it works
         </button>

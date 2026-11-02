@@ -43,6 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { ProductMilestoneBanner } from "@/components/frontend/ProductMilestoneBanner";
+import { isSampleOrSwatchSize } from "@/lib/milestone-plan/eligibility";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 // LightGallery Imports
@@ -932,7 +933,12 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             <ProductMilestoneBanner
                                 price={activeOffer && activeOffer.salePrice < price ? activeOffer.salePrice : price}
                                 isPriced={isPriced}
-                                isCustomSize={selectedSizeDescription?.toLowerCase().includes("custom")}
+                                isCustomSize={Boolean(selectedRugSize?.isCustom || selectedSizeDescription?.toLowerCase().includes("custom"))}
+                                isSampleSize={Boolean(
+                                    (selectedRugSize && !selectedRugSize.isCustom && isSampleOrSwatchSize(selectedRugSize.size_ft)) ||
+                                    (selectedRugSize && !selectedRugSize.isCustom && isSampleOrSwatchSize(selectedRugSize.size_cm)) ||
+                                    isSampleOrSwatchSize(selectedSizeDescription)
+                                )}
                             />
 
                             {/* Free Worldwide Shipping & Export Lead Time Clarity */}

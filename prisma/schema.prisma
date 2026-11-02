@@ -465,7 +465,7 @@ model Settings {
   // Milestone Payment Plan Settings
   milestonePlanEnabled                Boolean  @default(true)
   milestonePercentages                Json?    // e.g. [50, 40, 10]
-  milestoneMinOrderUsd                Decimal? @default(500.00) @db.Decimal(10, 2)
+  milestoneMinOrderUsd                Decimal? @default(0.00) @db.Decimal(10, 2)
   milestoneMaxOrderUsd                Decimal? @default(15000.00) @db.Decimal(10, 2)
   milestoneEligibleCountries          Json?    // e.g. ["US", "GB", "AE", "CA", "AU", "EU", "IN"]
   milestoneStage3DueDaysAfterDelivery Int      @default(7)
