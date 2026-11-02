@@ -13,6 +13,10 @@ const WhatsAppFloatingButton = dynamic(
   () => import("@/components/layout/WhatsAppFloatingButton")
 );
 
+const NewsletterPopup = dynamic(
+  () => import("@/components/newsletter/NewsletterPopup")
+);
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
   icons: {
@@ -167,6 +171,7 @@ export default async function ShopLayout({
       <WhatsAppFloatingButton settings={settings} />
       <MobileBottomNav />
       <LanguageSuggestionBanner />
+      <NewsletterPopup locale={locale} />
     </I18nProvider>
   );
 }

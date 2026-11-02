@@ -88,6 +88,18 @@ export const navigationGroups: NavGroup[] = [
     ],
   },
   {
+    title: "Newsletter",
+    items: [
+      { label: "Subscribers", icon: Users, href: "/admin/newsletter/subscribers" },
+      { label: "Campaigns", icon: Mail, href: "/admin/newsletter/campaigns" },
+      { label: "Templates", icon: FileText, href: "/admin/newsletter/templates" },
+      { label: "Segments", icon: Layers, href: "/admin/newsletter/segments" },
+      { label: "Automations", icon: Sparkles, href: "/admin/newsletter/automations" },
+      { label: "Deliverability", icon: BarChart3, href: "/admin/newsletter/analytics" },
+      { label: "Settings", icon: Settings, href: "/admin/newsletter/settings" },
+    ],
+  },
+  {
     title: "Leads",
     items: [
       { label: "Inbox (CRM)", icon: Inbox, href: "/admin/leads" },

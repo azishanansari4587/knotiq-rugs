@@ -16,7 +16,7 @@ import {
 import { WhatsApp, Pinterest } from "@/components/ui/brand-icons";
 import { toast } from "sonner";
 import { subscribeToNewsletter } from "@/actions/newsletter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SITE_LINKS } from "@/lib/site-links";
 import { siteConfig } from "@/lib/siteConfig";
 import { openCookieSettings } from "@/lib/consent-config";
@@ -33,16 +33,23 @@ export default function Footer({ settings }: { settings?: any }) {
     setOpenSection(openSection === section ? null : section);
   };
 
+  const [footerLoadedAt, setFooterLoadedAt] = useState<number>(0);
+  useEffect(() => {
+    setFooterLoadedAt(Date.now());
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     const formData = new FormData(e.currentTarget);
+    formData.append("source", "FOOTER");
+    formData.append("formLoadedAt", String(footerLoadedAt));
 
     const res = await subscribeToNewsletter(formData);
     setLoading(false);
 
     if (res.success) {
-      toast.success("Welcome to Knotiq Rugs. Please check your inbox.");
+      toast.success(res.message || "Please check your inbox to confirm your subscription.");
       (e.target as HTMLFormElement).reset();
     } else {
       toast.error(res.message);
