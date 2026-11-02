@@ -463,3 +463,259 @@ export async function decrementCartItemQuantity(cartItemId: string) {
     }
 }
 
+export interface RevalidateItemInput {
+    id: string;
+    productId: string;
+    variantId?: string | null;
+    size?: string;
+    color?: string;
+    quantity: number;
+}
+
+export interface RevalidatedCartItem {
+    id: string;
+    productId: string;
+    variantId: string | null;
+    name: string;
+    slug: string;
+    image: string | null;
+    price: number;
+    size: string;
+    color: string;
+    quantity: number;
+    stock: number;
+    fulfillmentType: string;
+    isAvailable: boolean;
+    hasValidPrice: boolean;
+}
+
+/**
+ * Server Action: Validates guest or cached cart items against live database records.
+ * Returns authoritative prices, current stock, images, and availability.
+ */
+export async function revalidateCartItemsAction(
+    items: RevalidateItemInput[]
+): Promise<{ success: boolean; items: RevalidatedCartItem[] }> {
+    try {
+        if (!Array.isArray(items) || items.length === 0) {
+            return { success: true, items: [] };
+        }
+
+        const productIds = Array.from(new Set(items.map((i) => i.productId)));
+        const products = await db.product.findMany({
+            where: { id: { in: productIds }, isArchived: false },
+            include: {
+                images: {
+                    orderBy: { isMain: "desc" },
+                    take: 1,
+                },
+                variants: true,
+            },
+        });
+
+        const productMap = new Map(products.map((p) => [p.id, p]));
+        const revalidated: RevalidatedCartItem[] = [];
+
+        for (const item of items) {
+            const product = productMap.get(item.productId);
+            if (!product) {
+                continue; // Product no longer exists or was archived
+            }
+
+            let matchedVariant = null;
+            if (item.variantId) {
+                matchedVariant = product.variants.find((v) => v.id === item.variantId) || null;
+            }
+
+            if (!matchedVariant && item.size && item.color) {
+                matchedVariant =
+                    product.variants.find(
+                        (v) =>
+                            v.size.toLowerCase() === item.size?.toLowerCase() &&
+                            v.color.toLowerCase() === item.color?.toLowerCase()
+                    ) || null;
+            }
+
+            let effectivePrice = Number(product.basePrice);
+            let effectiveStock = 10;
+            let effectiveFulfillment = product.fulfillmentType || "Ready to ship";
+
+            if (matchedVariant) {
+                effectivePrice = Number(matchedVariant.price);
+                effectiveStock = matchedVariant.stock;
+                effectiveFulfillment = matchedVariant.fulfillmentType || effectiveFulfillment;
+            } else if (item.size) {
+                try {
+                    const parsedSize = parseSelectedRugSizeFromDescription(item.size);
+                    const calc = resolveEffectivePrice({
+                        basePrice: Number(product.basePrice),
+                        variants: product.variants.map((v) => ({ ...v, price: Number(v.price) })),
+                        color: item.color || null,
+                        selectedSize: parsedSize,
+                        availableShapes: product.availableShapes,
+                    });
+                    effectivePrice = calc.price;
+                } catch {
+                    effectivePrice = Number(product.basePrice);
+                }
+            }
+
+            const validPrice = hasPrice(effectivePrice);
+
+            revalidated.push({
+                id: item.id,
+                productId: product.id,
+                variantId: matchedVariant?.id || null,
+                name: product.name,
+                slug: product.slug,
+                image: product.images[0]?.url || null,
+                price: effectivePrice,
+                size: matchedVariant?.size || item.size || "Standard",
+                color: matchedVariant?.color || item.color || "Default",
+                quantity: Math.max(1, item.quantity || 1),
+                stock: effectiveStock,
+                fulfillmentType: effectiveFulfillment,
+                isAvailable: true,
+                hasValidPrice: validPrice,
+            });
+        }
+
+        return { success: true, items: revalidated };
+    } catch (error) {
+        console.error("Error revalidating cart items:", error);
+        return { success: false, items: [] };
+    }
+}
+
+/**
+ * Server Action: Merges guest cart items into the authenticated user's database cart.
+ */
+export async function mergeGuestCartAction(
+    guestItems: Array<{
+        productId: string;
+        variantId?: string | null;
+        size?: string;
+        color?: string;
+        quantity: number;
+        customizationId?: string | null;
+    }>
+): Promise<{ success: boolean; count: number; error?: string }> {
+    try {
+        const user = await getCurrentUser();
+        if (!user) {
+            return { success: false, count: 0, error: "Please login to merge cart" };
+        }
+
+        if (!Array.isArray(guestItems) || guestItems.length === 0) {
+            return { success: true, count: 0 };
+        }
+
+        let cart = await db.cart.findUnique({
+            where: { userId: user.id },
+            include: { items: true },
+        });
+
+        if (!cart) {
+            cart = await db.cart.create({
+                data: { userId: user.id },
+                include: { items: true },
+            });
+        }
+
+        let mergedCount = 0;
+
+        for (const gItem of guestItems) {
+            if (!gItem.productId) continue;
+
+            const product = await db.product.findUnique({
+                where: { id: gItem.productId },
+                include: { variants: true },
+            });
+
+            if (!product || product.isArchived) continue;
+
+            let variant = null;
+            if (gItem.variantId) {
+                variant = product.variants.find((v) => v.id === gItem.variantId) || null;
+            }
+
+            if (!variant && gItem.color && gItem.size) {
+                variant = product.variants.find(
+                    (v) =>
+                        v.color.toLowerCase() === gItem.color?.toLowerCase() &&
+                        v.size.toLowerCase() === gItem.size?.toLowerCase()
+                ) || null;
+
+                if (!variant) {
+                    const parsedSize = parseSelectedRugSizeFromDescription(gItem.size);
+                    const effectivePrice = resolveEffectivePrice({
+                        basePrice: Number(product.basePrice),
+                        variants: product.variants.map((v) => ({ ...v, price: Number(v.price) })),
+                        color: gItem.color || null,
+                        selectedSize: parsedSize,
+                        availableShapes: product.availableShapes,
+                    }).price;
+
+                    if (!hasPrice(effectivePrice)) continue;
+
+                    const cleanSlug = product.slug || "RUG";
+                    const cleanSizeTag = gItem.size.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
+                    const sku = `${cleanSlug}-${gItem.color}-STD-${cleanSizeTag}-${Date.now().toString().slice(-4)}`.toUpperCase();
+
+                    variant = await db.productVariant.create({
+                        data: {
+                            productId: product.id,
+                            color: gItem.color,
+                            size: gItem.size,
+                            sku,
+                            price: effectivePrice,
+                            stock: 999,
+                            fulfillmentType: product.fulfillmentType || "Ready to ship",
+                            deliveryProcess: product.deliveryProcess || null,
+                        },
+                    });
+                }
+            }
+
+            const itemPrice = variant ? Number(variant.price) : Number(product.basePrice);
+            if (!hasPrice(itemPrice)) continue;
+
+            const existingItem = await db.cartItem.findFirst({
+                where: {
+                    cartId: cart.id,
+                    productId: gItem.productId,
+                    variantId: variant?.id || null,
+                    customizationId: gItem.customizationId || null,
+                },
+            });
+
+            const qty = Math.max(1, gItem.quantity || 1);
+
+            if (existingItem) {
+                await db.cartItem.update({
+                    where: { id: existingItem.id },
+                    data: { quantity: existingItem.quantity + qty },
+                });
+            } else {
+                await db.cartItem.create({
+                    data: {
+                        cartId: cart.id,
+                        productId: gItem.productId,
+                        variantId: variant?.id || null,
+                        customizationId: gItem.customizationId || null,
+                        quantity: qty,
+                    },
+                });
+            }
+            mergedCount += qty;
+        }
+
+        revalidatePath("/cart");
+        return { success: true, count: mergedCount };
+    } catch (error) {
+        console.error("Error merging guest cart:", error);
+        return { success: false, count: 0, error: "Failed to merge guest items" };
+    }
+}
+
+

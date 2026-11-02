@@ -522,7 +522,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
             });
 
             if (result.success) {
-                toast.success(result.message || "Added to quote list successfully!");
+                toast.success(result.message || "Added to your Bag!");
                 useCartStore.getState().syncCartCount();
                 setQuantity(1);
             } else if (result.requiresAuth) {
@@ -532,12 +532,12 @@ export default function ProductView({ product, otherColors = [], similarProducts
                     name: product.name,
                     slug: product.slug,
                     image: product.images?.[0]?.url,
-                    price: Number(product.basePrice),
+                    price: Number(price),
                     size: selectedSizeDescription || "Standard",
                     color: selectedColor || "Default",
                     quantity: quantity,
                 });
-                toast.success("Added to your Quote List!");
+                toast.success("Added to your Shopping Bag!");
                 setQuantity(1);
             } else {
                 toast.error(result.error || "Failed to add to quote list");
@@ -549,12 +549,12 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 name: product.name,
                 slug: product.slug,
                 image: product.images?.[0]?.url,
-                price: Number(product.basePrice),
+                price: Number(price),
                 size: selectedSizeDescription || "Standard",
                 color: selectedColor || "Default",
                 quantity: quantity,
             });
-            toast.success("Added to your Quote List!");
+            toast.success("Added to your Shopping Bag!");
             setQuantity(1);
         } finally {
             setIsAddingToCart(false);

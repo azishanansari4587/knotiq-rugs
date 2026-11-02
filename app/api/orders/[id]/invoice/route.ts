@@ -4,11 +4,10 @@ import { getCurrentSession } from "@/lib/auth-session";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const resolvedParams = await Promise.resolve(params);
-    const orderId = resolvedParams.id;
+    const { id: orderId } = await params;
 
     const order = await db.order.findUnique({
       where: { id: orderId },

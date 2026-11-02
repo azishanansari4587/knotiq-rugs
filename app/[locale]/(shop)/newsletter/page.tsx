@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { Sparkles, Mail, ShieldCheck, HeartHandshake, Compass, Layers } from "lucide-react";
 import Newsletter from "@/components/layout/Newsletter";
 import { SITE_URL } from "@/lib/seo";

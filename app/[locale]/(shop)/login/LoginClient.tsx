@@ -8,6 +8,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import FormMessage from "@/components/auth/FormMessage";
 import PasswordField from "@/components/auth/PasswordField";
 import { loginUser } from "@/actions/auth";
+import { GuestStorage } from "@/lib/guest-storage";
+import { mergeGuestCartAction } from "@/actions/cart";
 import { getSafeRedirectUrl } from "@/lib/auth-redirect";
 
 export default function LoginClient() {
@@ -56,6 +58,14 @@ export default function LoginClient() {
       const res = await loginUser(formData);
 
       if (res && res.success) {
+        // Merge any guest cart items into DB
+        try {
+          const guestList = GuestStorage.getQuoteList();
+          if (guestList.length > 0) {
+            await mergeGuestCartAction(guestList.map((g) => ({ productId: g.productId, size: g.size, color: g.color, quantity: g.quantity })));
+            GuestStorage.clearQuoteList();
+          }
+        } catch (e) { console.warn("Guest cart merge error:", e); }
         // If staff role, redirect to admin if redirect is default
         let dest = redirectTarget;
         const userRole = "role" in res ? (res.role as string) : undefined;

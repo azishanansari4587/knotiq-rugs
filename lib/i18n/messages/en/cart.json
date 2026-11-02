@@ -1,29 +1,42 @@
 {
-  "title": "Your Curated Bag",
+  "title": "Shopping Bag",
   "emptyTitle": "Your Bag is Empty",
-  "emptyDesc": "You have not yet selected any handcrafted carpets or custom commissions.",
+  "emptyDesc": "You have not yet added any handcrafted rugs or bespoke atelier pieces to your bag.",
   "exploreCta": "Explore Atelier Catalog",
   "item": {
     "specs": "Dimensions & Construction",
-    "unitPrice": "Price per piece",
+    "size": "Size",
+    "color": "Color",
     "quantity": "Quantity",
     "remove": "Remove item",
+    "stockWarning": "Only {count} remaining in atelier inventory",
+    "readyToShip": "Dispatches in 3–7 business days",
+    "madeToOrder": "Crafting lead time: 3–5 weeks",
     "customNotes": "Custom specifications attached",
-    "leadTime": "Crafting lead time: {weeks} weeks"
+    "priceOnRequest": "Bespoke Quote Required",
+    "freeDeliveryDomestic": "Free Delivery Across India"
   },
   "summary": {
     "title": "Order Summary",
     "subtotal": "Subtotal",
-    "shipping": "Complimentary Insured Delivery",
-    "shippingNote": "Doorstep white-glove international transit included",
-    "tax": "Estimated Duty & Tax",
-    "taxNote": "Calculated based on destination country",
-    "couponDiscount": "Promotional / Trade Discount",
+    "shipping": "International Delivery",
+    "shippingNote": "Calculated at checkout via DHL Express / FedEx (DAP)",
+    "dapAdvisory": "Standard international orders are shipped DAP (Delivered at Place). Destination import duties and VAT, if applicable, are collected by the carrier upon delivery.",
+    "insuranceNote": "Optional transit insurance available prior to dispatch upon request.",
+    "tax": "Estimated Taxes",
+    "taxDomestic": "Inclusive of 18% GST (Domestic India)",
+    "taxExport": "Zero-Rated Export (Customs duties paid on arrival)",
+    "couponDiscount": "Promotional Discount",
     "total": "Estimated Total",
     "currencyDisclaimer": "Transactions are settled securely in your selected currency."
   },
+  "milestoneTeaser": {
+    "badge": "Artisan Milestone Plan",
+    "headline": "Pay in 3 Artisan Stages",
+    "description": "Qualifies for 50% deposit now, 40% before atelier dispatch, and 10% upon delivery. Available at checkout for registered accounts."
+  },
   "coupon": {
-    "label": "Promotion or Trade Voucher",
+    "label": "Promotion or Atelier Voucher",
     "placeholder": "Enter promo code",
     "apply": "Apply",
     "applied": "Coupon applied successfully",
@@ -31,8 +44,20 @@
     "invalid": "Invalid or expired promotional code."
   },
   "checkout": {
-    "proceed": "Proceed to Insured Checkout",
-    "securePayment": "256-Bit SSL Encrypted & PCI-DSS Compliant Checkout",
-    "conciergeAssistance": "Prefer assistance from Dubai concierge? Contact via WhatsApp."
+    "proceed": "Proceed to Checkout",
+    "securePayment": "Encrypted Checkout via Stripe & Razorpay",
+    "conciergeAssistance": "Prefer assistance from our Dubai concierge? Contact via WhatsApp."
+  },
+  "trust": {
+    "origin": "Direct from Master Weavers in Bhadohi, India",
+    "returns": "14-Day Return Window on Standard Sizes",
+    "support": "Dedicated Atelier & WhatsApp Concierge"
+  },
+  "quoteSection": {
+    "title": "Bespoke Quote Inquiries",
+    "description": "The following items require custom dimension feasibility checks and personalized freight calculations from our weaving director.",
+    "submitCta": "Submit Bespoke Quote Request",
+    "successTitle": "Quote Request Received",
+    "successDesc": "Our senior weaving team has received your custom inquiry and will provide an itemized commercial proposal within 24 hours."
   }
 }

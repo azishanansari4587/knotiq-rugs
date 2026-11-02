@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { sanitizeEmail, sanitizeText } from "@/lib/sanitize";
@@ -432,7 +433,7 @@ export async function updatePreferences(input: {
         name: input.name !== undefined ? sanitizeText(input.name, 100) : subscriber.name,
         country: input.country || subscriber.country,
         locale: input.locale || subscriber.locale,
-        interests: input.interests || subscriber.interests,
+        interests: input.interests !== undefined ? input.interests : (subscriber.interests as any),
         frequency: input.frequency || subscriber.frequency,
       },
     });
@@ -488,7 +489,7 @@ export async function eraseSubscriberData(token: string): Promise<{ success: boo
         country: null,
         status: "ERASED",
         isActive: false,
-        interests: null,
+        interests: Prisma.DbNull,
         confirmationToken: null,
         confirmationTokenExpires: null,
         consentIpHash: null,
