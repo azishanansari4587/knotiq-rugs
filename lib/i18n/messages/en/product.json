@@ -49,5 +49,21 @@
     "certificate": "Certificate of Authenticity with master weaver hallmark",
     "insurance": "100% Insured door-to-door worldwide delivery",
     "craftsmanship": "Lifetime structural guarantee on hand-tied knots"
+  },
+  "roomPreview": {
+    "eyebrow": "ROOM PREVIEW",
+    "headline": "See this rug in your room",
+    "price": "$2",
+    "priceWithDash": "— $2",
+    "body": "Pay $2, then send a photo of your room on WhatsApp. Our interior team sends back a preview of this rug in your space.",
+    "step1": "Pay $2",
+    "step2": "Send photo on WhatsApp",
+    "step3": "Get your preview",
+    "cta": "Preview in my room — $2",
+    "howItWorks": "How it works",
+    "trust1": "Pay first, photo on WhatsApp",
+    "trust2": "Sent by our interior team",
+    "trust3": "No photo upload on the website",
+    "sla": "Preview delivered within 1 hour of receiving your photo (9 AM–12 AM GST)"
   }
 }

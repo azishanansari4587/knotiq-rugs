@@ -10,7 +10,7 @@
     "seed:dev": "npx tsx scripts/seed-dev.ts",
     "seo:audit": "node --experimental-strip-types scripts/seo-audit.ts",
     "seo:audit:diff": "node --experimental-strip-types scripts/seo-audit-diff.ts",
-    "test": "npx tsx --test lib/checkout/pricing-engine.test.ts tests/payments-qa.test.ts tests/robots.test.ts tests/seo-comprehensive.test.ts tests/trust-pages.test.ts tests/guide-articles.test.ts",
+    "test": "npx tsx --test lib/checkout/pricing-engine.test.ts tests/payments-qa.test.ts tests/robots.test.ts tests/seo-comprehensive.test.ts tests/trust-pages.test.ts tests/guide-articles.test.ts tests/room-preview.test.ts tests/milestone-plan.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

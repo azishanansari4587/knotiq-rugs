@@ -28,6 +28,7 @@ import {
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
+import AdminMilestoneCard from "@/components/admin/orders/AdminMilestoneCard";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -406,6 +407,9 @@ export default function AdminOrderDetailsClient({ initialOrder }: AdminOrderDeta
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (Items, Totals, Payments, Audit Timeline) */}
         <div className="lg:col-span-8 space-y-6">
+          {/* Milestone Plan Management Card (when active) */}
+          <AdminMilestoneCard order={order as any} />
+
           {/* Order Items */}
           <div className="bg-card rounded-lg border border-border p-5 shadow-xs">
             <h2 className="text-base font-semibold text-foreground mb-4 flex items-center justify-between">

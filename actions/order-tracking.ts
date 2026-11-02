@@ -47,6 +47,13 @@ export async function getOrderWithTracking(orderId: string) {
                         email: true,
                     },
                 },
+                paymentPlan: {
+                    include: {
+                        installments: {
+                            orderBy: { stage: 'asc' },
+                        },
+                    },
+                },
             },
         });
 

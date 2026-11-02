@@ -10,6 +10,10 @@ import { hasPrice, getNumericPrice } from "@/lib/pricing";
 import { reserveCartStockInTransaction, releaseOrderStock } from "@/lib/checkout/stock";
 import { calculatePricing, recordCouponRedemption } from "@/lib/checkout/pricing-engine";
 import { resolveCountryCode } from "@/lib/incoterms";
+import { checkMilestoneEligibility } from "@/lib/milestone-plan/eligibility";
+import { calculateMilestoneStages } from "@/lib/milestone-plan/calculator";
+import { createPaymentPlanForOrder, markInstallmentPaid } from "@/lib/milestone-plan/service";
+import { DISPATCH_BLOCKED_REASON } from "@/lib/milestone-plan/constants";
 import { checkRateLimit, getClientIpAsync } from "@/lib/rate-limiter";
 import {
     sendOrderConfirmationEmail,
@@ -73,6 +77,8 @@ export interface CreateCheckoutOrderInput {
     shippingRateId?: string | null;
     currency?: string;
     notes?: string | null;
+    paymentPlanType?: "FULL" | "MILESTONE_50_40_10";
+    milestoneConsent?: boolean;
 }
 
 /**
@@ -97,6 +103,30 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
 
         // Authenticated session or guest checkout verification
         const session = await getCurrentSession();
+
+        if (data.paymentPlanType === "MILESTONE_50_40_10") {
+            if (!session?.userId) {
+                return {
+                    success: false,
+                    error: "A registered customer account is required to use the 3-stage milestone payment plan. Please sign in or create an account.",
+                };
+            }
+            if (!data.milestoneConsent) {
+                return {
+                    success: false,
+                    error: "Please confirm your agreement to the 3-stage Milestone Payment Plan terms.",
+                };
+            }
+            if (data.paymentMethod !== "stripe" && data.paymentMethod !== "razorpay") {
+                return {
+                    success: false,
+                    error: "Milestone payment plan is available only via card or digital payment (Stripe or Razorpay).",
+                };
+            }
+        }
+
+
+
         let userId: string;
         let customerEmail: string | null = null;
 
@@ -220,6 +250,37 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             return { success: false, error: "Invalid order subtotal." };
         }
 
+        let milestoneCalc: ReturnType<typeof calculateMilestoneStages> | null = null;
+        if (data.paymentPlanType === "MILESTONE_50_40_10") {
+            const eligibility = await checkMilestoneEligibility({
+                userId,
+                cartItems: cart.items.map((item) => ({
+                    id: item.id,
+                    productId: item.productId,
+                    productName: item.product.name,
+                    variantId: item.variantId,
+                    size: item.variant?.size,
+                    isCustomSize: (item as any).isCustomSize || (item.variant?.size?.toLowerCase().includes("custom") ?? false),
+                    categorySlug: (item.product as any).category?.slug,
+                })),
+                destinationCountry: data.shippingAddress.country,
+                currency: pricing.currency,
+                totalAmount: total,
+            });
+
+            if (!eligibility.eligible) {
+                return {
+                    success: false,
+                    error: eligibility.reason || "This order is not eligible for the 3-stage milestone payment plan.",
+                };
+            }
+
+            milestoneCalc = calculateMilestoneStages({
+                totalAmount: total,
+                currency: pricing.currency,
+            });
+        }
+
         // Atomic transaction: reserve stock, create Order, record CouponRedemption, OrderPayment, OrderEvent
         let createdOrder;
         try {
@@ -250,6 +311,10 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                         paymentStatus: "PENDING",
                         status: "PENDING",
                         isPaid: false,
+                        paymentMode: data.paymentPlanType === "MILESTONE_50_40_10" ? "MILESTONE" : "FULL",
+                        amountPaidCents: 0,
+                        balanceCents: milestoneCalc ? milestoneCalc.totalCents : Math.round(total * 100),
+                        dispatchBlockedReason: data.paymentPlanType === "MILESTONE_50_40_10" ? DISPATCH_BLOCKED_REASON : null,
                         incoterm: "DAP",
                         taxIdentifier: data.shippingAddress.country === "India" ? "GST-DOMESTIC" : "EXPORT-LUT",
                         notes: data.notes || null,
@@ -277,6 +342,17 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     },
                 });
 
+                // 2b. Create Milestone Payment Plan if applicable
+                if (data.paymentPlanType === "MILESTONE_50_40_10" && milestoneCalc) {
+                    await createPaymentPlanForOrder(tx, {
+                        orderId: newOrder.id,
+                        userId,
+                        totalAmount: total,
+                        currency: pricing.currency,
+                        clientIp,
+                    });
+                }
+
                 // 3. Record coupon redemption
                 if (pricing.coupon?.isValid && pricing.coupon.couponId) {
                     await recordCouponRedemption(tx, {
@@ -292,7 +368,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     data: {
                         orderId: newOrder.id,
                         provider: data.paymentMethod,
-                        amount: total,
+                        amount: milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
                         currency: pricing.currency,
                         status: "PENDING",
                     },
@@ -399,14 +475,20 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 });
 
                 const isZeroDecimal = ["JPY", "KRW"].includes(pricing.currency.toUpperCase());
-                const stripeAmount = isZeroDecimal ? Math.round(total) : Math.round(total * 100);
+                const isMilestone = (order as any).paymentMode === "MILESTONE";
+                const stage1AmountCents = milestoneCalc ? milestoneCalc.stages[0].amountCents : Math.floor(Math.round(total * 100) * 0.5);
+                const stripeAmount = isMilestone
+                    ? stage1AmountCents
+                    : (isZeroDecimal ? Math.round(total) : Math.round(total * 100));
                 const stripeCurrency = pricing.currency.toLowerCase();
                 const destCountryIso = resolveCountryCode(data.shippingAddress.country);
 
-                const orderDescription = `Order #${order.orderNumber} - ${cart.items.length} item(s): ${cart.items
-                    .map((item) => item.product.name)
-                    .join(", ")
-                    .substring(0, 200)}`;
+                const orderDescription = isMilestone
+                    ? `Order #${order.orderNumber} - Milestone Stage 1 (50% Deposit) - ${cart.items.length} item(s)`
+                    : `Order #${order.orderNumber} - ${cart.items.length} item(s): ${cart.items
+                        .map((item) => item.product.name)
+                        .join(", ")
+                        .substring(0, 200)}`;
 
                 const paymentIntent = await stripe.paymentIntents.create({
                     amount: stripeAmount,
@@ -429,6 +511,8 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                         orderNumber: order.orderNumber.toString(),
                         userId: userId,
                         incoterm: "DAP",
+                        paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
+                        stage: isMilestone ? "1" : "FULL",
                     },
                     automatic_payment_methods: {
                         enabled: true,
@@ -448,7 +532,9 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     clientSecret: paymentIntent.client_secret,
                     publishableKey: credentials.publishableKey,
                     currency: pricing.currency,
-                    amount: total,
+                    amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
+                    paymentPlanType: order.paymentMode,
+                    milestoneStage: isMilestone ? 1 : undefined,
                 };
             } catch (stripeError) {
                 console.error("Stripe initialization error:", stripeError);
@@ -478,7 +564,9 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 });
 
                 // Razorpay domestic expects paise (INR)
-                const rzpAmount = Math.round(total * 100);
+                const isMilestone = (order as any).paymentMode === "MILESTONE";
+                const stage1AmountCents = milestoneCalc ? milestoneCalc.stages[0].amountCents : Math.floor(Math.round(total * 100) * 0.5);
+                const rzpAmount = isMilestone ? stage1AmountCents : Math.round(total * 100);
 
                 const razorpayOrder = await razorpay.orders.create({
                     amount: rzpAmount,
@@ -487,6 +575,8 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     notes: {
                         orderId: order.id,
                         userId: userId,
+                        paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
+                        stage: isMilestone ? "1" : "FULL",
                     },
                 });
 
@@ -503,7 +593,9 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     razorpayOrderId: razorpayOrder.id,
                     razorpayKeyId: credentials.keyId,
                     currency: "INR",
-                    amount: total,
+                    amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
+                    paymentPlanType: order.paymentMode,
+                    milestoneStage: isMilestone ? 1 : undefined,
                 };
             } catch (rzpError) {
                 console.error("Razorpay initialization error:", rzpError);
@@ -605,6 +697,8 @@ export async function verifyPayment(data: {
 }) {
     try {
         const session = await getCurrentSession();
+
+
         if (!session?.userId) {
             return { success: false, error: "Unauthorized: Please sign in." };
         }
@@ -663,21 +757,36 @@ export async function verifyPayment(data: {
             });
 
             const rzpOrder = await razorpay.orders.fetch(order.paymentId);
-            const expectedPaise = Math.round(Number(order.totalAmount) * 100);
+            const isMilestone = (order as any).paymentMode === "MILESTONE";
+            let expectedPaise = Math.round(Number(order.totalAmount) * 100);
+            if (isMilestone) {
+                const stage1 = await (db as any).paymentInstallment.findFirst({
+                    where: { plan: { orderId: order.id }, stage: 1 },
+                });
+                expectedPaise = stage1 ? stage1.amountCents : Math.floor(expectedPaise * 0.5);
+            }
 
             if (rzpOrder.amount !== expectedPaise || rzpOrder.currency.toUpperCase() !== "INR") {
                 return { success: false, error: "Payment amount or currency mismatch." };
             }
 
-            // Mark order as paid
-            await db.order.update({
-                where: { id: data.orderId },
-                data: {
-                    isPaid: true,
-                    status: "PROCESSING",
+            if (isMilestone) {
+                await markInstallmentPaid({
+                    orderId: data.orderId,
+                    stage: 1,
                     paymentId: data.paymentId,
-                },
-            });
+                    provider: "razorpay",
+                });
+            } else {
+                await db.order.update({
+                    where: { id: data.orderId },
+                    data: {
+                        isPaid: true,
+                        status: "PROCESSING",
+                        paymentId: data.paymentId,
+                    },
+                });
+            }
 
             // Clear buyer's cart
             await db.cartItem.deleteMany({
@@ -715,6 +824,8 @@ export async function verifyStripePayment(
 ) {
     try {
         const session = await getCurrentSession();
+
+
         if (!session?.userId) {
             return { success: false, error: "Unauthorized: Please sign in." };
         }
@@ -764,24 +875,36 @@ export async function verifyStripePayment(
         }
 
         if (paymentIntent.status === "succeeded") {
-            // Verify amount & currency
-            const expectedAmountPaise = Math.round(Number(order.totalAmount) * 100);
-            if (
-                paymentIntent.amount !== expectedAmountPaise ||
-                paymentIntent.currency.toLowerCase() !== "inr"
-            ) {
-                return { success: false, error: "Payment amount or currency mismatch." };
+            const isMilestone = (order as any).paymentMode === "MILESTONE";
+            let expectedAmountCents = Math.round(Number(order.totalAmount) * 100);
+            if (isMilestone) {
+                const stage1 = await (db as any).paymentInstallment.findFirst({
+                    where: { plan: { orderId: order.id }, stage: 1 },
+                });
+                expectedAmountCents = stage1 ? stage1.amountCents : Math.floor(expectedAmountCents * 0.5);
             }
 
-            // Update order to paid
-            await db.order.update({
-                where: { id: resolvedOrderId },
-                data: {
-                    isPaid: true,
+            if (paymentIntent.amount !== expectedAmountCents) {
+                return { success: false, error: "Payment amount mismatch." };
+            }
+
+            if (isMilestone) {
+                await markInstallmentPaid({
+                    orderId: resolvedOrderId,
+                    stage: 1,
                     paymentId: paymentIntent.id,
-                    status: "PROCESSING",
-                },
-            });
+                    provider: "stripe",
+                });
+            } else {
+                await db.order.update({
+                    where: { id: resolvedOrderId },
+                    data: {
+                        isPaid: true,
+                        paymentId: paymentIntent.id,
+                        status: "PROCESSING",
+                    },
+                });
+            }
 
             // Clear cart
             await db.cartItem.deleteMany({
@@ -822,6 +945,8 @@ export async function verifyStripePayment(
 export async function getOrderById(orderId: string) {
     try {
         const session = await getCurrentSession();
+
+
         if (!session?.userId) {
             return null;
         }
@@ -1001,6 +1126,8 @@ export async function recalculateCheckoutPricing(input: {
 }) {
     try {
         const session = await getCurrentSession();
+
+
         let cart = null;
         if (session?.userId) {
             cart = await db.cart.findUnique({

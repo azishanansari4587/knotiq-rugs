@@ -31,6 +31,7 @@ model User {
   tradeApplications  TradeApplication[]
   tradeMembers       TradeMember[]
   couponRedemptions  CouponRedemption[]
+  paymentPlans       PaymentPlan[]
   sessionVersion     Int                 @default(1)
   mfaSecret          String?
   mfaEnabled         Boolean             @default(false)
@@ -267,6 +268,7 @@ model Order {
   events              OrderEvent[]
   stockReservations   StockReservation[]
   couponRedemptions   CouponRedemption[]
+  paymentPlan         PaymentPlan?
 
   @@index([userId])
   @@index([trackingNumber])
@@ -459,6 +461,15 @@ model Settings {
   iec                   String?  // TODO_CONFIRM: Import Export Code for India physical exports
   gstin                 String?  // TODO_CONFIRM: Goods and Services Tax Identification Number
   lutNumber             String?  // TODO_CONFIRM: Letter of Undertaking for zero-rated exports
+
+  // Milestone Payment Plan Settings
+  milestonePlanEnabled                Boolean  @default(true)
+  milestonePercentages                Json?    // e.g. [50, 40, 10]
+  milestoneMinOrderUsd                Decimal? @default(0.00) @db.Decimal(10, 2)
+  milestoneMaxOrderUsd                Decimal? @default(15000.00) @db.Decimal(10, 2)
+  milestoneEligibleCountries          Json?    // e.g. ["US", "GB", "AE", "CA", "AU", "EU", "IN"]
+  milestoneStage3DueDaysAfterDelivery Int      @default(7)
+  milestoneGracePeriodDays            Int      @default(14)
 }
 
 model Visitor {
@@ -1769,3 +1780,170 @@ model TaxRule {
 
 
 
+
+enum RoomPreviewStatus {
+  PENDING_PAYMENT
+  PAID_AWAITING_PHOTO
+  PHOTO_RECEIVED
+  DELIVERED
+  REFUND_PENDING
+  REFUNDED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+model RoomPreviewRequest {
+  id              String            @id @default(uuid())
+  publicId        String            @unique
+  productId       String?
+  productName     String
+  productSlug     String?
+  productImage    String?
+  selectedSize    String?
+  customerEmail   String
+  customerName    String?
+  customerNote    String?           @db.Text
+  consentAccepted Boolean           @default(true)
+  amount          Decimal           @default(2.00) @db.Decimal(10, 2)
+  currency        String            @default("USD")
+  status          RoomPreviewStatus @default(PENDING_PAYMENT)
+  paymentProvider String?
+  paymentId       String?
+  paymentOrderId  String?
+  paidAt          DateTime?
+  whatsappPhone   String?
+  photoReceivedAt DateTime?
+  slaDueAt        DateTime?
+  deliveredAt     DateTime?
+  deliveredVia    String            @default("whatsapp")
+  deliveryNotes   String?           @db.Text
+  rejectionReason String?           @db.Text
+  accessToken     String            @unique
+  reminderSentAt  DateTime?
+  refundId        String?
+  refundedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  events          RoomPreviewEvent[]
+
+  @@index([status, createdAt])
+  @@index([customerEmail])
+  @@index([publicId])
+}
+
+model RoomPreviewEvent {
+  id         String             @id @default(uuid())
+  requestId  String
+  fromStatus String?
+  toStatus   String
+  actor      String
+  note       String?            @db.Text
+  createdAt  DateTime           @default(now())
+
+  request    RoomPreviewRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
+
+
+// ============================================================================
+// MILESTONE PAYMENT PLAN MODELS (50% / 40% / 10%)
+// ============================================================================
+
+enum PaymentPlanType {
+  MILESTONE_50_40_10
+}
+
+enum PaymentPlanStatus {
+  ACTIVE
+  COMPLETED
+  DEFAULTED
+  CANCELLED
+  REFUNDED
+}
+
+enum InstallmentStage {
+  STAGE_1_DEPOSIT
+  STAGE_2_PRE_DISPATCH
+  STAGE_3_DELIVERY
+}
+
+enum InstallmentStatus {
+  SCHEDULED
+  DUE
+  PAYMENT_LINK_SENT
+  PAID
+  FAILED
+  OVERDUE
+  WAIVED
+  REFUNDED
+}
+
+enum InstallmentTrigger {
+  ORDER_CONFIRMED
+  BEFORE_DISPATCH
+  AFTER_DELIVERY
+}
+
+model PaymentPlan {
+  id              String            @id @default(uuid())
+  orderId         String            @unique
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User              @relation(fields: [userId], references: [id])
+  planType        PaymentPlanType   @default(MILESTONE_50_40_10)
+  totalCents      Int
+  currency        String
+  status          PaymentPlanStatus @default(ACTIVE)
+  policySnapshot  Json              // Percentages, terms version, consent timestamp, IP
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  installments    PaymentInstallment[]
+  events          PaymentPlanEvent[]
+
+  @@index([userId, status])
+}
+
+model PaymentInstallment {
+  id                String             @id @default(uuid())
+  planId            String
+  plan              PaymentPlan        @relation(fields: [planId], references: [id], onDelete: Cascade)
+  stage             Int                // 1, 2, or 3
+  stageEnum         InstallmentStage
+  percent           Int                // 50, 40, or 10
+  amountCents       Int                // Exact integer minor units (paise/cents)
+  amountDecimal     Decimal            @db.Decimal(12, 2)
+  currency          String
+  status            InstallmentStatus  @default(SCHEDULED)
+  dueTrigger        InstallmentTrigger
+  dueAt             DateTime?
+  paidAt            DateTime?
+  provider          String?            // "stripe" | "razorpay"
+  paymentIntentId   String?            // Stripe PI or Razorpay Order ID
+  paymentLinkToken  String?            @unique
+  paymentLinkExpiry DateTime?
+  reminderCount     Int                @default(0)
+  lastReminderAt    DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([planId, stage])
+  @@index([status, dueAt])
+  @@index([paymentLinkToken])
+}
+
+model PaymentPlanEvent {
+  id        String      @id @default(uuid())
+  planId    String
+  plan      PaymentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  actor     String      // "BUYER", "ADMIN", "WEBHOOK", "CRON"
+  actorId   String?
+  type      String      // "PLAN_CREATED", "STAGE_DUE", "STAGE_PAID", "DISPATCH_BLOCKED", "REMINDER_SENT", etc.
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  @@index([planId, createdAt])
+}

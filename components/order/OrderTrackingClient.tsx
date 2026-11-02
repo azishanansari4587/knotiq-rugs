@@ -251,6 +251,91 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                             </div>
                         </div>
                     )}
+
+                    {/* Milestone Plan Tracker Card */}
+                    {(order as any).paymentMode === "MILESTONE" && (order as any).paymentPlan && (
+                        <div className="mt-4 p-5 rounded-lg border border-stone-200 bg-white space-y-4">
+                            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+                                <div>
+                                    <span className="text-[10px] font-mono uppercase tracking-widest text-amber-800 font-semibold">
+                                        Atelier Milestone Plan
+                                    </span>
+                                    <h3 className="font-serif text-lg font-medium text-stone-900 mt-0.5">
+                                        3-Stage Payment Progression
+                                    </h3>
+                                </div>
+                                <div className="text-right text-xs">
+                                    <span className="text-stone-500 block">Balance Remaining</span>
+                                    <span className="font-semibold text-stone-900">
+                                        {formatMoney(((order as any).balanceCents || 0) / 100, currency)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                {(((order as any).paymentPlan.installments || []) as any[]).map((inst: any) => {
+                                    const isDue = inst.status === "DUE";
+                                    const isPaid = inst.status === "PAID";
+                                    return (
+                                        <div
+                                            key={inst.id}
+                                            className={`p-3.5 rounded-md border text-xs ${
+                                                isPaid
+                                                    ? "border-emerald-300 bg-emerald-50/50"
+                                                    : isDue
+                                                    ? "border-amber-400 bg-amber-50/40"
+                                                    : "border-stone-200 bg-stone-50"
+                                            }`}
+                                        >
+                                            <div className="flex justify-between items-center mb-1.5">
+                                                <span className="font-mono text-[11px] text-stone-500">
+                                                    Stage {inst.stage} ({inst.percent}%)
+                                                </span>
+                                                {isPaid ? (
+                                                    <span className="text-[11px] font-semibold text-emerald-800 flex items-center gap-1">
+                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" /> Settled
+                                                    </span>
+                                                ) : isDue ? (
+                                                    <span className="text-[11px] font-semibold text-amber-800 flex items-center gap-1">
+                                                        <Clock className="w-3.5 h-3.5 text-amber-700" /> Due Now
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-[11px] text-stone-500">Scheduled</span>
+                                                )}
+                                            </div>
+                                            <div className="font-serif text-base font-semibold text-stone-900">
+                                                {formatMoney(Number(inst.amountDecimal), currency)}
+                                            </div>
+                                            <p className="text-[11px] text-stone-500 mt-1">
+                                                {inst.stage === 1 && "Atelier Deposit"}
+                                                {inst.stage === 2 && "Pre-Dispatch Settlement"}
+                                                {inst.stage === 3 && "7 Days Post-Delivery"}
+                                            </p>
+                                            {isDue && inst.paymentLinkToken && (
+                                                <div className="mt-2.5">
+                                                    <Link
+                                                        href={`/checkout/milestone/${inst.paymentLinkToken}`}
+                                                        className="inline-block w-full py-1.5 text-center bg-stone-900 text-stone-50 rounded text-[11px] uppercase tracking-wider font-medium hover:bg-stone-800 transition-colors"
+                                                    >
+                                                        Pay Stage {inst.stage}
+                                                    </Link>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {(order as any).dispatchBlockedReason && (
+                                <div className="p-3 rounded bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                                    <Clock className="w-4 h-4 shrink-0 text-amber-700" />
+                                    <span>
+                                        <strong>Dispatch Notice:</strong> {(order as any).dispatchBlockedReason}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

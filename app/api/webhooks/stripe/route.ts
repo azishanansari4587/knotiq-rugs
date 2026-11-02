@@ -3,6 +3,8 @@ import Stripe from "stripe";
 import { db } from "@/lib/db";
 import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
+import { markRoomPreviewPaid } from "@/lib/room-preview/service";
+import { markInstallmentPaid } from "@/lib/milestone-plan/service";
 
 export const runtime = "nodejs";
 
@@ -79,10 +81,84 @@ export async function POST(req: NextRequest) {
         switch (event.type) {
             case "payment_intent.succeeded": {
                 const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                // Check if this payment is for a Room Preview ($2) order
+                const roomPreviewId = (paymentIntent.metadata?.roomPreviewId as string) || null;
+                const roomPreviewPublicId = (paymentIntent.metadata?.publicId as string) || null;
+                if (paymentIntent.metadata?.type === 'room_preview' || roomPreviewId || roomPreviewPublicId) {
+                    await markRoomPreviewPaid({
+                        id: roomPreviewId || undefined,
+                        publicId: roomPreviewPublicId || undefined,
+                        paymentId: paymentIntent.id,
+                        paymentProvider: 'stripe',
+                    });
+                    break;
+                }
+
                 const orderId = (paymentIntent.metadata?.orderId as string) || null;
+                const isMilestone = paymentIntent.metadata?.paymentPlanType === "MILESTONE_50_40_10" || Boolean(paymentIntent.metadata?.stage);
+                const stageNum = paymentIntent.metadata?.stage ? parseInt(paymentIntent.metadata.stage, 10) : 1;
+                const installmentId = (paymentIntent.metadata?.installmentId as string) || undefined;
 
                 if (!orderId) {
+                    if (isMilestone && installmentId) {
+                        await markInstallmentPaid({
+                            installmentId,
+                            stage: stageNum,
+                            paymentId: paymentIntent.id,
+                            provider: "stripe",
+                        });
+                    }
                     console.warn(`[Stripe Webhook] payment_intent.succeeded missing metadata.orderId (pi: ${paymentIntent.id})`);
+                    break;
+                }
+
+                if (isMilestone) {
+                    await markInstallmentPaid({
+                        installmentId,
+                        orderId: orderId || undefined,
+                        stage: stageNum,
+                        paymentId: paymentIntent.id,
+                        provider: "stripe",
+                    });
+
+                    if (orderId) {
+                        await (db as any).orderPayment.create({
+                            data: {
+                                orderId,
+                                provider: "stripe",
+                                providerPaymentId: paymentIntent.id,
+                                amount: paymentIntent.amount / 100,
+                                currency: paymentIntent.currency.toUpperCase(),
+                                status: "PAID",
+                                rawEventId: event.id,
+                            },
+                        });
+
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId,
+                                type: "MILESTONE_INSTALLMENT_PAID",
+                                actor: "WEBHOOK",
+                                data: {
+                                    stage: stageNum,
+                                    provider: "stripe",
+                                    paymentIntentId: paymentIntent.id,
+                                    amount: paymentIntent.amount / 100,
+                                    currency: paymentIntent.currency.toUpperCase(),
+                                    eventId: event.id,
+                                },
+                            },
+                        });
+
+                        if (stageNum === 1) {
+                            const milestoneOrder = await db.order.findUnique({ where: { id: orderId } });
+                            if (milestoneOrder?.userId) {
+                                await (db as any).cartItem.deleteMany({
+                                    where: { cart: { userId: milestoneOrder.userId } },
+                                });
+                            }
+                        }
+                    }
                     break;
                 }
 

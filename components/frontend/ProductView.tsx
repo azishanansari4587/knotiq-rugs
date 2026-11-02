@@ -42,6 +42,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
+import { ProductMilestoneBanner } from "@/components/frontend/ProductMilestoneBanner";
+import { isSampleOrSwatchSize } from "@/lib/milestone-plan/eligibility";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 
 // LightGallery Imports
@@ -927,6 +929,18 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 )}
                             </div>
 
+                            {/* Milestone 3-Stage Payment Banner */}
+                            <ProductMilestoneBanner
+                                price={activeOffer && activeOffer.salePrice < price ? activeOffer.salePrice : price}
+                                isPriced={isPriced}
+                                isCustomSize={Boolean(selectedRugSize?.isCustom || selectedSizeDescription?.toLowerCase().includes("custom"))}
+                                isSampleSize={Boolean(
+                                    (selectedRugSize && !selectedRugSize.isCustom && isSampleOrSwatchSize(selectedRugSize.size_ft)) ||
+                                    (selectedRugSize && !selectedRugSize.isCustom && isSampleOrSwatchSize(selectedRugSize.size_cm)) ||
+                                    isSampleOrSwatchSize(selectedSizeDescription)
+                                )}
+                            />
+
                             {/* Free Worldwide Shipping & Export Lead Time Clarity */}
                             <div className="mt-4 p-4 rounded-xs bg-surface border border-line flex flex-col gap-2.5 text-xs">
                                 <div className="flex items-center justify-between">
@@ -1181,12 +1195,15 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                         {/* See This Rug In Your Room WhatsApp Feature */}
 
-                        {/* <SeeInRoomCard
+                                                <SeeInRoomCard
+                            productId={product.id}
+                            productSlug={product.slug}
                             productName={product.name}
                             productImage={currentImages[0] || product.images[0]?.url}
-                            selectedSize={selectedSize || undefined}
+                            selectedSize={selectedSizeDescription || undefined}
+                            availableSizes={product.variants?.map((v: any) => v.size).filter(Boolean)}
                             phone={supportPhone}
-                        /> */}
+                        />
 
                         <Separator className="bg-stone-200" />
 
