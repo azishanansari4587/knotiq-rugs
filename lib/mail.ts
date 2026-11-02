@@ -12,8 +12,12 @@ export function getSmtpConfig() {
   const port = Number(process.env.SMTP_PORT) || 587;
   const isSecure = process.env.SMTP_SECURE === "true" ? true : port === 465;
   const user = process.env.SMTP_USER || DEFAULT_COMPANY_EMAIL;
-  // Fallback to configured Hostinger password if missing in serverless environment variables
-  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "Zis4587860@";
+  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
+
+  if (!pass) {
+    console.error("[SMTP Error] Neither SMTP_PASSWORD nor SMTP_PASS environment variable is defined. Email dispatch will fail authentication.");
+  }
+
   const adminEmail = process.env.ADMIN_EMAIL || user || DEFAULT_COMPANY_EMAIL;
 
   return {
