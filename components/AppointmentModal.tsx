@@ -101,7 +101,7 @@ export default function AppointmentModal() {
             </div>
 
             <div className="mt-auto relative z-10">
-                <p className="text-xs text-stone-500">Need help? Call +91 98765 43210</p>
+                <p className="text-xs text-stone-500">Need help? Call +971 544829117</p>
             </div>
         </div>
 
@@ -210,7 +210,7 @@ export default function AppointmentModal() {
                             <label className="text-sm font-medium text-stone-700">Phone Number</label>
                             <input 
                                 type="tel" 
-                                placeholder="+91 98765 43210"
+                                placeholder="+971 54 482 9117"
                                 required
                                 className="w-full border border-stone-200 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-stone-900"
                                 onChange={(e) => setFormData({...formData, phone: e.target.value})}

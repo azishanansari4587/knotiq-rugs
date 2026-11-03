@@ -238,7 +238,7 @@ ${projectBrief || "Trade catalog and capability line sheet requested."}
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+971 58 254 9695"
+            placeholder="+971 54 482 9117"
             className="w-full h-11 px-3.5 bg-bg border border-line rounded-xs text-xs sm:text-sm text-ink outline-none focus:border-accent-navy transition-colors"
           />
         </div>

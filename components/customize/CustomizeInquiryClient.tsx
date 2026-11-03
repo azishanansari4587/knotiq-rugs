@@ -1349,7 +1349,7 @@ ${designNotes || "No additional design notes provided."}
                   required
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="58 254 9695"
+                  placeholder="54 482 9117"
                   className="flex-1 h-11 px-3.5 bg-bg border border-line rounded-xs text-xs sm:text-sm text-ink outline-none focus:border-accent-navy"
                 />
               </div>

@@ -393,7 +393,7 @@ export default function InformationStep({
                 onChange={(e) =>
                   setShippingAddress((prev) => ({ ...prev, phone: e.target.value }))
                 }
-                placeholder="+1 555 123 4567 or +91 98765 43210"
+                placeholder="+1 555 123 4567 or +971 54 482 9117"
                 className="bg-white border-line h-10 text-sm"
               />
             </div>

@@ -122,7 +122,7 @@ export async function submitWholesaleLead(
             <p>Our B2B Export Director will review your requirements (<strong>${escapeHtml(cleanProductInterest)}</strong>, ${escapeHtml(cleanEstimatedQty)}) and provide our trade catalog, specification standards, and commercial terms within <strong>24 business hours</strong>.</p>
             <div style="background-color: #fafaf9; border-left: 3px solid #78350f; padding: 12px 16px; margin: 20px 0; font-size: 14px;">
               <strong>Inquiry Reference:</strong> ${record.id}<br />
-              <strong>Primary Contact:</strong> info@knotiqrugs.com | +971-582549695
+              <strong>Primary Contact:</strong> info@knotiqrugs.com | +971 544829117
             </div>
             <p style="font-size: 13px; color: #78716c;">If your inquiry involves custom bespoke strike-offs or private label packaging, please reply directly to this email with your CAD drawings or Pantone references.</p>
             <p style="margin-top: 32px;">Warm regards,<br /><strong>Knotiq Export Operations</strong><br />Bhadohi, Uttar Pradesh, India</p>

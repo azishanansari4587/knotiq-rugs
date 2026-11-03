@@ -41,7 +41,7 @@ export default async function TradeMessagesPage(props: {
       }))}
       accountManager={{
         ...dashboardData.accountManager,
-        phone: dashboardData.accountManager.phone || "+971 58 254 9695",
+        phone: dashboardData.accountManager.phone || "+971 544829117",
       }}
       quotes={quotes}
       orders={orders}

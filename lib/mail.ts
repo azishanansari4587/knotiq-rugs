@@ -120,7 +120,7 @@ export function getEmailLegalFooterHtml(recipientEmail?: string) {
       </p>
       <p style="margin: 0 0 6px; color: #78716c;">
         Atelier: Station Road, Bhadohi, Uttar Pradesh 221401, India<br/>
-        Global Concierge: Dubai, UAE • Phone/WhatsApp: +971 58 254 9695
+        Global Concierge: Dubai, UAE • Phone/WhatsApp: +971 544829117
       </p>
       <p style="margin: 0;">
         <a href="${unsubUrl}" style="color: #78716c; text-decoration: underline; margin-right: 10px;">Unsubscribe</a>
@@ -1048,7 +1048,7 @@ export async function sendTradeApplicationSubmittedEmails(data: TradeApplication
             }
 
             <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.65; color: #57534e;">
-              Should you require urgent project assistance or bespoke architectural sizing in the interim, feel free to reply directly to this email or connect with our Dubai concierge lounge on WhatsApp at <strong>+971 58 254 9695</strong>.
+              Should you require urgent project assistance or bespoke architectural sizing in the interim, feel free to reply directly to this email or connect with our Dubai concierge lounge on WhatsApp at <strong>+971 544829117</strong>.
             </p>
 
             ${getEmailLegalFooterHtml(data.contactEmail)}

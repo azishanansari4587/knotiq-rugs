@@ -250,7 +250,6 @@ export default async function SitemapPage() {
               <li><Link href="/journey" className="hover:text-[#8a5a2b] hover:underline">Journey of Knotiq Rugs</Link></li>
               <li><Link href="/company-profile" className="hover:text-[#8a5a2b] hover:underline">Company Profile</Link></li>
               <li><Link href="/artisans" className="hover:text-[#8a5a2b] hover:underline">Our Factory &amp; Artisans</Link></li>
-              <li><Link href="/showrooms" className="hover:text-[#8a5a2b] hover:underline">Our Showrooms</Link></li>
               <li><Link href="/contact" className="hover:text-[#8a5a2b] hover:underline">Contact Us</Link></li>
             </ul>
           </section>

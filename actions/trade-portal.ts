@@ -140,8 +140,8 @@ export async function getBuyerDashboardData() {
     name: account.assignedManager || defaultManager.name,
     title: defaultManager.title,
     email: defaultManager.email,
-    phone: defaultManager.phone || "+971 58 254 9695",
-    whatsapp: defaultManager.whatsapp || "971582549695",
+    phone: defaultManager.phone || "+971 544829117",
+    whatsapp: defaultManager.whatsapp || "971544829117",
     timeZone: "GST (UTC+4) Dubai / IST (UTC+5:30) Bhadohi",
     photoUrl: "/images/artisan-portrait.png",
   };

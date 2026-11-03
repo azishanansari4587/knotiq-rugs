@@ -26,7 +26,7 @@ export const getGlobalSettings = unstable_cache(
                 isPriceVisible: true,
                 storeName: "Knotiq Rugs",
                 supportEmail: "info@knotiqrugs.com",
-                supportPhone: "+971 58 254 9695",
+                supportPhone: "+971 544829117",
                 socialLinks: null,
             };
         } catch (error) {
@@ -36,7 +36,7 @@ export const getGlobalSettings = unstable_cache(
                 isPriceVisible: true,
                 storeName: "Knotiq Rugs",
                 supportEmail: "info@knotiqrugs.com",
-                supportPhone: "+971 58 254 9695",
+                supportPhone: "+971 544829117",
                 socialLinks: null,
             };
         }
