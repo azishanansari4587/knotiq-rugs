@@ -24,6 +24,7 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+import { CONFIRMED_CONSTRUCTIONS, type RugConstruction } from "@/lib/constructions";
 
 interface JourneyProps {
   params: Promise<{ locale?: string }>;
@@ -45,14 +46,10 @@ export async function generateMetadata({ params }: JourneyProps): Promise<Metada
 }
 
 
-const rugTypes = [
-  { title: "Hand-Knotted", desc: "Every knot tied by hand. The most durable and heirloom-grade rug, with the finest detail." },
-  { title: "Hand-Tufted", desc: "Soft, plush and quicker to make. Ideal for custom designs and modern interiors." },
-  { title: "Hand-Hooked", desc: "Loops of yarn hooked through the base by hand. Rich in texture, ideal for bold, playful designs." },
-  { title: "Flat-weave", desc: "Reversible, lightweight and pile-free. Easy to clean and perfect for high-traffic spaces." },
-  { title: "Hand-loom", desc: "Woven on traditional looms. Flat, textured and perfect for everyday living." },
-  { title: "Power Loom", desc: "Consistent quality at scale. Great value for bulk and project orders." },
-];
+const rugTypes = CONFIRMED_CONSTRUCTIONS.map((c) => ({
+  title: c.name,
+  desc: c.shortDescription,
+}));
 
 export default function JourneyPage() {
   return (
@@ -241,7 +238,7 @@ export default function JourneyPage() {
         {/* Header Hero */}
         <header className="py-8 md:py-14 grid gap-5">
           <p className="journey-mono text-[var(--j-madder)] font-semibold tracking-widest">
-            Knotiq Rugs &middot; Since 2005
+            Knotiq Rugs &middot; Family in carpets since [TODO_CONFIRM: year]
           </p>
           <h1 className="journey-font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5rem] text-[var(--j-fg)] tracking-tight leading-[1.08] max-w-[15ch]">
             It began with one loom in one small room.
@@ -262,7 +259,7 @@ export default function JourneyPage() {
               Bhadohi, India
             </text>
             <text className="sub" x="110" y="222" textAnchor="start">
-              2005
+              ORIGIN
             </text>
             <text x="690" y="70" textAnchor="end">
               Dubai, UAE
@@ -276,7 +273,7 @@ export default function JourneyPage() {
         {/* Chronological Timeline Story */}
         <section className="journey-story" aria-label="Our heritage story">
           <article className="journey-chapter">
-            <p className="journey-mono text-[var(--j-saffron)] font-medium">2005</p>
+            <p className="journey-mono text-[var(--j-saffron)] font-medium">ORIGIN &bull; [TODO_CONFIRM: year]</p>
             <h2 className="journey-font-display text-2xl sm:text-3xl md:text-4xl text-[var(--j-fg)]">
               A small room in a small town
             </h2>

@@ -7,6 +7,7 @@ import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, HeartHandshake } from
 import { cn } from "@/lib/utils";
 import ShopByRoom from "@/components/home/ShopByRoom";
 import { siteConfig } from "@/lib/siteConfig";
+import { CONFIRMED_CONSTRUCTIONS, TOTAL_CONSTRUCTIONS_COUNT } from "@/lib/constructions";
 
 const WHATSAPP_URL = `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
   "Hello Knotiq Rugs Atelier, I would like to learn more about your heritage and bespoke commissions."
@@ -14,7 +15,7 @@ const WHATSAPP_URL = `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${
 
 const FACTS = [
   { value: "Bhadohi", label: "Artisan Weaving Cluster" },
-  { value: "6", label: "Traditional Weaving Disciplines" },
+  { value: String(TOTAL_CONSTRUCTIONS_COUNT), label: "Traditional Weaving Disciplines" },
   { value: "50+", label: "Countries Shipped Worldwide" },
   { value: "100%", label: "Direct Loom Provenance" },
 ];
@@ -31,38 +32,11 @@ const FAMILY = {
   caption: "Master weavers at upright timber looms, Bhadohi atelier (Archival portrait — flagged for dedicated studio reshoot)",
 };
 
-const RUG_TYPES = [
-  {
-    title: "Hand-Knotted",
-    subtitle: "Heirloom Standard",
-    desc: "Every individual knot tied by hand on vertical timber looms. 60 to 300+ knots per square inch, offering unmatched longevity and generational value.",
-  },
-  {
-    title: "Hand-Tufted",
-    subtitle: "Textural Luxury",
-    desc: "Dense, plush pile punched through organic cotton canvas. Ideal for sculpted three-dimensional relief, vibrant color transitions, and modern interiors.",
-  },
-  {
-    title: "Hand-Hooked",
-    subtitle: "Organic Loop Texture",
-    desc: "Uncut yarn loops hooked meticulously through a woven foundation. Rich in tactile warmth, durable resilience, and understated architectural texture.",
-  },
-  {
-    title: "Flat-weave",
-    subtitle: "Reversible Minimalism",
-    desc: "Pile-free, reversible, and lightweight. Hand-interlaced warp and weft creating crisp geometric clarity for high-traffic galleries and sunrooms.",
-  },
-  {
-    title: "Hand-loom",
-    subtitle: "Quiet Sophistication",
-    desc: "Woven on traditional shuttle looms. Characterized by subtle striated loops, tip-sheared finishes, and serene earthy tonalities.",
-  },
-  {
-    title: "Power Loom",
-    subtitle: "Precision at Scale",
-    desc: "Engineered consistency with high-density durability for extensive commercial footprints, hospitality projects, and volume requirements.",
-  },
-];
+const RUG_TYPES = CONFIRMED_CONSTRUCTIONS.map((c) => ({
+  title: c.name,
+  subtitle: c.subtitle,
+  desc: c.fullDescription,
+}));
 
 const PROCESS_STEPS = [
   {
