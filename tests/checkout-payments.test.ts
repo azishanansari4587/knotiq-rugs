@@ -339,5 +339,75 @@ describe("Checkout Rebuild & Payment Lifecycle Test Suite", () => {
       "CheckoutSummary must convert item.price * fxRate when currency is non-INR"
     );
   });
+
+  // -------------------------------------------------------------------------
+  // 8. Cross-Page Coupon Continuity & Single-Coupon Non-Stacking Enforcement
+  // -------------------------------------------------------------------------
+  it("verifies cart and checkout synchronize applied coupon via user-coupon cookie and query params", () => {
+    // 1. CartClient syncs user-coupon cookie
+    const cartClientContent = fs.readFileSync(
+      path.join(process.cwd(), "components/cart/CartClient.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      cartClientContent.includes("user-coupon="),
+      "CartClient must set/clear user-coupon cookie on coupon apply/remove"
+    );
+
+    // 2. CheckoutPage reads user-coupon cookie and resolvedParams.coupon
+    const checkoutPageContent = fs.readFileSync(
+      path.join(process.cwd(), "app/[locale]/(shop)/checkout/page.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      checkoutPageContent.includes('cookieStore.get("user-coupon")'),
+      "CheckoutPage must read user-coupon cookie from request headers"
+    );
+    assert.ok(
+      checkoutPageContent.includes("initialAppliedCoupon={initialAppliedCoupon}"),
+      "CheckoutPage must forward initialAppliedCoupon to CheckoutClient"
+    );
+    assert.ok(
+      checkoutPageContent.includes("initialDiscount={pricing.discountTotal.toNumber()}"),
+      "CheckoutPage must forward initialDiscount to CheckoutClient"
+    );
+  });
+
+  it("verifies CheckoutShell preserves cart-applied coupon and prevents dual coupon application", () => {
+    const checkoutShellContent = fs.readFileSync(
+      path.join(process.cwd(), "components/checkout/CheckoutShell.tsx"),
+      "utf8"
+    );
+
+    // Verify initial coupon state initialization
+    assert.ok(
+      checkoutShellContent.includes("initialAppliedCoupon || null"),
+      "CheckoutShell must initialize appliedCoupon with initialAppliedCoupon from cart/SSR"
+    );
+    assert.ok(
+      checkoutShellContent.includes("initialDiscount || (initialAppliedCoupon ? initialAppliedCoupon.discountAmount : 0)"),
+      "CheckoutShell must initialize currentDiscount from server calculated discount"
+    );
+
+    // Verify CouponInput conditionally blocks multiple coupon entries
+    const couponInputContent = fs.readFileSync(
+      path.join(process.cwd(), "components/checkout/CouponInput.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      couponInputContent.includes("{appliedCode ? ("),
+      "CouponInput must replace input field with applied badge when appliedCode is set"
+    );
+
+    // Verify actions/checkout.ts accepts strictly a single couponCode
+    const checkoutActionsContent = fs.readFileSync(
+      path.join(process.cwd(), "actions/checkout.ts"),
+      "utf8"
+    );
+    assert.ok(
+      checkoutActionsContent.includes("couponCode?: string | null;"),
+      "createCheckoutOrder must strictly accept a single couponCode string"
+    );
+  });
 });
 

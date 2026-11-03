@@ -432,8 +432,18 @@ export default function CartClient({
             subtotal={subtotal}
             initialCoupon={initialCoupon}
             appliedCoupon={appliedCoupon}
-            onApplyCoupon={setAppliedCoupon}
-            onRemoveCoupon={() => setAppliedCoupon(null)}
+            onApplyCoupon={(coupon) => {
+              setAppliedCoupon(coupon);
+              if (typeof document !== "undefined") {
+                document.cookie = `user-coupon=${encodeURIComponent(coupon.code)}; path=/; max-age=86400; SameSite=Lax`;
+              }
+            }}
+            onRemoveCoupon={() => {
+              setAppliedCoupon(null);
+              if (typeof document !== "undefined") {
+                document.cookie = `user-coupon=; path=/; max-age=0; SameSite=Lax`;
+              }
+            }}
             isLoggedIn={isLoggedIn}
             whatsappNumber={whatsappNumber}
           />

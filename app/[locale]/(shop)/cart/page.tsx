@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getCartWithItems } from "@/actions/cart";
 import { getCurrentSession } from "@/lib/auth-session";
 import { COMPANY_FACTS } from "@/lib/company-facts";
@@ -21,8 +22,12 @@ export default async function CartPage({
   searchParams?: Promise<{ coupon?: string }>;
 }) {
   const resolvedParams = searchParams ? await searchParams : {};
+  const cookieStore = await cookies();
+  const cookieCoupon = cookieStore.get("user-coupon")?.value;
   const initialCoupon = resolvedParams?.coupon
     ? String(resolvedParams.coupon).trim().toUpperCase()
+    : cookieCoupon
+    ? String(cookieCoupon).trim().toUpperCase()
     : null;
 
   const session = await getCurrentSession();

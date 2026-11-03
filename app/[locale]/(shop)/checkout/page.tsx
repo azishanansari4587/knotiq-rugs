@@ -23,7 +23,6 @@ export default async function CheckoutPage({
     }
 
     const resolvedParams = searchParams ? await searchParams : {};
-    const initialCoupon = resolvedParams?.coupon ? String(resolvedParams.coupon).trim().toUpperCase() : null;
 
     const userId = session?.userId || null;
     let userEmail: string | null = null;
@@ -38,13 +37,18 @@ export default async function CheckoutPage({
 
     const enabledCurrencies = Array.isArray((settings as any)?.enabledCurrencies)
         ? ((settings as any).enabledCurrencies as string[])
-        : ["INR", "USD", "EUR", "GBP", "AED"];
+        : ["INR", "USD", "EUR", "GBP", "AED", "CAD", "AUD"];
 
     const cookieStore = await cookies();
     const cookieCurrency = cookieStore.get("user-currency")?.value?.toUpperCase();
+    const cookieCoupon = cookieStore.get("user-coupon")?.value;
     const queryCurrency = resolvedParams?.currency
         ? String(resolvedParams.currency).trim().toUpperCase()
         : null;
+    const queryCoupon = resolvedParams?.coupon
+        ? String(resolvedParams.coupon).trim().toUpperCase()
+        : null;
+    const initialCoupon = queryCoupon || (cookieCoupon ? String(cookieCoupon).trim().toUpperCase() : null);
 
     let effectiveCurrency = "INR";
     if (queryCurrency && enabledCurrencies.includes(queryCurrency)) {
@@ -139,6 +143,17 @@ export default async function CheckoutPage({
         customer: userId ? { id: userId, email: userEmail || undefined } : undefined,
     });
 
+    const initialAppliedCoupon = pricing.coupon?.isValid
+        ? {
+            code: pricing.coupon.code,
+            couponId: pricing.coupon.couponId || "",
+            type: pricing.coupon.type || "PERCENT",
+            discountAmount: pricing.discountTotal.toNumber(),
+            freeShipping: pricing.coupon.freeShipping,
+            savingsFormatted: pricing.breakdown.discountTotalFormatted,
+        }
+        : null;
+
     const shippingRatesRes = await getAvailableShippingRates(
         initialCountry,
         pricing.subtotal.toNumber()
@@ -179,6 +194,8 @@ export default async function CheckoutPage({
             initialShippingRates={shippingRatesRes.rates}
             total={pricing.total.toNumber()}
             initialCoupon={initialCoupon}
+            initialDiscount={pricing.discountTotal.toNumber()}
+            initialAppliedCoupon={initialAppliedCoupon}
             initialTaxLines={pricing.breakdown.taxLines}
             initialDutiesNotice={pricing.breakdown.dutiesNotice}
             enabledCurrencies={enabledCurrencies}
