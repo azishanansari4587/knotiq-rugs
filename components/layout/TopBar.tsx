@@ -15,12 +15,12 @@ export default function TopBar() {
 
             {/* Center: Announcement */}
             <div className="flex-1 text-center">
-                FREE SHIPPING WORLDWIDE
+                Express Worldwide Delivery (DAP) · Free India Shipping over ₹50,000 [TODO_CONFIRM: threshold]
             </div>
 
             {/* Right: Secondary Links */}
             <div className="hidden sm:flex items-center justify-end w-32 gap-4">
-                <Link href="/trade-program" className="hover:text-gray-300 transition-colors">
+                <Link href="/trade" className="hover:text-gray-300 transition-colors">
                     The Trade Program
                 </Link>
                 <span className="text-gray-600">|</span>

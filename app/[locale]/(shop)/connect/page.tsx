@@ -153,18 +153,18 @@ export default async function ConnectPage() {
             </div>
           </section>
 
-          {/* 2. Shop Us On (Marketplaces) */}
-          <section aria-labelledby="marketplace-heading" className="mb-16">
-            <div className="mb-8">
-              <h2 id="marketplace-heading" className="font-serif text-2xl sm:text-3xl font-medium text-stone-900">
-                Verified Marketplace Stores
-              </h2>
-              <p className="text-stone-500 text-sm mt-1">
-                Shop with confidence across verified international marketplace accounts or order direct with free worldwide home trial.
-              </p>
-            </div>
+          {/* 2. Shop Us On (Marketplaces) - Shown strictly when verified store URLs exist */}
+          {marketplaceLinks.length > 0 && (
+            <section aria-labelledby="marketplace-heading" className="mb-16">
+              <div className="mb-8">
+                <h2 id="marketplace-heading" className="font-serif text-2xl sm:text-3xl font-medium text-stone-900">
+                  Verified Marketplace Stores
+                </h2>
+                <p className="text-stone-500 text-sm mt-1">
+                  Shop across verified international marketplace accounts. [TODO_CONFIRM: marketplace store links]
+                </p>
+              </div>
 
-            {marketplaceLinks.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
                 {marketplaceLinks.map((item) => (
                   <a
@@ -189,24 +189,8 @@ export default async function ConnectPage() {
                   </a>
                 ))}
               </div>
-            ) : (
-              <div className="rounded-xl border border-dashed border-stone-300 bg-white/70 p-8 text-center">
-                <ShoppingBag className="w-10 h-10 text-stone-400 mx-auto mb-3" />
-                <h3 className="font-serif text-lg font-medium text-stone-800 mb-1">
-                  Direct Atelier Exclusive
-                </h3>
-                <p className="text-stone-600 text-sm max-w-md mx-auto mb-5">
-                  We sell direct to clients worldwide to eliminate distributor markups. Every rug includes certified artisan origin and complimentary worldwide shipping.
-                </p>
-                <Link
-                  href="/rugs"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-colors"
-                >
-                  Explore Collection Directly
-                </Link>
-              </div>
-            )}
-          </section>
+            </section>
+          )}
 
           {/* 3. Social Gallery (if posts exist) */}
           {socialPosts.length > 0 && (

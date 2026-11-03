@@ -27,55 +27,13 @@ function slugify(text: string): string {
     .replace(/\-\-+/g, "-");
 }
 
-// Sample initial master artisans for instant trust building
-const DEFAULT_ARTISANS = [
-  {
-    name: "Mohammed Arif",
-    slug: "mohammed-arif",
-    title: "Master Silk & Wool Weaver",
-    experience: "22 Years",
-    location: "Bhadohi, India",
-    bio: "Mohammed Arif is a 3rd generation master artisan from Bhadohi, India's renowned carpet weaving hub. Specializing in intricate hand-knotted silk-wool blends with over 600 knots per square inch, his craftsmanship embodies generations of heritage, patience, and meticulous detail.",
-    imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop",
-    signature: "Every knot carries a story of patience, passion, and perfection.",
-    isActive: true,
-  },
-  {
-    name: "Rajesh Kumar",
-    slug: "rajesh-kumar",
-    title: "Senior Dye Master & Artisan",
-    experience: "18 Years",
-    location: "Mirzapur, India",
-    bio: "Rajesh is a master of natural organic dye formulations. Using traditional botanical extracts like madder root, indigo, and pomegranate peel, he produces vibrant, fade-resistant yarn colors that age gracefully over decades.",
-    imageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop",
-    signature: "True beauty in a rug starts with pure, natural colors created by hand.",
-    isActive: true,
-  },
-  {
-    name: "Fatima Ansari",
-    slug: "fatima-ansari",
-    title: "Vintage Pattern Specialist",
-    experience: "15 Years",
-    location: "Varanasi, India",
-    bio: "Fatima preserves ancient Persian and Mughal loom designs. Her keen eye for geometrical symmetry and custom color combinations ensures that every rug she oversees is a museum-quality masterpiece.",
-    imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop",
-    signature: "Weaving is the art of turning raw wool into timeless family heirlooms.",
-    isActive: true,
-  },
-];
+// [TODO_CONFIRM: verified artisan profiles with written consent]
+// Automatic seeding of unverified mock artisans is disabled per anti-hallucination trust guidelines.
+const DEFAULT_ARTISANS: any[] = [];
 
-// Seed default artisans if table is empty
+// Seed default artisans if table is empty (disabled until confirmed)
 async function ensureDefaultArtisans() {
-  try {
-    const count = await db.artisan.count();
-    if (count === 0) {
-      for (const artisan of DEFAULT_ARTISANS) {
-        await db.artisan.create({ data: artisan });
-      }
-    }
-  } catch (err) {
-    console.error("Failed to seed default artisans:", err);
-  }
+  // No-op: Only verified artisan profiles with written consent should be published.
 }
 
 // Fetch all artisans (for admin & storefront)

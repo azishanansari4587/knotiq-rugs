@@ -17,8 +17,8 @@ export default function TrustIndicators() {
     },
     {
       icon: Truck,
-      title: "Insured Worldwide Delivery",
-      desc: "Complimentary air express to USA, UAE & UK",
+      title: "Express Worldwide Delivery",
+      desc: "DHL Express & FedEx door delivery (DAP)",
     },
     {
       icon: ShieldCheck,
