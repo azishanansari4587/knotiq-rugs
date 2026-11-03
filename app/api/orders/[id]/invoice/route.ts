@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { db } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth-session";
+import { COMPANY_FACTS } from "@/lib/company-facts";
 
 export async function GET(
   req: NextRequest,
@@ -39,14 +41,24 @@ export async function GET(
     const isAdmin = session?.role === "ADMIN";
     const isOwner = session?.userId && session.userId === order.userId;
 
-    // For guest buyers, allow if they have an active session or access token
+    // For guest buyers, allow if they have an active session or cryptographically verified access token
     if (!isAdmin && !isOwner) {
       const emailQuery = req.nextUrl.searchParams.get("email");
-      if (
-        !emailQuery ||
-        emailQuery.trim().toLowerCase() !== (order.email || order.user?.email || "").toLowerCase()
-      ) {
-        return new NextResponse("Unauthorized access to invoice. Please log in or provide verified order email.", {
+      const tokenQuery = req.nextUrl.searchParams.get("token");
+
+      const secret = process.env.SESSION_SECRET || "knotiq_invoice_secret_salt";
+      const orderEmail = (order.email || order.user?.email || "").toLowerCase();
+      const expectedToken = crypto
+        .createHmac("sha256", secret)
+        .update(`${order.id}:${orderEmail}`)
+        .digest("hex")
+        .slice(0, 32);
+
+      const isValidToken = Boolean(tokenQuery && tokenQuery === expectedToken);
+      const isValidEmailMatch = Boolean(emailQuery && emailQuery.trim().toLowerCase() === orderEmail);
+
+      if (!isValidToken && !isValidEmailMatch) {
+        return new NextResponse("Unauthorized access to invoice. Please log in or provide verified order token.", {
           status: 403,
         });
       }
@@ -59,13 +71,26 @@ export async function GET(
     const legalEntity =
       taxProfile?.legalEntityName ||
       (settings as any)?.legalEntityName ||
-      "Knotiq Rugs";
-    const gstin = taxProfile?.gstin || (settings as any)?.gstin || "09BSRPA4868E1ZE";
-    const lutNumber = taxProfile?.lutNumber || (settings as any)?.lutNumber || "AD090324001942L";
-    const iec = taxProfile?.iec || (settings as any)?.iec || "0512009841";
+      COMPANY_FACTS.identity.legalName; // "Knotiq Rugs"
+    const gstin =
+      taxProfile?.gstin ||
+      (settings as any)?.gstin ||
+      COMPANY_FACTS.identity.exportRegistrations.gstin; // "09BSRPA4868E1ZE"
+    const licenseNo =
+      (settings as any)?.licenseNo ||
+      COMPANY_FACTS.identity.exportRegistrations.licenseNo; // "58115"
+    const lutNumber = taxProfile?.lutNumber || (settings as any)?.lutNumber || null;
+    const iec = taxProfile?.iec || (settings as any)?.iec || null;
     const invoicePrefix = taxProfile?.invoicePrefix || (settings as any)?.invoicePrefix || "KR-";
 
-    const invoiceNumber = `${invoicePrefix}${order.orderNumber}`;
+    const isCreditNote =
+      req.nextUrl.searchParams.get("type") === "credit-note" ||
+      order.paymentStatus === "REFUNDED";
+
+    const docTitle = isCreditNote ? "OFFICIAL CREDIT NOTE" : "TAX INVOICE / PROFORMA";
+    const invoiceNumber = isCreditNote
+      ? `CN-${order.orderNumber}`
+      : `${invoicePrefix}${order.orderNumber}`;
     const invoiceDate = new Date(order.createdAt).toLocaleDateString("en-IN", {
       year: "numeric",
       month: "long",
@@ -226,12 +251,12 @@ export async function GET(
                     ${legalEntity}
                   </h1>
                   <p style="margin: 4px 0 0; font-size: 12px; color: #57534e;">
-                    Haute Loom Atelier • Master Carpet Weavers Since 1978<br/>
-                    Station Road, Bhadohi, Uttar Pradesh 221401, India<br/>
-                    Global Concierge: Dubai, UAE • concierge@knotiqrugs.com
+                    Direct Atelier Handcrafted Rugs<br/>
+                    ${COMPANY_FACTS.identity.workshopAddress.fullText}<br/>
+                    Concierge Desk: ${COMPANY_FACTS.identity.supportPhone} • ${COMPANY_FACTS.identity.supportEmail}
                   </p>
                   <p style="margin: 6px 0 0; font-size: 11px; color: #78716c;">
-                    <strong>GSTIN:</strong> ${gstin} | <strong>IEC:</strong> ${iec} ${lutNumber ? `| <strong>LUT:</strong> ${lutNumber}` : ""}
+                    <strong>GSTIN:</strong> ${gstin} | <strong>Export License:</strong> ${licenseNo} ${iec ? `| <strong>IEC:</strong> ${iec}` : ""} ${lutNumber ? `| <strong>LUT:</strong> ${lutNumber}` : ""}
                   </p>
                 </td>
                 <td style="vertical-align: top; text-align: right; width: 40%;">
@@ -313,7 +338,7 @@ export async function GET(
                     ${
                       isExport
                         ? `<p style="margin: 0; font-size: 10px; line-height: 1.5;">
-                            Supply meant for export under Letter of Undertaking (${lutNumber}) without payment of Integrated Tax (IGST) under Section 16 of the Integrated Goods and Services Tax Act, 2017.
+                            Supply meant for export ${lutNumber ? `under Letter of Undertaking (${lutNumber}) ` : ""}without payment of Integrated Tax (IGST) under Section 16 of the Integrated Goods and Services Tax Act, 2017.
                            </p>`
                         : `<p style="margin: 0; font-size: 10px; line-height: 1.5;">
                             Tax invoice issued under Section 31 of the CGST Act, 2017. All carpets certified handmade by Bhadohi master artisans.

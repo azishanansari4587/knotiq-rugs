@@ -311,7 +311,7 @@ export async function sendWireInstructionsEmail(orderId: string) {
                 <p style="margin: 0 0 10px; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; color: #78716c;">
                   Beneficiary Account Details
                 </p>
-                <div><strong>Beneficiary:</strong> Knotiq Rugs Private Limited</div>
+                <div><strong>Beneficiary:</strong> Knotiq Rugs</div>
                 <div><strong>Bank Name:</strong> HDFC Bank Limited</div>
                 <div><strong>Branch:</strong> Bhadohi Main Branch, Carpet City, UP, India</div>
                 <div><strong>Account Number:</strong> 50200088924102</div>
@@ -560,6 +560,145 @@ export async function sendOrderCancelledEmail(orderId: string, reason?: string) 
     return { success: true };
   } catch (err: any) {
     console.error("Error sending order cancelled email:", err);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * 6. Send Payment Failed / Retry Email
+ */
+export async function sendPaymentFailedEmail(orderId: string, errorMessage?: string) {
+  try {
+    const order = await getOrderForEmail(orderId);
+    if (!order) return { success: false, error: "Order not found" };
+
+    const recipientEmail = order.email || order.user?.email;
+    if (!recipientEmail) return { success: false, error: "Recipient email missing" };
+
+    const customerName = order.user?.firstName
+      ? `${order.user.firstName} ${order.user.lastName || ""}`.trim()
+      : "Valued Patron";
+
+    const currency = order.currency || "INR";
+    const totalFormatted = formatEmailMoney(order.totalAmount, currency);
+    const subject = `Payment Incomplete: Order #${order.orderNumber} — Knotiq Rugs`;
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #fafaf9; color: #1c1917; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 8px; overflow: hidden;">
+            <div style="background-color: #1c1917; padding: 24px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-family: 'Georgia', serif; font-size: 20px; font-weight: normal; letter-spacing: 1px; text-transform: uppercase;">
+                Knotiq Rugs Atelier
+              </h1>
+            </div>
+            <div style="padding: 32px;">
+              <h2 style="font-family: 'Georgia', serif; font-size: 18px; margin: 0 0 14px;">
+                Dear ${customerName},
+              </h2>
+              <p style="font-size: 14px; line-height: 1.6; color: #57534e;">
+                We were unable to complete the payment authorization for Order <strong>#${order.orderNumber}</strong> (${totalFormatted}).
+              </p>
+              ${errorMessage ? `<p style="font-size: 13px; color: #b91c1c; background: #fef2f2; padding: 10px 14px; border-radius: 6px; border: 1px solid #fee2e2;"><strong>Gateway Notice:</strong> ${errorMessage}</p>` : ""}
+              <p style="font-size: 13px; color: #78716c; line-height: 1.6;">
+                No funds were debited from your account. Your rug selection remains reserved for the next 24 hours while you complete your payment.
+              </p>
+              <div style="margin: 28px 0; text-align: center;">
+                <a href="https://www.knotiqrugs.com/checkout?retryOrder=${order.id}" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                  Retry Payment Online
+                </a>
+              </div>
+            </div>
+            ${getEmailLegalFooterHtml(recipientEmail)}
+          </div>
+        </body>
+      </html>
+    `;
+
+    await sendMail({ to: recipientEmail, subject, html });
+
+    await (db as any).orderEvent.create({
+      data: {
+        orderId: order.id,
+        type: "EMAIL_SENT",
+        actor: "SYSTEM",
+        data: { emailType: "PAYMENT_FAILED", errorMessage, to: recipientEmail },
+      },
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error sending payment failed email:", err);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * 7. Send Wire Transfer Reminder Email
+ */
+export async function sendWireReminderEmail(orderId: string) {
+  try {
+    const order = await getOrderForEmail(orderId);
+    if (!order) return { success: false, error: "Order not found" };
+
+    const recipientEmail = order.email || order.user?.email;
+    if (!recipientEmail) return { success: false, error: "Recipient email missing" };
+
+    const customerName = order.user?.firstName
+      ? `${order.user.firstName} ${order.user.lastName || ""}`.trim()
+      : "Valued Patron";
+
+    const currency = order.currency || "INR";
+    const totalFormatted = formatEmailMoney(order.totalAmount, currency);
+    const subject = `Reminder: Bank Wire Settlement for Order #${order.orderNumber} — Knotiq Rugs`;
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #fafaf9; color: #1c1917; margin: 0; padding: 32px 16px;">
+          <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 8px; overflow: hidden;">
+            <div style="background-color: #1c1917; padding: 24px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-family: 'Georgia', serif; font-size: 20px; font-weight: normal; letter-spacing: 1px; text-transform: uppercase;">
+                Knotiq Rugs Atelier
+              </h1>
+            </div>
+            <div style="padding: 32px;">
+              <h2 style="font-family: 'Georgia', serif; font-size: 18px; margin: 0 0 14px;">
+                Dear ${customerName},
+              </h2>
+              <p style="font-size: 14px; line-height: 1.6; color: #57534e;">
+                This is a gentle reminder regarding Order <strong>#${order.orderNumber}</strong> for <strong>${totalFormatted}</strong>.
+              </p>
+              <p style="font-size: 13px; color: #78716c; line-height: 1.6;">
+                Your inventory hold is scheduled for 5 business days. Please remit funds to <strong>Knotiq Rugs</strong> using Order <strong>#${order.orderNumber}</strong> as reference.
+              </p>
+              <div style="margin: 24px 0; text-align: center;">
+                <a href="https://www.knotiqrugs.com/api/orders/${order.id}/invoice" style="display: inline-block; background-color: #1c1917; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                  Download Proforma Wire Invoice
+                </a>
+              </div>
+            </div>
+            ${getEmailLegalFooterHtml(recipientEmail)}
+          </div>
+        </body>
+      </html>
+    `;
+
+    await sendMail({ to: recipientEmail, subject, html });
+
+    await (db as any).orderEvent.create({
+      data: {
+        orderId: order.id,
+        type: "EMAIL_SENT",
+        actor: "SYSTEM",
+        data: { emailType: "WIRE_REMINDER", to: recipientEmail },
+      },
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error sending wire reminder email:", err);
     return { success: false, error: err.message };
   }
 }

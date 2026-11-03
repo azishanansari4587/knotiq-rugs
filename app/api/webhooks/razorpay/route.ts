@@ -5,6 +5,7 @@ import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
 import { markRoomPreviewPaid } from "@/lib/room-preview/service";
 import { markInstallmentPaid } from "@/lib/milestone-plan/service";
+import { decryptString } from "@/lib/security/crypto-vault";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,8 @@ export async function POST(req: NextRequest) {
         });
 
         const credentials = razorpayConfig?.credentials as { keySecret?: string; webhookSecret?: string } | null;
-        const webhookSecret = credentials?.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || credentials?.keySecret;
+        const rawSecret = credentials?.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || credentials?.keySecret;
+        const webhookSecret = rawSecret ? decryptString(rawSecret) : null;
 
         if (!webhookSecret) {
             console.error("[Razorpay Webhook] RAZORPAY_WEBHOOK_SECRET is not configured");
@@ -58,10 +60,14 @@ export async function POST(req: NextRequest) {
 
         const payload = JSON.parse(rawBody);
         const eventType = payload.event as string;
-        // Generate deterministic event id if not in payload
-        const eventId = payload.account_id
-            ? `${payload.account_id}_${payload.event}_${payload.created_at || Date.now()}`
-            : `rzp_${eventType}_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+        // Deterministic event ID across retries (x-razorpay-event-id header, payload.event_id, or SHA-256 payload hash)
+        const headerEventId = req.headers.get("x-razorpay-event-id");
+        const eventId =
+            headerEventId ||
+            (payload.event_id as string) ||
+            (payload.account_id && payload.event && payload.created_at
+                ? `${payload.account_id}_${payload.event}_${payload.created_at}`
+                : `rzp_${eventType}_${crypto.createHash("sha256").update(rawBody).digest("hex").slice(0, 32)}`);
 
         // 2. Idempotency Check
         const existingEvent = await (db as any).webhookEvent.findUnique({
@@ -173,8 +179,31 @@ export async function POST(req: NextRequest) {
                 }
 
                 if (!order.isPaid) {
-                    const paidAmount = payment?.amount ? payment.amount / 100 : Number(order.totalAmount);
+                    const expectedPaise = Math.round(Number(order.totalAmount) * 100);
+                    const receivedPaise = payment?.amount ? Number(payment.amount) : expectedPaise;
                     const paidCurrency = payment?.currency ? payment.currency.toUpperCase() : "INR";
+                    const paidAmount = receivedPaise / 100;
+
+                    if (paidCurrency !== "INR" || receivedPaise < expectedPaise) {
+                        console.error(
+                            `[Razorpay Webhook] Amount or currency mismatch on order ${order.id}: expected ${expectedPaise} INR, received ${receivedPaise} ${paidCurrency}`
+                        );
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: "PAYMENT_MISMATCH_SUSPECTED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    expectedPaise,
+                                    receivedPaise,
+                                    paidCurrency,
+                                    paymentId: payment?.id,
+                                    eventId,
+                                },
+                            },
+                        });
+                        break;
+                    }
 
                     await db.$transaction(async (tx) => {
                         await (tx as any).order.update({
@@ -329,6 +358,113 @@ export async function POST(req: NextRequest) {
                                     },
                                 },
                             });
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "payment.authorized": {
+                const payment = payload.payload?.payment?.entity;
+                const razorpayOrderId = payment?.order_id;
+                const orderIdFromNotes = payment?.notes?.orderId;
+                const order = await db.order.findFirst({
+                    where: {
+                        OR: [
+                            { paymentId: razorpayOrderId },
+                            ...(orderIdFromNotes ? [{ id: orderIdFromNotes }] : []),
+                        ],
+                    },
+                });
+
+                if (order && !order.isPaid) {
+                    await (db as any).orderEvent.create({
+                        data: {
+                            orderId: order.id,
+                            type: "PAYMENT_AUTHORIZED",
+                            actor: "WEBHOOK",
+                            data: {
+                                paymentId: payment?.id,
+                                amount: (payment?.amount || 0) / 100,
+                                currency: payment?.currency?.toUpperCase() || "INR",
+                                eventId,
+                            },
+                        },
+                    });
+                }
+                break;
+            }
+
+            case "refund.failed": {
+                const refund = payload.payload?.refund?.entity;
+                const paymentId = refund?.payment_id;
+                if (paymentId) {
+                    const order = await db.order.findFirst({ where: { paymentId } });
+                    if (order) {
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: "REFUND_FAILED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    refundId: refund?.id,
+                                    paymentId,
+                                    amount: (refund?.amount || 0) / 100,
+                                    eventId,
+                                },
+                            },
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "payment.dispute.created": {
+                const dispute = payload.payload?.dispute?.entity;
+                const paymentId = dispute?.payment_id;
+                if (paymentId) {
+                    const order = await db.order.findFirst({ where: { paymentId } });
+                    if (order) {
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: "DISPUTE_OPENED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    disputeId: dispute?.id,
+                                    amount: (dispute?.amount || 0) / 100,
+                                    currency: dispute?.currency?.toUpperCase() || "INR",
+                                    reasonCode: dispute?.reason_code,
+                                    status: dispute?.status,
+                                    eventId,
+                                },
+                            },
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "payment.dispute.won":
+            case "payment.dispute.lost": {
+                const dispute = payload.payload?.dispute?.entity;
+                const paymentId = dispute?.payment_id;
+                if (paymentId) {
+                    const order = await db.order.findFirst({ where: { paymentId } });
+                    if (order) {
+                        const won = eventType === "payment.dispute.won";
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: won ? "DISPUTE_WON" : "DISPUTE_LOST",
+                                actor: "WEBHOOK",
+                                data: {
+                                    disputeId: dispute?.id,
+                                    status: dispute?.status,
+                                    amount: (dispute?.amount || 0) / 100,
+                                    eventId,
+                                },
+                            },
                         });
                     }
                 }

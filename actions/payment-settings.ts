@@ -421,3 +421,234 @@ export async function updatePaymentSettings(data: Record<string, unknown>) {
     });
 }
 
+/**
+ * Admin Action: Process refund for an order (with optional inventory restock)
+ */
+export async function processOrderRefundAction(input: {
+    orderId: string;
+    amount: number;
+    reason: string;
+    restockInventory?: boolean;
+}) {
+    try {
+        const adminSession = await requireAdmin();
+
+        const order = await db.order.findUnique({
+            where: { id: input.orderId },
+            include: {
+                items: true,
+                refunds: true,
+            },
+        });
+
+        if (!order) {
+            return { success: false, error: "Order not found" };
+        }
+
+        if (!order.isPaid) {
+            return { success: false, error: "Cannot refund an unpaid order" };
+        }
+
+        const totalRefundedSoFar = order.refunds.reduce(
+            (acc, r) => acc + Number(r.amount),
+            0
+        );
+        const maxRefundable = Number(order.totalAmount) - totalRefundedSoFar;
+
+        if (input.amount <= 0 || input.amount > maxRefundable) {
+            return {
+                success: false,
+                error: `Invalid refund amount. Maximum refundable: ${order.currency} ${maxRefundable.toFixed(2)}`,
+            };
+        }
+
+        let providerRefundId: string | null = null;
+
+        // Process refund with payment gateway if applicable
+        if (order.paymentProvider === "stripe" && order.paymentId) {
+            const stripeConfig = await db.paymentMethod.findUnique({
+                where: { provider: "stripe" },
+            });
+            const creds = stripeConfig?.credentials as any;
+            const secretKey = creds?.secretKey
+                ? decryptString(creds.secretKey)
+                : process.env.STRIPE_SECRET_KEY;
+
+            if (secretKey) {
+                const stripe = new Stripe(secretKey, { apiVersion: "2026-01-28.clover" });
+                const isZeroDecimal = ["JPY", "KRW"].includes((order.currency || "INR").toUpperCase());
+                const refundAmountSmallestUnit = isZeroDecimal
+                    ? Math.round(input.amount)
+                    : Math.round(input.amount * 100);
+
+                const stripeRefund = await stripe.refunds.create({
+                    payment_intent: order.paymentId,
+                    amount: refundAmountSmallestUnit,
+                    reason: "requested_by_customer",
+                    metadata: {
+                        orderId: order.id,
+                        orderNumber: String(order.orderNumber),
+                        adminId: adminSession.userId,
+                    },
+                });
+                providerRefundId = stripeRefund.id;
+            }
+        } else if (order.paymentProvider === "razorpay" && order.paymentId) {
+            const rzpConfig = await db.paymentMethod.findUnique({
+                where: { provider: "razorpay" },
+            });
+            const creds = rzpConfig?.credentials as any;
+            const keyId = creds?.keyId ? decryptString(creds.keyId) : process.env.RAZORPAY_KEY_ID;
+            const keySecret = creds?.keySecret ? decryptString(creds.keySecret) : process.env.RAZORPAY_KEY_SECRET;
+
+            if (keyId && keySecret) {
+                const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+                const rzpRefund = await razorpay.payments.refund(order.paymentId, {
+                    amount: Math.round(input.amount * 100),
+                    notes: {
+                        orderId: order.id,
+                        reason: input.reason,
+                    },
+                });
+                providerRefundId = rzpRefund.id;
+            }
+        } else {
+            providerRefundId = `MANUAL-REFUND-${Date.now()}`;
+        }
+
+        const isFullRefund = totalRefundedSoFar + input.amount >= Number(order.totalAmount);
+
+        await db.$transaction(async (tx) => {
+            // Update order status
+            await (tx as any).order.update({
+                where: { id: order.id },
+                data: {
+                    paymentStatus: isFullRefund ? "REFUNDED" : "PARTIALLY_REFUNDED",
+                    status: isFullRefund ? "CANCELLED" : order.status,
+                },
+            });
+
+            // Create OrderRefund record
+            await (tx as any).orderRefund.create({
+                data: {
+                    orderId: order.id,
+                    paymentId: order.paymentId,
+                    amount: input.amount,
+                    currency: order.currency || "INR",
+                    reason: input.reason,
+                    providerRefundId,
+                    createdBy: `ADMIN:${adminSession.userId}`,
+                },
+            });
+
+            // Restock inventory if requested
+            if (input.restockInventory) {
+                for (const item of order.items) {
+                    if (item.variantId) {
+                        await (tx as any).productVariant.update({
+                            where: { id: item.variantId },
+                            data: {
+                                stockQuantity: {
+                                    increment: item.quantity,
+                                },
+                            },
+                        });
+                    }
+                }
+            }
+
+            // Record audit log
+            await (tx as any).orderEvent.create({
+                data: {
+                    orderId: order.id,
+                    type: "REFUNDED",
+                    actor: "ADMIN",
+                    data: {
+                        adminId: adminSession.userId,
+                        amount: input.amount,
+                        currency: order.currency,
+                        isFullRefund,
+                        reason: input.reason,
+                        providerRefundId,
+                        restocked: Boolean(input.restockInventory),
+                    },
+                },
+            });
+        });
+
+        revalidatePath(`/admin/orders`);
+        revalidatePath(`/admin/orders/${order.id}`);
+
+        return {
+            success: true,
+            message: `Refund of ${order.currency} ${input.amount.toFixed(2)} processed successfully.`,
+        };
+    } catch (err: any) {
+        console.error("Error processing order refund:", err);
+        return { success: false, error: err.message || "Failed to process refund" };
+    }
+}
+
+/**
+ * Admin Action: Log dispute evidence or contest status
+ */
+export async function logDisputeEvidenceAction(input: {
+    orderId: string;
+    disputeId: string;
+    evidenceText: string;
+    trackingCarrierUrl?: string;
+}) {
+    try {
+        const adminSession = await requireAdmin();
+
+        await (db as any).orderEvent.create({
+            data: {
+                orderId: input.orderId,
+                type: "DISPUTE_EVIDENCE_SUBMITTED",
+                actor: "ADMIN",
+                data: {
+                    adminId: adminSession.userId,
+                    disputeId: input.disputeId,
+                    evidenceText: input.evidenceText,
+                    trackingCarrierUrl: input.trackingCarrierUrl,
+                },
+            },
+        });
+
+        revalidatePath(`/admin/orders/${input.orderId}`);
+
+        return { success: true, message: "Dispute evidence logged successfully." };
+    } catch (err: any) {
+        console.error("Error logging dispute evidence:", err);
+        return { success: false, error: err.message || "Failed to log dispute evidence" };
+    }
+}
+
+/**
+ * Admin Action: Get Webhook health status and recent events
+ */
+export async function getWebhookHealthStatsAction() {
+    try {
+        await requireAdmin();
+
+        const [recentEvents, totalCount] = await Promise.all([
+            (db as any).webhookEvent.findMany({
+                take: 20,
+                orderBy: { receivedAt: "desc" },
+            }),
+            (db as any).webhookEvent.count(),
+        ]);
+
+        return {
+            success: true,
+            data: {
+                totalCount,
+                recentEvents,
+            },
+        };
+    } catch (err: any) {
+        console.error("Error fetching webhook health:", err);
+        return { success: false, error: err.message || "Failed to fetch webhook health" };
+    }
+}
+

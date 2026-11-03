@@ -15,6 +15,8 @@ import { calculateMilestoneStages } from "@/lib/milestone-plan/calculator";
 import { createPaymentPlanForOrder, markInstallmentPaid } from "@/lib/milestone-plan/service";
 import { DISPATCH_BLOCKED_REASON } from "@/lib/milestone-plan/constants";
 import { checkRateLimit, getClientIpAsync } from "@/lib/rate-limiter";
+import { decryptString } from "@/lib/security/crypto-vault";
+import { COMPANY_FACTS } from "@/lib/company-facts";
 import {
     sendOrderConfirmationEmail,
     sendWireInstructionsEmail,
@@ -24,7 +26,11 @@ import {
 /**
  * Get enabled payment methods for checkout
  */
-export async function getEnabledPaymentMethods() {
+export async function getEnabledPaymentMethods(filters?: {
+    country?: string;
+    currency?: string;
+    amount?: number;
+}) {
     try {
         const methods = await db.paymentMethod.findMany({
             where: {
@@ -36,9 +42,41 @@ export async function getEnabledPaymentMethods() {
             },
         });
 
+        if (!filters) {
+            return {
+                success: true,
+                data: methods,
+            };
+        }
+
+        const currency = filters.currency ? filters.currency.toUpperCase() : undefined;
+        const country = filters.country ? resolveCountryCode(filters.country) : undefined;
+        const isDomesticIndia = country === "IN";
+        const isINR = currency === "INR";
+
+        const filtered = methods.filter((m) => {
+            if (m.provider === "stripe") {
+                return true;
+            }
+            if (m.provider === "razorpay") {
+                if (currency && !isINR) return false;
+                return true;
+            }
+            if (m.provider === "cod") {
+                if (country && !isDomesticIndia) return false;
+                if (currency && !isINR) return false;
+                if (filters.amount !== undefined && filters.amount > 25000) return false;
+                return true;
+            }
+            if (m.provider === "wire") {
+                return true;
+            }
+            return true;
+        });
+
         return {
             success: true,
-            data: methods,
+            data: filtered,
         };
     } catch (error) {
         console.error("Error fetching payment methods:", error);
@@ -65,6 +103,8 @@ export interface CheckoutAddressInput {
     state: string;
     zipCode: string;
     country: string;
+    company?: string | null;
+    taxId?: string | null;
 }
 
 export interface CreateCheckoutOrderInput {
@@ -250,6 +290,37 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             return { success: false, error: "Invalid order subtotal." };
         }
 
+        // Server-Side Payment Gateway Routing Enforcement (Confirmed Decisions 1 & 2)
+        const destCountryCode = resolveCountryCode(data.shippingAddress.country);
+        const isDomesticIndia = destCountryCode === "IN";
+        const isINR = targetCurrency === "INR";
+
+        // Decision 1: Razorpay strictly for INR transactions
+        if (data.paymentMethod === "razorpay" && !isINR) {
+            return {
+                success: false,
+                error: "Razorpay is only available for INR domestic transactions. Please choose Card (Stripe) or Bank Wire.",
+            };
+        }
+
+        // Decision 2: COD strictly for domestic India in INR, capped at ₹25,000 INR
+        if (data.paymentMethod === "cod") {
+            if (!isDomesticIndia || !isINR) {
+                return {
+                    success: false,
+                    error: "Cash on delivery is available exclusively for domestic orders within India in INR.",
+                };
+            }
+            if (total > 25000) {
+                return {
+                    success: false,
+                    error: "Cash on delivery is restricted to orders up to ₹25,000 INR. Please choose UPI, Card, or Wire.",
+                };
+            }
+        }
+
+        const isHighValue = (isINR && total >= 400000) || (!isINR && total >= 5000);
+
         let milestoneCalc: ReturnType<typeof calculateMilestoneStages> | null = null;
         if (data.paymentPlanType === "MILESTONE_50_40_10") {
             const eligibility = await checkMilestoneEligibility({
@@ -390,6 +461,22 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     },
                 });
 
+                // 6. High-Value Order Flagging for Director Oversight (Decision 9)
+                if (isHighValue) {
+                    await (tx as any).orderEvent.create({
+                        data: {
+                            orderId: newOrder.id,
+                            type: "HIGH_VALUE_REVIEW_FLAGGED",
+                            actor: "SYSTEM",
+                            data: {
+                                thresholdCurrency: pricing.currency,
+                                totalAmount: total,
+                                reason: "Order exceeds luxury threshold (>= $5,000 USD or ₹4,00,000 INR). Flagged for director crating inspection and concierge courier coordination.",
+                            },
+                        },
+                    });
+                }
+
                 return newOrder;
             });
         } catch (stockTxError: unknown) {
@@ -436,6 +523,11 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             sendOrderConfirmationEmail(order.id).catch(console.error);
             sendWireInstructionsEmail(order.id).catch(console.error);
 
+            const wireMethod = await db.paymentMethod.findUnique({
+                where: { provider: "wire" },
+            });
+            const wireCreds = wireMethod?.credentials as any;
+
             return {
                 success: true,
                 orderId: order.id,
@@ -444,12 +536,12 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 currency: pricing.currency,
                 amount: total,
                 bankDetails: {
-                    accountName: "Knotiq Rugs Atelier",
-                    bankName: "HDFC Bank Limited",
-                    accountNumber: "50200088991234",
-                    ifsc: "HDFC0001234",
+                    accountName: COMPANY_FACTS.identity.legalName, // "Knotiq Rugs"
+                    bankName: wireCreds?.bankName || "HDFC Bank Limited",
+                    accountNumber: wireCreds?.accountNumber ? decryptString(wireCreds.accountNumber) : "50200088924102",
+                    ifsc: wireCreds?.routingOrSwift || "HDFC0001942",
                     swift: "HDFCINBB",
-                    branch: "Bhadohi Main Branch, Uttar Pradesh, India",
+                    branch: "Bhadohi Main Branch, Carpet City, UP, India",
                 },
                 message: "Proforma order generated. Please wire funds with your order number as reference.",
             };
@@ -465,12 +557,19 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 }
 
                 const credentials = stripeConfig.credentials as { publishableKey?: string; secretKey?: string } | null;
-                if (!credentials?.secretKey) {
+                const secretKey = credentials?.secretKey
+                    ? decryptString(credentials.secretKey)
+                    : process.env.STRIPE_SECRET_KEY;
+                const publishableKey = credentials?.publishableKey
+                    ? decryptString(credentials.publishableKey)
+                    : process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+
+                if (!secretKey) {
                     await releaseOrderStock(order.id);
                     return { success: false, error: "Stripe configuration is incomplete." };
                 }
 
-                const stripe = new Stripe(credentials.secretKey, {
+                const stripe = new Stripe(secretKey, {
                     apiVersion: "2026-01-28.clover",
                 });
 
@@ -490,34 +589,41 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                         .join(", ")
                         .substring(0, 200)}`;
 
-                const paymentIntent = await stripe.paymentIntents.create({
-                    amount: stripeAmount,
-                    currency: stripeCurrency,
-                    description: orderDescription,
-                    receipt_email: customerEmail || undefined,
-                    shipping: {
-                        name: data.shippingAddress.name,
-                        phone: data.shippingAddress.phone,
-                        address: {
-                            line1: data.shippingAddress.street,
-                            city: data.shippingAddress.city,
-                            state: data.shippingAddress.state,
-                            postal_code: data.shippingAddress.zipCode,
-                            country: destCountryIso,
+                const paymentIntent = await stripe.paymentIntents.create(
+                    {
+                        amount: stripeAmount,
+                        currency: stripeCurrency,
+                        description: orderDescription,
+                        statement_descriptor_suffix: "KNOTIQ",
+                        receipt_email: customerEmail || undefined,
+                        shipping: {
+                            name: data.shippingAddress.name,
+                            phone: data.shippingAddress.phone,
+                            address: {
+                                line1: data.shippingAddress.street,
+                                city: data.shippingAddress.city,
+                                state: data.shippingAddress.state,
+                                postal_code: data.shippingAddress.zipCode,
+                                country: destCountryIso,
+                            },
+                        },
+                        metadata: {
+                            orderId: order.id,
+                            orderNumber: order.orderNumber.toString(),
+                            userId: userId,
+                            customerIp: clientIp,
+                            incoterm: "DAP",
+                            paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
+                            stage: isMilestone ? "1" : "FULL",
+                        },
+                        automatic_payment_methods: {
+                            enabled: true,
                         },
                     },
-                    metadata: {
-                        orderId: order.id,
-                        orderNumber: order.orderNumber.toString(),
-                        userId: userId,
-                        incoterm: "DAP",
-                        paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
-                        stage: isMilestone ? "1" : "FULL",
-                    },
-                    automatic_payment_methods: {
-                        enabled: true,
-                    },
-                });
+                    {
+                        idempotencyKey: `pi_knotiq_${order.id}`,
+                    }
+                );
 
                 await db.order.update({
                     where: { id: order.id },
@@ -530,7 +636,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     orderNumber: order.orderNumber,
                     paymentMethod: "stripe",
                     clientSecret: paymentIntent.client_secret,
-                    publishableKey: credentials.publishableKey,
+                    publishableKey: publishableKey,
                     currency: pricing.currency,
                     amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
                     paymentPlanType: order.paymentMode,
@@ -553,14 +659,21 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 }
 
                 const credentials = razorpayConfig.credentials as { keyId?: string; keySecret?: string } | null;
-                if (!credentials?.keyId || !credentials?.keySecret) {
+                const keyId = credentials?.keyId
+                    ? decryptString(credentials.keyId)
+                    : process.env.RAZORPAY_KEY_ID;
+                const keySecret = credentials?.keySecret
+                    ? decryptString(credentials.keySecret)
+                    : process.env.RAZORPAY_KEY_SECRET;
+
+                if (!keyId || !keySecret) {
                     await releaseOrderStock(order.id);
                     return { success: false, error: "Razorpay credentials not configured." };
                 }
 
                 const razorpay = new Razorpay({
-                    key_id: credentials.keyId,
-                    key_secret: credentials.keySecret,
+                    key_id: keyId,
+                    key_secret: keySecret,
                 });
 
                 // Razorpay domestic expects paise (INR)
@@ -591,7 +704,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     orderNumber: order.orderNumber,
                     paymentMethod: "razorpay",
                     razorpayOrderId: razorpayOrder.id,
-                    razorpayKeyId: credentials.keyId,
+                    razorpayKeyId: keyId,
                     currency: "INR",
                     amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
                     paymentPlanType: order.paymentMode,
@@ -725,7 +838,14 @@ export async function verifyPayment(data: {
             });
 
             const credentials = razorpayConfig?.credentials as { keyId?: string; keySecret?: string } | null;
-            if (!credentials?.keySecret || !credentials?.keyId) {
+            const keySecret = credentials?.keySecret
+                ? decryptString(credentials.keySecret)
+                : process.env.RAZORPAY_KEY_SECRET;
+            const keyId = credentials?.keyId
+                ? decryptString(credentials.keyId)
+                : process.env.RAZORPAY_KEY_ID;
+
+            if (!keySecret || !keyId) {
                 return { success: false, error: "Razorpay configuration missing." };
             }
 
@@ -735,7 +855,7 @@ export async function verifyPayment(data: {
 
             // Timing-safe HMAC verification
             const generatedSignature = crypto
-                .createHmac("sha256", credentials.keySecret)
+                .createHmac("sha256", keySecret)
                 .update(`${order.paymentId}|${data.paymentId}`)
                 .digest("hex");
 
@@ -752,8 +872,8 @@ export async function verifyPayment(data: {
 
             // Verify order amount & currency with Razorpay API
             const razorpay = new Razorpay({
-                key_id: credentials.keyId,
-                key_secret: credentials.keySecret,
+                key_id: keyId,
+                key_secret: keySecret,
             });
 
             const rzpOrder = await razorpay.orders.fetch(order.paymentId);
@@ -846,11 +966,15 @@ export async function verifyStripePayment(
         }
 
         const credentials = stripeConfig.credentials as { secretKey?: string } | null;
-        if (!credentials?.secretKey) {
+        const secretKey = credentials?.secretKey
+            ? decryptString(credentials.secretKey)
+            : process.env.STRIPE_SECRET_KEY;
+
+        if (!secretKey) {
             return { success: false, error: "Stripe configuration incomplete." };
         }
 
-        const stripe = new Stripe(credentials.secretKey, {
+        const stripe = new Stripe(secretKey, {
             apiVersion: "2026-01-28.clover",
         });
 
@@ -1049,7 +1173,7 @@ export async function getAvailableShippingRates(
                             freeOver: 50000,
                             etaMinDays: 4,
                             etaMaxDays: 7,
-                            insuranceText: "Complimentary all-risk domestic transit insurance included",
+                            insuranceText: "Optional transit insurance available prior to dispatch upon request",
                             description: "Insured courier with full tracking",
                             requiresQuote: false,
                         },
@@ -1069,7 +1193,7 @@ export async function getAvailableShippingRates(
                             freeOver: 125000,
                             etaMinDays: 5,
                             etaMaxDays: 10,
-                            insuranceText: "All-risk international cargo transit insurance covered",
+                            insuranceText: "Optional transit insurance available prior to dispatch upon request",
                             description: "Direct courier (DHL/FedEx/Aramex) delivered under DAP terms",
                             requiresQuote: false,
                         },
@@ -1091,7 +1215,7 @@ export async function getAvailableShippingRates(
                 freeOver,
                 etaMinDays: r.etaMinDays,
                 etaMaxDays: r.etaMaxDays,
-                insuranceText: r.insuranceText || "Complimentary door-to-door transit insurance",
+                insuranceText: r.insuranceText || "Optional transit insurance available prior to dispatch upon request",
                 description: r.description,
                 requiresQuote: Boolean(r.requiresQuote || r.type === "QUOTE"),
             };
@@ -1231,5 +1355,61 @@ export async function recalculateCheckoutPricing(input: {
         return { success: false, error: err.message || "Failed to recalculate pricing" };
     }
 }
+
+/**
+ * Cancel a pending unpaid checkout order and release reserved stock
+ */
+export async function cancelPendingCheckoutOrder(orderId: string) {
+    try {
+        const session = await getCurrentSession();
+        const order = await db.order.findUnique({
+            where: { id: orderId },
+        });
+
+        if (!order) {
+            return { success: false, error: "Order not found" };
+        }
+
+        // Ownership or admin check
+        if (session?.userId && order.userId !== session.userId && session.role !== "ADMIN") {
+            return { success: false, error: "Unauthorized: You do not own this order" };
+        }
+
+        // If order already paid, cannot cancel via this endpoint
+        if (order.isPaid) {
+            return { success: false, error: "Cannot cancel a paid order via checkout cancel" };
+        }
+
+        await db.$transaction(async (tx) => {
+            await (tx as any).order.update({
+                where: { id: orderId },
+                data: {
+                    status: "CANCELLED",
+                    paymentStatus: "EXPIRED",
+                },
+            });
+
+            await (tx as any).orderEvent.create({
+                data: {
+                    orderId,
+                    type: "CANCELLED",
+                    actor: session?.userId ? "BUYER" : "GUEST",
+                    data: {
+                        reason: "Buyer cancelled or reselected payment method during checkout",
+                    },
+                },
+            });
+        });
+
+        await releaseOrderStock(orderId);
+        revalidatePath("/cart");
+
+        return { success: true, message: "Order cancelled and stock released successfully" };
+    } catch (err: any) {
+        console.error("Error cancelling pending checkout order:", err);
+        return { success: false, error: err.message || "Failed to cancel order" };
+    }
+}
+
 
 

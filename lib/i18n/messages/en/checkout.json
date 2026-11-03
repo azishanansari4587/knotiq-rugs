@@ -1,0 +1,110 @@
+{
+  "header": {
+    "title": "Secure Atelier Checkout",
+    "backToCart": "Return to Bag"
+  },
+  "steps": {
+    "information": "Information",
+    "shipping": "Shipping",
+    "payment": "Payment",
+    "review": "Review"
+  },
+  "customer": {
+    "contact": "Contact Information",
+    "email": "Email Address",
+    "newsletterOptIn": "Keep me updated on newly sheared one-of-a-kind rugs and atelier lookbooks",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign In",
+    "guestNotice": "You are checking out as a guest. You can create an account after order confirmation."
+  },
+  "address": {
+    "shippingTitle": "Shipping Address",
+    "billingTitle": "Billing Address",
+    "country": "Country / Region",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "company": "Company Name (Optional)",
+    "taxId": "VAT / GST / Tax ID (Optional for B2B)",
+    "street": "Street Address & House / Apartment Number",
+    "city": "City",
+    "state": "State / Province / Emirate",
+    "postalCode": "Postal / ZIP Code",
+    "phone": "Phone Number (For Courier Delivery Coordination)",
+    "deliveryInstructions": "Delivery Instructions (e.g. gate code, floor, landmark)",
+    "sameAsShipping": "Billing address is the same as shipping address",
+    "differentBilling": "Use a different billing address",
+    "savedAddress": "Use a saved address"
+  },
+  "shipping": {
+    "title": "Delivery Method",
+    "freeDelivery": "Complimentary Atelier Delivery",
+    "standardCourier": "DHL Express / FedEx Priority International",
+    "domesticCourier": "BlueDart / DTDC Express (Domestic India)",
+    "transitRange": {
+      "northAmerica": "Estimated Transit: 4–8 business days",
+      "middleEastGcc": "Estimated Transit: 2–5 business days",
+      "unitedKingdomEurope": "Estimated Transit: 4–8 business days",
+      "australiaAsiaPacific": "Estimated Transit: 5–10 business days",
+      "domesticIndia": "Estimated Transit: 3–7 business days"
+    },
+    "couriersNote": "Dispatched via DHL Express, FedEx, UPS, or Aramex with end-to-end tracking.",
+    "dapAdvisory": "Standard international shipments are delivered DAP (Delivered at Place). Import duties and destination taxes, if levied by local customs authorities, are collected directly by the courier upon delivery.",
+    "insuranceNote": "Optional transit insurance available prior to dispatch upon request."
+  },
+  "payment": {
+    "title": "Payment Method",
+    "subtitle": "Transactions are encrypted and settled securely. Select your preferred payment method.",
+    "stripe": {
+      "title": "Credit / Debit Card & Digital Wallets",
+      "description": "Secure international card checkout supporting Visa, Mastercard, Amex, Apple Pay, and Google Pay."
+    },
+    "razorpay": {
+      "title": "UPI, Netbanking & Domestic Cards (India)",
+      "description": "Instant payment via Google Pay, PhonePe, Paytm, BHIM UPI, Netbanking, or domestic cards."
+    },
+    "wire": {
+      "title": "Direct Bank Wire Transfer (T/T)",
+      "description": "Recommended for high-value orders. A formal proforma commercial invoice will be issued. Inventory is reserved for 5 business days pending remittance.",
+      "beneficiary": "Beneficiary Name",
+      "referencePrompt": "Please include your Order Number in your transfer narration."
+    },
+    "cod": {
+      "title": "Cash on Delivery (India Only)",
+      "description": "Pay cash upon physical delivery. Available for domestic orders up to ₹25,000 INR. Courier phone confirmation is required prior to dispatch.",
+      "capNotice": "Cash on delivery is restricted to orders up to ₹25,000 INR."
+    },
+    "milestone": {
+      "title": "3-Stage Artisan Milestone Plan",
+      "description": "Pay 50% deposit now to commission weaving, 40% before atelier dispatch, and 10% after delivery. Available for standard size catalog orders $500 USD+."
+    }
+  },
+  "review": {
+    "title": "Final Order Review",
+    "termsAgree": "I have read and agree to the Terms of Service, Privacy Policy, and 14-Day Return Policy (Standard Sizes).",
+    "placeOrder": "Place Order",
+    "payNow": "Pay Now",
+    "processing": "Securing your order...",
+    "sessionTimeout": "Your session has expired. Please refresh the page.",
+    "outOfStock": "One or more items are no longer available in the requested quantity."
+  },
+  "summary": {
+    "title": "Order Summary",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "free": "Free",
+    "tax": "Estimated Taxes",
+    "taxDomestic": "Inclusive of 18% GST (India)",
+    "taxExport": "Zero-Rated Export (Duties paid on arrival)",
+    "discount": "Discount",
+    "total": "Total Amount",
+    "showSummary": "Show Order Summary",
+    "hideSummary": "Hide Order Summary"
+  },
+  "trust": {
+    "origin": "Direct from master weavers in Bhadohi-Mirzapur, India",
+    "returns": "14-Day Return Policy on standard catalog rugs",
+    "support": "Dubai & Bhadohi Concierge Support: info@knotiqrugs.com | WhatsApp: +971 544829117",
+    "secure": "Payments processed securely by Stripe & Razorpay"
+  }
+}
+

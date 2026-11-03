@@ -92,7 +92,7 @@ describe("Cart Rebuild & Knotiq Policy Compliance Suite", () => {
       currency: "USD",
       context: {
         now: new Date(),
-        offers: [],
+        autoOffers: [],
         fxRates: { INR: 1.0, USD: 0.012 },
       },
     });

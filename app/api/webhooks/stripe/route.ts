@@ -5,6 +5,7 @@ import { releaseOrderStock } from "@/lib/checkout/stock";
 import { sendPaymentReceivedEmail } from "@/lib/checkout/order-emails";
 import { markRoomPreviewPaid } from "@/lib/room-preview/service";
 import { markInstallmentPaid } from "@/lib/milestone-plan/service";
+import { decryptString } from "@/lib/security/crypto-vault";
 
 export const runtime = "nodejs";
 
@@ -31,8 +32,12 @@ export async function POST(req: NextRequest) {
         });
 
         const credentials = stripeConfig?.credentials as { secretKey?: string; webhookSecret?: string } | null;
-        const secretKey = credentials?.secretKey || process.env.STRIPE_SECRET_KEY;
-        const webhookSecret = credentials?.webhookSecret || process.env.STRIPE_WEBHOOK_SECRET;
+        const secretKey = credentials?.secretKey
+            ? decryptString(credentials.secretKey)
+            : process.env.STRIPE_SECRET_KEY;
+        const webhookSecret = credentials?.webhookSecret
+            ? decryptString(credentials.webhookSecret)
+            : process.env.STRIPE_WEBHOOK_SECRET;
 
         if (!secretKey) {
             console.error("[Stripe Webhook] Stripe secretKey is missing from configuration");
@@ -169,6 +174,35 @@ export async function POST(req: NextRequest) {
 
                 if (!order) {
                     console.error(`[Stripe Webhook] Order ${orderId} not found for payment_intent ${paymentIntent.id}`);
+                    break;
+                }
+
+                // Currency & Amount parity verification
+                const isZeroDecimal = ["JPY", "KRW"].includes((order.currency || "INR").toUpperCase());
+                const expectedCents = isZeroDecimal ? Math.round(Number(order.totalAmount)) : Math.round(Number(order.totalAmount) * 100);
+
+                if (
+                    paymentIntent.currency.toUpperCase() !== (order.currency || "INR").toUpperCase() ||
+                    paymentIntent.amount < expectedCents
+                ) {
+                    console.error(
+                        `[Stripe Webhook] Amount/currency mismatch on order ${orderId}: expected ${expectedCents} ${(order.currency || "INR")}, received ${paymentIntent.amount} ${paymentIntent.currency}`
+                    );
+                    await (db as any).orderEvent.create({
+                        data: {
+                            orderId,
+                            type: "PAYMENT_MISMATCH_SUSPECTED",
+                            actor: "WEBHOOK",
+                            data: {
+                                expectedAmountCents: expectedCents,
+                                receivedAmount: paymentIntent.amount,
+                                expectedCurrency: order.currency,
+                                receivedCurrency: paymentIntent.currency,
+                                paymentIntentId: paymentIntent.id,
+                                eventId: event.id,
+                            },
+                        },
+                    });
                     break;
                 }
 
@@ -326,6 +360,138 @@ export async function POST(req: NextRequest) {
                                     },
                                 },
                             });
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "payment_intent.processing": {
+                const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                const orderId = (paymentIntent.metadata?.orderId as string) || null;
+                if (orderId) {
+                    await (db as any).orderEvent.create({
+                        data: {
+                            orderId,
+                            type: "PAYMENT_PROCESSING",
+                            actor: "WEBHOOK",
+                            data: {
+                                paymentIntentId: paymentIntent.id,
+                                eventId: event.id,
+                                message: "Payment authorization is currently processing asynchronously.",
+                            },
+                        },
+                    });
+                }
+                break;
+            }
+
+            case "payment_intent.canceled": {
+                const paymentIntent = event.data.object as Stripe.PaymentIntent;
+                const orderId = (paymentIntent.metadata?.orderId as string) || null;
+                if (orderId) {
+                    const order = await db.order.findUnique({ where: { id: orderId } });
+                    if (order && !order.isPaid) {
+                        await db.$transaction(async (tx) => {
+                            await (tx as any).order.update({
+                                where: { id: orderId },
+                                data: {
+                                    paymentStatus: "EXPIRED",
+                                    status: "CANCELLED",
+                                },
+                            });
+
+                            await (tx as any).orderEvent.create({
+                                data: {
+                                    orderId,
+                                    type: "PAYMENT_CANCELED",
+                                    actor: "WEBHOOK",
+                                    data: {
+                                        paymentIntentId: paymentIntent.id,
+                                        cancellationReason: paymentIntent.cancellation_reason,
+                                        eventId: event.id,
+                                    },
+                                },
+                            });
+                        });
+                        await releaseOrderStock(orderId);
+                    }
+                }
+                break;
+            }
+
+            case "charge.dispute.created": {
+                const dispute = event.data.object as Stripe.Dispute;
+                const paymentIntentId = typeof dispute.payment_intent === "string" ? dispute.payment_intent : null;
+                if (paymentIntentId) {
+                    const order = await db.order.findFirst({ where: { paymentId: paymentIntentId } });
+                    if (order) {
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: "DISPUTE_OPENED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    disputeId: dispute.id,
+                                    amount: dispute.amount / 100,
+                                    currency: dispute.currency.toUpperCase(),
+                                    reason: dispute.reason,
+                                    status: dispute.status,
+                                    evidenceDueBy: dispute.evidence_details?.due_by,
+                                    eventId: event.id,
+                                },
+                            },
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "charge.dispute.closed": {
+                const dispute = event.data.object as Stripe.Dispute;
+                const paymentIntentId = typeof dispute.payment_intent === "string" ? dispute.payment_intent : null;
+                if (paymentIntentId) {
+                    const order = await db.order.findFirst({ where: { paymentId: paymentIntentId } });
+                    if (order) {
+                        const won = dispute.status === "won";
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: won ? "DISPUTE_WON" : "DISPUTE_LOST",
+                                actor: "WEBHOOK",
+                                data: {
+                                    disputeId: dispute.id,
+                                    status: dispute.status,
+                                    amount: dispute.amount / 100,
+                                    currency: dispute.currency.toUpperCase(),
+                                    eventId: event.id,
+                                },
+                            },
+                        });
+                    }
+                }
+                break;
+            }
+
+            case "refund.failed":
+            case "refund.updated": {
+                const refund = event.data.object as Stripe.Refund;
+                const paymentIntentId = typeof refund.payment_intent === "string" ? refund.payment_intent : null;
+                if (paymentIntentId) {
+                    const order = await db.order.findFirst({ where: { paymentId: paymentIntentId } });
+                    if (order) {
+                        await (db as any).orderEvent.create({
+                            data: {
+                                orderId: order.id,
+                                type: event.type === "refund.failed" ? "REFUND_FAILED" : "REFUND_UPDATED",
+                                actor: "WEBHOOK",
+                                data: {
+                                    refundId: refund.id,
+                                    status: refund.status,
+                                    failureReason: refund.failure_reason,
+                                    eventId: event.id,
+                                },
+                            },
                         });
                     }
                 }
