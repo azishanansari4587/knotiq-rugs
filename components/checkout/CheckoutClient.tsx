@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -39,6 +39,8 @@ import {
     AvailableShippingRateOption,
 } from "@/actions/checkout";
 import { CouponInput } from "@/components/checkout/CouponInput";
+import { useCurrencyStore } from "@/store/currency-store";
+import { SUPPORTED_CURRENCIES, isSupportedCurrency, isProviderAllowedForCurrency } from "@/lib/currency/config";
 import {
     resolveCountryCode,
     COMMON_DESTINATION_COUNTRIES,
@@ -123,7 +125,6 @@ export default function CheckoutClient({
     initialCoupon = null,
     initialTaxLines = [],
     initialDutiesNotice = "",
-    enabledCurrencies = ["INR", "USD", "EUR", "GBP", "AED"],
     isGuest = false,
     userEmail = null,
 }: CheckoutClientProps) {
@@ -132,6 +133,9 @@ export default function CheckoutClient({
 
     // Currency & Pricing state
     const [currency, setCurrency] = useState<string>("INR");
+    // Top-bar currency is the single source of truth: checkout follows it (and updates it)
+    const globalCurrency = useCurrencyStore((s) => s.currency);
+    const enabledCurrencies: string[] = [...SUPPORTED_CURRENCIES];
     const [currentSubtotal, setCurrentSubtotal] = useState<number>(initialSubtotal);
     const [currentShippingPrice, setCurrentShippingPrice] = useState<number>(initialShipping);
     const [currentDiscount, setCurrentDiscount] = useState<number>(0);
@@ -182,15 +186,15 @@ export default function CheckoutClient({
             : [
                 {
                     id: "default_standard",
-                    name: "Standard Insured Courier",
+                    name: "Standard Courier",
                     price: initialSubtotal >= 50000 ? 0 : 2500,
                     currency: "INR",
                     isFree: initialSubtotal >= 50000,
                     freeOver: 50000,
                     etaMinDays: 4,
                     etaMaxDays: 7,
-                    insuranceText: "Complimentary all-risk door-to-door transit insurance included",
-                    description: "Insured surface/air courier with tracking and delivery confirmation",
+                    insuranceText: "Transit insurance is not included automatically; available on request",
+                    description: "Courier delivery with tracking. Import duties and taxes are payable by the recipient (DAP) unless otherwise agreed",
                     requiresQuote: false,
                 },
             ]
@@ -280,8 +284,8 @@ export default function CheckoutClient({
     };
 
     // Currency Switcher handler
-    const handleCurrencySwitch = async (newCurr: string) => {
-        if (newCurr === currency || isRecalculating) return;
+    const handleCurrencySwitch = async (newCurr: string, silent = false) => {
+        if (!isSupportedCurrency(newCurr) || newCurr === currency || isRecalculating) return;
         setIsRecalculating(true);
         try {
             const countryCode = getActiveCountryCode();
@@ -319,7 +323,7 @@ export default function CheckoutClient({
                 if (res.shippingRates && res.shippingRates.length > 0) {
                     setAvailableShippingRates(res.shippingRates);
                 }
-                toast.success(`Displaying checkout pricing in ${newCurr}`);
+                if (!silent) toast.success(`Displaying checkout pricing in ${newCurr}`);
             } else {
                 toast.error(res.error || "Failed to switch currency");
             }
@@ -330,6 +334,28 @@ export default function CheckoutClient({
             setIsRecalculating(false);
         }
     };
+
+    // Follow the top-bar currency (also handles first load after geo-detection / saved choice)
+    useEffect(() => {
+        if (globalCurrency && globalCurrency !== currency) {
+            void handleCurrencySwitch(globalCurrency, true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [globalCurrency]);
+
+    // Razorpay settles in INR only: hide it for other currencies and move selection if needed
+    const availablePaymentMethods = enabledPaymentMethods.filter((m) =>
+        isProviderAllowedForCurrency(m.provider, currency)
+    );
+    useEffect(() => {
+        if (
+            availablePaymentMethods.length > 0 &&
+            !availablePaymentMethods.some((m) => m.provider === selectedPayment)
+        ) {
+            setSelectedPayment(availablePaymentMethods[0].provider);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currency]);
 
     // Transition from Address -> Shipping options
     const handleAddressSubmit = async () => {
@@ -475,7 +501,7 @@ export default function CheckoutClient({
                     amount: result.amount || effectiveTotal,
                     currency: result.currency || currency,
                     wireInstructions: (result as any).wireInstructions || {
-                        beneficiary: "Knotiq Rugs Private Limited",
+                        beneficiary: "Knotiq Rugs",
                         bank: "HDFC Bank Limited",
                         branch: "Bhadohi Main Branch, Carpet City, UP, India",
                         accountNumber: "50200088924102",
@@ -1315,7 +1341,12 @@ export default function CheckoutClient({
                                     </div>
                                 ) : !stripeClientSecret && !razorpayOrderId ? (
                                     <div className="space-y-3">
-                                        {enabledPaymentMethods.map((method) => (
+                                        {availablePaymentMethods.length === 0 && (
+                                            <p className="text-sm text-stone-600">
+                                                No payment method is available in {currency}. Please switch the currency to INR or contact us.
+                                            </p>
+                                        )}
+                                        {availablePaymentMethods.map((method) => (
                                             <div
                                                 key={method.provider}
                                                 onClick={() => setSelectedPayment(method.provider)}
@@ -1454,7 +1485,7 @@ export default function CheckoutClient({
                                             <button
                                                 key={curr}
                                                 type="button"
-                                                onClick={() => handleCurrencySwitch(curr)}
+                                                onClick={() => useCurrencyStore.getState().setCurrency(curr)}
                                                 disabled={isRecalculating}
                                                 className={`px-2.5 py-1 text-xs font-mono font-medium rounded transition-all ${currency === curr
                                                     ? "bg-stone-900 text-white shadow-sm font-bold"

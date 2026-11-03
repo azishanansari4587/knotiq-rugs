@@ -9,6 +9,7 @@ import { getCurrentSession, requireAdmin } from "@/lib/auth-session";
 import { hasPrice, getNumericPrice } from "@/lib/pricing";
 import { reserveCartStockInTransaction, releaseOrderStock } from "@/lib/checkout/stock";
 import { calculatePricing, recordCouponRedemption } from "@/lib/checkout/pricing-engine";
+import { isSupportedCurrency, isProviderAllowedForCurrency } from "@/lib/currency/config";
 import { resolveCountryCode } from "@/lib/incoterms";
 import { checkRateLimit, getClientIpAsync } from "@/lib/rate-limiter";
 import {
@@ -199,6 +200,15 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
         });
 
         const targetCurrency = data.currency ? data.currency.toUpperCase() : "INR";
+        if (!isSupportedCurrency(targetCurrency)) {
+            return { success: false, error: `Currency ${targetCurrency} is not supported.` };
+        }
+        if (!isProviderAllowedForCurrency(data.paymentMethod, targetCurrency)) {
+            return {
+                success: false,
+                error: "Razorpay accepts INR only. Please choose card payment (Stripe) or switch the currency to INR.",
+            };
+        }
         const effectiveBillingAddress = data.isBillingSameAsShipping !== false
             ? data.shippingAddress
             : (data.billingAddress || data.shippingAddress);
@@ -1070,6 +1080,9 @@ export async function recalculateCheckoutPricing(input: {
         }
 
         const targetCurrency = input.currency ? input.currency.toUpperCase() : "INR";
+        if (!isSupportedCurrency(targetCurrency)) {
+            return { success: false, error: `Currency ${targetCurrency} is not supported.` };
+        }
         const pricing = await calculatePricing({
             lines: pricingLines,
             destinationCountry: input.destinationCountry || "IN",

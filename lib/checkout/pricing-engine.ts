@@ -63,6 +63,7 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { checkRateLimit } from "@/lib/rate-limiter";
+import { getFxRates } from "@/lib/currency/fx";
 import { getDestinationIncotermAdvisory } from "@/lib/incoterms";
 
 // ============================================================================
@@ -1081,6 +1082,7 @@ export async function calculatePricing(
                     stackable: false,
                     isActive: false,
                 },
+                fxRates: await getFxRates(),
                 now,
             });
         }
@@ -1287,6 +1289,7 @@ export async function calculatePricing(
         shippingRates,
         taxRules,
         previousOrderCount,
+        fxRates: await getFxRates(),
         now,
     });
 }

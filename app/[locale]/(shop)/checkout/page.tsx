@@ -3,6 +3,7 @@ import { getCurrentSession } from "@/lib/auth-session";
 import { getCartWithItems } from "@/actions/cart";
 import { getEnabledPaymentMethods, getAvailableShippingRates } from "@/actions/checkout";
 import { calculatePricing } from "@/lib/checkout/pricing-engine";
+import { SUPPORTED_CURRENCIES } from "@/lib/currency/config";
 import { resolveCountryCode } from "@/lib/incoterms";
 import { db } from "@/lib/db";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
@@ -35,9 +36,8 @@ export default async function CheckoutPage({
         userEmail = userRec?.email || null;
     }
 
-    const enabledCurrencies = Array.isArray((settings as any)?.enabledCurrencies)
-        ? ((settings as any).enabledCurrencies as string[])
-        : ["INR", "USD", "EUR", "GBP", "AED"];
+    // Currency list is fixed to the 7 storefront currencies (same as the top-bar switcher)
+    const enabledCurrencies: string[] = [...SUPPORTED_CURRENCIES];
 
     // Get cart
     const cart = await getCartWithItems();

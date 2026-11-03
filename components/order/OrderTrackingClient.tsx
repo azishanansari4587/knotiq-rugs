@@ -207,8 +207,8 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                 <div>
                                     <span className="text-stone-500 block text-[11px]">Beneficiary Name</span>
                                     <div className="flex items-center justify-between pr-2">
-                                        <span className="font-semibold text-stone-900">Knotiq Rugs Private Limited</span>
-                                        <button onClick={() => handleCopy("Knotiq Rugs Private Limited", "Beneficiary")} className="text-stone-400 hover:text-stone-800">
+                                        <span className="font-semibold text-stone-900">Knotiq Rugs</span>
+                                        <button onClick={() => handleCopy("Knotiq Rugs", "Beneficiary")} className="text-stone-400 hover:text-stone-800">
                                             {copiedField === "Beneficiary" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                                         </button>
                                     </div>

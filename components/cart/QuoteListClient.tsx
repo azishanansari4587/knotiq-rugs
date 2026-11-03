@@ -25,6 +25,7 @@ import { submitContactForm } from "@/actions/contact";
 import { removeFromCartAction } from "@/actions/cart";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 import { CouponInput } from "@/components/checkout/CouponInput";
+import { useCurrencyStore } from "@/store/currency-store";
 
 export interface QuoteDisplayItem {
   id: string;
@@ -66,6 +67,10 @@ export default function QuoteListClient({
   initialCoupon = null,
 }: QuoteListClientProps) {
   const [items, setItems] = useState<QuoteDisplayItem[]>(initialDbItems);
+  // Subscribe to currency + rates so every price on this page re-renders on top-bar currency change
+  const activeCurrency = useCurrencyStore((s) => s.currency);
+  useCurrencyStore((s) => s.rates);
+  const formatConvertedPrice = useCurrencyStore((s) => s.formatConvertedPrice);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
@@ -271,7 +276,7 @@ ${generalNotes || "None"}
                   2
                 </span>
                 <span>
-                  <strong>Formal Proposal Delivery:</strong> You receive an itemized commercial quotation including express door-to-door insured air freight.
+                  <strong>Formal Proposal Delivery:</strong> You receive an itemized commercial quotation including shipping options for your destination (transit insurance quoted on request).
                 </span>
               </div>
               <div className="flex items-start gap-3">
@@ -421,7 +426,7 @@ ${generalNotes || "None"}
                       </Link>
                       <span className="text-xs text-amber-800 font-medium mt-0.5 block">
                         {item.price && item.price > 0
-                          ? `₹${Number(item.price).toLocaleString("en-IN")} each · Direct Checkout Ready`
+                          ? `${formatConvertedPrice(Number(item.price))} each · Direct Checkout Ready`
                           : "Price on Request · Handmade"}
                       </span>
                     </div>
@@ -541,7 +546,7 @@ ${generalNotes || "None"}
                     destinationCountry="IN"
                     initialCode={initialCoupon}
                     appliedCode={appliedCoupon?.code}
-                    appliedDiscountFormatted={appliedCoupon?.savingsFormatted}
+                    appliedDiscountFormatted={appliedCoupon ? formatConvertedPrice(appliedCoupon.discountAmount) : null}
                     onApplyCoupon={(appliedCode, info) => {
                       setAppliedCoupon({
                         code: appliedCode,
@@ -561,21 +566,25 @@ ${generalNotes || "None"}
                 <div className="space-y-1.5 pt-2 border-t border-stone-100 text-xs">
                   <div className="flex justify-between text-stone-600">
                     <span>Subtotal</span>
-                    <span>₹{pricedSubtotal.toLocaleString("en-IN")}</span>
+                    <span>{formatConvertedPrice(pricedSubtotal)}</span>
                   </div>
                   {effectiveDiscount > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">
                       <span>Coupon Discount ({appliedCoupon?.code})</span>
-                      <span>-₹{effectiveDiscount.toLocaleString("en-IN")}</span>
+                      <span>-{formatConvertedPrice(effectiveDiscount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-stone-600">
-                    <span>Insured Worldwide Shipping</span>
-                    <span className="text-emerald-700 font-medium">COMPLIMENTARY</span>
+                    <span>Shipping</span>
+                    <span>Calculated at checkout</span>
                   </div>
+                  <p className="text-[11px] text-stone-500 leading-snug">
+                    Import duties and taxes are payable by the recipient on delivery (DAP) unless otherwise agreed.
+                    Final amount is confirmed at checkout in {activeCurrency}.
+                  </p>
                   <div className="flex justify-between text-base font-semibold text-stone-900 pt-2 border-t border-stone-100">
                     <span>Total</span>
-                    <span>₹{effectivePricedTotal.toLocaleString("en-IN")}</span>
+                    <span>{formatConvertedPrice(effectivePricedTotal)}</span>
                   </div>
                 </div>
 
