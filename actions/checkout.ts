@@ -1345,6 +1345,7 @@ export async function recalculateCheckoutPricing(input: {
                 taxTotal: pricing.tax.amount.toNumber(),
                 total: pricing.total.toNumber(),
                 currency: pricing.currency,
+                fxRate: pricing.fxRate,
                 breakdown: pricing.breakdown,
                 coupon: pricing.coupon,
             },

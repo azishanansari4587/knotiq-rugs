@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getCurrentSession } from "@/lib/auth-session";
 import { getCartWithItems } from "@/actions/cart";
 import { getEnabledPaymentMethods, getAvailableShippingRates } from "@/actions/checkout";
@@ -10,7 +11,7 @@ import CheckoutClient from "@/components/checkout/CheckoutClient";
 export default async function CheckoutPage({
     searchParams,
 }: {
-    searchParams?: Promise<{ coupon?: string }>;
+    searchParams?: Promise<{ coupon?: string; currency?: string }>;
 }) {
     // Check cryptographically signed authentication or guest checkout permission
     const session = await getCurrentSession();
@@ -38,6 +39,19 @@ export default async function CheckoutPage({
     const enabledCurrencies = Array.isArray((settings as any)?.enabledCurrencies)
         ? ((settings as any).enabledCurrencies as string[])
         : ["INR", "USD", "EUR", "GBP", "AED"];
+
+    const cookieStore = await cookies();
+    const cookieCurrency = cookieStore.get("user-currency")?.value?.toUpperCase();
+    const queryCurrency = resolvedParams?.currency
+        ? String(resolvedParams.currency).trim().toUpperCase()
+        : null;
+
+    let effectiveCurrency = "INR";
+    if (queryCurrency && enabledCurrencies.includes(queryCurrency)) {
+        effectiveCurrency = queryCurrency;
+    } else if (cookieCurrency && enabledCurrencies.includes(cookieCurrency)) {
+        effectiveCurrency = cookieCurrency;
+    }
 
     // Get cart
     const cart = await getCartWithItems();
@@ -120,7 +134,7 @@ export default async function CheckoutPage({
         lines: pricingLines,
         destinationCountry: initialCountry,
         destinationState: defaultAddress?.state,
-        currency: "INR",
+        currency: effectiveCurrency,
         couponCode: initialCoupon,
         customer: userId ? { id: userId, email: userEmail || undefined } : undefined,
     });
@@ -170,6 +184,8 @@ export default async function CheckoutPage({
             enabledCurrencies={enabledCurrencies}
             isGuest={!userId}
             userEmail={userEmail || ""}
+            initialCurrency={effectiveCurrency}
+            initialFxRate={pricing.fxRate}
         />
     );
 }

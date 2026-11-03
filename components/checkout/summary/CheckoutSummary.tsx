@@ -30,6 +30,7 @@ export interface CheckoutTaxLine {
 interface CheckoutSummaryProps {
   items: CheckoutSummaryItem[];
   currency: string;
+  fxRate?: number;
   subtotal: number;
   shippingPrice: number;
   isShippingFree?: boolean;
@@ -79,6 +80,7 @@ export function formatMoney(amount: number, currency: string): string {
 export default function CheckoutSummary({
   items,
   currency,
+  fxRate = 1,
   subtotal,
   shippingPrice,
   isShippingFree = false,
@@ -160,42 +162,54 @@ export default function CheckoutSummary({
 
         {/* Line Items List */}
         <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1 divide-y divide-line/40">
-          {items.map((item) => (
-            <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3.5">
-              <div className="relative w-16 h-16 rounded-md overflow-hidden bg-surface border border-line/80 shrink-0">
-                {item.image ? (
-                  <Image
-                    src={item.image}
-                    alt={item.productName}
-                    fill
-                    className="object-cover"
-                    sizes="64px"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs text-ink-muted">
-                    Atelier
-                  </div>
-                )}
-                <span className="absolute -top-1 -right-1 bg-ink text-surface text-[10px] font-mono font-semibold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
-                  {item.quantity}
-                </span>
-              </div>
+          {items.map((item) => {
+            const itemUnitPrice =
+              currency.toUpperCase() !== "INR" && fxRate && fxRate > 0
+                ? item.price * fxRate
+                : item.price;
 
-              <div className="flex-1 min-w-0">
-                <h3 className="text-xs font-medium text-ink truncate leading-snug">
-                  {item.productName}
-                </h3>
-                <div className="flex items-center gap-2 mt-0.5 text-[11px] text-ink-muted">
-                  {item.size && <span>{item.size}</span>}
-                  {item.size && item.color && <span>•</span>}
-                  {item.color && <span>{item.color}</span>}
+            return (
+              <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3.5">
+                <div className="relative w-16 h-16 rounded-md overflow-hidden bg-surface border border-line/80 shrink-0">
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.productName}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-xs text-ink-muted">
+                      Atelier
+                    </div>
+                  )}
+                  <span className="absolute -top-1 -right-1 bg-ink text-surface text-[10px] font-mono font-semibold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                    {item.quantity}
+                  </span>
                 </div>
-                <div className="mt-1 text-xs font-mono font-medium text-ink">
-                  {formatMoney(item.price * item.quantity, currency)}
+
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xs font-medium text-ink truncate leading-snug">
+                    {item.productName}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-0.5 text-[11px] text-ink-muted">
+                    {item.size && <span>{item.size}</span>}
+                    {item.size && item.color && <span>•</span>}
+                    {item.color && <span>{item.color}</span>}
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1.5 text-xs font-mono font-medium text-ink">
+                    <span>{formatMoney(itemUnitPrice * item.quantity, currency)}</span>
+                    {item.quantity > 1 && (
+                      <span className="text-[10px] text-ink-muted font-normal">
+                        ({formatMoney(itemUnitPrice, currency)} ea)
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Promo Code & Coupon Section */}

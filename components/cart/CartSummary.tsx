@@ -73,13 +73,16 @@ export default function CartSummary({
   const subtotalInUsd = subtotal * usdRate;
   const qualifiesForMilestone = subtotalInUsd >= 500 && items.length > 0;
 
-  const checkoutHref = `/checkout${
-    appliedCoupon
-      ? `?coupon=${encodeURIComponent(appliedCoupon.code)}`
-      : initialCoupon
-      ? `?coupon=${encodeURIComponent(initialCoupon)}`
-      : ""
-  }`;
+  const checkoutParams = new URLSearchParams();
+  if (appliedCoupon?.code) {
+    checkoutParams.set("coupon", appliedCoupon.code);
+  } else if (initialCoupon) {
+    checkoutParams.set("coupon", initialCoupon);
+  }
+  if (currency) {
+    checkoutParams.set("currency", currency);
+  }
+  const checkoutHref = `/checkout${checkoutParams.toString() ? `?${checkoutParams.toString()}` : ""}`;
 
   return (
     <div className="space-y-4">

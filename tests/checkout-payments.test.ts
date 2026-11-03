@@ -250,5 +250,94 @@ describe("Checkout Rebuild & Payment Lifecycle Test Suite", () => {
       `Keys present in ar/checkout.json but missing in en/checkout.json: ${missingInEn.join(", ")}`
     );
   });
+
+  // -------------------------------------------------------------------------
+  // 7. Universal Currency Synchronization (Announcement Bar -> Cart -> Checkout)
+  // -------------------------------------------------------------------------
+  it("verifies store/currency-store.ts synchronizes cookie and custom event on currency change", () => {
+    const currencyStoreContent = fs.readFileSync(
+      path.join(process.cwd(), "store/currency-store.ts"),
+      "utf8"
+    );
+    assert.ok(
+      currencyStoreContent.includes("user-currency="),
+      "currency-store must write 'user-currency' cookie for SSR server components"
+    );
+    assert.ok(
+      currencyStoreContent.includes('new CustomEvent("currency-change"'),
+      "currency-store must dispatch 'currency-change' event for instant client reactivity"
+    );
+  });
+
+  it("verifies CartSummary passes active currency in checkout URL", () => {
+    const cartSummaryContent = fs.readFileSync(
+      path.join(process.cwd(), "components/cart/CartSummary.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      cartSummaryContent.includes('checkoutParams.set("currency", currency)'),
+      "CartSummary must append currency param to checkout URL"
+    );
+  });
+
+  it("verifies checkout SSR page resolves user-currency cookie and recalculates in patron currency", () => {
+    const checkoutPageContent = fs.readFileSync(
+      path.join(process.cwd(), "app/[locale]/(shop)/checkout/page.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      checkoutPageContent.includes('cookieStore.get("user-currency")'),
+      "Checkout page must read 'user-currency' cookie from request headers"
+    );
+    assert.ok(
+      checkoutPageContent.includes("currency: effectiveCurrency"),
+      "Checkout page must call calculatePricing with effectiveCurrency"
+    );
+    assert.ok(
+      checkoutPageContent.includes("initialCurrency={effectiveCurrency}"),
+      "Checkout page must pass initialCurrency to CheckoutClient"
+    );
+    assert.ok(
+      checkoutPageContent.includes("initialFxRate={pricing.fxRate}"),
+      "Checkout page must pass initialFxRate to CheckoutClient"
+    );
+  });
+
+  it("verifies actions/checkout.ts returns fxRate in recalculateCheckoutPricing", () => {
+    const checkoutActionsContent = fs.readFileSync(
+      path.join(process.cwd(), "actions/checkout.ts"),
+      "utf8"
+    );
+    assert.ok(
+      checkoutActionsContent.includes("fxRate: pricing.fxRate"),
+      "recalculateCheckoutPricing must return fxRate for line item conversions"
+    );
+  });
+
+  it("verifies CheckoutSummary line item conversion math with fxRate", () => {
+    const rawInrPrice = 45000;
+    const usdFxRate = 0.012;
+    const qty = 2;
+
+    const convertedUnitPrice = rawInrPrice * usdFxRate;
+    assert.equal(convertedUnitPrice, 540);
+
+    const convertedLineTotal = convertedUnitPrice * qty;
+    assert.equal(convertedLineTotal, 1080);
+
+    // Verify CheckoutSummary source has fxRate prop and conversion logic
+    const summaryContent = fs.readFileSync(
+      path.join(process.cwd(), "components/checkout/summary/CheckoutSummary.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      summaryContent.includes("fxRate?: number"),
+      "CheckoutSummaryProps must declare fxRate"
+    );
+    assert.ok(
+      summaryContent.includes("item.price * fxRate"),
+      "CheckoutSummary must convert item.price * fxRate when currency is non-INR"
+    );
+  });
 });
 

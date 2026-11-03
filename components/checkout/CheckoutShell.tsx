@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Check, ChevronRight, ShieldCheck, Globe } from "lucide-react";
+import { useCurrencyStore } from "@/store/currency-store";
 
 import InformationStep, { AddressFormData } from "@/components/checkout/steps/InformationStep";
 import ShippingStep from "@/components/checkout/steps/ShippingStep";
@@ -60,6 +61,8 @@ export interface CheckoutShellProps {
   enabledCurrencies?: string[];
   isGuest?: boolean;
   userEmail?: string | null;
+  initialCurrency?: string;
+  initialFxRate?: number;
 }
 
 export type CheckoutStep = "information" | "shipping" | "payment" | "review";
@@ -78,6 +81,8 @@ export default function CheckoutShell({
   enabledCurrencies = ["INR", "USD", "EUR", "GBP", "AED"],
   isGuest = false,
   userEmail = null,
+  initialCurrency = "INR",
+  initialFxRate = 1,
 }: CheckoutShellProps) {
   const router = useRouter();
   const t = useTranslations("checkout");
@@ -125,7 +130,8 @@ export default function CheckoutShell({
   });
 
   // Currency & Pricing state
-  const [currency, setCurrency] = useState<string>("INR");
+  const [currency, setCurrency] = useState<string>(initialCurrency || "INR");
+  const [fxRate, setFxRate] = useState<number>(initialFxRate || 1);
   const [currentSubtotal, setCurrentSubtotal] = useState<number>(initialSubtotal);
   const [currentShippingPrice, setCurrentShippingPrice] = useState<number>(initialShipping);
   const [currentDiscount, setCurrentDiscount] = useState<number>(0);
@@ -222,10 +228,20 @@ export default function CheckoutShell({
 
       if (res.success && res.pricing) {
         setCurrency(res.pricing.currency);
+        setFxRate(res.pricing.fxRate || 1);
         setCurrentSubtotal(res.pricing.subtotal);
         setCurrentDiscount(res.pricing.discountTotal);
         setCurrentShippingPrice(res.pricing.shipping);
         setCurrentTotal(res.pricing.total);
+
+        // Keep global currency-store in sync if it differs
+        try {
+          if (useCurrencyStore.getState().currency !== res.pricing.currency) {
+            useCurrencyStore.getState().setCurrency(res.pricing.currency);
+          }
+        } catch {
+          // ignore in non-browser contexts
+        }
 
         if (res.pricing.breakdown?.taxLines) {
           setTaxLines(
@@ -253,6 +269,38 @@ export default function CheckoutShell({
       setIsRecalculating(false);
     }
   };
+
+  // Sync on mount with global store if different from SSR initialCurrency
+  useEffect(() => {
+    const storeCurrency = useCurrencyStore.getState().currency;
+    if (
+      storeCurrency &&
+      storeCurrency !== currency &&
+      enabledCurrencies.includes(storeCurrency)
+    ) {
+      void handleCurrencySwitch(storeCurrency);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Listen for instant currency changes from Header/AnnouncementBar CurrencySwitcher
+  useEffect(() => {
+    const onCurrencyChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ currency: string }>;
+      const nextCurr = customEvent.detail?.currency;
+      if (
+        nextCurr &&
+        nextCurr !== currency &&
+        enabledCurrencies.includes(nextCurr)
+      ) {
+        void handleCurrencySwitch(nextCurr);
+      }
+    };
+
+    window.addEventListener("currency-change", onCurrencyChange);
+    return () => window.removeEventListener("currency-change", onCurrencyChange);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currency, enabledCurrencies, activeCountryCode, selectedShippingRateId, appliedCoupon]);
 
   // Step 1 -> Step 2
   const handleInformationContinue = async () => {
@@ -711,6 +759,7 @@ export default function CheckoutShell({
             <CheckoutSummary
               items={cartItems}
               currency={currency}
+              fxRate={fxRate}
               subtotal={currentSubtotal}
               shippingPrice={currentShippingPrice}
               isShippingFree={selectedRate?.isFree}

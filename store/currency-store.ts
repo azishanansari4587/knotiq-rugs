@@ -56,6 +56,18 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     } catch {
       // ignore SSR/quota errors
     }
+
+    if (typeof document !== "undefined") {
+      document.cookie = `user-currency=${encodeURIComponent(code)}; path=/; max-age=31536000; SameSite=Lax`;
+      try {
+        window.dispatchEvent(
+          new CustomEvent("currency-change", { detail: { currency: code } })
+        );
+      } catch {
+        // ignore in non-browser environments
+      }
+    }
+
     set({ currency: code });
   },
 
@@ -155,6 +167,10 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     const finalCurrency = isManual && savedCurrency && CURRENCIES[savedCurrency]
       ? savedCurrency
       : detectedCurr;
+
+    if (typeof document !== "undefined") {
+      document.cookie = `user-currency=${encodeURIComponent(finalCurrency)}; path=/; max-age=31536000; SameSite=Lax`;
+    }
 
     set({
       currency: finalCurrency,
