@@ -27,7 +27,7 @@ const steps: ProcessStep[] = [
   {
     step: "02",
     title: "Upright Loom Knotting",
-    description: "Master artisans tie individual knots across vertical cotton warps at densities up to 300 KPSI, following intricate naksha graphs preserved across generations.",
+    description: "Master artisans tie individual knots across vertical cotton warps at authentic artisan densities [TODO_CONFIRM: KPSI range per construction], following intricate naksha graphs preserved across generations.",
     icon: Sparkles,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083913/VID20260819173754.jpg",
     video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.mp4",
@@ -113,7 +113,7 @@ export default function AtelierProcessBand() {
             The Journey from Fibre to Floor
           </h2>
           <p className="text-body text-ink-muted">
-            Four meticulous phases of handcrafted integrity. No synthetic glues, no tufting guns, and no machine shortcuts.
+            Hand-knotted rugs are tied knot-by-knot entirely by hand; hand-tufted and hand-loom creations are crafted in dedicated collections with construction transparently detailed on every product page.
           </p>
         </div>
 
@@ -154,22 +154,21 @@ export default function AtelierProcessBand() {
         <div className="mt-14 pt-8 border-t border-line grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
             <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Bhadohi, India</span>
-            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">GI Tagged Weaving Hub</span>
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">Historic Carpet Region</span>
           </div>
           <div>
-            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">100% Traceable</span>
-            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">New Zealand Fleece</span>
+            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Natural Fibres</span>
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">Wool, Silk &amp; Jute Blends</span>
           </div>
           <div>
-            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Fair Trade Loom</span>
-            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">Ethical Artisan Wages</span>
+            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Artisan Network</span>
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">Fair Piece-Rate Weaving</span>
           </div>
           <div>
-            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Insured Transit</span>
-            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">Doorstep Worldwide</span>
+            <span className="block font-serif text-xl sm:text-2xl text-ink font-medium">Express Worldwide</span>
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted mt-1 block">DAP Courier Delivery</span>
           </div>
         </div>
-
       </div>
     </section>
   );

@@ -20,7 +20,7 @@ type Tab = {
 
 const COMPANY = "Knotiq Rugs";
 const EMAIL = "info@knotiqrugs.com";
-const WHATSAPP = "+971-582549695";
+const WHATSAPP = "+971 544829117"; // [TODO_CONFIRM: primary contact number]
 
 const tabs: Tab[] = [
   {
@@ -52,7 +52,7 @@ const tabs: Tab[] = [
         title: "3. Delivery Lead Times",
         points: [
           "Ready-to-Ship / In-Stock Rugs: Dispatched within 2–3 business days. Doorstep delivery takes 5–7 business days worldwide via DHL/FedEx Express.",
-          "Custom & Made-to-Order Rugs: Hand-tufted & flat-weave rugs take 20–30 days of loom craftsmanship. Hand-knotted heirloom masterpieces take 30–50 days depending on knot density (up to 300+ KPSI) and size.",
+          "Custom & Made-to-Order Rugs: Hand-tufted & flat-weave rugs take 20–30 days of loom craftsmanship. Hand-knotted heirloom masterpieces take 30–50 days depending on knot density ([TODO_CONFIRM: KPSI range per construction]) and size.",
           "Once crafting is complete, custom orders are air-expressed directly from our Bhadohi manufacturing atelier with 5–7 business days delivery.",
           "Full door-to-door tracking number and courier dispatch alerts sent via Email and WhatsApp.",
         ],

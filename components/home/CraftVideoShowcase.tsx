@@ -203,7 +203,7 @@ export default function CraftVideoShowcase() {
 
           <div className="max-w-md">
             <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed mb-4">
-              Step inside our Bhadohi atelier. Every strand of New Zealand wool, organic cotton, and hand-spun jute is knotted by master weavers honoring two centuries of living heritage.
+              Step inside our Bhadohi atelier. Every strand of New Zealand wool, organic cotton, and hand-spun jute is knotted by master weavers honoring living generational weaving heritage.
             </p>
             <div className="flex items-center gap-6 text-xs tracking-wider uppercase text-stone-400">
               <span className="flex items-center gap-1.5">
@@ -420,25 +420,25 @@ export default function CraftVideoShowcase() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-10 pt-10 border-t border-stone-800">
           <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
             <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
-              150K+
+              Bespoke
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Knots Per Inch
+              Knot Density
             </span>
             <p className="text-[12px] text-stone-500 mt-1 font-light">
-              High-density structural knotting
+              Tied knot-by-knot [TODO_CONFIRM: KPSI range per construction]
             </p>
           </div>
 
           <div className="p-5 rounded-xs bg-stone-900/40 border border-stone-800">
             <span className="text-stone-100 font-serif text-2xl sm:text-3xl font-normal block mb-1">
-              50+
+              Artisan
             </span>
             <span className="text-xs uppercase tracking-wider text-stone-400 font-medium block">
-              Master Weavers
+              Weaver Network
             </span>
             <p className="text-[12px] text-stone-500 mt-1 font-light">
-              Tied knot by knot by master artisans
+              Independent master weavers across Bhadohi
             </p>
           </div>
 

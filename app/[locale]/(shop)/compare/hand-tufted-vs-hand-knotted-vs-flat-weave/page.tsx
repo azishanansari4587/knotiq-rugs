@@ -94,7 +94,7 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
     },
     {
       feature: "Knot Density / Structure",
-      knotted: "80 to 400+ KPSI (Knots Per Square Inch). Only genuine hand-knotted rugs possess measurable KPSI metrics.",
+      knotted: "Only genuine hand-knotted rugs possess measurable knot density [TODO_CONFIRM: KPSI range per construction].",
       tufted: "N/A (Continuous loops sheared flat; held exclusively by latex glue layer).",
       flatweave: "N/A (Flat surface tension created by shuttle pass count and beat-up density).",
     },

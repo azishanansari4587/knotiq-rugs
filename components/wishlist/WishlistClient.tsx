@@ -176,7 +176,7 @@ export default function WishlistClient({
               className="group p-6 bg-white border border-stone-200 rounded-xl hover:border-stone-900 transition flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2">
-                <span className="text-xs font-mono text-amber-700 font-medium">60–200+ KPSI</span>
+                <span className="text-xs font-mono text-amber-700 font-medium">[TODO_CONFIRM: KPSI range]</span>
                 <h4 className="font-serif text-lg text-stone-900 group-hover:underline">
                   Hand-Knotted Heirlooms
                 </h4>
