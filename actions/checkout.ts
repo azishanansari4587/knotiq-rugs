@@ -119,6 +119,7 @@ export interface CreateCheckoutOrderInput {
     notes?: string | null;
     paymentPlanType?: "FULL" | "MILESTONE_50_40_10";
     milestoneConsent?: boolean;
+    expectedTotal?: number;
 }
 
 /**
@@ -352,6 +353,19 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             });
         }
 
+        // Verify client-reported expectedTotal against authoritative server calculation
+        if (typeof data.expectedTotal === "number") {
+            const diff = Math.abs(total - data.expectedTotal);
+            if (diff > 0.05) {
+                return {
+                    success: false,
+                    priceMismatch: true,
+                    error: "Prices, taxes, or currency rates have been updated. Please review your updated total before proceeding.",
+                    updatedTotal: total,
+                };
+            }
+        }
+
         // Atomic transaction: reserve stock, create Order, record CouponRedemption, OrderPayment, OrderEvent
         let createdOrder;
         try {
@@ -391,9 +405,15 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                         notes: data.notes || null,
                         items: {
                             create: cart.items.map((item) => {
-                                const unitPrice = item.variant
-                                    ? getNumericPrice(item.variant.price)!
-                                    : getNumericPrice(item.product.basePrice)!;
+                                const lineMatch = pricing.lines.find(
+                                    (l) => l.lineId === item.id || l.productId === item.productId
+                                );
+                                const presentmentUnitPrice = lineMatch
+                                    ? lineMatch.unitPrice.toNumber()
+                                    : (pricing.fxRate && pricing.currency !== "INR"
+                                        ? (getNumericPrice(item.variant ? item.variant.price : item.product.basePrice) || 0) * pricing.fxRate
+                                        : (getNumericPrice(item.variant ? item.variant.price : item.product.basePrice) || 0));
+
                                 return {
                                     productId: item.productId,
                                     variantId: item.variantId,
@@ -401,7 +421,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                                     sku: item.variant?.sku || null,
                                     size: item.variant?.size || null,
                                     color: item.variant?.color || null,
-                                    price: unitPrice,
+                                    price: presentmentUnitPrice,
                                     quantity: item.quantity,
                                     image: item.product.images[0]?.url || null,
                                 };

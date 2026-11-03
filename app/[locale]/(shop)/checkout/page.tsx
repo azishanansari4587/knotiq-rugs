@@ -7,6 +7,7 @@ import { calculatePricing } from "@/lib/checkout/pricing-engine";
 import { resolveCountryCode } from "@/lib/incoterms";
 import { db } from "@/lib/db";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
+import { getCartPricing } from "@/actions/cart-pricing";
 
 export default async function CheckoutPage({
     searchParams,
@@ -132,7 +133,9 @@ export default async function CheckoutPage({
     });
 
     const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
-    const initialCountry = resolveCountryCode(defaultAddress?.country || "IN");
+    const initialCountry = resolveCountryCode(
+        defaultAddress?.country || cookieStore.get("user-country")?.value || "IN"
+    );
 
     const pricing = await calculatePricing({
         lines: pricingLines,
@@ -141,6 +144,14 @@ export default async function CheckoutPage({
         currency: effectiveCurrency,
         couponCode: initialCoupon,
         customer: userId ? { id: userId, email: userEmail || undefined } : undefined,
+    });
+
+    const initialPricing = await getCartPricing({
+        currency: effectiveCurrency,
+        destinationCountry: initialCountry,
+        destinationState: defaultAddress?.state,
+        couponCode: initialCoupon,
+        shippingRateId: pricing.shipping.rateId,
     });
 
     const initialAppliedCoupon = pricing.coupon?.isValid
@@ -203,6 +214,7 @@ export default async function CheckoutPage({
             userEmail={userEmail || ""}
             initialCurrency={effectiveCurrency}
             initialFxRate={pricing.fxRate}
+            initialPricing={initialPricing}
         />
     );
 }

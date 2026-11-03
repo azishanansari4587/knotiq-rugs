@@ -5,6 +5,7 @@ import { getCurrentSession } from "@/lib/auth-session";
 import { COMPANY_FACTS } from "@/lib/company-facts";
 import CartClient from "@/components/cart/CartClient";
 import { CartItemData } from "@/components/cart/CartItem";
+import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 
 export const metadata: Metadata = {
   title: "Shopping Bag | Knotiq Rugs",
@@ -19,21 +20,37 @@ export const metadata: Metadata = {
 export default async function CartPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ coupon?: string }>;
+  searchParams?: Promise<{ coupon?: string; currency?: string; country?: string }>;
 }) {
   const resolvedParams = searchParams ? await searchParams : {};
   const cookieStore = await cookies();
   const cookieCoupon = cookieStore.get("user-coupon")?.value;
+  const cookieCurrency = cookieStore.get("user-currency")?.value?.toUpperCase();
+  const cookieCountry = cookieStore.get("user-country")?.value;
+
   const initialCoupon = resolvedParams?.coupon
     ? String(resolvedParams.coupon).trim().toUpperCase()
     : cookieCoupon
     ? String(cookieCoupon).trim().toUpperCase()
     : null;
 
+  const initialCurrency = resolvedParams?.currency
+    ? String(resolvedParams.currency).trim().toUpperCase()
+    : cookieCurrency
+    ? String(cookieCurrency).trim().toUpperCase()
+    : "INR";
+
+  const initialCountry = resolvedParams?.country
+    ? String(resolvedParams.country).trim().toUpperCase()
+    : cookieCountry
+    ? String(cookieCountry).trim().toUpperCase()
+    : "IN";
+
   const session = await getCurrentSession();
   const isLoggedIn = Boolean(session?.userId);
 
   let initialDbItems: CartItemData[] = [];
+  let initialPricing: NormalizedPricingResponse | null = null;
 
   if (isLoggedIn && session?.userId) {
     try {
@@ -57,8 +74,14 @@ export default async function CartPage({
           isDbItem: true,
         }));
       }
+
+      initialPricing = await getCartPricing({
+        currency: initialCurrency,
+        destinationCountry: initialCountry,
+        couponCode: initialCoupon,
+      });
     } catch (err) {
-      console.warn("Could not load DB cart items:", err);
+      console.warn("Could not load DB cart items or pricing:", err);
     }
   }
 
@@ -68,6 +91,9 @@ export default async function CartPage({
         initialDbItems={initialDbItems}
         isLoggedIn={isLoggedIn}
         initialCoupon={initialCoupon}
+        initialPricing={initialPricing}
+        initialCurrency={initialCurrency}
+        initialCountry={initialCountry}
         supportPhone={COMPANY_FACTS.identity.supportPhone}
         whatsappNumber={COMPANY_FACTS.identity.whatsappNumber}
       />

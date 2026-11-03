@@ -11,6 +11,7 @@ import InformationStep, { AddressFormData } from "@/components/checkout/steps/In
 import ShippingStep from "@/components/checkout/steps/ShippingStep";
 import PaymentStep, { PaymentMethodType } from "@/components/checkout/steps/PaymentStep";
 import ReviewStep from "@/components/checkout/steps/ReviewStep";
+import OrderSummary from "@/components/order-summary/OrderSummary";
 import CheckoutSummary, {
   CheckoutSummaryItem,
   CheckoutTaxLine,
@@ -19,6 +20,7 @@ import CheckoutSummary, {
 import StripePaymentAdapter from "@/components/checkout/providers/StripePaymentAdapter";
 import RazorpayPaymentAdapter from "@/components/checkout/providers/RazorpayPaymentAdapter";
 import WireTransferModal, { WireBankDetails } from "@/components/checkout/providers/WireTransferModal";
+import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 
 import {
   createCheckoutOrder,
@@ -74,6 +76,7 @@ export interface CheckoutShellProps {
   userEmail?: string | null;
   initialCurrency?: string;
   initialFxRate?: number;
+  initialPricing?: NormalizedPricingResponse | null;
 }
 
 export type CheckoutStep = "information" | "shipping" | "payment" | "review";
@@ -97,6 +100,7 @@ export default function CheckoutShell({
   userEmail = null,
   initialCurrency = "INR",
   initialFxRate = 1,
+  initialPricing = null,
 }: CheckoutShellProps) {
   const router = useRouter();
   const t = useTranslations("checkout");
@@ -143,20 +147,80 @@ export default function CheckoutShell({
     country: defaultSavedAddress?.country || "India",
   });
 
-  // Currency & Pricing state
-  const [currency, setCurrency] = useState<string>(initialCurrency || "INR");
-  const [fxRate, setFxRate] = useState<number>(initialFxRate || 1);
-  const [currentSubtotal, setCurrentSubtotal] = useState<number>(initialSubtotal);
-  const [currentShippingPrice, setCurrentShippingPrice] = useState<number>(initialShipping);
-  const [currentDiscount, setCurrentDiscount] = useState<number>(
-    initialDiscount || (initialAppliedCoupon ? initialAppliedCoupon.discountAmount : 0)
+  // Authoritative Normalized Pricing state
+  const [pricing, setPricing] = useState<NormalizedPricingResponse>(
+    initialPricing || {
+      success: true,
+      currency: initialCurrency || "INR",
+      baseCurrency: "INR",
+      fxRate: initialFxRate || 1,
+      lines: cartItems.map((ci) => ({
+        id: ci.id,
+        productId: ci.productId,
+        title: ci.productName,
+        quantity: ci.quantity,
+        unitPrice: ci.price * (initialFxRate || 1),
+        unitPriceBase: ci.price,
+        lineTotal: ci.price * ci.quantity * (initialFxRate || 1),
+        image: ci.image,
+        size: ci.size,
+        color: ci.color,
+      })),
+      subtotal: initialSubtotal,
+      discountTotal: initialDiscount || (initialAppliedCoupon ? initialAppliedCoupon.discountAmount : 0),
+      autoOffers: [],
+      coupon: initialAppliedCoupon
+        ? {
+            code: initialAppliedCoupon.code,
+            isValid: true,
+            couponId: initialAppliedCoupon.couponId,
+            type: initialAppliedCoupon.type,
+            discountAmount: initialAppliedCoupon.discountAmount,
+            savingsFormatted: initialAppliedCoupon.savingsFormatted,
+            freeShipping: initialAppliedCoupon.freeShipping,
+          }
+        : null,
+      shipping: {
+        rateId: initialShippingRateId || "default_standard",
+        name: "Standard Delivery",
+        price: initialShipping,
+        isFree: initialShipping === 0,
+        freeOver: 50000,
+        etaMinDays: 4,
+        etaMaxDays: 7,
+        insuranceText: "Optional transit insurance available prior to dispatch upon request",
+        requiresQuote: false,
+        description: "Delivered under DAP incoterms",
+      },
+      availableShippingRates: initialShippingRates,
+      taxLines: (initialTaxLines || []).map((tl) => ({
+        name: tl.name,
+        rateFormatted: tl.rateFormatted,
+        amount: 0,
+        inclusive: tl.inclusive,
+        note: tl.note,
+      })),
+      taxTotal: 0,
+      dutiesNotice: initialDutiesNotice || getDestinationIncotermAdvisory("IN").dutiesNotice,
+      total: initialTotal,
+      estimated: false,
+      issues: [],
+    }
   );
-  const [currentTotal, setCurrentTotal] = useState<number>(initialTotal);
+
+  const [currency, setCurrency] = useState<string>(pricing.currency || initialCurrency || "INR");
+  const [fxRate, setFxRate] = useState<number>(pricing.fxRate || initialFxRate || 1);
+  const [currentSubtotal, setCurrentSubtotal] = useState<number>(pricing.subtotal);
+  const [currentShippingPrice, setCurrentShippingPrice] = useState<number>(pricing.shipping.price);
+  const [currentDiscount, setCurrentDiscount] = useState<number>(pricing.discountTotal);
+  const [currentTotal, setCurrentTotal] = useState<number>(pricing.total);
   const [isRecalculating, setIsRecalculating] = useState<boolean>(false);
 
   // Shipping Rates state
   const [availableShippingRates, setAvailableShippingRates] = useState<AvailableShippingRateOption[]>(
-    initialShippingRates.length > 0
+    pricing.availableShippingRates && pricing.availableShippingRates.length > 0
+      ? pricing.availableShippingRates
+      : initialShippingRates.length > 0
       ? initialShippingRates
       : [
           {
@@ -175,10 +239,10 @@ export default function CheckoutShell({
         ]
   );
   const [selectedShippingRateId, setSelectedShippingRateId] = useState<string>(
-    initialShippingRateId || initialShippingRates[0]?.id || "default_standard"
+    initialShippingRateId || pricing.shipping?.rateId || initialShippingRates[0]?.id || "default_standard"
   );
   const [dutiesNotice, setDutiesNotice] = useState<string>(
-    initialDutiesNotice || getDestinationIncotermAdvisory("IN").dutiesNotice
+    pricing.dutiesNotice || initialDutiesNotice || getDestinationIncotermAdvisory("IN").dutiesNotice
   );
   const [taxLines, setTaxLines] = useState<CheckoutTaxLine[]>(initialTaxLines);
 
@@ -220,78 +284,82 @@ export default function CheckoutShell({
     availableShippingRates.find((r) => r.id === selectedShippingRateId) ||
     availableShippingRates[0];
 
-  // Currency Switch Handler
-  const handleCurrencySwitch = async (newCurr: string) => {
-    if (newCurr === currency || isRecalculating) return;
+  // Authoritative Pricing Recalculation Engine
+  const recalculatePricing = async (opts: {
+    currency?: string;
+    country?: string;
+    state?: string;
+    shippingRateId?: string | null;
+    couponCode?: string | null;
+  }) => {
     setIsRecalculating(true);
     try {
-      const res = await recalculateCheckoutPricing({
-        currency: newCurr,
-        destinationCountry: activeCountryCode,
-        couponCode: appliedCoupon?.code || null,
-        shippingRateId: selectedShippingRateId || null,
-        fallbackLines: cartItems.map((ci) => ({
+      const targetCurrency = opts.currency || currency;
+      const targetCountry = opts.country || activeCountryCode;
+      const targetState = opts.state !== undefined ? opts.state : (shippingAddress.state || undefined);
+      const targetRateId = opts.shippingRateId !== undefined ? opts.shippingRateId : selectedShippingRateId;
+      const targetCoupon = opts.couponCode !== undefined ? opts.couponCode : (appliedCoupon?.code || null);
+
+      const res = await getCartPricing({
+        lines: cartItems.map((ci) => ({
           id: ci.id,
           productId: ci.productId,
           quantity: ci.quantity,
         })),
+        currency: targetCurrency,
+        destinationCountry: targetCountry,
+        destinationState: targetState,
+        shippingRateId: targetRateId,
+        couponCode: targetCoupon,
       });
 
-      if (res.success && res.pricing) {
-        setCurrency(res.pricing.currency);
-        setFxRate(res.pricing.fxRate || 1);
-        setCurrentSubtotal(res.pricing.subtotal);
-        setCurrentDiscount(res.pricing.discountTotal);
-        setCurrentShippingPrice(res.pricing.shipping);
-        setCurrentTotal(res.pricing.total);
+      if (res.success) {
+        setPricing(res);
+        setCurrency(res.currency);
+        setFxRate(res.fxRate);
+        setCurrentSubtotal(res.subtotal);
+        setCurrentDiscount(res.discountTotal);
+        setCurrentShippingPrice(res.shipping.price);
+        setCurrentTotal(res.total);
+        setDutiesNotice(res.dutiesNotice);
 
-        // Keep global currency-store in sync if it differs
-        try {
-          if (useCurrencyStore.getState().currency !== res.pricing.currency) {
-            useCurrencyStore.getState().setCurrency(res.pricing.currency);
+        if (res.availableShippingRates && res.availableShippingRates.length > 0) {
+          setAvailableShippingRates(res.availableShippingRates);
+          if (!res.availableShippingRates.some((r) => r.id === selectedShippingRateId)) {
+            setSelectedShippingRateId(res.availableShippingRates[0].id);
           }
-        } catch {
-          // ignore in non-browser contexts
         }
 
-        if (res.pricing.breakdown?.taxLines) {
-          setTaxLines(
-            res.pricing.breakdown.taxLines.map((tl: any) => ({
-              name: tl.name,
-              rateFormatted: `${tl.rate}%`,
-              amountFormatted: formatMoney(tl.amount, res.pricing.currency),
-              inclusive: tl.inclusive,
-              note: tl.note,
-            }))
-          );
-        }
-
-        if (res.shippingRates && res.shippingRates.length > 0) {
-          setAvailableShippingRates(res.shippingRates);
-        }
-
-        if (appliedCoupon && res.pricing.coupon) {
+        if (res.coupon?.isValid) {
           setAppliedCoupon({
-            code: res.pricing.coupon.code || appliedCoupon.code,
-            couponId: res.pricing.coupon.couponId || appliedCoupon.couponId,
-            type: res.pricing.coupon.type || appliedCoupon.type,
-            discountAmount: res.pricing.discountTotal,
-            freeShipping: res.pricing.coupon.freeShipping,
-            savingsFormatted:
-              res.pricing.breakdown?.discountTotalFormatted || appliedCoupon.savingsFormatted,
+            code: res.coupon.code,
+            couponId: res.coupon.couponId || "",
+            type: res.coupon.type || "PERCENT",
+            discountAmount: res.coupon.discountAmount,
+            freeShipping: res.coupon.freeShipping,
+            savingsFormatted: res.coupon.savingsFormatted,
           });
+        } else if (targetCoupon && !res.coupon?.isValid) {
+          setAppliedCoupon(null);
         }
-
-        toast.success(`Displaying checkout pricing in ${newCurr}`);
-      } else {
-        toast.error(res.error || "Failed to switch currency");
       }
-    } catch (e: any) {
-      console.error("Currency switch error:", e);
-      toast.error("Error updating currency");
+    } catch (err) {
+      console.error("Checkout recalc pricing error:", err);
     } finally {
       setIsRecalculating(false);
     }
+  };
+
+  // Currency Switch Handler
+  const handleCurrencySwitch = async (newCurr: string) => {
+    if (newCurr === currency || isRecalculating) return;
+    await recalculatePricing({ currency: newCurr });
+    try {
+      if (useCurrencyStore.getState().currency !== newCurr) {
+        useCurrencyStore.getState().setCurrency(newCurr);
+      }
+    } catch {}
+    toast.success(`Displaying checkout pricing in ${newCurr}`);
   };
 
   // Sync on mount with global store if different from SSR initialCurrency
@@ -348,30 +416,21 @@ export default function CheckoutShell({
       }
     }
 
-    // Recalculate shipping rates for the active country
-    setIsRecalculating(true);
-    try {
-      const shippingRes = await getAvailableShippingRates(activeCountryCode, currentSubtotal);
-      if (shippingRes.success && shippingRes.rates.length > 0) {
-        setAvailableShippingRates(shippingRes.rates);
-        if (!shippingRes.rates.some((r) => r.id === selectedShippingRateId)) {
-          setSelectedShippingRateId(shippingRes.rates[0].id);
-        }
-      }
-      const advisory = getDestinationIncotermAdvisory(activeCountryCode);
-      setDutiesNotice(advisory.dutiesNotice);
-    } catch (err) {
-      console.error("Error refreshing shipping rates:", err);
-    } finally {
-      setIsRecalculating(false);
-    }
+    // Recalculate shipping rates and pricing for the active country
+    await recalculatePricing({
+      country: activeCountryCode,
+      state: shippingAddress.state || undefined,
+    });
 
     setStep("shipping");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Step 2 -> Step 3
-  const handleShippingContinue = () => {
+  const handleShippingContinue = async () => {
+    await recalculatePricing({
+      shippingRateId: selectedShippingRateId,
+    });
     setStep("payment");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -448,10 +507,16 @@ export default function CheckoutShell({
         notes: shippingAddress.deliveryInstructions || null,
         paymentPlanType,
         milestoneConsent: agreedToMilestoneTerms,
+        expectedTotal: pricing.total,
       });
 
       if (!result.success) {
-        toast.error(result.error || "Failed to create order. Please check item availability.");
+        if ((result as any).priceMismatch) {
+          toast.error(result.error || "Prices have updated. Please review your updated total before proceeding.");
+          await recalculatePricing({});
+        } else {
+          toast.error(result.error || "Failed to create order. Please check item availability.");
+        }
         setIsProcessing(false);
         return;
       }
@@ -782,117 +847,36 @@ export default function CheckoutShell({
             )}
           </div>
 
-          {/* Right Column: Order Summary & Trust Assurance (5 cols) */}
+          {/* Right Column: Shared Order Summary (5 cols) */}
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <CheckoutSummary
-              items={cartItems}
-              currency={currency}
-              fxRate={fxRate}
-              subtotal={currentSubtotal}
-              shippingPrice={currentShippingPrice}
-              isShippingFree={selectedRate?.isFree}
-              discountAmount={currentDiscount}
-              total={currentTotal}
-              taxLines={taxLines}
-              dutiesNotice={dutiesNotice}
+            <OrderSummary
+              mode="checkout"
+              pricing={pricing}
+              isLoading={isRecalculating}
               appliedCoupon={appliedCoupon}
-              onApplyCoupon={async (code, info) => {
-                setAppliedCoupon(info);
-                setCurrentDiscount(info.discountAmount);
+              onApplyCoupon={async (code) => {
+                const cleanCode = code.trim().toUpperCase();
                 if (typeof document !== "undefined") {
-                  document.cookie = `user-coupon=${encodeURIComponent(code)}; path=/; max-age=86400; SameSite=Lax`;
+                  document.cookie = `user-coupon=${encodeURIComponent(cleanCode)}; path=/; max-age=86400; SameSite=Lax`;
                 }
-                setIsRecalculating(true);
-                try {
-                  const res = await recalculateCheckoutPricing({
-                    currency,
-                    destinationCountry: activeCountryCode,
-                    couponCode: code,
-                    shippingRateId: selectedShippingRateId || null,
-                    fallbackLines: cartItems.map((ci) => ({
-                      id: ci.id,
-                      productId: ci.productId,
-                      quantity: ci.quantity,
-                    })),
-                  });
-                  if (res.success && res.pricing) {
-                    setCurrentSubtotal(res.pricing.subtotal);
-                    setCurrentDiscount(res.pricing.discountTotal);
-                    setCurrentShippingPrice(res.pricing.shipping);
-                    setCurrentTotal(res.pricing.total);
-                    if (res.pricing.breakdown?.taxLines) {
-                      setTaxLines(
-                        res.pricing.breakdown.taxLines.map((tl: any) => ({
-                          name: tl.name,
-                          rateFormatted: `${tl.rate}%`,
-                          amountFormatted: formatMoney(tl.amount, res.pricing.currency),
-                          inclusive: tl.inclusive,
-                          note: tl.note,
-                        }))
-                      );
-                    }
-                    if (res.pricing.coupon) {
-                      setAppliedCoupon({
-                        code,
-                        couponId: res.pricing.coupon.couponId || info.couponId,
-                        type: res.pricing.coupon.type || info.type,
-                        discountAmount: res.pricing.discountTotal,
-                        freeShipping: res.pricing.coupon.freeShipping,
-                        savingsFormatted:
-                          res.pricing.breakdown?.discountTotalFormatted || info.savingsFormatted,
-                      });
-                    }
-                  }
-                } catch (e) {
-                  console.error("Checkout coupon recalc error:", e);
-                } finally {
-                  setIsRecalculating(false);
-                }
+                await recalculatePricing({ couponCode: cleanCode });
+                toast.success(`Promo code ${cleanCode} applied!`);
               }}
               onRemoveCoupon={async () => {
-                setAppliedCoupon(null);
-                setCurrentDiscount(0);
                 if (typeof document !== "undefined") {
                   document.cookie = "user-coupon=; path=/; max-age=0; SameSite=Lax";
                 }
-                setIsRecalculating(true);
-                try {
-                  const res = await recalculateCheckoutPricing({
-                    currency,
-                    destinationCountry: activeCountryCode,
-                    couponCode: null,
-                    shippingRateId: selectedShippingRateId || null,
-                    fallbackLines: cartItems.map((ci) => ({
-                      id: ci.id,
-                      productId: ci.productId,
-                      quantity: ci.quantity,
-                    })),
-                  });
-                  if (res.success && res.pricing) {
-                    setCurrentSubtotal(res.pricing.subtotal);
-                    setCurrentDiscount(0);
-                    setCurrentShippingPrice(res.pricing.shipping);
-                    setCurrentTotal(res.pricing.total);
-                    if (res.pricing.breakdown?.taxLines) {
-                      setTaxLines(
-                        res.pricing.breakdown.taxLines.map((tl: any) => ({
-                          name: tl.name,
-                          rateFormatted: `${tl.rate}%`,
-                          amountFormatted: formatMoney(tl.amount, res.pricing.currency),
-                          inclusive: tl.inclusive,
-                          note: tl.note,
-                        }))
-                      );
-                    }
-                  }
-                } catch (e) {
-                  console.error("Checkout coupon remove error:", e);
-                } finally {
-                  setIsRecalculating(false);
-                }
+                setAppliedCoupon(null);
+                await recalculatePricing({ couponCode: null });
+                toast.success("Promo code removed");
               }}
-              destinationCountry={activeCountry}
+              selectedShippingRateId={selectedShippingRateId}
+              onSelectShippingRate={(rateId) => {
+                setSelectedShippingRateId(rateId);
+                void recalculatePricing({ shippingRateId: rateId });
+              }}
               paymentPlanType={paymentPlanType}
+              showItemsList={true}
             />
           </div>
         </div>

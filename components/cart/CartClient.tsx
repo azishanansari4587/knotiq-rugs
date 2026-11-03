@@ -1,19 +1,22 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useTransition } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ShoppingBag, ArrowRight, ArrowLeft, Loader2, Send, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import CartItem, { CartItemData } from "./CartItem";
-import CartSummary from "./CartSummary";
-import { GuestStorage, GuestQuoteItem } from "@/lib/guest-storage";
+import OrderSummary from "@/components/order-summary/OrderSummary";
+import CartCountrySelector from "./CartCountrySelector";
+import { GuestStorage } from "@/lib/guest-storage";
 import {
   removeFromCartAction,
   updateCartItemQuantity,
   revalidateCartItemsAction,
   mergeGuestCartAction,
 } from "@/actions/cart";
+import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 import { useCartStore } from "@/store/cart-store";
+import { useCurrencyStore } from "@/store/currency-store";
 import { useTranslations } from "@/lib/i18n/context";
 import { submitContactForm } from "@/actions/contact";
 
@@ -21,6 +24,9 @@ interface CartClientProps {
   initialDbItems: CartItemData[];
   isLoggedIn: boolean;
   initialCoupon?: string | null;
+  initialPricing?: NormalizedPricingResponse | null;
+  initialCurrency?: string;
+  initialCountry?: string;
   supportPhone?: string;
   whatsappNumber?: string;
 }
@@ -29,6 +35,9 @@ export default function CartClient({
   initialDbItems,
   isLoggedIn,
   initialCoupon = null,
+  initialPricing = null,
+  initialCurrency = "INR",
+  initialCountry = "IN",
   whatsappNumber = "+971544829117",
 }: CartClientProps) {
   const t = useTranslations("cart");
@@ -40,15 +49,113 @@ export default function CartClient({
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
   const [quoteSubmittedRef, setQuoteSubmittedRef] = useState<string | null>(null);
 
-  // Coupon state
+  // Dynamic pricing & currency state
+  const [currency, setCurrency] = useState<string>(initialCurrency || "INR");
+  const [destinationCountry, setDestinationCountry] = useState<string>(initialCountry || "IN");
+  const [pricing, setPricing] = useState<NormalizedPricingResponse | null>(initialPricing);
+  const [isRecalculating, setIsRecalculating] = useState<boolean>(false);
+
+  // Applied Coupon state
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
-    couponId: string;
-    type: string;
-    discountAmount: number;
-    freeShipping: boolean;
     savingsFormatted: string;
-  } | null>(null);
+    discountAmount: number;
+  } | null>(
+    initialPricing?.coupon?.isValid
+      ? {
+          code: initialPricing.coupon.code,
+          savingsFormatted: initialPricing.coupon.savingsFormatted,
+          discountAmount: initialPricing.coupon.discountAmount,
+        }
+      : initialCoupon
+      ? {
+          code: initialCoupon,
+          savingsFormatted: "",
+          discountAmount: 0,
+        }
+      : null
+  );
+
+  // Segregate priced retail items vs unpriced custom quote inquiries
+  const pricedItems = useMemo(() => items.filter((i) => (i.price || 0) > 0), [items]);
+  const unpricedItems = useMemo(() => items.filter((i) => !i.price || i.price <= 0), [items]);
+
+  // Recalculate authoritative server pricing
+  const recalculatePricing = async (
+    linesToPrice: CartItemData[],
+    targetCurrency: string,
+    targetCountry: string,
+    couponCodeToUse: string | null
+  ) => {
+    const priced = linesToPrice.filter((i) => (i.price || 0) > 0);
+    if (priced.length === 0) {
+      setPricing({
+        success: true,
+        currency: targetCurrency,
+        baseCurrency: "INR",
+        fxRate: 1,
+        lines: [],
+        subtotal: 0,
+        discountTotal: 0,
+        autoOffers: [],
+        coupon: null,
+        shipping: {
+          rateId: "default",
+          name: "Standard Delivery",
+          price: 0,
+          isFree: true,
+          freeOver: null,
+          etaMinDays: null,
+          etaMaxDays: null,
+          insuranceText: "Optional transit insurance available prior to dispatch upon request",
+          requiresQuote: false,
+          description: "Delivered under DAP incoterms",
+        },
+        availableShippingRates: [],
+        taxLines: [],
+        taxTotal: 0,
+        dutiesNotice: targetCountry === "IN"
+          ? "Goods and Services Tax (GST) is itemized at checkout per Indian statutory tax rules. No additional customs duties apply."
+          : "Delivered under DAP terms: All international freight and door transit insurance are covered by Knotiq. Destination import tariffs, local customs clearance, and import VAT (if assessed by your local customs authority) are payable by the recipient upon delivery directly to the courier.",
+        total: 0,
+        estimated: true,
+        issues: [],
+      });
+      return;
+    }
+
+    setIsRecalculating(true);
+    try {
+      const res = await getCartPricing({
+        lines: priced.map((i) => ({
+          id: i.id,
+          productId: i.productId,
+          variantId: i.variantId || null,
+          quantity: i.quantity,
+        })),
+        currency: targetCurrency,
+        destinationCountry: targetCountry,
+        couponCode: couponCodeToUse,
+      });
+
+      if (res.success) {
+        setPricing(res);
+        if (res.coupon?.isValid) {
+          setAppliedCoupon({
+            code: res.coupon.code,
+            savingsFormatted: res.coupon.savingsFormatted,
+            discountAmount: res.coupon.discountAmount,
+          });
+        } else if (couponCodeToUse && !res.coupon?.isValid) {
+          setAppliedCoupon(null);
+        }
+      }
+    } catch (err) {
+      console.error("Cart recalculate pricing error:", err);
+    } finally {
+      setIsRecalculating(false);
+    }
+  };
 
   // Sync guest items and DB items on mount
   useEffect(() => {
@@ -58,9 +165,9 @@ export default function CartClient({
       if (typeof window === "undefined") return;
 
       const guestList = GuestStorage.getQuoteList();
+      let finalItems: CartItemData[] = initialDbItems;
 
       if (isLoggedIn) {
-        // If logged in and has guest items in localStorage, merge them into the DB cart
         if (guestList.length > 0) {
           try {
             const mergeResult = await mergeGuestCartAction(
@@ -81,7 +188,7 @@ export default function CartClient({
         }
         if (isMounted) {
           setItems(initialDbItems);
-          setIsInitializing(false);
+          finalItems = initialDbItems;
         }
       } else {
         // Guest user: validate items against live database products and prices
@@ -98,7 +205,7 @@ export default function CartClient({
             );
 
             if (isMounted && revalidated.success) {
-              const liveItems: CartItemData[] = revalidated.items.map((rev) => ({
+              finalItems = revalidated.items.map((rev) => ({
                 id: rev.id,
                 productId: rev.productId,
                 variantId: rev.variantId,
@@ -113,31 +220,42 @@ export default function CartClient({
                 fulfillmentType: rev.fulfillmentType,
                 isDbItem: false,
               }));
-              setItems(liveItems);
+              setItems(finalItems);
             }
           } catch (err) {
             console.warn("Error revalidating guest items:", err);
             if (isMounted) {
-              setItems(
-                guestList.map((g) => ({
-                  id: g.id,
-                  productId: g.productId,
-                  name: g.name,
-                  slug: g.slug,
-                  image: g.image,
-                  price: g.price || 0,
-                  size: g.size,
-                  color: g.color,
-                  quantity: g.quantity,
-                  isDbItem: false,
-                }))
-              );
+              finalItems = guestList.map((g) => ({
+                id: g.id,
+                productId: g.productId,
+                name: g.name,
+                slug: g.slug,
+                image: g.image,
+                price: g.price || 0,
+                size: g.size,
+                color: g.color,
+                quantity: g.quantity,
+                isDbItem: false,
+              }));
+              setItems(finalItems);
             }
           }
         } else {
-          if (isMounted) setItems([]);
+          if (isMounted) {
+            finalItems = [];
+            setItems([]);
+          }
         }
-        if (isMounted) setIsInitializing(false);
+      }
+
+      if (isMounted) {
+        setIsInitializing(false);
+
+        // Fetch or refresh authoritative pricing if needed
+        const storeCurr = useCurrencyStore.getState().currency || currency;
+        if (!initialPricing || !isLoggedIn || storeCurr !== currency) {
+          void recalculatePricing(finalItems, storeCurr, destinationCountry, appliedCoupon?.code || initialCoupon);
+        }
       }
     }
 
@@ -146,20 +264,20 @@ export default function CartClient({
     const handleStorageUpdate = () => {
       if (!isLoggedIn) {
         const currentGuest = GuestStorage.getQuoteList();
-        setItems(
-          currentGuest.map((g) => ({
-            id: g.id,
-            productId: g.productId,
-            name: g.name,
-            slug: g.slug,
-            image: g.image,
-            price: g.price || 0,
-            size: g.size,
-            color: g.color,
-            quantity: g.quantity,
-            isDbItem: false,
-          }))
-        );
+        const updated = currentGuest.map((g) => ({
+          id: g.id,
+          productId: g.productId,
+          name: g.name,
+          slug: g.slug,
+          image: g.image,
+          price: g.price || 0,
+          size: g.size,
+          color: g.color,
+          quantity: g.quantity,
+          isDbItem: false,
+        }));
+        setItems(updated);
+        void recalculatePricing(updated, currency, destinationCountry, appliedCoupon?.code || null);
       }
     };
 
@@ -170,13 +288,20 @@ export default function CartClient({
     };
   }, [initialDbItems, isLoggedIn]);
 
-  // Segregate priced retail items vs unpriced custom quote inquiries
-  const pricedItems = useMemo(() => items.filter((i) => (i.price || 0) > 0), [items]);
-  const unpricedItems = useMemo(() => items.filter((i) => !i.price || i.price <= 0), [items]);
+  // Listen for instant currency changes from Header/AnnouncementBar CurrencySwitcher
+  useEffect(() => {
+    const onCurrencyChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ currency: string }>;
+      const nextCurr = customEvent.detail?.currency;
+      if (nextCurr && nextCurr !== currency) {
+        setCurrency(nextCurr);
+        void recalculatePricing(items, nextCurr, destinationCountry, appliedCoupon?.code || null);
+      }
+    };
 
-  const subtotal = useMemo(() => {
-    return pricedItems.reduce((acc, curr) => acc + (curr.price || 0) * (curr.quantity || 1), 0);
-  }, [pricedItems]);
+    window.addEventListener("currency-change", onCurrencyChange);
+    return () => window.removeEventListener("currency-change", onCurrencyChange);
+  }, [items, currency, destinationCountry, appliedCoupon]);
 
   // Handle quantity changes
   const handleUpdateQuantity = async (id: string, newQty: number) => {
@@ -185,7 +310,8 @@ export default function CartClient({
     if (!targetItem) return;
 
     // Optimistic UI update
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: newQty } : item)));
+    const updated = items.map((item) => (item.id === id ? { ...item, quantity: newQty } : item));
+    setItems(updated);
     setUpdatingId(id);
 
     try {
@@ -193,22 +319,19 @@ export default function CartClient({
         const res = await updateCartItemQuantity(id, newQty);
         if (!res.success) {
           toast.error(res.error || "Failed to update quantity");
-          // Revert on failure
-          setItems((prev) =>
-            prev.map((item) => (item.id === id ? { ...item, quantity: targetItem.quantity } : item))
-          );
-        } else {
-          useCartStore.getState().syncCartCount();
+          setItems(items);
+          return;
         }
+        useCartStore.getState().syncCartCount();
       } else {
         GuestStorage.updateQuoteItem(id, { quantity: newQty });
         useCartStore.getState().syncCartCount();
       }
+
+      await recalculatePricing(updated, currency, destinationCountry, appliedCoupon?.code || null);
     } catch {
       toast.error("Failed to update quantity");
-      setItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, quantity: targetItem.quantity } : item))
-      );
+      setItems(items);
     } finally {
       setUpdatingId(null);
     }
@@ -220,28 +343,89 @@ export default function CartClient({
     if (!targetItem) return;
 
     setRemovingId(id);
+    const updated = items.filter((item) => item.id !== id);
 
     try {
       if (targetItem.isDbItem && isLoggedIn) {
         const res = await removeFromCartAction(id);
         if (res.success) {
-          setItems((prev) => prev.filter((item) => item.id !== id));
+          setItems(updated);
           toast.success(`Removed "${targetItem.name}"`);
           useCartStore.getState().syncCartCount();
+          await recalculatePricing(updated, currency, destinationCountry, appliedCoupon?.code || null);
         } else {
           toast.error(res.error || "Failed to remove item");
         }
       } else {
         GuestStorage.removeFromQuoteList(id);
-        setItems((prev) => prev.filter((item) => item.id !== id));
+        setItems(updated);
         toast.success(`Removed "${targetItem.name}"`);
         useCartStore.getState().syncCartCount();
+        await recalculatePricing(updated, currency, destinationCountry, appliedCoupon?.code || null);
       }
     } catch {
       toast.error("Failed to remove item");
     } finally {
       setRemovingId(null);
     }
+  };
+
+  // Coupon Handlers
+  const handleApplyCoupon = async (code: string) => {
+    const cleanCode = code.trim().toUpperCase();
+    if (!cleanCode) return;
+
+    setIsRecalculating(true);
+    try {
+      const res = await getCartPricing({
+        lines: pricedItems.map((i) => ({
+          id: i.id,
+          productId: i.productId,
+          variantId: i.variantId || null,
+          quantity: i.quantity,
+        })),
+        currency,
+        destinationCountry,
+        couponCode: cleanCode,
+      });
+
+      if (res.coupon?.isValid) {
+        setAppliedCoupon({
+          code: res.coupon.code,
+          savingsFormatted: res.coupon.savingsFormatted,
+          discountAmount: res.coupon.discountAmount,
+        });
+        setPricing(res);
+        if (typeof document !== "undefined") {
+          document.cookie = `user-coupon=${encodeURIComponent(cleanCode)}; path=/; max-age=86400; SameSite=Lax`;
+        }
+        toast.success(`Promo code ${cleanCode} applied!`);
+      } else {
+        toast.error(res.coupon?.rejectionReason || "Invalid promo code");
+      }
+    } catch {
+      toast.error("Failed to apply promo code");
+    } finally {
+      setIsRecalculating(false);
+    }
+  };
+
+  const handleRemoveCoupon = async () => {
+    setAppliedCoupon(null);
+    if (typeof document !== "undefined") {
+      document.cookie = "user-coupon=; path=/; max-age=0; SameSite=Lax";
+    }
+    await recalculatePricing(items, currency, destinationCountry, null);
+    toast.success("Promo code removed");
+  };
+
+  // Destination Country Handler
+  const handleCountryChange = async (newCountry: string) => {
+    setDestinationCountry(newCountry);
+    if (typeof document !== "undefined") {
+      document.cookie = `user-country=${encodeURIComponent(newCountry)}; path=/; max-age=604800; SameSite=Lax`;
+    }
+    await recalculatePricing(items, currency, newCountry, appliedCoupon?.code || null);
   };
 
   // Handle quote submission for bespoke/unpriced items
@@ -265,7 +449,7 @@ export default function CartClient({
         inquiryType: "Consolidated Quote Request",
         city: "International",
         state: "Client",
-        country: "International",
+        country: destinationCountry || "International",
         message,
       });
 
@@ -314,6 +498,16 @@ export default function CartClient({
     );
   }
 
+  // Checkout Link with all bridge parameters
+  const checkoutParams = new URLSearchParams();
+  if (appliedCoupon?.code) checkoutParams.set("coupon", appliedCoupon.code);
+  if (currency) checkoutParams.set("currency", currency);
+  if (destinationCountry) checkoutParams.set("country", destinationCountry);
+  const checkoutQuery = checkoutParams.toString() ? `?${checkoutParams.toString()}` : "";
+  const checkoutHref = isLoggedIn
+    ? `/checkout${checkoutQuery}`
+    : `/login?redirect=${encodeURIComponent(`/checkout${checkoutQuery}`)}`;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Page Header */}
@@ -336,7 +530,7 @@ export default function CartClient({
         </Link>
       </div>
 
-      {/* Main Grid: Left Column Items, Right Column Summary */}
+      {/* Main Grid: Left Column Items, Right Column Shared OrderSummary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Line Items (7 cols on lg) */}
         <div className="lg:col-span-7 space-y-4">
@@ -425,31 +619,43 @@ export default function CartClient({
           )}
         </div>
 
-        {/* Right Column: Order Summary (5 cols on lg, sticky) */}
+        {/* Right Column: Shared Order Summary (5 cols on lg, sticky) */}
         <div className="lg:col-span-5 sticky top-28">
-          <CartSummary
-            items={pricedItems}
-            subtotal={subtotal}
-            initialCoupon={initialCoupon}
-            appliedCoupon={appliedCoupon}
-            onApplyCoupon={(coupon) => {
-              setAppliedCoupon(coupon);
-              if (typeof document !== "undefined") {
-                document.cookie = `user-coupon=${encodeURIComponent(coupon.code)}; path=/; max-age=86400; SameSite=Lax`;
+          {pricing ? (
+            <OrderSummary
+              mode="cart"
+              pricing={pricing}
+              isLoading={isRecalculating}
+              appliedCoupon={appliedCoupon}
+              onApplyCoupon={handleApplyCoupon}
+              onRemoveCoupon={handleRemoveCoupon}
+              countrySelector={
+                <CartCountrySelector
+                  selectedCountry={destinationCountry}
+                  onSelectCountry={handleCountryChange}
+                  disabled={isRecalculating}
+                />
               }
-            }}
-            onRemoveCoupon={() => {
-              setAppliedCoupon(null);
-              if (typeof document !== "undefined") {
-                document.cookie = `user-coupon=; path=/; max-age=0; SameSite=Lax`;
+              ctaSlot={
+                <Link
+                  href={checkoutHref}
+                  className="w-full py-3.5 px-6 bg-accent-navy hover:bg-accent-navy-hover text-surface-raised font-sans font-medium text-xs tracking-wider uppercase rounded-md transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               }
-            }}
-            isLoggedIn={isLoggedIn}
-            whatsappNumber={whatsappNumber}
-          />
+              showItemsList={false}
+              whatsappNumber={whatsappNumber}
+            />
+          ) : (
+            <div className="p-8 text-center text-ink-muted bg-surface-raised border border-line rounded-lg">
+              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-accent-gold" />
+              <span className="text-xs">Calculating atelier pricing...</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
-
