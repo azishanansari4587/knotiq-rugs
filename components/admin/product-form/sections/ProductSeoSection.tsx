@@ -54,7 +54,7 @@ export function ProductSeoSection({
   const defaultPreviewDesc =
     metaDesc.trim() ||
     (productDescription
-      ? `${productDescription.slice(0, 130)}... Handcrafted in Bhadohi, India. Free worldwide delivery.`
+      ? `${productDescription.slice(0, 130)}... Handcrafted in Bhadohi, India. Express worldwide delivery (DAP).`
       : "Handcrafted artisan rug made with pure hand-spun yarns in Bhadohi, India. Custom sizes and fast worldwide delivery.");
 
   const titleLength = metaTitle.length;
@@ -229,7 +229,7 @@ export function ProductSeoSection({
                       onClick={() =>
                         field.onChange(
                           productDescription
-                            ? `${productDescription.slice(0, 120)}... Handcrafted in Bhadohi, India. Free worldwide delivery.`
+                            ? `${productDescription.slice(0, 120)}... Handcrafted in Bhadohi, India. Express worldwide delivery (DAP).`
                             : ""
                         )
                       }

@@ -58,7 +58,7 @@ const COMING_SOON_CATEGORIES: Record<string, { title: string; subtitle: string }
     },
 };
 
-export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
     const { slug, locale = "en" } = await params;
     const normalized = slug.toLowerCase();
     const isAr = locale === "ar";
@@ -99,17 +99,20 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         ? arCategory.name
         : categoryData?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     const count = categoryData?.products?.length || 0;
+    const resolvedSearchParams = searchParams ? await searchParams : {};
+    const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
 
     const title = isAr && arCategory
         ? arCategory.metaTitle
         : `${name} Rugs | Hand-Made in India | Knotiq Rugs`;
     const description = isAr && arCategory
         ? arCategory.metaDescription
-        : `Explore our curated collection of ${count > 0 ? `${count} ` : ""}handcrafted ${name.toLowerCase()} rugs. Woven with pure wool and silk in Bhadohi, India. Free worldwide delivery.`;
+        : `Explore our curated collection of ${count > 0 ? `${count} ` : ""}handcrafted ${name.toLowerCase()} rugs. Woven with pure wool and silk in Bhadohi, India. Express worldwide delivery (DAP).`;
 
     return {
         title,
         description,
+        ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
         keywords: [
             name,
             `${name} Rugs`,

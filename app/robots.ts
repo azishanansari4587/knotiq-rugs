@@ -84,6 +84,9 @@ export const PRIVATE_DISALLOW = [
   "/register/",
   "/trade/portal",
   "/trade/portal/",
+  "/showrooms",
+  "/showrooms/",
+  "/*?*",
 ] as const;
 
 export default function robots(): MetadataRoute.Robots {

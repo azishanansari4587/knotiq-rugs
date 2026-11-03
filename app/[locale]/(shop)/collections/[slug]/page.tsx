@@ -28,11 +28,14 @@ import { getCollectionSeoData } from "@/lib/seo/collections-seo-data";
 import { getLocalizedCollection } from "@/lib/i18n/catalog";
 
 interface PageProps {
-  params: Promise<{ slug: string; locale?: string }>; // Next.js 15+ recommendation
+  params: Promise<{ slug: string; locale?: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug, locale = "en" } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
   if (!slug) return {};
   const isAr = locale === "ar";
   const alternates = getLocalizedAlternates(`/collections/${slug}`, locale);
@@ -53,11 +56,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = isAr && arCollection?.metaDescription
     ? arCollection.metaDescription
     : seoData?.metaDescription || (collection?.description
-      ? `${collection.description} Features ${count} artisan designs with custom sizes & free worldwide delivery.`
-      : `Explore the ${name} rug series featuring ${count > 0 ? `${count} ` : ""}artisan pieces. Masterfully woven with premium wool yarns. Free worldwide delivery.`);
+      ? `${collection.description} Features ${count} artisan designs with custom sizes & express worldwide delivery (DAP).`
+      : `Explore the ${name} rug series featuring ${count > 0 ? `${count} ` : ""}artisan pieces. Masterfully woven with premium wool yarns. Express worldwide delivery (DAP).`);
 
   return {
     title,
+    ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
     description,
     keywords: [
       name,

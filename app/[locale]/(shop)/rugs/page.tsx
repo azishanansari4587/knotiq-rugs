@@ -10,10 +10,13 @@ import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
 interface RugsPageProps {
   params: Promise<{ locale?: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: RugsPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: RugsPageProps): Promise<Metadata> {
   const { locale = "en" } = (await params) || {};
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
   const isAr = locale === "ar";
   const alternates = getLocalizedAlternates("/rugs", locale);
   const ogLocales = getOpenGraphLocales(locale);
@@ -28,6 +31,7 @@ export async function generateMetadata({ params }: RugsPageProps): Promise<Metad
 
   return {
     title,
+    ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
     description,
     alternates: {
       canonical: alternates.canonical,

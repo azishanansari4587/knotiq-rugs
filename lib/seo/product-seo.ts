@@ -386,7 +386,7 @@ export function buildProductJsonLd(product: ProductSeoRecord, slug: string) {
         applicableCountry: "IN",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
         merchantReturnDays: shippingDetails.returnWindowDays || 7,
-        returnFees: "https://schema.org/FreeReturn",
+        returnFees: "https://schema.org/ReturnShippingFees",
       },
       shippingDetails: {
         "@type": "OfferShippingDetails",
