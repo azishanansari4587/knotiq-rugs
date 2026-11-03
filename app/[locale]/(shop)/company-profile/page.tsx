@@ -280,11 +280,11 @@ export default function CompanyProfilePage() {
           <dl className="cp-facts">
             <div>
               <dt>Legal Entity</dt>
-              <dd className="font-medium text-[var(--fg)]">Knotiq Rugs Atelier &amp; Export Division</dd>
+              <dd className="font-medium text-[var(--fg)]">Knotiq Rugs</dd>
             </div>
             <div>
               <dt>Heritage &amp; Inception</dt>
-              <dd>Established 2005 in Bhadohi, India by master weaver artisans.</dd>
+              <dd>Heritage carpet making family &bull; Bhadohi, India [TODO_CONFIRM: year]</dd>
             </div>
             <div>
               <dt>Core Business</dt>
@@ -292,7 +292,7 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Production Crafts</dt>
-              <dd>Hand-knotted (60–200+ KPSI), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
+              <dd>Hand-knotted ([TODO_CONFIRM: KPSI range]), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
             </div>
             <div>
               <dt>Production Base</dt>
@@ -304,11 +304,11 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Artisan Workforce</dt>
-              <dd>200+ Master Weavers, Yarn Dyers, Wash Technicians, and Edge Finishers.</dd>
+              <dd>Independent artisan network across Bhadohi weaving clusters (weavers, dyers, and finishers).</dd>
             </div>
             <div>
               <dt>Production Capacity</dt>
-              <dd>50,000+ square feet per month across standard, oversize, and bespoke architectural sizes.</dd>
+              <dd>[TODO_CONFIRM: production capacity per month]</dd>
             </div>
             <div>
               <dt>Global Export Markets</dt>
@@ -316,9 +316,43 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Quality &amp; Compliance</dt>
-              <dd>CEPC (Carpet Export Promotion Council) Registered, ISO-aligned inspection, Certified Child-Labor Free.</dd>
+              <dd>Statutory registration copies available upon formal B2B verification. [TODO_CONFIRM: active certifications]</dd>
             </div>
           </dl>
+        </section>
+
+        {/* Section: Business Details & Statutory Registrations */}
+        <section className="cp-block" aria-labelledby="business-details">
+          <div>
+            <p className="cp-mono text-[var(--madder)] font-semibold mb-2">Corporate Identity</p>
+            <h2 id="business-details" className="cp-display text-2xl sm:text-4xl text-[var(--fg)]">
+              Business Registration Details
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="p-5 bg-[var(--card)] border border-[var(--line)] rounded-sm">
+              <span className="cp-mono text-xs text-[var(--muted)] block mb-1">Legal Name</span>
+              <p className="font-semibold text-sm text-[var(--fg)]">Knotiq Rugs</p>
+            </div>
+            <div className="p-5 bg-[var(--card)] border border-[var(--line)] rounded-sm">
+              <span className="cp-mono text-xs text-[var(--muted)] block mb-1">GSTIN (India)</span>
+              <p className="font-semibold text-sm text-[var(--fg)]">
+                {COMPANY_FACTS.identity.exportRegistrations.gstin || "Available on formal B2B request"}
+              </p>
+            </div>
+            <div className="p-5 bg-[var(--card)] border border-[var(--line)] rounded-sm">
+              <span className="cp-mono text-xs text-[var(--muted)] block mb-1">IEC (Import Export Code)</span>
+              <p className="font-semibold text-sm text-[var(--fg)]">
+                {COMPANY_FACTS.identity.exportRegistrations.iec || "Available on formal B2B request"}
+              </p>
+            </div>
+            <div className="p-5 bg-[var(--card)] border border-[var(--line)] rounded-sm">
+              <span className="cp-mono text-xs text-[var(--muted)] block mb-1">Registration / CIN</span>
+              <p className="font-semibold text-sm text-[var(--fg)]">
+                {COMPANY_FACTS.identity.exportRegistrations.licenseNo || "Available on formal B2B request"}
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Section: Certifications & Compliances */}
@@ -331,24 +365,24 @@ export default function CompanyProfilePage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="p-6 bg-[var(--card)] border border-[var(--line)] rounded-sm space-y-2">
-              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Registration Council</span>
-              <h3 className="font-semibold text-lg text-[var(--fg)]">CEPC India</h3>
+              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Statutory Governance</span>
+              <h3 className="font-semibold text-lg text-[var(--fg)]">Carpet Export Compliance</h3>
               <p className="text-sm text-[var(--muted)]">
-                Registered exporter under the Carpet Export Promotion Council (Govt. of India recognized).
+                Authentic Indian handcrafted floorcoverings exported under standard international HS Codes (5701 / 5702 / 5703).
               </p>
             </div>
             <div className="p-6 bg-[var(--card)] border border-[var(--line)] rounded-sm space-y-2">
-              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Ethical Labor</span>
-              <h3 className="font-semibold text-lg text-[var(--fg)]">Child-Labor Free Atelier</h3>
+              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Ethical Atelier</span>
+              <h3 className="font-semibold text-lg text-[var(--fg)]">Artisan Guild Standards</h3>
               <p className="text-sm text-[var(--muted)]">
-                Strict adherence to zero underage labor with adult fair-wage guild contracts and medical protection.
+                Strict adherence to zero underage labor and fair piece-rate guild agreements across our weaver network.
               </p>
             </div>
             <div className="p-6 bg-[var(--card)] border border-[var(--line)] rounded-sm space-y-2">
-              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Raw Material Integrity</span>
-              <h3 className="font-semibold text-lg text-[var(--fg)]">REACH &amp; OEKO-TEX Dyes</h3>
+              <span className="cp-mono text-xs text-[var(--ink)] font-semibold">Fibre &amp; Dye Integrity</span>
+              <h3 className="font-semibold text-lg text-[var(--fg)]">Certified Azo-Free Dyes</h3>
               <p className="text-sm text-[var(--muted)]">
-                Environmentally safe, heavy-metal-free dyestuffs delivering lightfast and colorfast commercial ratings.
+                Yarn dyestuffs utilize certified azo-free colorants. Independent lab test certificates available upon request.
               </p>
             </div>
           </div>

@@ -15,7 +15,8 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     assert.equal(hasUnconfirmedFacts("custom"), false);
     assert.equal(hasUnconfirmedFacts("shipping"), false);
     assert.equal(hasUnconfirmedFacts("returns"), false);
-    assert.equal(hasUnconfirmedFacts("identity"), false); // C10 confirmed (GSTIN & License No)
+    // Identity now retains unconfirmed flag pending establishedYear confirmation
+    assert.equal(hasUnconfirmedFacts("identity"), true);
 
     // Pending sections (artisans) and sitewide facts retain unconfirmed flags
     assert.equal(hasUnconfirmedFacts("artisans"), true);
@@ -36,10 +37,10 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     const returnsRobots = getFactRobots("returns");
     assert.deepEqual(returnsRobots, { index: true, follow: true });
 
+    // Pending sections remain noindex until fully confirmed
     const identityRobots = getFactRobots("identity");
-    assert.deepEqual(identityRobots, { index: true, follow: true });
+    assert.deepEqual(identityRobots, { index: false, follow: false });
 
-    // Pending artisans section remains noindex
     const artisansRobots = getFactRobots("artisans");
     assert.deepEqual(artisansRobots, { index: false, follow: false });
   });

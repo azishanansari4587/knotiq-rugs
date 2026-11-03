@@ -69,7 +69,6 @@ export interface CompanyFacts {
       handTufted: string;
       flatWeave: string;
       handHooked: string;
-      powerLoomed: string;
     };
     leadTimes: {
       inStockDays: string;
@@ -163,7 +162,7 @@ export const COMPANY_FACTS: CompanyFacts = {
   identity: {
     legalName: "Knotiq Rugs",
     tradeName: "Knotiq Rugs",
-    establishedYear: 2005,
+    establishedYear: null, // [TODO_CONFIRM: founding year with business owner]
     workshopAddress: {
       street: "Devpurwa",
       city: "Bhadohi-Mirzapur",
@@ -173,8 +172,8 @@ export const COMPANY_FACTS: CompanyFacts = {
       country: "India",
       fullText: "Devpurwa, Bhadohi-Mirzapur 231001, UP, India",
     },
-    supportPhone: "+971 544829117",
-    whatsappNumber: "+971 544829117",
+    supportPhone: "+971 544829117", // [TODO_CONFIRM: primary contact number]
+    whatsappNumber: "+971 544829117", // [TODO_CONFIRM: primary contact number]
     supportEmail: "info@knotiqrugs.com",
     tradeEmail: "info@knotiqrugs.com",
     operatingHours: "Every day 9:00 AM - 12:00 AM GST",
@@ -193,12 +192,12 @@ export const COMPANY_FACTS: CompanyFacts = {
   factory: {
     clusters: "India (Bhadohi, Mirzapur, Varanasi, Agra)",
     location: "Devpurwa, Bhadohi-Mirzapur 231001, Uttar Pradesh, India",
-    activeLooms: 120,
-    activeLoomsDisplay: "120+",
-    artisanHeadcount: 450,
-    artisanHeadcountDisplay: "450+",
-    monthlyCapacitySqFt: 60000,
-    monthlyCapacityDisplay: "60,000+ sq ft per month",
+    activeLooms: null, // [TODO_CONFIRM: active loom count]
+    activeLoomsDisplay: "[TODO_CONFIRM: active loom count]",
+    artisanHeadcount: null, // [TODO_CONFIRM: artisan network size]
+    artisanHeadcountDisplay: "Artisan network across Bhadohi",
+    monthlyCapacitySqFt: null, // [TODO_CONFIRM: production capacity]
+    monthlyCapacityDisplay: "[TODO_CONFIRM: production capacity]",
     certifications: [], // F05: TODO_CONFIRM (Zero claims until official certificates provided)
     qualityControlStages: [
       "Raw Material Quality",
@@ -216,7 +215,6 @@ export const COMPANY_FACTS: CompanyFacts = {
       handTufted: "20 pcs",
       flatWeave: "25 pcs",
       handHooked: "20 pcs",
-      powerLoomed: "50 pcs",
     },
     leadTimes: {
       inStockDays: "3-7 working days",
@@ -319,7 +317,7 @@ export const COMPANY_FACTS: CompanyFacts = {
   editorial: {
     editorialAuthor: "Knotiq Rugs Editorial Team",
     technicalReviewer: "Production & Quality Team, Knotiq Rugs",
-    founder: "Mohammad Zishan Ansari, CEO & Founder",
+    founder: "[TODO_CONFIRM: founder name, bio, photo, LinkedIn]",
   },
   artisans: {
     consentVerified: false, // A03: TODO_CONFIRM (Pending written artisan consent)
