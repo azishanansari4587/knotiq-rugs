@@ -5,6 +5,8 @@ import path from "node:path";
 import { COMPANY_FACTS } from "../lib/company-facts";
 import { resolveCountryCode, getDestinationIncotermAdvisory } from "../lib/incoterms";
 import { calculatePricingPure, PricingEngineLineItem } from "../lib/checkout/pricing-engine";
+import { computeCartFingerprint, createCartPricingSnapshot, verifyAndLoadSnapshot } from "../lib/checkout/cart-snapshot";
+import { DEFAULT_FALLBACK_RATES, formatMoney } from "../lib/currency/fx";
 
 describe("Cart and Checkout Connection & Single Pricing Authority Suite", () => {
   // -------------------------------------------------------------------------
@@ -239,6 +241,121 @@ describe("Cart and Checkout Connection & Single Pricing Authority Suite", () => 
     assert.ok(
       orderSummarySource.includes("Bhadohi"),
       "OrderSummary must highlight artisan origin in Bhadohi"
+    );
+  });
+  // -------------------------------------------------------------------------
+  // 8. Cart Pricing Snapshot Integrity & Tamper-Proof Signature (R1 & R4)
+  // -------------------------------------------------------------------------
+  it("verifies CartPricingSnapshot cryptographic integrity, TTL, and fingerprint matching", () => {
+    const items = [
+      { productId: "prod_1", variantId: "var_1", quantity: 2, unitPriceBase: 50000 },
+      { productId: "prod_2", variantId: null, quantity: 1, unitPriceBase: 25000 },
+    ];
+
+    const fingerprint = computeCartFingerprint(items);
+    assert.equal(fingerprint.length, 64, "SHA-256 fingerprint must be 64 hex characters");
+
+    // Order of items must produce identical deterministic hash
+    const shuffled = [items[1], items[0]];
+    assert.equal(computeCartFingerprint(shuffled), fingerprint);
+
+    const { snapshot, signedToken } = createCartPricingSnapshot({
+      cartFingerprint: fingerprint,
+      currency: "USD",
+      baseCurrency: "INR",
+      fxRate: 0.01055,
+      fxFetchedAt: Date.now(),
+      destinationCountry: "US",
+      lines: [
+        {
+          id: "l1",
+          productId: "prod_1",
+          variantId: "var_1",
+          title: "Rug A",
+          quantity: 2,
+          unitPrice: 527.5,
+          unitPriceBase: 50000,
+          lineTotal: 1055,
+        },
+      ],
+      subtotal: 1055,
+      autoOffers: [],
+      coupon: null,
+      discountTotal: 0,
+      shipping: {
+        rateId: "dhl_intl",
+        name: "DHL Express (DAP)",
+        price: 0,
+        isFree: true,
+        freeOver: null,
+        etaMinDays: 4,
+        etaMaxDays: 8,
+        insuranceText: "Optional transit insurance available prior to dispatch upon request",
+        requiresQuote: false,
+      },
+      taxLines: [],
+      taxTotal: 0,
+      dutiesNotice: "DAP destination duties apply",
+      total: 1055,
+    });
+
+    assert.ok(snapshot.snapshotId.startsWith("snap_"));
+    assert.ok(signedToken.includes("."));
+
+    // Validation passes with matching cart lines
+    const checkValid = verifyAndLoadSnapshot(signedToken, items);
+    assert.equal(checkValid.valid, true);
+    assert.equal(checkValid.snapshot?.total, 1055);
+    assert.equal(checkValid.snapshot?.totalQuantity, 2);
+
+    // Tampered token fails immediately
+    const tampered = signedToken.slice(0, -6) + "abcdef";
+    const checkTampered = verifyAndLoadSnapshot(tampered);
+    assert.equal(checkTampered.valid, false);
+    assert.equal(checkTampered.reason, "TAMPERED");
+  });
+
+  // -------------------------------------------------------------------------
+  // 9. Checkout Coupon Lock Enforcement (R2)
+  // -------------------------------------------------------------------------
+  it("verifies checkout mode strictly renders read-only applied chip with 'Edit in bag' and hides coupon input", () => {
+    const summaryCode = fs.readFileSync(
+      path.join(process.cwd(), "components/order-summary/OrderSummary.tsx"),
+      "utf8"
+    );
+
+    // Verify mode check for coupon form
+    assert.ok(
+      summaryCode.includes('mode === "cart"'),
+      "OrderSummary must restrict coupon form submission strictly to cart mode"
+    );
+    assert.ok(
+      summaryCode.includes("Edit in bag"),
+      "OrderSummary must render read-only 'Edit in bag' link when in checkout mode"
+    );
+
+    // Verify CheckoutShell does NOT pass onApplyCoupon or onRemoveCoupon
+    const shellCode = fs.readFileSync(
+      path.join(process.cwd(), "components/checkout/CheckoutShell.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      !shellCode.includes("onApplyCoupon="),
+      "CheckoutShell must not pass onApplyCoupon to OrderSummary"
+    );
+  });
+
+  // -------------------------------------------------------------------------
+  // 10. Layout i18n Namespace Inclusion (B6)
+  // -------------------------------------------------------------------------
+  it("verifies ShopLayout loads the 'checkout' namespace to prevent raw translation keys", () => {
+    const layoutCode = fs.readFileSync(
+      path.join(process.cwd(), "app/[locale]/(shop)/layout.tsx"),
+      "utf8"
+    );
+    assert.ok(
+      layoutCode.includes('"checkout"'),
+      "ShopLayout must include 'checkout' in getDictionary namespace list"
     );
   });
 });

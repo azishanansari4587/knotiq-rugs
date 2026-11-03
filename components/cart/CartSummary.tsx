@@ -12,6 +12,7 @@ import {
   Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency/fx";
 import { SafePrice } from "@/components/ui/SafePrice";
 import { CouponInput } from "@/components/checkout/CouponInput";
 import { useTranslations } from "@/lib/i18n/context";
@@ -93,7 +94,7 @@ export default function CartSummary({
             {t("summary.title")}
           </h2>
           <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-sm bg-surface-raised border border-line text-ink-muted">
-            {items.length} {items.length === 1 ? "Rug" : "Rugs"}
+            {items.reduce((s, i) => s + i.quantity, 0)} {items.reduce((s, i) => s + i.quantity, 0) === 1 ? "Rug" : "Rugs"}
           </span>
         </div>
 
@@ -143,7 +144,7 @@ export default function CartSummary({
                 {t("summary.couponDiscount")} ({appliedCoupon.code})
               </span>
               <span>
-                -<SafePrice amount={discountAmount} />
+                -{appliedCoupon.savingsFormatted || formatMoney(discountAmount, currency)}
               </span>
             </div>
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import {
   ShoppingBag,
@@ -148,6 +149,9 @@ export default function OrderSummary({
             </h2>
           </div>
           <div className="flex items-center gap-2">
+            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-surface border border-line text-ink-muted">
+              {itemCount} {itemCount === 1 ? "Rug" : "Rugs"}
+            </span>
             {pricing.estimated && (
               <span className="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-surface border border-line text-ink-muted">
                 Estimated
@@ -214,9 +218,66 @@ export default function OrderSummary({
         )}
 
         {/* Promo Code & Coupon Section */}
-        {onApplyCoupon && (
-          <div className="pt-3 border-t border-line/60">
-            {appliedCoupon ? (
+        {mode === "cart" ? (
+          onApplyCoupon && (
+            <div className="pt-3 border-t border-line/60">
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between p-2.5 bg-status-success-bg border border-status-success/40 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-3.5 h-3.5 text-status-success" />
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-xs text-status-success">
+                          {appliedCoupon.code}
+                        </span>
+                        <span className="text-[9px] uppercase tracking-wider bg-status-success text-surface px-1.5 py-0.2 rounded font-semibold">
+                          Applied
+                        </span>
+                      </div>
+                      {appliedCoupon.savingsFormatted && (
+                        <p className="text-[11px] text-status-success mt-0.5">
+                          You save {appliedCoupon.savingsFormatted} on this order
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {onRemoveCoupon && (
+                    <button
+                      type="button"
+                      onClick={onRemoveCoupon}
+                      className="p-1 rounded-full text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+                      aria-label="Remove coupon"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCouponSubmit} className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Promo code"
+                    value={couponInputText}
+                    onChange={(e) => setCouponInputText(e.target.value.toUpperCase())}
+                    disabled={isApplyingCoupon}
+                    className="flex-1 px-3 py-1.5 text-xs font-mono uppercase bg-surface border border-line rounded-md text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-navy transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!couponInputText.trim() || isApplyingCoupon}
+                    className="px-3.5 py-1.5 bg-ink hover:bg-neutral-800 disabled:opacity-40 text-surface font-sans text-xs uppercase tracking-wider rounded-md transition-colors cursor-pointer"
+                  >
+                    {isApplyingCoupon ? "..." : "Apply"}
+                  </button>
+                </form>
+              )}
+            </div>
+          )
+        ) : (
+          /* Checkout Mode: Read-Only Applied Coupon Chip or Link to Bag (R2) */
+          appliedCoupon && (
+            <div className="pt-3 border-t border-line/60">
               <div className="flex items-center justify-between p-2.5 bg-status-success-bg border border-status-success/40 rounded-lg">
                 <div className="flex items-center gap-2">
                   <Tag className="w-3.5 h-3.5 text-status-success" />
@@ -226,48 +287,26 @@ export default function OrderSummary({
                         {appliedCoupon.code}
                       </span>
                       <span className="text-[9px] uppercase tracking-wider bg-status-success text-surface px-1.5 py-0.2 rounded font-semibold">
-                        Applied
+                        Applied in Bag
                       </span>
                     </div>
                     {appliedCoupon.savingsFormatted && (
                       <p className="text-[11px] text-status-success mt-0.5">
-                        You save {appliedCoupon.savingsFormatted} on this order
+                        You save {appliedCoupon.savingsFormatted}
                       </p>
                     )}
                   </div>
                 </div>
 
-                {onRemoveCoupon && (
-                  <button
-                    type="button"
-                    onClick={onRemoveCoupon}
-                    className="p-1 rounded-full text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
-                    aria-label="Remove coupon"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <form onSubmit={handleApplyCouponSubmit} className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Promo code"
-                  value={couponInputText}
-                  onChange={(e) => setCouponInputText(e.target.value.toUpperCase())}
-                  disabled={isApplyingCoupon}
-                  className="flex-1 px-3 py-1.5 text-xs font-mono uppercase bg-surface border border-line rounded-md text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-navy transition-colors"
-                />
-                <button
-                  type="submit"
-                  disabled={!couponInputText.trim() || isApplyingCoupon}
-                  className="px-3.5 py-1.5 bg-ink hover:bg-neutral-800 disabled:opacity-40 text-surface font-sans text-xs uppercase tracking-wider rounded-md transition-colors cursor-pointer"
+                <Link
+                  href="/cart"
+                  className="text-[11px] font-sans font-medium text-ink-muted hover:text-ink hover:underline transition-colors"
                 >
-                  {isApplyingCoupon ? "..." : "Apply"}
-                </button>
-              </form>
-            )}
-          </div>
+                  Edit in bag
+                </Link>
+              </div>
+            </div>
+          )
         )}
 
         {/* Cost Breakdown */}

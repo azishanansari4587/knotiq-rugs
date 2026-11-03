@@ -8,11 +8,12 @@ import { resolveCountryCode } from "@/lib/incoterms";
 import { db } from "@/lib/db";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
 import { getCartPricing } from "@/actions/cart-pricing";
+import { verifyAndLoadSnapshot } from "@/lib/checkout/cart-snapshot";
 
 export default async function CheckoutPage({
     searchParams,
 }: {
-    searchParams?: Promise<{ coupon?: string; currency?: string }>;
+    searchParams?: Promise<{ coupon?: string; currency?: string; snapshot?: string }>;
 }) {
     // Check cryptographically signed authentication or guest checkout permission
     const session = await getCurrentSession();
@@ -132,26 +133,43 @@ export default async function CheckoutPage({
         };
     });
 
+    const cookieSnapshot = cookieStore.get("cart-pricing-snapshot")?.value;
+    const querySnapshot = resolvedParams?.snapshot ? String(resolvedParams.snapshot).trim() : null;
+    const snapshotToken = querySnapshot || cookieSnapshot || null;
+
+    let lockedSnapshot = null;
+    if (snapshotToken) {
+        const snapRes = verifyAndLoadSnapshot(snapshotToken, pricingLines);
+        if (snapRes.valid && snapRes.snapshot) {
+            lockedSnapshot = snapRes.snapshot;
+        }
+    }
+
     const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
     const initialCountry = resolveCountryCode(
-        defaultAddress?.country || cookieStore.get("user-country")?.value || "IN"
+        lockedSnapshot?.destinationCountry || defaultAddress?.country || cookieStore.get("user-country")?.value || "IN"
     );
+
+    if (lockedSnapshot && lockedSnapshot.currency) {
+        effectiveCurrency = lockedSnapshot.currency;
+    }
+
+    const initialPricing = await getCartPricing({
+        currency: effectiveCurrency,
+        destinationCountry: initialCountry,
+        destinationState: defaultAddress?.state,
+        couponCode: lockedSnapshot?.coupon?.code || initialCoupon,
+        shippingRateId: lockedSnapshot?.shipping.rateId,
+    });
 
     const pricing = await calculatePricing({
         lines: pricingLines,
         destinationCountry: initialCountry,
         destinationState: defaultAddress?.state,
         currency: effectiveCurrency,
-        couponCode: initialCoupon,
+        couponCode: lockedSnapshot?.coupon?.code || initialCoupon,
+        shippingRateId: initialPricing.shipping.rateId,
         customer: userId ? { id: userId, email: userEmail || undefined } : undefined,
-    });
-
-    const initialPricing = await getCartPricing({
-        currency: effectiveCurrency,
-        destinationCountry: initialCountry,
-        destinationState: defaultAddress?.state,
-        couponCode: initialCoupon,
-        shippingRateId: pricing.shipping.rateId,
     });
 
     const initialAppliedCoupon = pricing.coupon?.isValid

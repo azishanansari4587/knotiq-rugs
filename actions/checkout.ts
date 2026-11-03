@@ -9,6 +9,7 @@ import { getCurrentSession, requireAdmin } from "@/lib/auth-session";
 import { hasPrice, getNumericPrice } from "@/lib/pricing";
 import { reserveCartStockInTransaction, releaseOrderStock } from "@/lib/checkout/stock";
 import { calculatePricing, recordCouponRedemption } from "@/lib/checkout/pricing-engine";
+import { verifyAndLoadSnapshot, getSnapshotCookie, clearSnapshotCookie } from "@/lib/checkout/cart-snapshot";
 import { resolveCountryCode } from "@/lib/incoterms";
 import { checkMilestoneEligibility } from "@/lib/milestone-plan/eligibility";
 import { calculateMilestoneStages } from "@/lib/milestone-plan/calculator";
@@ -120,6 +121,8 @@ export interface CreateCheckoutOrderInput {
     paymentPlanType?: "FULL" | "MILESTONE_50_40_10";
     milestoneConsent?: boolean;
     expectedTotal?: number;
+    snapshotId?: string;
+    snapshotToken?: string;
 }
 
 /**
@@ -284,8 +287,17 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             customer: { id: userId, email: customerEmail || undefined },
         });
 
-        const total = pricing.total.toNumber();
-        const subtotal = pricing.subtotal.toNumber();
+        const snapshotToken = data.snapshotToken || data.snapshotId || (await getSnapshotCookie());
+        let total = pricing.total.toNumber();
+        let subtotal = pricing.subtotal.toNumber();
+
+        if (snapshotToken) {
+            const snapRes = verifyAndLoadSnapshot(snapshotToken, pricingLines);
+            if (snapRes.valid && snapRes.snapshot) {
+                total = snapRes.snapshot.total;
+                subtotal = snapRes.snapshot.subtotal;
+            }
+        }
 
         if (subtotal <= 0) {
             return { success: false, error: "Invalid order subtotal." };
@@ -518,6 +530,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             });
 
             revalidatePath("/cart");
+            await clearSnapshotCookie().catch(() => {});
 
             sendOrderConfirmationEmail(order.id).catch(console.error);
 
@@ -539,6 +552,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
             });
 
             revalidatePath("/cart");
+            await clearSnapshotCookie().catch(() => {});
 
             sendOrderConfirmationEmail(order.id).catch(console.error);
             sendWireInstructionsEmail(order.id).catch(console.error);
@@ -938,6 +952,7 @@ export async function verifyPayment(data: {
             });
 
             revalidatePath("/cart");
+            await clearSnapshotCookie().catch(() => {});
             revalidatePath("/profile");
 
             sendPaymentReceivedEmail(data.orderId).catch(console.error);
@@ -1060,6 +1075,7 @@ export async function verifyStripePayment(
             });
 
             revalidatePath("/cart");
+            await clearSnapshotCookie().catch(() => {});
             revalidatePath("/profile");
 
             sendPaymentReceivedEmail(resolvedOrderId).catch(console.error);
@@ -1424,6 +1440,7 @@ export async function cancelPendingCheckoutOrder(orderId: string) {
 
         await releaseOrderStock(orderId);
         revalidatePath("/cart");
+            await clearSnapshotCookie().catch(() => {});
 
         return { success: true, message: "Order cancelled and stock released successfully" };
     } catch (err: any) {

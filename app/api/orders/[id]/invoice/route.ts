@@ -384,7 +384,7 @@ export async function GET(
             <!-- Signatures & Authentic Loom Guarantee -->
             <div style="margin-top: 36px; padding-top: 16px; border-top: 1px solid #e7e5e4; display: flex; justify-content: space-between; font-size: 11px; color: #78716c;">
               <div>
-                <p style="margin: 0; font-weight: 600; color: #1c1917;">Individual Certificate of Authenticity</p>
+                <p style="margin: 0; font-weight: 600; color: #1c1917;">Master Artisan Certified Origin</p>
                 <p style="margin: 2px 0 0;">Handcrafted in Bhadohi, India on traditional pit looms.</p>
               </div>
               <div style="text-align: right;">

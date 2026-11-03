@@ -6,6 +6,14 @@ import { calculatePricing, PricingEngineLineItem } from "@/lib/checkout/pricing-
 import { getAvailableShippingRates, AvailableShippingRateOption } from "@/actions/checkout";
 import { resolveCountryCode, getDestinationIncotermAdvisory } from "@/lib/incoterms";
 import { cookies } from "next/headers";
+import {
+  createCartPricingSnapshot,
+  computeCartFingerprint,
+  setSnapshotCookie,
+  verifyAndLoadSnapshot,
+  getSnapshotCookie,
+  CartPricingSnapshot,
+} from "@/lib/checkout/cart-snapshot";
 
 export interface CartPricingItemInput {
   id?: string;
@@ -89,6 +97,8 @@ export interface NormalizedPricingResponse {
   dutiesNotice: string;
   total: number;
   estimated: boolean;
+  snapshotId?: string;
+  snapshotToken?: string;
   issues: Array<{
     type: "OUT_OF_STOCK" | "LOW_STOCK" | "PRICE_CHANGED" | "MIN_ORDER_UNMET";
     message: string;
@@ -367,7 +377,75 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
       };
     });
 
-    // 10. Construct Normalized Response
+    
+    // Generate authoritative Cart Pricing Snapshot
+    const cartFingerprint = computeCartFingerprint(
+      rawItems.map((r) => ({
+        productId: r.productId,
+        variantId: r.variantId,
+        quantity: r.quantity,
+        unitPriceBase: r.unitPriceBase,
+      }))
+    );
+
+    const { snapshot, signedToken } = createCartPricingSnapshot({
+      cartFingerprint,
+      currency: pricing.currency,
+      baseCurrency: pricing.baseCurrency || "INR",
+      fxRate: pricing.fxRate,
+      fxFetchedAt: Date.now(),
+      destinationCountry: destCountryIso,
+      destinationState: input.destinationState,
+      lines: normalizedLines,
+      subtotal: pricing.subtotal.toNumber(),
+      autoOffers: pricing.autoOffers.map((o) => ({
+        id: o.id,
+        title: o.title,
+        discountType: o.discountType,
+        discountValue: o.discountValue,
+        amount: o.amount.toNumber(),
+      })),
+      coupon: pricing.coupon?.isValid
+        ? {
+            code: pricing.coupon.code,
+            couponId: pricing.coupon.couponId,
+            type: pricing.coupon.type,
+            discountAmount: pricing.discountTotal.toNumber(),
+            savingsFormatted: pricing.breakdown.discountTotalFormatted,
+            freeShipping: pricing.coupon.freeShipping,
+          }
+        : null,
+      discountTotal: pricing.discountTotal.toNumber(),
+      shipping: {
+        rateId: pricing.shipping.rateId || "default",
+        name: pricing.shipping.name,
+        price: pricing.shipping.price.toNumber(),
+        isFree: pricing.shipping.isFree,
+        freeOver: pricing.shipping.isFree ? null : (destCountryIso === "IN" ? 50000 : null),
+        etaMinDays: pricing.shipping.etaMinDays || (destCountryIso === "IN" ? 4 : 5),
+        etaMaxDays: pricing.shipping.etaMaxDays || (destCountryIso === "IN" ? 7 : 10),
+        insuranceText: pricing.shipping.insuranceText || "Optional transit insurance available prior to dispatch upon request",
+        requiresQuote: Boolean(pricing.shipping.requiresQuote),
+        description: pricing.shipping.description || "Delivered under DAP incoterms",
+      },
+      taxLines: pricing.breakdown.taxLines.map((tl) => ({
+        name: tl.name,
+        rateFormatted: tl.rateFormatted,
+        amount: tl.amount,
+        inclusive: tl.inclusive,
+        note: tl.note,
+      })),
+      taxTotal: pricing.tax.amount.toNumber(),
+      dutiesNotice: pricing.breakdown.dutiesNotice || getDestinationIncotermAdvisory(destCountryIso).dutiesNotice,
+      total: pricing.total.toNumber(),
+    });
+
+    try {
+      await setSnapshotCookie(signedToken);
+    } catch {
+      // In SSR context cookies() might be readonly
+    }
+
     return {
       success: true,
       currency: pricing.currency,
@@ -419,7 +497,7 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
       taxLines: pricing.breakdown.taxLines.map((tl) => ({
         name: tl.name,
         rateFormatted: tl.rateFormatted,
-        amount: (pricing.tax.amount.toNumber() * (tl.inclusive ? 0 : 1)) || 0,
+        amount: tl.amount,
         inclusive: tl.inclusive,
         note: tl.note,
       })),
@@ -427,6 +505,8 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
       dutiesNotice: pricing.breakdown.dutiesNotice || getDestinationIncotermAdvisory(destCountryIso).dutiesNotice,
       total: pricing.total.toNumber(),
       estimated: isEstimated,
+      snapshotId: snapshot.snapshotId,
+      snapshotToken: signedToken,
       issues,
     };
   } catch (error: any) {
@@ -462,4 +542,14 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
       error: error.message || "Failed to calculate pricing",
     };
   }
+}
+
+
+/**
+ * Validates and retrieves current active cart snapshot.
+ */
+export async function getVerifiedSnapshot(tokenOrId?: string) {
+  const token = tokenOrId || (await getSnapshotCookie());
+  if (!token) return { valid: false, reason: "NOT_FOUND" as const };
+  return verifyAndLoadSnapshot(token);
 }

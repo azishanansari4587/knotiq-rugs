@@ -64,6 +64,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { getDestinationIncotermAdvisory } from "@/lib/incoterms";
+import { getLiveFxRates } from "@/lib/currency/fx";
 
 // ============================================================================
 // CURRENCY CONSTANTS & STRIPE ISO-4217 COMPLIANCE
@@ -326,6 +327,7 @@ export interface PricingEngineResult {
             name: string;
             rateFormatted: string;
             amountFormatted: string;
+            amount: number;
             inclusive: boolean;
             note?: string;
         }>;
@@ -1020,6 +1022,7 @@ export function calculatePricingPure(
             name: l.name,
             rateFormatted: `${(l.rate * 100).toFixed(l.rate === 0 ? 0 : 1)}%`,
             amountFormatted: formatCurrencyString(l.amount.toNumber(), currency, decimals),
+            amount: l.amount.toNumber(),
             inclusive: l.inclusive,
             note: l.note,
         })),
@@ -1061,6 +1064,7 @@ export async function calculatePricing(
 
     const now = new Date();
     const destCountry = (input.destinationCountry || "IN").toUpperCase();
+    const liveFxRates = await getLiveFxRates();
 
     // 1. Rate-limit coupon attempts if a coupon code is supplied
     if (input.couponCode && input.couponCode.trim()) {
@@ -1082,6 +1086,7 @@ export async function calculatePricing(
                     isActive: false,
                 },
                 now,
+                fxRates: liveFxRates,
             });
         }
     }
@@ -1288,6 +1293,7 @@ export async function calculatePricing(
         taxRules,
         previousOrderCount,
         now,
+        fxRates: liveFxRates,
     });
 }
 

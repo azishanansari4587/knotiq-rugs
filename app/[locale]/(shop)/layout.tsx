@@ -110,6 +110,7 @@ export default async function ShopLayout({
     "shop",
     "product",
     "cart",
+    "checkout",
     "trade",
     "errors",
   ]);

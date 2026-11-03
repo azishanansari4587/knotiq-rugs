@@ -394,7 +394,7 @@ export async function sendOrderShippedEmail(
                 <div style="margin-bottom: 6px;"><strong>Waybill / AWB Number:</strong> <span style="font-family: monospace; font-weight: bold;">${trackingInfo.trackingNumber}</span></div>
                 ${trackingInfo.etaDays ? `<div><strong>Estimated Transit:</strong> ${trackingInfo.etaDays} business days</div>` : ""}
                 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e7e5e4; font-size: 12px; color: #047857;">
-                  🛡️ 100% full replacement value door-to-door transit insurance active.
+                  📦 Secure atelier packaging with end-to-end carrier transit milestone tracking.
                 </div>
               </div>
 

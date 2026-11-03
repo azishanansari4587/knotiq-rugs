@@ -508,6 +508,8 @@ export default function CheckoutShell({
         paymentPlanType,
         milestoneConsent: agreedToMilestoneTerms,
         expectedTotal: pricing.total,
+        snapshotId: (pricing as any).snapshotId,
+        snapshotToken: (pricing as any).snapshotToken,
       });
 
       if (!result.success) {
@@ -854,22 +856,6 @@ export default function CheckoutShell({
               pricing={pricing}
               isLoading={isRecalculating}
               appliedCoupon={appliedCoupon}
-              onApplyCoupon={async (code) => {
-                const cleanCode = code.trim().toUpperCase();
-                if (typeof document !== "undefined") {
-                  document.cookie = `user-coupon=${encodeURIComponent(cleanCode)}; path=/; max-age=86400; SameSite=Lax`;
-                }
-                await recalculatePricing({ couponCode: cleanCode });
-                toast.success(`Promo code ${cleanCode} applied!`);
-              }}
-              onRemoveCoupon={async () => {
-                if (typeof document !== "undefined") {
-                  document.cookie = "user-coupon=; path=/; max-age=0; SameSite=Lax";
-                }
-                setAppliedCoupon(null);
-                await recalculatePricing({ couponCode: null });
-                toast.success("Promo code removed");
-              }}
               selectedShippingRateId={selectedShippingRateId}
               onSelectShippingRate={(rateId) => {
                 setSelectedShippingRateId(rateId);
