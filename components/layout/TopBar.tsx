@@ -15,7 +15,7 @@ export default function TopBar() {
 
             {/* Center: Announcement */}
             <div className="flex-1 text-center">
-                Express Worldwide Delivery (DAP) · Free India Shipping over ₹50,000 [TODO_CONFIRM: threshold]
+                Complimentary Worldwide Delivery (DAP) · Direct Atelier Dispatch
             </div>
 
             {/* Right: Secondary Links */}

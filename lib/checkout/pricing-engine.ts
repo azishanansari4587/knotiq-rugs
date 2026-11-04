@@ -395,6 +395,18 @@ export function calculatePricingPure(
 
     const presentmentSubtotal = toPresentment(rawBaseSubtotal);
 
+    // Reconcile lineSubtotals so sum(lineSubtotal) === presentmentSubtotal (eliminates 1-cent rounding residue)
+    if (calculatedLines.length > 0) {
+        let sumLines = new Prisma.Decimal(0);
+        calculatedLines.forEach((l) => { sumLines = sumLines.add(l.lineSubtotal); });
+        const residue = presentmentSubtotal.sub(sumLines);
+        if (!residue.isZero()) {
+            const lastLine = calculatedLines[calculatedLines.length - 1];
+            lastLine.lineSubtotal = lastLine.lineSubtotal.add(residue);
+            lastLine.lineTotal = lastLine.lineSubtotal;
+        }
+    }
+
     // If cart has no valid lines, return zeroed result immediately
     if (calculatedLines.length === 0) {
         return createZeroResult(currency, fxRate);
@@ -707,103 +719,43 @@ export function calculatePricingPure(
     }
 
     // ------------------------------------------------------------------------
-    // STEP 4: SHIPPING CALCULATION
+    // STEP 4: SHIPPING CALCULATION (Worldwide Complimentary Delivery Policy)
     // ------------------------------------------------------------------------
-    let shippingResult: ShippingCalculationResult = {
-        rateId: null,
-        name: "Standard Delivery",
-        price: new Prisma.Decimal(0),
-        priceBase: new Prisma.Decimal(0),
-        isFree: true,
-        freeReason: null,
-        etaMinDays: 5,
-        etaMaxDays: 14,
-        insuranceText: "Complimentary door-to-door transit insurance",
-        requiresQuote: false,
-        description: null,
-    };
-
+    const isDomestic = !input.destinationCountry || input.destinationCountry.toUpperCase() === "IN";
     const shippingRates = context.shippingRates || [];
     let selectedRate = shippingRates.find((r) => r.id === input.shippingRateId);
     if (!selectedRate && shippingRates.length > 0) {
         selectedRate = shippingRates[0];
     }
 
-    if (selectedRate) {
-        let ratePriceBase = new Prisma.Decimal(selectedRate.price);
-        if (selectedRate.currency && selectedRate.currency.toUpperCase() !== BASE_STORE_CURRENCY) {
-            const rRate = rates[selectedRate.currency.toUpperCase()] || 1.0;
-            ratePriceBase = ratePriceBase.div(rRate);
-        }
+    const defaultShippingRateName = isDomestic
+        ? "Complimentary Domestic Express (BlueDart / DTDC)"
+        : "Complimentary International Express (DHL / FedEx DAP)";
+    const defaultShippingDescription = isDomestic
+        ? "Insured domestic express surface/air courier dispatched directly from Bhadohi atelier"
+        : "Premium air express courier dispatched directly from Bhadohi atelier delivered under DAP terms";
+    const defaultInsuranceText = "Optional transit insurance available prior to dispatch upon request";
 
-        let isFree = false;
-        let freeReason: "RULE" | "COUPON" | null = null;
-
-        if (grantsFreeShipping) {
-            isFree = true;
-            freeReason = "COUPON";
-        } else if (selectedRate.freeOver) {
-            let freeOverBase = new Prisma.Decimal(selectedRate.freeOver);
-            if (selectedRate.currency && selectedRate.currency.toUpperCase() !== BASE_STORE_CURRENCY) {
-                const rRate = rates[selectedRate.currency.toUpperCase()] || 1.0;
-                freeOverBase = freeOverBase.div(rRate);
-            }
-            if (rawBaseSubtotal.greaterThanOrEqualTo(freeOverBase)) {
-                isFree = true;
-                freeReason = "RULE";
-            }
-        }
-
-        const effectiveBasePrice = isFree ? new Prisma.Decimal(0) : ratePriceBase;
-        shippingResult = {
-            rateId: selectedRate.id,
-            name: selectedRate.name,
-            price: toPresentment(effectiveBasePrice),
-            priceBase: effectiveBasePrice.toDecimalPlaces(2, roundMode),
-            isFree,
-            freeReason,
-            etaMinDays: selectedRate.etaMinDays,
-            etaMaxDays: selectedRate.etaMaxDays,
-            insuranceText: selectedRate.insuranceText || "Complimentary door-to-door transit insurance",
-            requiresQuote: Boolean(selectedRate.requiresQuote || selectedRate.type === "QUOTE"),
-            description: selectedRate.description || null,
-        };
-    } else {
-        // Fallback default: international flat $50 / domestic free over ₹50,000
-        const isDomestic = !input.destinationCountry || input.destinationCountry.toUpperCase() === "IN";
-        if (grantsFreeShipping) {
-            shippingResult.isFree = true;
-            shippingResult.freeReason = "COUPON";
-            shippingResult.insuranceText = "Full transit insurance included with coupon";
-        } else if (isDomestic) {
-            const freeThreshold = new Prisma.Decimal(50000); // Free over ₹50,000
-            if (rawBaseSubtotal.greaterThanOrEqualTo(freeThreshold)) {
-                shippingResult.isFree = true;
-                shippingResult.freeReason = "RULE";
-            } else {
-                const domesticFlat = new Prisma.Decimal(2500); // ₹2,500 domestic standard
-                shippingResult.priceBase = domesticFlat;
-                shippingResult.price = toPresentment(domesticFlat);
-                shippingResult.isFree = false;
-            }
-            shippingResult.insuranceText = "Complimentary all-risk domestic transit insurance";
-        } else {
-            // International default flat ~₹4,500 ($50)
-            const intlFlat = new Prisma.Decimal(4500);
-            shippingResult.priceBase = intlFlat;
-            shippingResult.price = toPresentment(intlFlat);
-            shippingResult.isFree = false;
-            shippingResult.name = "International Express Air Courier (DAP)";
-            shippingResult.insuranceText = "All-risk international cargo transit insurance covered";
-        }
-    }
+    let shippingResult: ShippingCalculationResult = {
+        rateId: selectedRate?.id || (isDomestic ? "default_domestic" : "default_international"),
+        name: selectedRate?.name || defaultShippingRateName,
+        price: new Prisma.Decimal(0),
+        priceBase: new Prisma.Decimal(0),
+        isFree: true,
+        freeReason: grantsFreeShipping ? "COUPON" : "RULE",
+        etaMinDays: selectedRate?.etaMinDays ?? (isDomestic ? 3 : 4),
+        etaMaxDays: selectedRate?.etaMaxDays ?? (isDomestic ? 7 : 8),
+        insuranceText: selectedRate?.insuranceText || defaultInsuranceText,
+        requiresQuote: false,
+        description: selectedRate?.description || defaultShippingDescription,
+    };
 
     // ------------------------------------------------------------------------
     // STEP 5: TAX CALCULATION
     // ------------------------------------------------------------------------
     const destCountry = (input.destinationCountry || "IN").toUpperCase();
     const destState = (input.destinationState || "").toUpperCase().trim();
-    const isDomestic = destCountry === "IN";
+    // isDomestic already defined in Step 4
 
     let taxResult: TaxCalculationResult = {
         ruleId: null,
@@ -1255,14 +1207,14 @@ export async function calculatePricing(
             type: r.type as "FLAT" | "WEIGHT_BASED" | "VALUE_BASED" | "QUOTE",
             minValue: r.minValue,
             maxValue: r.maxValue,
-            price: r.price,
-            currency: r.currency,
-            freeOver: r.freeOver,
+            price: 0,
+            currency: r.currency || "INR",
+            freeOver: null,
             etaMinDays: r.etaMinDays,
             etaMaxDays: r.etaMaxDays,
-            insuranceText: r.insuranceText,
+            insuranceText: r.insuranceText || "Optional transit insurance available prior to dispatch upon request",
             description: r.description,
-            requiresQuote: r.requiresQuote,
+            requiresQuote: false,
             sortOrder: r.sortOrder,
         }))
         : [];

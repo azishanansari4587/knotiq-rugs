@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useTransition, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -215,6 +215,7 @@ export default function CheckoutShell({
   const [currentDiscount, setCurrentDiscount] = useState<number>(pricing.discountTotal);
   const [currentTotal, setCurrentTotal] = useState<number>(pricing.total);
   const [isRecalculating, setIsRecalculating] = useState<boolean>(false);
+  const recalcRequestIdRef = useRef<number>(0);
 
   // Shipping Rates state
   const [availableShippingRates, setAvailableShippingRates] = useState<AvailableShippingRateOption[]>(
@@ -224,16 +225,16 @@ export default function CheckoutShell({
       ? initialShippingRates
       : [
           {
-            id: "default_standard",
-            name: "Standard Insured Courier",
-            price: initialSubtotal >= 50000 ? 0 : 2500,
+            id: "default_complimentary",
+            name: "Complimentary Worldwide Express (DAP)",
+            price: 0,
             currency: "INR",
-            isFree: initialSubtotal >= 50000,
-            freeOver: 50000,
+            isFree: true,
+            freeOver: null,
             etaMinDays: 4,
-            etaMaxDays: 7,
+            etaMaxDays: 8,
             insuranceText: "Optional transit insurance available prior to dispatch upon request",
-            description: "Direct atelier dispatch with end-to-end milestone tracking",
+            description: "Direct atelier air express with end-to-end milestone tracking",
             requiresQuote: false,
           },
         ]
@@ -292,6 +293,7 @@ export default function CheckoutShell({
     shippingRateId?: string | null;
     couponCode?: string | null;
   }) => {
+    const requestId = ++recalcRequestIdRef.current;
     setIsRecalculating(true);
     try {
       const targetCurrency = opts.currency || currency;
@@ -313,6 +315,7 @@ export default function CheckoutShell({
         couponCode: targetCoupon,
       });
 
+      if (requestId !== recalcRequestIdRef.current) return;
       if (res.success) {
         setPricing(res);
         setCurrency(res.currency);

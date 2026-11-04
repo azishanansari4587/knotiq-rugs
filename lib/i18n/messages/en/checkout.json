@@ -38,8 +38,8 @@
   "shipping": {
     "title": "Delivery Method",
     "freeDelivery": "Complimentary Atelier Delivery",
-    "standardCourier": "DHL Express / FedEx Priority International",
-    "domesticCourier": "BlueDart / DTDC Express (Domestic India)",
+    "standardCourier": "Complimentary International Express (DHL / FedEx DAP)",
+    "domesticCourier": "Complimentary Domestic Express (BlueDart / DTDC)",
     "transitRange": {
       "northAmerica": "Estimated Transit: 4–8 business days",
       "middleEastGcc": "Estimated Transit: 2–5 business days",

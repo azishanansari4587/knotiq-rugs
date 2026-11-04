@@ -38,8 +38,8 @@
   "shipping": {
     "title": "طريقة الشحن",
     "freeDelivery": "توصيل مجاني من الورشة",
-    "standardCourier": "دي إتش إل إكسبريس / فيديكس للشحن الدولي المباشر",
-    "domesticCourier": "شحن محلي سريع (داخل الهند)",
+    "standardCourier": "شحن دولي سريع مجاني (DHL / FedEx DAP)",
+    "domesticCourier": "شحن محلي سريع مجاني (BlueDart / DTDC)",
     "transitRange": {
       "northAmerica": "مدة الشحن التقديرية: 4–8 أيام عمل",
       "middleEastGcc": "مدة الشحن التقديرية: 2–5 أيام عمل",

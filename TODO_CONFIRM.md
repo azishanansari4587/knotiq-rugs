@@ -22,7 +22,7 @@ In accordance with strict brand integrity and technical SEO standards:
 ## 2. Unconfirmed Facts Requiring Owner Confirmation
 
 ### A. Leadership & Founder
-* **Founder Full Legal Name & Title:** Full name and preferred professional title.
+* **Founder Full Legal Name & Title:** Zishan Ansari, Founder of Knotiq Rugs.
 * **Founder Biography & Vision:** Authentic background narrative describing family connection to Bhadohi looms and the founding vision of Knotiq Rugs.
 * **Founder Portrait:** Professional high-resolution portrait photograph.
 * **Verified LinkedIn Profile:** Exact personal LinkedIn profile URL.
@@ -86,21 +86,20 @@ In accordance with strict brand integrity and technical SEO standards:
 | [`app/[locale]/(shop)/about/founder/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/about/founder/page.tsx) | L68 | `[TODO_CONFIRM: founder name]` | Founder's real full name and official title |
 | [`app/[locale]/(shop)/about/founder/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/about/founder/page.tsx) | L82 | `[TODO_CONFIRM: founder bio narrative]` | Authentic founder background story |
 | [`app/[locale]/(shop)/about/founder/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/about/founder/page.tsx) | L99 | `[TODO_CONFIRM: verified founder LinkedIn profile URL]` | Founder's personal LinkedIn URL |
-| [`app/[locale]/(shop)/journey/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx) | L240 | `Family in carpets since [TODO_CONFIRM: year]` | Founding year of family carpet legacy |
-| [`app/[locale]/(shop)/journey/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx) | L275 | `ORIGIN • [TODO_CONFIRM: year]` | Atelier origin year |
-| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L287 | `Heritage carpet making family • Bhadohi, India [TODO_CONFIRM: year]` | Founding year |
-| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L295 | `Hand-knotted ([TODO_CONFIRM: KPSI range])` | Actual KPSI ranges per construction |
-| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L311 | `[TODO_CONFIRM: production capacity per month]` | Production capacity in sq ft / month |
+| [`app/[locale]/(shop)/journey/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx) | L240 | `Family in carpets since [TODO_CONFIRM: 2005 year]` | Founding year of family carpet legacy |
+| [`app/[locale]/(shop)/journey/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx) | L275 | `ORIGIN • [TODO_CONFIRM: 2005 year]` | Atelier origin year |
+| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L287 | `Heritage carpet making family • Bhadohi, India [TODO_CONFIRM: 2005 year]` | Founding year |
+| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L295 | `Hand-knotted ([TODO_CONFIRM: upto 300+ KPSI range])` | Actual KPSI ranges per construction |
+| [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L311 | `[TODO_CONFIRM: 50000+ sq ft production capacity per month]` | Production capacity in sq ft / month |
 | [`app/[locale]/(shop)/company-profile/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx) | L319 | `[TODO_CONFIRM: active certifications]` | Active council registration numbers |
 | [`app/[locale]/(shop)/showrooms/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/showrooms/page.tsx) | L10, L71 | `[TODO_CONFIRM: real showroom address + phone with business owner]` | Real physical boutique addresses |
 | [`app/[locale]/(shop)/connect/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/connect/page.tsx) | L164 | `[TODO_CONFIRM: marketplace store links]` | Live Amazon/Noon/Etsy shop URLs |
-| [`components/home/AtelierProcessBand.tsx`](file:///f:/knotiq-rugs/components/home/AtelierProcessBand.tsx) | L30 | `[TODO_CONFIRM: KPSI range per construction]` | Verified upright loom knot density |
-| [`components/home/CraftVideoShowcase.tsx`](file:///f:/knotiq-rugs/components/home/CraftVideoShowcase.tsx) | L429 | `[TODO_CONFIRM: KPSI range per construction]` | Verified knot density per sq inch |
-| [`components/layout/TopBar.tsx`](file:///f:/knotiq-rugs/components/layout/TopBar.tsx) | L18 | `[TODO_CONFIRM: threshold]` | India domestic free delivery threshold |
+| [`components/home/AtelierProcessBand.tsx`](file:///f:/knotiq-rugs/components/home/AtelierProcessBand.tsx) | L30 | `[TODO_CONFIRM: 300+ KPSI range per construction]` | Verified upright loom knot density |
+| [`components/home/CraftVideoShowcase.tsx`](file:///f:/knotiq-rugs/components/home/CraftVideoShowcase.tsx) | L429 | `[TODO_CONFIRM: 300+ KPSI range per construction]` | Verified knot density per sq inch |
 | [`components/policies/PoliciesClient.tsx`](file:///f:/knotiq-rugs/components/policies/PoliciesClient.tsx) | L23 | `[TODO_CONFIRM: primary contact number]` | Confirmation of primary WhatsApp desk |
-| [`components/policies/PoliciesClient.tsx`](file:///f:/knotiq-rugs/components/policies/PoliciesClient.tsx) | L55 | `[TODO_CONFIRM: KPSI range per construction]` | Custom order knot density ranges |
+| [`components/policies/PoliciesClient.tsx`](file:///f:/knotiq-rugs/components/policies/PoliciesClient.tsx) | L55 | `[TODO_CONFIRM: 300+ KPSI range per construction]` | Custom order knot density ranges |
 | [`lib/constructions.ts`](file:///f:/knotiq-rugs/lib/constructions.ts) | L23 | `[TODO_CONFIRM: finalized construction list with business owner]` | Final sign-off on 5 handmade traditions |
-| [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L165 | `establishedYear: null, // [TODO_CONFIRM: founding year with business owner]` | Year of business foundation |
+| [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L165 | `establishedYear: null, // [TODO_CONFIRM: 2005 founding year with business owner]` | Year of business foundation |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L175-176 | `[TODO_CONFIRM: primary contact number]` | Official support phone & WhatsApp |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L195-201 | `[TODO_CONFIRM: active looms, capacity, certifications]` | Atelier production capacity & audit metrics |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L320 | `[TODO_CONFIRM: founder name, bio, photo, LinkedIn]` | Official founder bio and credentials |
@@ -133,3 +132,4 @@ Please provide the following items to finalize Phase 0 & Phase 1 verification:
 - [ ] **Certificates:** Scanned PDF copies of any active registrations (CEPC, GoodWeave, ISO, OEKO-TEX, etc.).
 - [ ] **Shipping Threshold:** Confirmation of the free domestic shipping threshold for India (₹50,000 INR recommended).
 - [ ] **Marketplace Links:** Live URLs to Amazon, Noon, or other verified marketplace storefronts.
+

@@ -14,13 +14,13 @@
     "madeToOrder": "Crafting lead time: 3–5 weeks",
     "customNotes": "Custom specifications attached",
     "priceOnRequest": "Bespoke Quote Required",
-    "freeDeliveryDomestic": "Free Delivery Across India"
+    "freeDeliveryDomestic": "Complimentary Delivery Across India"
   },
   "summary": {
     "title": "Order Summary",
     "subtotal": "Subtotal",
-    "shipping": "International Delivery",
-    "shippingNote": "Calculated at checkout via DHL Express / FedEx (DAP)",
+    "shipping": "Complimentary Worldwide Delivery",
+    "shippingNote": "Delivered via DHL Express / FedEx Priority under DAP terms",
     "dapAdvisory": "Standard international orders are shipped DAP (Delivered at Place). Destination import duties and VAT, if applicable, are collected by the carrier upon delivery.",
     "insuranceNote": "Optional transit insurance available prior to dispatch upon request.",
     "tax": "Estimated Taxes",

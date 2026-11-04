@@ -1192,25 +1192,24 @@ export async function getAvailableShippingRates(
         });
 
         if (!matchedZone || matchedZone.rates.length === 0) {
-            // Fallback default rates if no custom zone matched
+            // Worldwide Complimentary Delivery Policy (O1)
             const isDomestic = destCode === "IN";
             if (isDomestic) {
-                const isFree = subtotal >= 50000;
                 return {
                     success: true,
                     zoneName: "Domestic (India)",
                     rates: [
                         {
                             id: "default_domestic",
-                            name: "Domestic Standard Courier",
-                            price: isFree ? 0 : 2500,
+                            name: "Complimentary Domestic Express (BlueDart / DTDC)",
+                            price: 0,
                             currency: "INR",
-                            isFree,
-                            freeOver: 50000,
-                            etaMinDays: 4,
+                            isFree: true,
+                            freeOver: null,
+                            etaMinDays: 3,
                             etaMaxDays: 7,
                             insuranceText: "Optional transit insurance available prior to dispatch upon request",
-                            description: "Insured courier with full tracking",
+                            description: "Insured domestic express surface/air courier dispatched directly from Bhadohi",
                             requiresQuote: false,
                         },
                     ],
@@ -1222,15 +1221,15 @@ export async function getAvailableShippingRates(
                     rates: [
                         {
                             id: "default_international",
-                            name: "International Express Air Courier (DAP)",
-                            price: 5500,
+                            name: "Complimentary International Express (DHL / FedEx DAP)",
+                            price: 0,
                             currency: "INR",
-                            isFree: false,
-                            freeOver: 125000,
-                            etaMinDays: 5,
-                            etaMaxDays: 10,
+                            isFree: true,
+                            freeOver: null,
+                            etaMinDays: 4,
+                            etaMaxDays: 8,
                             insuranceText: "Optional transit insurance available prior to dispatch upon request",
-                            description: "Direct courier (DHL/FedEx/Aramex) delivered under DAP terms",
+                            description: "Direct air courier (DHL/FedEx/Aramex) delivered under DAP terms",
                             requiresQuote: false,
                         },
                     ],
@@ -1239,21 +1238,19 @@ export async function getAvailableShippingRates(
         }
 
         const formattedRates: AvailableShippingRateOption[] = matchedZone.rates.map((r: any) => {
-            const rawPrice = Number(r.price);
-            const freeOver = r.freeOver ? Number(r.freeOver) : null;
-            const isFree = freeOver !== null && subtotal >= freeOver;
+            const isDomestic = destCode === "IN";
             return {
                 id: r.id,
-                name: r.name,
-                price: isFree ? 0 : rawPrice,
-                currency: r.currency,
-                isFree,
-                freeOver,
-                etaMinDays: r.etaMinDays,
-                etaMaxDays: r.etaMaxDays,
+                name: r.name || (isDomestic ? "Complimentary Domestic Express" : "Complimentary International Express"),
+                price: 0,
+                currency: r.currency || "INR",
+                isFree: true,
+                freeOver: null,
+                etaMinDays: r.etaMinDays || (isDomestic ? 3 : 4),
+                etaMaxDays: r.etaMaxDays || (isDomestic ? 7 : 8),
                 insuranceText: r.insuranceText || "Optional transit insurance available prior to dispatch upon request",
-                description: r.description,
-                requiresQuote: Boolean(r.requiresQuote || r.type === "QUOTE"),
+                description: r.description || (isDomestic ? "Insured domestic express surface/air courier" : "Direct air courier delivered under DAP terms"),
+                requiresQuote: false,
             };
         });
 
