@@ -566,6 +566,20 @@ function StripeRoomPreviewForm({
       toast.error(error.message || "Payment failed");
       setIsSubmitting(false);
     } else if (paymentIntent && paymentIntent.status === "succeeded") {
+      try {
+        await fetch("/api/room-preview/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            publicId,
+            accessToken,
+            paymentIntentId: paymentIntent.id,
+          }),
+        });
+      } catch (confirmErr) {
+        console.warn("Room preview direct confirm error:", confirmErr);
+      }
+      setIsSubmitting(false);
       onSuccess();
     }
   };

@@ -11,6 +11,7 @@ import {
   buildRoomPreviewWhatsAppUrl,
   getOfficialWhatsAppDigits,
 } from "./constants";
+import { decryptString } from "@/lib/security/crypto-vault";
 import {
   sendRoomPreviewPaymentConfirmedEmail,
   sendRoomPreviewDeliveredEmail,
@@ -66,17 +67,27 @@ async function getPaymentCredentials(provider: "stripe" | "razorpay") {
 }
 
 /**
- * Initialize Stripe client
+ * Initialize Stripe client with decrypted credentials
  */
-async function getStripeClient(): Promise<{ stripe: Stripe; webhookSecret?: string }> {
+export async function getStripeClient(): Promise<{ stripe: Stripe; webhookSecret?: string; publishableKey?: string }> {
   const { credentials } = await getPaymentCredentials("stripe");
-  const secretKey = credentials?.secretKey || process.env.STRIPE_SECRET_KEY;
+  const secretKey = credentials?.secretKey
+    ? decryptString(credentials.secretKey)
+    : process.env.STRIPE_SECRET_KEY;
+  const webhookSecret = credentials?.webhookSecret
+    ? decryptString(credentials.webhookSecret)
+    : process.env.STRIPE_WEBHOOK_SECRET;
+  const publishableKey = credentials?.publishableKey
+    ? decryptString(credentials.publishableKey)
+    : process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+
   if (!secretKey) {
     throw new Error("Stripe secret key is not configured");
   }
   return {
     stripe: new Stripe(secretKey, { apiVersion: "2026-01-28.clover" }),
-    webhookSecret: credentials?.webhookSecret || process.env.STRIPE_WEBHOOK_SECRET,
+    webhookSecret,
+    publishableKey,
   };
 }
 
@@ -85,8 +96,12 @@ async function getStripeClient(): Promise<{ stripe: Stripe; webhookSecret?: stri
  */
 async function getRazorpayClient(): Promise<{ rzp: Razorpay; keyId: string }> {
   const { credentials } = await getPaymentCredentials("razorpay");
-  const keyId = credentials?.keyId || process.env.RAZORPAY_KEY_ID;
-  const keySecret = credentials?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+  const keyId = credentials?.keyId
+    ? decryptString(credentials.keyId)
+    : process.env.RAZORPAY_KEY_ID;
+  const keySecret = credentials?.keySecret
+    ? decryptString(credentials.keySecret)
+    : process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) {
     throw new Error("Razorpay credentials are not configured");
   }
@@ -227,8 +242,7 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
       },
     });
 
-    const stripeMethod = await db.paymentMethod.findUnique({ where: { provider: "stripe" } });
-    publishableKey = (stripeMethod?.credentials as any)?.publishableKey || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || null;
+    publishableKey = (await getStripeClient()).publishableKey || null;
   } else if (input.paymentProvider === "razorpay") {
     const { rzp, keyId } = await getRazorpayClient();
     const amountInPaise = Math.round(ROOM_PREVIEW_PRICE_INR * 100);
@@ -519,10 +533,13 @@ export async function getRoomPreviewStatus(params: {
       productSlug: true,
       productImage: true,
       selectedSize: true,
+      id: true,
       customerEmail: true,
       amount: true,
       currency: true,
+      paymentId: true,
       paymentOrderId: true,
+      paymentProvider: true,
       status: true,
       paidAt: true,
       photoReceivedAt: true,
@@ -536,6 +553,26 @@ export async function getRoomPreviewStatus(params: {
 
   if (!request) {
     return null;
+  }
+
+  // Auto-reconcile with Stripe if still PENDING_PAYMENT
+  if (request.status === ROOM_PREVIEW_STATUS.PENDING_PAYMENT && request.paymentProvider === "stripe" && request.paymentId && request.paymentId.startsWith("pi_")) {
+    try {
+      const { stripe } = await getStripeClient();
+      const pi = await stripe.paymentIntents.retrieve(request.paymentId);
+      if (pi && pi.status === "succeeded") {
+        await markRoomPreviewPaid({
+          id: request.id,
+          publicId: request.publicId,
+          paymentId: pi.id,
+          paymentProvider: "stripe",
+        });
+        request.status = ROOM_PREVIEW_STATUS.PAID_AWAITING_PHOTO;
+        request.paidAt = new Date();
+      }
+    } catch (reconcileErr) {
+      // Ignore background reconciliation error
+    }
   }
 
   // CRITICAL PRIVACY & SECURITY:
