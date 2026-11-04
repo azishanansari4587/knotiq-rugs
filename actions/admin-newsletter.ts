@@ -703,7 +703,7 @@ export async function getNewsletterSettingsAdmin() {
   const settings = await db.settings.findFirst();
 
   return {
-    provider: "RESEND",
+    provider: getNewsletterProvider().name.toUpperCase(),
     defaultSenderName: settings?.newsletterFromName || SENDER_NAME,
     defaultSenderEmail: settings?.newsletterFromEmail || SENDER_EMAIL,
     bounceThreshold: Number(settings?.newsletterAutoPauseBounce || 2),
