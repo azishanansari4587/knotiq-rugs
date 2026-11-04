@@ -104,11 +104,13 @@ export async function POST(req: NextRequest) {
                 if (paymentIntent.metadata?.type === 'swatch_order' && swatchInquiryId) {
                     try {
                         const inq = await db.contactInquiry.findUnique({ where: { id: swatchInquiryId } });
-                        if (inq && inq.status !== "PAID") {
+                        const isAlreadyPaid = inq && (inq.inquiryType === "SWATCH_ORDER_PAID" || inq.message.includes("PAYMENT CONFIRMED"));
+                        if (inq && !isAlreadyPaid) {
                             await db.contactInquiry.update({
                                 where: { id: swatchInquiryId },
                                 data: {
-                                    status: "PAID",
+                                    inquiryType: "SWATCH_ORDER_PAID",
+                                    status: "UNREAD",
                                     message: `${inq.message}\n\nPAYMENT CONFIRMED:\nPayment Provider: Stripe Webhook\nPayment Intent ID: ${paymentIntent.id}\nAmount Paid: $45.00 USD\nPaid At: ${new Date().toISOString()}`.trim(),
                                 },
                             });

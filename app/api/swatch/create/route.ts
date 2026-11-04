@@ -79,7 +79,7 @@ Phone: ${cleanPhone || "Not provided"}
 Client Notes: ${cleanNotes || "None"}
     `.trim();
 
-    // 1. Save record in database with PENDING_PAYMENT
+    // 1. Save record in database with UNREAD status
     const inquiry = await db.contactInquiry.create({
       data: {
         firstName,
@@ -90,7 +90,7 @@ Client Notes: ${cleanNotes || "None"}
         city: cleanCity,
         state: `${cleanState}, ${cleanCountry}`.trim(),
         message: orderDetails,
-        status: "PENDING_PAYMENT",
+        status: "UNREAD",
       },
     });
 
@@ -162,3 +162,4 @@ Client Notes: ${cleanNotes || "None"}
     );
   }
 }
+

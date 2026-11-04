@@ -61,7 +61,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Swatch inquiry record not found" }, { status: 404 });
     }
 
-    if (inquiry.status !== "PAID") {
+    const isAlreadyPaid = inquiry.inquiryType === "SWATCH_ORDER_PAID" || inquiry.message.includes("PAYMENT CONFIRMED");
+
+    if (!isAlreadyPaid) {
       const updatedMessage = `${inquiry.message}\n\nPAYMENT CONFIRMED:
 Payment Provider: Stripe
 Payment Intent ID: ${paymentIntent.id}
@@ -71,7 +73,8 @@ Paid At: ${new Date().toISOString()}`.trim();
       await db.contactInquiry.update({
         where: { id: inquiryId },
         data: {
-          status: "PAID",
+          inquiryType: "SWATCH_ORDER_PAID",
+          status: "UNREAD",
           message: updatedMessage,
         },
       });
@@ -118,3 +121,4 @@ Paid At: ${new Date().toISOString()}`.trim();
     );
   }
 }
+
