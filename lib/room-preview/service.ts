@@ -189,7 +189,10 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
       amount: minorUnits,
       currency: currency.toLowerCase(),
       receipt_email: input.customerEmail,
-      shipping: virtualBilling,
+      shipping: {
+        name: virtualBilling.name,
+        address: virtualBilling.address,
+      },
       metadata: {
         type: "room_preview",
         roomPreviewId: request.id,
