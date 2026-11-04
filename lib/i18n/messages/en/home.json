@@ -38,7 +38,14 @@
     "title": "Tailored to Your Architectural Blueprint",
     "description": "Have a specific room dimension, color palette, or geometric sketch? Our master colorists and weavers bring your vision to life knot by knot.",
     "cta": "Start Custom Inquiry",
-    "timeline": "Average custom weave lead time: 6 to 10 weeks depending on knot density."
+    "timeline": "Average custom weave lead time: 6 to 10 weeks depending on knot density.",
+    "pillar1Title": "Exact Dimensions & Freeform Silhouettes",
+    "pillar1Desc": "Custom scale up to 20 × 30 ft (6 × 9 m), runners, perfect circular shapes, and organic contours tailored to your floor plan.",
+    "pillar2Title": "600+ Natural Shade Pom Matching",
+    "pillar2Desc": "Color-tune your weave to fabric swatches, paint decks, or Pantone palettes with plant-based botanical and chrome-tested dyes.",
+    "pillar3Title": "Direct Master Artisan Looms",
+    "pillar3Desc": "Generational master weavers in Bhadohi translating your architectural drawings knot by knot without middlemen.",
+    "whatsappCta": "Inquire via WhatsApp"
   },
   "atelierProcess": {
     "eyebrow": "The Art of Carpet Making",
@@ -51,5 +58,24 @@
     "step3Desc": "Each knot is tied by hand upon upright heritage looms, row after meticulous row.",
     "step4Title": "Herbal Washing & Shearing",
     "step4Desc": "Sun-dried in open courtyards and precision-sheared to reveal lustrous depth."
+  },
+  "moreWays": {
+    "eyebrow": "Beyond the Rug",
+    "title": "More Ways to Explore",
+    "subtitle": "Dive deeper into our artisanal heritage, manufacturing atelier, and tactile craft.",
+    "catalogTitle": "Request a Catalog",
+    "catalogDesc": "Bring the showroom to your desk. Explore our complete handcrafted collection in print & digital.",
+    "catalogCta": "Request lookbook",
+    "tradeTitle": "Architect & Designer Trade",
+    "tradeDesc": "Exclusive trade tiers, custom studio strike-offs, and dedicated concierge for interior design practices.",
+    "tradeCta": "Join trade program",
+    "journeyTitle": "Atelier Journey & Heritage",
+    "journeyDesc": "From the generational looms of Bhadohi to global architectural residences. Explore our story.",
+    "journeyCta": "Read our story"
+  },
+  "newArrivals": {
+    "eyebrow": "Fresh From The Loom",
+    "title": "New Arrivals",
+    "subtitle": "The latest additions to our atelier catalog, freshly washed, sheared, and inspected in Bhadohi."
   }
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowRight, Ruler, Palette, Sparkles } from "lucide-react";
+import { useTranslations } from "@/lib/i18n/context";
 
 export default function CustomRugCtaBand() {
+  const tHome = useTranslations("home");
   return (
     <section className="py-20 lg:py-24 bg-[#14120E] text-white relative overflow-hidden border-t border-stone-800">
       {/* Background Architectural Accent Lines */}
@@ -16,15 +18,15 @@ export default function CustomRugCtaBand() {
           {/* Left Narrative Column */}
           <div className="lg:col-span-7">
             <span className="text-eyebrow text-accent-gold block mb-3 font-sans">
-              Bespoke Rug Atelier &bull; Made to Order
+              {tHome("customCta.eyebrow")}
             </span>
 
             <h2 className="text-display-2 font-serif text-white font-medium leading-[1.12] mb-4">
-              Custom Commissions Tailored to Your Exact Architectural Scale
+              {tHome("customCta.title")}
             </h2>
 
             <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed mb-8 max-w-xl">
-              From private residential penthouses to boutique hospitality spaces, our master weavers collaborate with architects, interior designers, and homeowners to weave bespoke dimensions, hand-dyed palettes, and intricate silhouettes.
+              {tHome("customCta.description")}
             </p>
 
             {/* CTAs */}
@@ -33,8 +35,8 @@ export default function CustomRugCtaBand() {
                 href="/customize-inquiry"
                 className="inline-flex items-center justify-center gap-2 h-12 px-7 bg-white hover:bg-stone-200 text-ink font-medium text-xs uppercase tracking-wider rounded-xs transition-colors shadow-sm"
               >
-                <span>Start a custom inquiry</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{tHome("customCta.cta")}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
 
               <a
@@ -43,7 +45,7 @@ export default function CustomRugCtaBand() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center h-12 px-7 border border-white/30 hover:border-white text-white font-medium text-xs uppercase tracking-wider rounded-xs transition-colors bg-white/5"
               >
-                Inquire via WhatsApp
+                {tHome("customCta.whatsappCta") || "Inquire via WhatsApp"}
               </a>
             </div>
           </div>
@@ -58,10 +60,10 @@ export default function CustomRugCtaBand() {
                 </div>
                 <div>
                   <h3 className="text-white font-serif text-lg font-medium mb-1">
-                    Exact Dimensions &amp; Freeform Silhouettes
+                    {tHome("customCta.pillar1Title")}
                   </h3>
                   <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
-                    Custom scale up to 20 &times; 30 ft (6 &times; 9 m), runners, perfect circular shapes, and organic contours tailored to your floor plan.
+                    {tHome("customCta.pillar1Desc")}
                   </p>
                 </div>
               </div>
@@ -74,10 +76,10 @@ export default function CustomRugCtaBand() {
                 </div>
                 <div>
                   <h3 className="text-white font-serif text-lg font-medium mb-1">
-                    600+ Natural Shade Pom Matching
+                    {tHome("customCta.pillar2Title")}
                   </h3>
                   <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
-                    Color-tune your weave to fabric swatches, paint decks, or Pantone palettes with plant-based botanical and chrome-tested dyes.
+                    {tHome("customCta.pillar2Desc")}
                   </p>
                 </div>
               </div>

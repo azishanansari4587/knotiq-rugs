@@ -19,8 +19,9 @@ import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filt
 import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
 import { matchesCategory } from "@/components/frontend/CategoryClientView";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getRugSizeDisplayLabel } from "@/lib/rug-sizes";
+import { useLocale, useTranslations } from "@/lib/i18n/context";
 
 interface RugsClientProps {
     initialProducts: any[];
@@ -29,6 +30,9 @@ interface RugsClientProps {
 }
 
 export default function RugsClient({ initialProducts, isPriceVisible }: RugsClientProps) {
+    const locale = useLocale();
+    const isAr = locale === "ar";
+    const tShop = useTranslations("shop");
     const isHeaderVisible = useHeaderVisible();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -191,13 +195,13 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
 
                 <div className="relative z-10 max-w-2xl mx-auto text-center px-4">
                     <span className="inline-block text-amber-400 text-xs md:text-sm font-bold tracking-[0.3em] uppercase mb-2 animate-in fade-in duration-700">
-                        Artisanal Collection
+                        {isAr ? "تشكيلة السجاد الحرفي" : "Artisanal Collection"}
                     </span>
                     <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-medium text-white mb-2 md:mb-4">
-                        Shop Rugs
+                        {isAr ? "السجاد والمفروشات الفاخرة" : "Shop Rugs"}
                     </h1>
                     <p className="text-stone-200 text-xs md:text-base font-light tracking-wide">
-                        Discover our curated collection of timeless handcrafted luxury rugs.
+                        {isAr ? "تحف معمارية معقودة يدوياً على أنوال بهادوهي التراثية. شحن دولي مؤمن ومجاني." : "Discover our curated collection of timeless handcrafted luxury rugs."}
                     </p>
                 </div>
             </section>
@@ -230,7 +234,11 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
 
                         <div className="flex items-center justify-between">
                             <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                                Showing <span className="text-stone-900 font-bold">{currentTotal}</span> {activeTab === "All Rugs" ? "handcrafted rugs" : `${activeTab.toLowerCase()} rugs`}
+                                {isAr ? (
+                                    <>عرض <span className="text-stone-900 font-bold">{currentTotal}</span> قطعة سجاد يدوي</>
+                                ) : (
+                                    <>Showing <span className="text-stone-900 font-bold">{currentTotal}</span> {activeTab === "All Rugs" ? "handcrafted rugs" : `${activeTab.toLowerCase()} rugs`}</>
+                                )}
                             </p>
 
                             {/* Sort for Mobile/Tablet */}
@@ -241,10 +249,10 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                     onChange={(e) => handleSortChange(e.target.value)}
                                     className="appearance-none bg-surface border border-line text-ink text-xs rounded-xs px-3 py-1.5 pr-7 font-medium focus:border-ink focus:outline-none cursor-pointer"
                                 >
-                                    <option value="newest">Newest Arrivals</option>
-                                    <option value="featured">Curated Featured</option>
-                                    <option value="popularity">Best Sellers</option>
-                                    <option value="name-asc">Alphabetical (A–Z)</option>
+                                    <option value="newest">{isAr ? "أحدث إبداعات الورشة" : "Newest Arrivals"}</option>
+                                    <option value="featured">{isAr ? "المختارات المميزة" : "Curated Featured"}</option>
+                                    <option value="popularity">{isAr ? "الأكثر طلباً" : "Best Sellers"}</option>
+                                    <option value="name-asc">{isAr ? "أبجدياً (أ–ي)" : "Alphabetical (A–Z)"}</option>
                                 </select>
                                 <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-muted pointer-events-none" />
                             </div>
@@ -255,7 +263,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                             <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
                                 <SheetTrigger asChild>
                                     <button className="flex-1 flex items-center justify-center gap-2 text-xs font-medium text-ink bg-surface hover:bg-surface-elevated border border-line py-2.5 rounded-xs transition-colors active:scale-98 cursor-pointer">
-                                        <SlidersHorizontal className="w-4 h-4" /> Filters & Specs
+                                        <SlidersHorizontal className="w-4 h-4" /> {isAr ? "خيارات التصفية والمواصفات" : "Filters & Specs"}
                                         {activeFiltersList.length > 0 && (
                                             <span className="ml-1 bg-ink text-bg rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-semibold">
                                                 {activeFiltersList.length}
@@ -266,7 +274,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                 <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-lg bg-bg border-t-0">
                                     <SheetHeader className="p-4 border-b border-line flex flex-row items-center justify-between">
                                         <SheetTitle className="font-serif text-lg text-ink">
-                                            Filter Products
+                                            {isAr ? "تصفية المنتجات" : "Filter Products"}
                                         </SheetTitle>
                                         <SheetClose asChild>
                                             <button className="p-1 rounded-xs text-ink-muted hover:bg-surface cursor-pointer">
@@ -280,7 +288,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                     <div className="p-4 border-t border-line bg-bg sticky bottom-0 flex gap-3">
                                         <SheetClose asChild>
                                             <button className="w-full py-3 bg-ink text-bg font-medium uppercase text-xs tracking-wider rounded-xs shadow-xs hover:bg-ink/90 transition-colors cursor-pointer">
-                                                Apply Filters ({currentTotal})
+                                                {isAr ? `تطبيق التصفية (${currentTotal})` : `Apply Filters (${currentTotal})`}
                                             </button>
                                         </SheetClose>
                                     </div>
@@ -290,7 +298,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
 
                         {/* Sort Dropdown Desktop (lg+ screens) */}
                         <div className="hidden lg:flex items-center gap-3">
-                            <label htmlFor="sort-desktop" className="text-xs text-ink-muted uppercase tracking-wider font-medium">Sort by:</label>
+                            <label htmlFor="sort-desktop" className="text-xs text-ink-muted uppercase tracking-wider font-medium">{isAr ? "ترتيب حسب:" : "Sort by:"}</label>
                             <div className="relative">
                                 <select
                                     id="sort-desktop"
@@ -312,7 +320,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                     {/* ACTIVE FILTERS PILLS */}
                     {activeFiltersList.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2 mb-6">
-                            <span className="text-xs text-stone-400 font-medium mr-1">Active filters:</span>
+                            <span className="text-xs text-stone-400 font-medium mr-1">{isAr ? "الفلاتر النشطة:" : "Active filters:"}</span>
                             {activeFiltersList.map((item, idx) => (
                                 <button
                                     key={`${item.key}-${item.value || idx}`}
@@ -327,7 +335,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                 onClick={clearAllFilters}
                                 className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 font-medium underline ml-2 transition-colors cursor-pointer"
                             >
-                                <RotateCcw className="w-3 h-3" /> Clear All
+                                <RotateCcw className="w-3 h-3" /> {isAr ? "مسح الكل" : "Clear All"}
                             </button>
                         </div>
                     )}
@@ -378,16 +386,16 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                     ) : (
                         <div className="text-center py-24 px-4 border-2 border-dashed border-stone-200 rounded-2xl bg-stone-50/50">
                             <h3 className="text-lg md:text-xl font-serif font-medium text-stone-900 mb-2">
-                                No rugs match your selected filters
+                                {isAr ? "لم نجد قطع تطابق اختياراتك" : "No rugs match your selected filters"}
                             </h3>
                             <p className="text-xs md:text-sm text-stone-500 max-w-md mx-auto mb-6">
-                                Try changing your color, size, material or style selection to see more handcrafted pieces.
+                                {isAr ? "جرب تعديل اللون، المقاس، أو نوع النسيج لاستعراض المزيد من القطع الحرفية." : "Try changing your color, size, material or style selection to see more handcrafted pieces."}
                             </p>
                             <button
                                 onClick={clearAllFilters}
                                 className="inline-flex items-center gap-2 px-6 py-2.5 bg-stone-900 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-stone-800 transition-colors cursor-pointer"
                             >
-                                <RotateCcw className="w-3.5 h-3.5" /> Clear All Filters
+                                <RotateCcw className="w-3.5 h-3.5" /> {isAr ? "إعادة ضبط التصفية" : "Clear All Filters"}
                             </button>
                         </div>
                     )}
@@ -396,7 +404,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                     {visibleCount < currentTotal && (
                         <div className="mt-12 text-center border-t border-stone-200 pt-8">
                             <p className="text-stone-400 text-xs mb-3">
-                                Showing {visibleProducts.length} of {currentTotal} products
+                                {isAr ? `عرض ${visibleProducts.length} من أصل ${currentTotal} منتج` : `Showing ${visibleProducts.length} of ${currentTotal} products`}
                             </p>
 
                             <div className="w-36 h-1 bg-stone-200 mx-auto rounded-full mb-6 overflow-hidden">
@@ -414,10 +422,10 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                                 {loading ? (
                                     <span className="flex items-center gap-2">
                                         <Loader2 className="w-4 h-4 animate-spin" />
-                                        Loading...
+                                        {isAr ? "جاري التحميل..." : "Loading..."}
                                     </span>
                                 ) : (
-                                    "Load More"
+                                    isAr ? "عرض المزيد من القطع" : "Load More"
                                 )}
                             </button>
                         </div>

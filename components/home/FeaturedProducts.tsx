@@ -2,11 +2,12 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Eye } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 const QuickViewModal = dynamic(
     () => import("../shop/QuickViewModal").then((mod) => mod.QuickViewModal),
@@ -39,6 +40,7 @@ function getProductSpecSummary(product: Product): string {
 }
 
 export default function FeaturedProducts({ products, isPriceVisible }: FeaturedProductsProps) {
+    const tHome = useTranslations("home");
     const scrollRef = useRef<HTMLDivElement>(null);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
@@ -68,14 +70,14 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                 <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
                     <div className="max-w-xl">
                         <span className="text-eyebrow text-ink-muted block mb-2 font-sans">
-                            Curated Masterpieces
+                            {tHome("featured.eyebrow")}
                         </span>
                        
                         <h2 className="text-display-2 font-serif text-ink font-medium leading-tight">
-                            Featured Collection
+                            {tHome("featured.title")}
                         </h2>
                         <p className="mt-2.5 text-body text-ink-muted max-w-md">
-                            Selected heirloom rugs hand-knotted on vertical looms in Bhadohi, ready for architectural interiors.
+                            {tHome("featured.subtitle")}
                         </p>
                     </div>
 

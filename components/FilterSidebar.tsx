@@ -5,6 +5,44 @@ import { Check, ChevronDown, Filter, Zap } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
+import { useLocale } from "@/lib/i18n/context";
+
+const AR_COLORS: Record<string, string> = {
+  "Ivory": "عاجي وبيج فاتح",
+  "Beige": "بيج طبيعي",
+  "Taupe": "رمادي دافئ (توب)",
+  "Charcoal": "فحمي وأردوازي",
+  "Navy": "كحلي ونيلي",
+  "Rust": "صدئي وقرميدي",
+  "Sage": "ميرمية وزيتوني",
+  "Gold": "أصفر مغري وعنبري",
+  "Blush": "وردي خافت (بلش)",
+  "Brown": "إسبريسو وترابي",
+  "Black": "أسود نقي",
+  "Multi": "متعدد الألوان وزخرفي",
+};
+
+const AR_CONSTRUCTION: Record<string, string> = {
+  "Hand-Knotted": "معقود يدوياً (Hand-Knotted)",
+  "Hand-Tufted": "تافتد يدوي (Hand-Tufted)",
+  "Hand-Loom": "نول يدوي (Hand-Loom)",
+  "Flat-Weave": "نسيج مسطح كليم (Flat-Weave)",
+};
+
+const AR_STYLES: Record<string, string> = {
+  "Contemporary": "معاصر وحديث",
+  "Abstract": "تجريدي وفني",
+  "Minimalist": "مينيمال بسيط",
+  "Traditional": "تراثي وكلاسيكي",
+  "Textured": "محكم البروز والتضاريس",
+};
+
+const AR_MATERIALS: Record<string, string> = {
+  "New Zealand Wool": "صوف نيوزيلندي ممتاز",
+  "Wool & Botanical Blend": "مزيج الصوف والحرير النباتي",
+  "Organic Cotton": "قطن عضوي خالص",
+  "Hand-Spun Jute": "خيش وجوت مغزول يدوياً",
+};
 
 // --- Types & Data ---
 interface ColorOption {
@@ -58,6 +96,8 @@ const statusFilters = [
 ];
 
 export default function FilterSidebar({ className }: { className?: string }) {
+  const locale = useLocale();
+  const isAr = locale === "ar";
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -124,10 +164,10 @@ export default function FilterSidebar({ className }: { className?: string }) {
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-white z-10 py-4 border-b border-stone-100">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-stone-900" />
-            <h2 className="text-lg font-serif font-bold text-stone-900">Filters</h2>
+            <h2 className="text-lg font-serif font-bold text-stone-900">{isAr ? "خيارات التصفية" : "Filters"}</h2>
           </div>
           <button onClick={clearAllFilters} className="text-[10px] font-bold uppercase text-stone-400 hover:text-stone-900 transition-colors">
-            Clear All
+            {isAr ? "مسح الكل" : "Clear All"}
           </button>
         </div>
 
@@ -136,7 +176,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 1. PRODUCT STATUS */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("status")} className="flex items-center justify-between w-full font-semibold text-sm">
-               <span>Show Only</span>
+               <span>{isAr ? "عرض فقط" : "Show Only"}</span>
                <ChevronDown className={`w-4 h-4 transition-transform ${openSections.status ? "rotate-180" : ""}`} />
             </button>
             
@@ -161,7 +201,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                          </div>
                          
                          <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>
-                            {item.label}
+                            {isAr ? (item.id === "inStock" ? "متوفر بالمخزون" : item.id === "isNew" ? "وصل حديثاً" : "مختارات مميزة") : item.label}
                          </span>
                       </div>
                       
@@ -185,7 +225,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 2. COLORS */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("colors")} className="flex items-center justify-between w-full font-semibold text-sm">
-              Colors <ChevronDown className={`w-4 h-4 transition-transform ${openSections.colors ? "rotate-180" : ""}`} />
+              {isAr ? "الألوان ولوحات الألوان" : "Colors"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.colors ? "rotate-180" : ""}`} />
             </button>
             
             {openSections.colors && (
@@ -221,7 +261,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                         "text-xs font-medium truncate",
                         active ? "text-stone-900" : "text-stone-600 group-hover:text-stone-900"
                       )}>
-                        {color.label || color.name}
+                        {isAr ? (AR_COLORS[color.name] || color.label || color.name) : (color.label || color.name)}
                       </span>
                     </label>
                   );
@@ -233,7 +273,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 3. SHAPE & SIZE */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("dimensions")} className="flex items-center justify-between w-full font-semibold text-sm">
-              Shape & Size <ChevronDown className={`w-4 h-4 transition-transform ${openSections.dimensions ? "rotate-180" : ""}`} />
+              {isAr ? "الأشكال والمقاسات" : "Shape & Size"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.dimensions ? "rotate-180" : ""}`} />
             </button>
             {openSections.dimensions && (
               <div className="space-y-5 mt-4">
@@ -272,7 +312,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 4. MATERIAL */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("materials")} className="flex items-center justify-between w-full font-semibold text-sm">
-              Material <ChevronDown className={`w-4 h-4 transition-transform ${openSections.materials ? "rotate-180" : ""}`} />
+              {isAr ? "الألياف والمواد" : "Material"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.materials ? "rotate-180" : ""}`} />
             </button>
             {openSections.materials && (
               <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
@@ -284,7 +324,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                           {active && <Check className="w-3.5 h-3.5 text-white" />}
                        </div>
                        <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("material", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_MATERIALS[item] || item) : item}</span>
                     </label>
                   );
                 })}
@@ -295,7 +335,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 5. CONSTRUCTION */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("construction")} className="flex items-center justify-between w-full font-semibold text-sm">
-              Construction <ChevronDown className={`w-4 h-4 transition-transform ${openSections.construction ? "rotate-180" : ""}`} />
+              {isAr ? "طريقة الحياكة والصنع" : "Construction"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.construction ? "rotate-180" : ""}`} />
             </button>
             {openSections.construction && (
               <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
@@ -307,7 +347,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                           {active && <Check className="w-3.5 h-3.5 text-white" />}
                        </div>
                        <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("construction", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_CONSTRUCTION[item] || item) : item}</span>
                     </label>
                   );
                 })}
@@ -318,7 +358,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
           {/* 6. STYLE */}
           <div className="border-b border-stone-100 pb-6">
             <button onClick={() => toggleSection("styles")} className="flex items-center justify-between w-full font-semibold text-sm">
-              Style <ChevronDown className={`w-4 h-4 transition-transform ${openSections.styles ? "rotate-180" : ""}`} />
+              {isAr ? "النمط والطابع الجمالي" : "Style"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.styles ? "rotate-180" : ""}`} />
             </button>
             {openSections.styles && (
               <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
@@ -330,7 +370,7 @@ export default function FilterSidebar({ className }: { className?: string }) {
                           {active && <Check className="w-3.5 h-3.5 text-white" />}
                        </div>
                        <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("style", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{item}</span>
+                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_STYLES[item] || item) : item}</span>
                     </label>
                   );
                 })}

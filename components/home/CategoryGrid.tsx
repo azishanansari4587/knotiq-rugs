@@ -3,8 +3,9 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react"; 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface Category {
   id: string;
@@ -18,7 +19,16 @@ interface CategoryGridProps {
   categories: Category[];
 }
 
+const WEAVE_NAME_MAP: Record<string, string> = {
+  "hand-knotted-rugs": "handKnotted",
+  "hand-tufted-rugs": "handTufted",
+  "hand-loom-rugs": "handLoom",
+  "flat-weave-rugs": "flatWeave",
+};
+
 export default function CategoryGrid({ categories }: CategoryGridProps) {
+  const tHome = useTranslations("home");
+  const tNav = useTranslations("nav");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -67,13 +77,13 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-14 gap-4">
           <div className="max-w-xl">
             <span className="text-eyebrow text-ink-muted block mb-2">
-              Atelier Constructions
+              {tHome("categories.eyebrow")}
             </span>
             <h2 className="text-display-2 font-serif text-ink leading-tight">
-              Shop by Construction
+              {tHome("categories.title")}
             </h2>
             <p className="text-body text-ink-muted mt-2">
-              From heirloom hand-knotted weaves to plush hand-tufted wool, explore our four artisanal techniques.
+              {tHome("categories.subtitle")}
             </p>
           </div>
           
@@ -103,8 +113,8 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
             className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory w-full max-w-full"
           >
             {constructionCategories.map((category) => {
-              // Ensure clean single title text without duplication
-              const cleanTitle = category.name.replace(/\s+rugs?$/i, "") + " Rugs";
+              const key = WEAVE_NAME_MAP[category.slug];
+              const cleanTitle = key ? tNav(`construction.${key}`) : category.name;
 
               return (
                 <Link

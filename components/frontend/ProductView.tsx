@@ -45,6 +45,7 @@ import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { ProductMilestoneBanner } from "@/components/frontend/ProductMilestoneBanner";
 import { isSampleOrSwatchSize } from "@/lib/milestone-plan/eligibility";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useLocale } from "@/lib/i18n/context";
 
 // LightGallery Imports
 import LightGallery from 'lightgallery/react';
@@ -141,6 +142,8 @@ function getLeadTimeProcess(techniqueOrCategory?: string | null): string {
 }
 
 export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone, activeOffer = null }: ProductViewProps) {
+    const locale = useLocale();
+    const isAr = locale === "ar";
 
     // Get URL search params
     const searchParams = useSearchParams();
@@ -844,10 +847,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 </div>
                                 <div>
                                     <p className="text-xs font-semibold text-ink">
-                                        Feel the natural wool texture in your room lighting
+                                        {isAr ? "عاين ملمس الصوف الطبيعي تحت إضاءة منزلك" : "Feel the natural wool texture in your room lighting"}
                                     </p>
                                     <p className="text-[11px] text-ink-muted mt-0.5">
-                                        Order an authentic 18″ × 18″ physical strike-off swatch ($25 · 100% credited toward your rug)
+                                        {isAr ? "اطلب عينة قماش حقيقية 18″ × 18″ (25$ · تُخصم بالكامل عند طلب السجادة)" : "Order an authentic 18″ × 18″ physical strike-off swatch ($25 · 100% credited toward your rug)"}
                                     </p>
                                 </div>
                             </div>
@@ -856,7 +859,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 onClick={() => setIsSwatchModalOpen(true)}
                                 className="px-4 py-2 bg-ink text-bg text-[11px] font-medium uppercase tracking-wider rounded-xs hover:bg-ink/90 transition-colors shrink-0 cursor-pointer shadow-xs self-start sm:self-auto"
                             >
-                                Order Swatch
+                                {isAr ? "طلب عينة" : "Order Swatch"}
                             </button>
                         </div>
                     </div>
@@ -902,7 +905,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 className="text-lg font-serif text-stone-400 line-through"
                                             />
                                             <span className="text-xs text-stone-500 font-sans">
-                                                (Incl. of all taxes)
+                                                {isAr ? "(شامل جميع الضرائب)" : "(Incl. of all taxes)"}
                                             </span>
                                         </>
                                     ) : (
@@ -920,10 +923,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 ) : (
                                     <div className="flex items-center gap-2">
                                         <span className="text-2xl font-serif font-medium text-ink">
-                                            Price on Request
+                                            {isAr ? "السعر عند الطلب" : "Price on Request"}
                                         </span>
                                         <span className="text-xs text-ink-muted">
-                                            &bull; Bespoke quote
+                                            &bull; {isAr ? "عرض سعر خاص" : "Bespoke quote"}
                                         </span>
                                     </div>
                                 )}
@@ -946,10 +949,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 <div className="flex items-center justify-between">
                                     <span className="inline-flex items-center gap-2 font-medium text-ink">
                                         <Truck className="w-4 h-4 text-accent-navy" />
-                                        100% Free Worldwide Express Shipping
+                                        {isAr ? "شحن دولي سريع مجاني 100%" : "100% Free Worldwide Express Shipping"}
                                     </span>
                                     <span className="text-[11px] font-medium text-ink-muted bg-bg px-2.5 py-0.5 rounded-xs border border-line">
-                                        All Countries
+                                        {isAr ? "جميع الدول" : "All Countries"}
                                     </span>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-ink-muted border-t border-line/70 pt-2">
@@ -992,7 +995,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         <div className="pt-2">
                             <div className="flex items-center justify-between pb-2.5 border-b border-stone-200">
                                 <span className="font-semibold text-stone-900 text-sm tracking-wider uppercase">
-                                    OVERVIEW
+                                    {isAr ? "نظرة عامة والمواصفات" : "OVERVIEW"}
                                 </span>
                             </div>
 
@@ -1034,7 +1037,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         {/* Quantity Selector */}
                         <div className="flex items-center justify-between p-3.5 bg-surface border border-line rounded-xs">
                             <label htmlFor="pdp-quantity" className="text-xs font-medium uppercase tracking-wider text-ink">
-                                Quantity
+                                {isAr ? "الكمية" : "Quantity"}
                             </label>
                             <div className="w-24">
                                 <Select
@@ -1095,16 +1098,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         {isAddingToCart ? (
                                             <>
                                                 <Loader2 className="h-5 w-5 animate-spin" />
-                                                Adding...
+                                                {isAr ? "جاري الإضافة..." : "Adding..."}
                                             </>
                                         ) : !isSizeReady ? (
-                                            "Choose a size to add to cart"
+                                            isAr ? "يرجى اختيار المقاس للإضافة" : "Choose a size to add to cart"
                                         ) : isOutOfStock ? (
-                                            "Out of stock"
+                                            isAr ? "غير متوفر حالياً" : "Out of stock"
                                         ) : (
                                             <>
                                                 <ShoppingCart className="h-5 w-5" />
-                                                Add to cart
+                                                {isAr ? "إضافة إلى حقيبة التسوق" : "Add to cart"}
                                             </>
                                         )}
                                     </Button>
@@ -1140,7 +1143,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         className="col-span-3 w-full h-14 text-xs sm:text-sm bg-ink hover:bg-ink/90 text-bg font-medium uppercase tracking-wider rounded-xs transition-all flex items-center justify-center gap-2.5 shadow-xs active:scale-[0.99] cursor-pointer"
                                     >
                                         <MessageSquare className="w-4 h-4 text-emerald-400" />
-                                        <span>Request a quote</span>
+                                        <span>{isAr ? "طلب عرض سعر" : "Request a quote"}</span>
                                     </a>
 
                                     {/* Wishlist */}
@@ -1174,7 +1177,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                                 >
                                     <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                    <span>Order a swatch ($25, refundable)</span>
+                                    <span>{isAr ? "طلب عينة ألوان (٢٥$، مستردة)" : "Order a swatch ($25, refundable)"}</span>
                                 </button>
 
                                 <Link
@@ -1182,7 +1185,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 text-center shadow-2xs"
                                 >
                                     <Ruler className="w-3.5 h-3.5 text-ink-muted" />
-                                    <span>Inquire for bespoke sizing</span>
+                                    <span>{isAr ? "طلب تفصيل بمقاسات خاصة" : "Inquire for bespoke sizing"}</span>
                                 </Link>
                             </div>
 
@@ -1213,7 +1216,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             {/* Description */}
                             <AccordionItem value="description" className="border-stone-200">
                                 <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
-                                    <span className="font-semibold text-stone-900">DESCRIPTION</span>
+                                    <span className="font-semibold text-stone-900">{isAr ? "الوصف" : "DESCRIPTION"}</span>
 
                                     {/* 👇 PLUS ICON */}
                                     <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />
@@ -1231,7 +1234,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             {displaySpecs.length > 0 && (
                                 <AccordionItem value="specs" className="border-stone-200" >
                                     <AccordionTrigger className="group flex flex-1 items-center justify-between py-4 font-medium transition-all hover:text-stone-700 text-sm [&>svg:not(.custom-icon)]:hidden">
-                                        <span className="font-semibold text-stone-900">DETAILS</span>
+                                        <span className="font-semibold text-stone-900">{isAr ? "المواصفات والتفاصيل" : "DETAILS"}</span>
 
                                         {/* 👇 PLUS ICON (Closed hone par dikhega) */}
                                         <Plus className="custom-icon h-4 w-4 shrink-0 text-stone-900 group-data-[state=open]:hidden" />

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { Minus, Plus, Trash2, Loader2, Sparkles, Clock, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SafePrice } from "@/components/ui/SafePrice";

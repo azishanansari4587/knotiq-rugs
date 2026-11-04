@@ -3,6 +3,17 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/lib/i18n/context";
+
+const TAB_ARABIC_NAMES: Record<string, string> = {
+  "All Rugs": "جميع السجاد",
+  "Hand-Knotted": "معقود يدوياً",
+  "Hand-Tufted": "معنقد يدوياً",
+  "Hand-Loom": "نول يدوي",
+  "Flat-Weave": "نسيج مسطح",
+  "Hand-Hooked": "خطافي يدوياً",
+  "Runners": "مدادات وممرات",
+};
 
 export interface CategoryTabItem {
     label: string;
@@ -35,6 +46,8 @@ export default function CategoryTabsNav({
     counts,
     className,
 }: CategoryTabsNavProps) {
+    const locale = useLocale();
+    const isAr = locale === "ar";
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
@@ -175,7 +188,7 @@ export default function CategoryTabsNav({
                                             : "text-stone-500 hover:text-stone-900 border-transparent hover:border-stone-300"
                                     )}
                                 >
-                                    <span>{tab.label}</span>
+                                    <span>{isAr ? (TAB_ARABIC_NAMES[tab.label] || tab.label) : tab.label}</span>
                                     {typeof count === "number" && (
                                         <span
                                             className={cn(

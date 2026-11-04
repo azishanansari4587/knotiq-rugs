@@ -3,8 +3,9 @@
 import React, { useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface ArrivalItem {
   id: number | string;
@@ -21,6 +22,7 @@ interface NewArrivalsProps {
 }
 
 const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
+  const tHome = useTranslations("home");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -43,13 +45,13 @@ const NewArrivals: React.FC<NewArrivalsProps> = ({ items }) => {
         <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
           <div className="max-w-xl">
             <span className="text-eyebrow text-ink-muted block mb-2 font-sans">
-              Fresh From The Loom
+              {tHome("newArrivals.eyebrow")}
             </span>
             <h2 className="text-display-2 font-serif text-ink font-medium leading-tight">
-              New Arrivals
+              {tHome("newArrivals.title")}
             </h2>
             <p className="mt-2.5 text-body text-ink-muted max-w-md">
-              The latest additions to our atelier catalog, freshly washed, sheared, and inspected in Bhadohi.
+              {tHome("newArrivals.subtitle")}
             </p>
           </div>
 

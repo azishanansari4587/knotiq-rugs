@@ -13,6 +13,7 @@ import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { hasPrice } from "@/lib/pricing";
 import { getProductCardSpec, getRepresentativeRoomSize } from "@/lib/rug-sizes";
 import { GuestStorage } from "@/lib/guest-storage";
+import { useLocale } from "@/lib/i18n/context";
 
 const QuickViewModal = dynamic(
     () => import("@/components/shop/QuickViewModal").then((mod) => mod.QuickViewModal),
@@ -38,6 +39,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ data, isPriceVisible }: ProductCardProps) {
+    const locale = useLocale();
+    const isAr = locale === "ar";
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(false);
     const [isWishlistLoading, setIsWishlistLoading] = useState(false);
@@ -160,7 +163,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                         className="hidden md:flex min-h-10 items-center justify-center absolute bottom-0 left-0 right-0 bg-ink/90 backdrop-blur-xs text-white text-center py-2 translate-y-full group-hover:translate-y-0 transition-transform duration-300 cursor-pointer hover:bg-black z-10"
                     >
                         <span className="text-[10px] font-medium uppercase tracking-[0.15em]">
-                            Quick view
+                            {isAr ? "معاينة سريعة" : "Quick view"}
                         </span>
                     </div>
                 </div>
@@ -225,7 +228,7 @@ export default function ProductCard({ data, isPriceVisible }: ProductCardProps) 
                             )
                         ) : (
                             <span className="text-xs text-ink-muted font-medium">
-                                Price on Request
+                                {isAr ? "السعر عند الطلب" : "Price on Request"}
                             </span>
                         )}
                     </div>

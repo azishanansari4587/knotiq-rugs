@@ -2,11 +2,12 @@
 
 import React, { useMemo, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface HeroClientProps {
   data: {
@@ -23,6 +24,7 @@ interface HeroClientProps {
 }
 
 export default function HeroClient({ data }: HeroClientProps) {
+  const tHome = useTranslations("home");
   // 1. Embla Carousel Configuration
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
@@ -135,17 +137,17 @@ export default function HeroClient({ data }: HeroClientProps) {
           
           {/* Eyebrow */}
           <span className="text-eyebrow text-accent-gold tracking-[0.2em] block drop-shadow-sm font-sans">
-            Handcrafted in Bhadohi &bull; Curated in Dubai
+            {tHome("hero.eyebrow")}
           </span>
 
           {/* Single Brand H1 Line */}
           <h1 className="text-white text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-medium leading-[1.12] tracking-tight drop-shadow-md text-balance">
-            Handcrafted by master weavers in Bhadohi
+            {tHome("hero.title")}
           </h1>
 
           {/* Sub-copy (Concise, max 18 words) */}
           <p className="text-stone-200 text-sm sm:text-base md:text-lg max-w-2xl font-normal leading-relaxed drop-shadow-sm mx-auto font-sans text-pretty">
-            Bespoke custom rugs and luxury handmade carpets crafted with pure New Zealand wool and ethical craftsmanship.
+            {tHome("hero.subtitle")}
           </p>
 
           {/* CTAs: 1 Primary + 1 Secondary */}
@@ -154,15 +156,15 @@ export default function HeroClient({ data }: HeroClientProps) {
               href="/rugs"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-7 bg-white hover:bg-stone-100 text-ink font-medium text-sm rounded-xs transition-colors shadow-md"
             >
-              <span>Explore the collection</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{tHome("hero.exploreCta")}</span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
 
             <Link
               href="/customize-inquiry"
               className="w-full sm:w-auto inline-flex items-center justify-center h-12 px-7 bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/40 text-white font-medium text-sm rounded-xs transition-colors"
             >
-              Design a custom rug
+              {tHome("hero.bespokeCta")}
             </Link>
           </div>
         </div>

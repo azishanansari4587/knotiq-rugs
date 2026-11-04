@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowRight, BookOpen, ScrollText, Building2 } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 import CatalogRequestModal from "@/components/modals/CatalogRequestModal";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface ExploreItem {
     id: string;
@@ -49,7 +50,38 @@ const exploreItems: ExploreItem[] = [
 ];
 
 export default function MoreWaysToExplore() {
+    const tHome = useTranslations("home");
     const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
+
+    const exploreItems: ExploreItem[] = [
+        {
+            id: "catalog",
+            title: tHome("moreWays.catalogTitle"),
+            description: tHome("moreWays.catalogDesc"),
+            image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486516/KnotiqRugs/general/Catalog_Image_d5pvbh.png",
+            cta: tHome("moreWays.catalogCta"),
+            icon: BookOpen,
+            isModal: true,
+        },
+        {
+            id: "trade",
+            title: tHome("moreWays.tradeTitle"),
+            description: tHome("moreWays.tradeDesc"),
+            image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486506/KnotiqRugs/general/Knotiq_Rugs_ugn0v9.png",
+            link: "/trade",
+            cta: tHome("moreWays.tradeCta"),
+            icon: Building2,
+        },
+        {
+            id: "journey",
+            title: tHome("moreWays.journeyTitle"),
+            description: tHome("moreWays.journeyDesc"),
+            image: "https://res.cloudinary.com/ibqqiajv/image/upload/v1792486507/KnotiqRugs/general/Journey_z2bbjm.png",
+            link: "/journey",
+            cta: tHome("moreWays.journeyCta"),
+            icon: ScrollText,
+        },
+    ];
 
     return (
         <section className="py-20 lg:py-28 bg-bg border-t border-line">
@@ -58,13 +90,13 @@ export default function MoreWaysToExplore() {
                 {/* --- HEADER --- */}
                 <div className="mb-14 text-center max-w-2xl mx-auto">
                     <span className="text-eyebrow text-ink-muted block mb-2.5">
-                        Beyond the Rug
+                        {tHome("moreWays.eyebrow")}
                     </span>
                     <h2 className="text-display-2 text-ink font-serif font-medium leading-tight mb-3">
-                        More Ways to Explore
+                        {tHome("moreWays.title")}
                     </h2>
                     <p className="text-body text-ink-muted mx-auto">
-                        Dive deeper into our artisanal heritage, manufacturing atelier, and tactile craft.
+                        {tHome("moreWays.subtitle")}
                     </p>
                 </div>
 

@@ -68,5 +68,13 @@
     "Complimentary insured worldwide delivery • Direct from Bhadohi master looms",
     "Bespoke custom sizes, palettes & architectural forms handcrafted to order",
     "Global interior trade program & dedicated concierge service in Dubai"
-  ]
+  ],
+  "wholesale": "Wholesale",
+  "signInAccount": "Sign In / Atelier Account",
+  "wholesaleB2B": "Wholesale Manufacturing (B2B)",
+  "bespokeCustom": "Bespoke Custom Rugs",
+  "privateLabel": "Private Label & OEM",
+  "sizeGuide": "Rug Size Guide (ft + cm)",
+  "shippingDelivery": "Shipping & Worldwide Delivery",
+  "returnPolicy": "Return & Refund Policy"
 }

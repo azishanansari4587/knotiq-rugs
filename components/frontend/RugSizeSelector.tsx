@@ -24,6 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLocale } from "@/lib/i18n/context";
+
+const SHAPE_ARABIC_NAMES: Record<string, string> = {
+  "Rectangular": "مستطيل",
+  "Round": "دائري",
+  "Runner": "مداد (ممرات)",
+  "Square": "مربع",
+  "Oval": "بيضاوي",
+};
 
 interface RugSizeSelectorProps {
   productId: string;
@@ -51,6 +60,8 @@ export default function RugSizeSelector({
   isPriceVisible = true,
   className,
 }: RugSizeSelectorProps) {
+  const locale = useLocale();
+  const isAr = locale === "ar";
   const router = useRouter();
   const searchParams = useSearchParams();
   const componentId = useId();
@@ -347,10 +358,10 @@ export default function RugSizeSelector({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-semibold text-stone-900 tracking-tight">
-            Select Shape
+            {isAr ? "اختر الشكل" : "Select Shape"}
           </label>
           <span className="text-xs text-stone-500 font-medium">
-            Atelier Standards
+            {isAr ? "المقاييس المعتمدة" : "Atelier Standards"}
           </span>
         </div>
 
@@ -375,7 +386,7 @@ export default function RugSizeSelector({
                     : "text-stone-600 hover:text-stone-900 hover:bg-white/50"
                 )}
               >
-                {shape}
+                {isAr ? (SHAPE_ARABIC_NAMES[shape] || shape) : shape}
               </button>
             );
           })}
@@ -386,11 +397,11 @@ export default function RugSizeSelector({
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-1">
           <label id={`${componentId}-sizes-label`} className="text-sm font-semibold text-stone-900 tracking-tight">
-            Select Size
+            {isAr ? "اختر المقاس" : "Select Size"}
           </label>
           <div className="flex items-center gap-2">
             <span className="text-xs text-amber-900 font-medium bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-              Custom sizes and shapes on request
+              {isAr ? "مقاسات وأشكال مخصصة عند الطلب" : "Custom sizes and shapes on request"}
             </span>
             {selectedSize && (
               <span className="text-xs text-stone-500 font-medium hidden md:inline">
@@ -425,7 +436,7 @@ export default function RugSizeSelector({
           }}
         >
           <SelectTrigger className="w-full h-12 bg-white border border-stone-300 hover:border-stone-400 rounded-xl px-3.5 text-stone-900 shadow-2xs font-medium focus:ring-2 focus:ring-stone-900 focus:outline-none transition-all">
-            <SelectValue placeholder="Choose a size (e.g. 5 x 8 ft / 150 x 240 cm)...">
+            <SelectValue placeholder={isAr ? "اختر المقاس المناسب (مثال: 5 × 8 قدم / 150 × 240 سم)..." : "Choose a size (e.g. 5 x 8 ft / 150 x 240 cm)..."}>
               {selectedSize ? (
                 selectedSize.isCustom ? (
                   <span className="flex items-center gap-2 text-stone-900 font-medium">

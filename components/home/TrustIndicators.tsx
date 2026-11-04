@@ -2,28 +2,31 @@
 
 import React from "react";
 import { Compass, Palette, ShieldCheck, Truck } from "lucide-react";
+import { useTranslations } from "@/lib/i18n/context";
 
 export default function TrustIndicators() {
+  const tHome = useTranslations("home");
+
   const features = [
     {
       icon: Compass,
-      title: "Made in Bhadohi",
-      desc: "India's historic hand-weaving capital",
+      title: tHome("trust.heritageTitle"),
+      desc: tHome("trust.heritageDesc"),
     },
     {
       icon: Palette,
-      title: "Bespoke Custom Sizes",
-      desc: "Any scale, shape & palette made to order",
+      title: tHome("trust.fibersTitle"),
+      desc: tHome("trust.fibersDesc"),
     },
     {
       icon: Truck,
-      title: "Express Worldwide Delivery",
-      desc: "DHL Express & FedEx door delivery (DAP)",
+      title: tHome("trust.deliveryTitle"),
+      desc: tHome("trust.deliveryDesc"),
     },
     {
       icon: ShieldCheck,
-      title: "Factory Direct Atelier",
-      desc: "Generational craftsmanship, no middlemen",
+      title: tHome("trust.tradeTitle"),
+      desc: tHome("trust.tradeDesc"),
     },
   ];
 

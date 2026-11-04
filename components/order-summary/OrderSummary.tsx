@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import Image from "next/image";
 import {
   ShoppingBag,
@@ -17,7 +17,7 @@ import {
   Info,
 } from "lucide-react";
 import { NormalizedPricingResponse, NormalizedPricingLine } from "@/actions/cart-pricing";
-import { useTranslations } from "@/lib/i18n/context";
+import { useLocale, useTranslations } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
 export interface SharedOrderSummaryProps {
@@ -69,6 +69,8 @@ export default function OrderSummary({
   whatsappNumber = "+971544829117",
   paymentPlanType = "FULL",
 }: SharedOrderSummaryProps) {
+  const locale = useLocale();
+  const isAr = locale === "ar";
   const t = useTranslations("checkout");
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [couponInputText, setCouponInputText] = useState("");
@@ -142,19 +144,19 @@ export default function OrderSummary({
         <div className="flex items-center justify-between pb-3 border-b border-line">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-widest text-accent-gold block mb-0.5">
-              {mode === "cart" ? "Shopping Bag" : "Knotiq Atelier"}
+              {isAr ? (mode === "cart" ? "حقيبة التسوق" : "ورشة نوتيك راجز") : (mode === "cart" ? "Shopping Bag" : "Knotiq Atelier")}
             </span>
             <h2 className="font-serif text-xl sm:text-2xl font-medium text-ink tracking-tight flex items-center gap-2">
-              <span>{mode === "cart" ? "Order Summary" : "Order Summary"}</span>
+              <span>{isAr ? "ملخص الطلب" : "Order Summary"}</span>
             </h2>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-surface border border-line text-ink-muted">
-              {itemCount} {itemCount === 1 ? "Rug" : "Rugs"}
+              {itemCount} {isAr ? "سجادة" : (itemCount === 1 ? "Rug" : "Rugs")}
             </span>
             {pricing.estimated && (
               <span className="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-surface border border-line text-ink-muted">
-                Estimated
+                {isAr ? "تقديري" : "Estimated"}
               </span>
             )}
             <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-surface border border-line text-ink-muted">
@@ -257,7 +259,7 @@ export default function OrderSummary({
                 <form onSubmit={handleApplyCouponSubmit} className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Promo code"
+                    placeholder={isAr ? "رمز الخصم" : "Promo code"}
                     value={couponInputText}
                     onChange={(e) => setCouponInputText(e.target.value.toUpperCase())}
                     disabled={isApplyingCoupon}
@@ -268,7 +270,7 @@ export default function OrderSummary({
                     disabled={!couponInputText.trim() || isApplyingCoupon}
                     className="px-3.5 py-1.5 bg-ink hover:bg-neutral-800 disabled:opacity-40 text-surface font-sans text-xs uppercase tracking-wider rounded-md transition-colors cursor-pointer"
                   >
-                    {isApplyingCoupon ? "..." : "Apply"}
+                    {isApplyingCoupon ? "..." : (isAr ? "تطبيق" : "Apply")}
                   </button>
                 </form>
               )}
@@ -287,7 +289,7 @@ export default function OrderSummary({
                         {appliedCoupon.code}
                       </span>
                       <span className="text-[9px] uppercase tracking-wider bg-status-success text-surface px-1.5 py-0.2 rounded font-semibold">
-                        Applied in Bag
+                        {isAr ? "مطبق في الحقيبة" : "Applied in Bag"}
                       </span>
                     </div>
                     {appliedCoupon.savingsFormatted && (
@@ -302,7 +304,7 @@ export default function OrderSummary({
                   href="/cart"
                   className="text-[11px] font-sans font-medium text-ink-muted hover:text-ink hover:underline transition-colors"
                 >
-                  Edit in bag
+                  {isAr ? "تعديل في الحقيبة" : "Edit in bag"}
                 </Link>
               </div>
             </div>
@@ -313,7 +315,7 @@ export default function OrderSummary({
         <div className="space-y-2 pt-3 border-t border-line text-xs">
           {/* Subtotal */}
           <div className="flex justify-between text-ink">
-            <span className="text-ink-muted">Subtotal</span>
+            <span className="text-ink-muted">{isAr ? "المجموع الفرعي" : "Subtotal"}</span>
             <span className="font-mono font-medium">{formatMoney(pricing.subtotal, currency)}</span>
           </div>
 
@@ -337,7 +339,7 @@ export default function OrderSummary({
             <div className="flex justify-between text-status-success font-medium">
               <span className="flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5" />
-                <span>Coupon Discount {appliedCoupon?.code ? `(${appliedCoupon.code})` : ""}</span>
+                <span>{isAr ? `خصم القسيمة ${appliedCoupon?.code ? `(${appliedCoupon.code})` : ""}` : `Coupon Discount ${appliedCoupon?.code ? `(${appliedCoupon.code})` : ""}`}</span>
               </span>
               <span className="font-mono">-{formatMoney(pricing.discountTotal, currency)}</span>
             </div>
@@ -348,12 +350,12 @@ export default function OrderSummary({
             <div className="flex justify-between text-ink">
               <span className="text-ink-muted flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5 text-accent-gold" />
-                <span>Shipping</span>
+                <span>{isAr ? "الشحن الدولي" : "Shipping"}</span>
               </span>
               <span className="font-mono font-medium">
                 {pricing.shipping.isFree || pricing.shipping.price === 0 ? (
                   <span className="text-status-success font-semibold uppercase text-[11px]">
-                    Complimentary
+                    {isAr ? "مجاني بالكامل" : "Complimentary"}
                   </span>
                 ) : (
                   formatMoney(pricing.shipping.price, currency)
@@ -391,10 +393,10 @@ export default function OrderSummary({
           <div className="flex items-baseline justify-between pt-3 border-t border-line text-ink">
             <div>
               <span className="font-serif text-lg sm:text-xl font-medium">
-                {pricing.estimated ? "Estimated Total" : "Total"}
+                {pricing.estimated ? (isAr ? "الإجمالي التقديري" : "Estimated Total") : (isAr ? "الإجمالي النهائي" : "Total")}
               </span>
               <p className="text-[10px] text-ink-muted mt-0.5">
-                {isDomestic ? "Includes Indian GST" : "Exclusive of destination import duties/VAT (DAP terms)"}
+                {isDomestic ? (isAr ? "شامل ضريبة السلع والخدمات" : "Includes Indian GST") : (isAr ? "وفق شروط DAP الدولية" : "Exclusive of destination import duties/VAT (DAP terms)")}
               </p>
             </div>
             <div className="text-right">

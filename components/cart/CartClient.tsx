@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ShoppingBag, ArrowRight, ArrowLeft, Loader2, Send, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import CartItem, { CartItemData } from "./CartItem";
@@ -18,7 +18,7 @@ import {
 import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 import { useCartStore } from "@/store/cart-store";
 import { useCurrencyStore } from "@/store/currency-store";
-import { useTranslations } from "@/lib/i18n/context";
+import { useLocale, useTranslations } from "@/lib/i18n/context";
 import { submitContactForm } from "@/actions/contact";
 
 interface CartClientProps {
@@ -41,6 +41,8 @@ export default function CartClient({
   initialCountry = "IN",
   whatsappNumber = "+971544829117",
 }: CartClientProps) {
+  const locale = useLocale();
+  const isAr = locale === "ar";
   const t = useTranslations("cart");
 
   const [items, setItems] = useState<CartItemData[]>(initialDbItems);
@@ -565,7 +567,7 @@ export default function CartClient({
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent-navy hover:bg-accent-navy-hover text-surface-raised font-sans text-xs tracking-wider uppercase rounded-md transition-colors shadow-xs"
             >
               <span>{t("exploreCta")}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -589,7 +591,7 @@ export default function CartClient({
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 pb-6 border-b border-line mb-8">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-accent-gold block mb-1">
-            Knotiq Atelier
+            {isAr ? "ورشة نوتيك راجز" : "Knotiq Atelier"}
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl text-ink font-medium">
             {t("title")}
@@ -600,8 +602,8 @@ export default function CartClient({
           href="/collections"
           className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Continue Shopping</span>
+          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+          <span>{isAr ? "متابعة التسوق" : "Continue Shopping"}</span>
         </Link>
       </div>
 
@@ -685,7 +687,7 @@ export default function CartClient({
                       className="px-5 py-2.5 bg-surface-raised border border-line text-ink font-sans text-xs uppercase tracking-wider rounded-md hover:bg-surface transition flex items-center justify-center gap-2"
                     >
                       <MessageCircle className="w-3.5 h-3.5 text-whatsapp" />
-                      <span>WhatsApp Concierge</span>
+                      <span>{isAr ? "خدمة العملاء عبر واتساب" : "WhatsApp Concierge"}</span>
                     </a>
                   </div>
                 )}
@@ -716,8 +718,8 @@ export default function CartClient({
                   href={checkoutHref}
                   className="w-full py-3.5 px-6 bg-accent-navy hover:bg-accent-navy-hover text-surface-raised font-sans font-medium text-xs tracking-wider uppercase rounded-md transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
                 >
-                  <span>Proceed to Checkout</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{t("checkout.proceed")}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </Link>
               }
               showItemsList={false}
@@ -726,7 +728,7 @@ export default function CartClient({
           ) : (
             <div className="p-8 text-center text-ink-muted bg-surface-raised border border-line rounded-lg">
               <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-accent-gold" />
-              <span className="text-xs">Calculating atelier pricing...</span>
+              <span className="text-xs">{isAr ? "جاري احتساب الأسعار..." : "Calculating atelier pricing..."}</span>
             </div>
           )}
         </div>

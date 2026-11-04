@@ -2,9 +2,10 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface CollectionProps {
   id: string;
@@ -19,6 +20,7 @@ interface CollectionsShowcaseProps {
 }
 
 export default function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
+  const tHome = useTranslations("home");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -47,13 +49,13 @@ export default function CollectionsShowcase({ collections }: CollectionsShowcase
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-14 gap-4">
           <div className="max-w-xl">
             <span className="text-eyebrow text-ink-muted block mb-2">
-              Curated Portfolios
+              {tHome("collections.eyebrow")}
             </span>
             <h2 className="text-display-2 font-serif text-ink leading-tight">
-              Design Collections
+              {tHome("collections.title")}
             </h2>
             <p className="text-body text-ink-muted mt-2">
-              Browse signature design directions curated for contemporary homes and architectural spaces.
+              {tHome("collections.subtitle")}
             </p>
           </div>
           

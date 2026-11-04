@@ -254,7 +254,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/category/hand-loom-rugs"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Hand-Loom Rugs
+                  {tFooter("columns.handLoom")}
                 </Link>
               </li>
               <li>
@@ -270,7 +270,7 @@ export default function Footer({ settings }: { settings?: any }) {
                   href="/offers"
                   className="text-ink-muted-on-dark hover:text-ink-on-dark transition-colors"
                 >
-                  Offers & Promos
+                  {tFooter("columns.offersPromos")}
                 </Link>
               </li>
               <li>

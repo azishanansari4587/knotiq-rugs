@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ShieldCheck, Sparkles, Feather, Sun } from "lucide-react";
+import { useTranslations } from "@/lib/i18n/context";
 
 interface ProcessStep {
   step: string;
@@ -14,40 +15,24 @@ interface ProcessStep {
   videoWebm?: string; // Cloudinary .webm (q_auto,w_720,ac_none)
 }
 
-const steps: ProcessStep[] = [
+// Process media definitions
+const stepMedia = [
   {
-    step: "01",
-    title: "Hand-Carding & Spinning",
-    description: "Raw New Zealand highland fleece is hand-combed and spun onto wooden charkhas, preserving natural wool lanolin for exceptional durability and soft hand-feel.",
-    icon: Feather,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083910/VID20260512112242_1.jpg",
     video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083910/VID20260512112242_1.mp4",
     videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083910/VID20260512112242_1.webm",
   },
   {
-    step: "02",
-    title: "Upright Loom Knotting",
-    description: "Master artisans tie individual knots across vertical cotton warps at authentic artisan densities [TODO_CONFIRM: KPSI range per construction], following intricate naksha graphs preserved across generations.",
-    icon: Sparkles,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083913/VID20260819173754.jpg",
     video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.mp4",
     videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083914/VID20260501155014.webm",
   },
   {
-    step: "03",
-    title: "Hand Shearing & Relief Carving",
-    description: "Using curved steel shears, master craftsmen sculpt pile depths and bevel motifs by hand to produce tactile shadows and architectural dimension.",
-    icon: ShieldCheck,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793083914/VID20260501155014.jpg",
     video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.mp4",
     videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793083913/VID20260819173754.webm",
-
   },
   {
-    step: "04",
-    title: "Herbal Washing & Sun-Drying",
-    description: "Each rug receives multiple natural washes with gentle soaps, followed by natural sun-drying in open Bhadohi courtyards to temper yarn and impart antique luster.",
-    icon: Sun,
     image: "https://res.cloudinary.com/ibqqiajv/video/upload/so_1,q_auto,f_auto,w_800/v1793084288/VID20260304153055.jpg",
     video: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793084288/VID20260304153055.mp4",
     videoWebm: "https://res.cloudinary.com/ibqqiajv/video/upload/q_auto,w_720,ac_none/v1793084288/VID20260304153055.webm",
@@ -100,6 +85,39 @@ function StepMedia({ item }: { item: ProcessStep }) {
 }
 
 export default function AtelierProcessBand() {
+  const tHome = useTranslations("home");
+
+  const steps: ProcessStep[] = [
+    {
+      step: "01",
+      title: tHome("atelierProcess.step1Title"),
+      description: tHome("atelierProcess.step1Desc"),
+      icon: Feather,
+      ...stepMedia[0],
+    },
+    {
+      step: "02",
+      title: tHome("atelierProcess.step2Title"),
+      description: tHome("atelierProcess.step2Desc"),
+      icon: Sparkles,
+      ...stepMedia[1],
+    },
+    {
+      step: "03",
+      title: tHome("atelierProcess.step3Title"),
+      description: tHome("atelierProcess.step3Desc"),
+      icon: ShieldCheck,
+      ...stepMedia[2],
+    },
+    {
+      step: "04",
+      title: tHome("atelierProcess.step4Title"),
+      description: tHome("atelierProcess.step4Desc"),
+      icon: Sun,
+      ...stepMedia[3],
+    },
+  ];
+
   return (
     <section className="py-20 lg:py-28 bg-surface border-t border-line">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
@@ -107,10 +125,10 @@ export default function AtelierProcessBand() {
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
           <span className="text-eyebrow text-ink-muted block mb-2.5 font-sans">
-            Authentic Atelier Provenance
+            {tHome("atelierProcess.eyebrow")}
           </span>
           <h2 className="text-display-2 font-serif text-ink font-medium leading-tight mb-3">
-            The Journey from Fibre to Floor
+            {tHome("atelierProcess.title")}
           </h2>
           <p className="text-body text-ink-muted">
             Hand-knotted rugs are tied knot-by-knot entirely by hand; hand-tufted and hand-loom creations are crafted in dedicated collections with construction transparently detailed on every product page.

@@ -59,6 +59,33 @@ const FILTER_MATERIALS = [
   { name: "Performance Blends", value: "Polypropylene" },
 ];
 
+const STYLE_KEY_MAP: Record<string, string> = {
+  "Contemporary": "contemporary",
+  "Traditional": "traditional",
+  "Transitional": "transitional",
+  "Modern Abstract": "modernAbstract",
+  "Bohemian": "bohemian",
+  "Vintage Minimal": "vintageMinimal",
+  "Shag & Textured": "shagTextured",
+  "Solid & Ribbed": "solidRibbed",
+};
+
+const FIBER_KEY_MAP: Record<string, string> = {
+  "Wool": "wool",
+  "Jute": "jute",
+  "Cotton": "cotton",
+  "Viscose": "viscose",
+  "Polypropylene": "blends",
+};
+
+const WEAVE_KEY_MAP: Record<string, string> = {
+  "hand-knotted-rugs": "handKnotted",
+  "hand-tufted-rugs": "handTufted",
+  "hand-loom-rugs": "handLoom",
+  "flat-weave-rugs": "flatWeave",
+  "hand-hooked-rugs": "handHooked",
+};
+
 export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
@@ -112,11 +139,11 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     className="group flex items-center justify-between text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
                     <span className="group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
-                      {category.name.replace(/ Rugs?$/i, "")} Rugs
+                      {WEAVE_KEY_MAP[category.slug] ? tNav(`construction.${WEAVE_KEY_MAP[category.slug]}`) : category.name}
                     </span>
                     {category.badge && (
                       <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded-xs bg-surface text-ink-muted border border-line group-hover:text-ink transition-colors">
-                        {category.badge}
+                        {category.badge === "Heirloom" ? tNav("construction.heirloomBadge") : category.badge === "Plush" ? tNav("construction.plushBadge") : category.badge}
                       </span>
                     )}
                   </Link>
@@ -151,7 +178,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     className="group block text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
                     <span className="inline-block group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
-                      {style}
+                      {STYLE_KEY_MAP[style] ? tNav(`style.${STYLE_KEY_MAP[style]}`) : style}
                     </span>
                   </Link>
                 </li>
@@ -256,7 +283,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                     className="group block text-[13px] text-ink-muted hover:text-ink font-normal py-0.5 transition-colors"
                   >
                     <span className="inline-block group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform duration-200">
-                      {mat.name}
+                      {FIBER_KEY_MAP[mat.value] ? tNav(`fiber.${FIBER_KEY_MAP[mat.value]}`) : mat.name}
                     </span>
                   </Link>
                 </li>
