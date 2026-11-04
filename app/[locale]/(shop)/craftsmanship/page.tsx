@@ -321,7 +321,7 @@ export default function CraftsmanshipPage() {
             Commission a Handcrafted Masterpiece
           </h2>
           <p className="text-bg/80 font-light text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            Order a physical 18&quot; &times; 18&quot; sample swatch ($25, 100% credited against your final rug) or consult with our master weavers in Bhadohi.
+            Order a physical 18&quot; &times; 18&quot; sample swatch ($45, 100% credited against your final rug) or consult with our master weavers in Bhadohi.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">

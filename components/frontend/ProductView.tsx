@@ -850,7 +850,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         {isAr ? "عاين ملمس الصوف الطبيعي تحت إضاءة منزلك" : "Feel the natural wool texture in your room lighting"}
                                     </p>
                                     <p className="text-[11px] text-ink-muted mt-0.5">
-                                        {isAr ? "اطلب عينة قماش حقيقية 18″ × 18″ (25$ · تُخصم بالكامل عند طلب السجادة)" : "Order an authentic 18″ × 18″ physical strike-off swatch ($25 · 100% credited toward your rug)"}
+                                        {isAr ? "اطلب عينة قماش حقيقية 18″ × 18″ (45$ · تُخصم بالكامل عند طلب السجادة)" : "Order an authentic 18″ × 18″ physical strike-off swatch ($45 · 100% credited toward your rug)"}
                                     </p>
                                 </div>
                             </div>
@@ -1177,7 +1177,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                                 >
                                     <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                    <span>{isAr ? "طلب عينة ألوان (٢٥$، مستردة)" : "Order a swatch ($25, refundable)"}</span>
+                                    <span>{isAr ? "طلب عينة ألوان (٤٥$، مستردة)" : "Order a swatch ($45, refundable)"}</span>
                                 </button>
 
                                 <Link
@@ -1334,7 +1334,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             <p>• <strong>Export Destinations:</strong> We ship directly to the USA, UAE (Dubai), UK, European Union, Australia, Canada, India, and 50+ countries worldwide.</p>
                                             <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke made-to-order rugs are meticulously handwoven in 8–12 weeks before insured air express dispatch.</p>
                                             <p>• <strong>Door-to-Door Insurance:</strong> Full transit insurance and real-time tracking number provided upon dispatch.</p>
-                                            <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees ($25) are 100% credited toward your full rug purchase.</p>
+                                            <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees ($45) are 100% credited toward your full rug purchase.</p>
                                             <p className="pt-1 text-xs">
                                                 <Link href="/refund-policy" className="underline hover:text-ink transition-colors font-medium">
                                                     Read complete inspection &amp; refund policy →

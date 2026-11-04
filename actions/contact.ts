@@ -285,7 +285,7 @@ SAMPLE SWATCH ORDER (18" x 18" Physical Strike-off)
 Product: ${cleanProductName}
 Colorway: ${cleanColor}
 Product ID: ${data.productId || "N/A"}
-Courier Fee: $25 USD (100% credited against bespoke rug purchase)
+Courier Fee: $45 USD (100% credited against bespoke rug purchase)
 
 Delivery Address:
 ${cleanAddress}

@@ -99,6 +99,26 @@ export async function POST(req: NextRequest) {
                     break;
                 }
 
+                // Check if this payment is for an 18" x 18" Sample Swatch ($45) order
+                const swatchInquiryId = (paymentIntent.metadata?.inquiryId as string) || null;
+                if (paymentIntent.metadata?.type === 'swatch_order' && swatchInquiryId) {
+                    try {
+                        const inq = await db.contactInquiry.findUnique({ where: { id: swatchInquiryId } });
+                        if (inq && inq.status !== "PAID") {
+                            await db.contactInquiry.update({
+                                where: { id: swatchInquiryId },
+                                data: {
+                                    status: "PAID",
+                                    message: `${inq.message}\n\nPAYMENT CONFIRMED:\nPayment Provider: Stripe Webhook\nPayment Intent ID: ${paymentIntent.id}\nAmount Paid: $45.00 USD\nPaid At: ${new Date().toISOString()}`.trim(),
+                                },
+                            });
+                        }
+                    } catch (swatchErr) {
+                        console.error("[Stripe Webhook] Error updating swatch payment:", swatchErr);
+                    }
+                    break;
+                }
+
                 const orderId = (paymentIntent.metadata?.orderId as string) || null;
                 const isMilestone = paymentIntent.metadata?.paymentPlanType === "MILESTONE_50_40_10" || Boolean(paymentIntent.metadata?.stage);
                 const stageNum = paymentIntent.metadata?.stage ? parseInt(paymentIntent.metadata.stage, 10) : 1;

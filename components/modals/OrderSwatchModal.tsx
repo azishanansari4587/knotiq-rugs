@@ -8,8 +8,23 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Check, Loader2, Sparkles, Truck, ShieldCheck, ArrowRight } from "lucide-react";
-import { requestSampleSwatchOrder } from "@/actions/contact";
+import {
+  Check,
+  Loader2,
+  Sparkles,
+  Truck,
+  ShieldCheck,
+  ArrowRight,
+  ArrowLeft,
+  CreditCard,
+  CheckCircle2,
+} from "lucide-react";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { toast } from "sonner";
+import { useLocale } from "@/lib/i18n/context";
+
+export const SWATCH_PRICE_USD = 45.0;
 
 interface OrderSwatchModalProps {
   isOpen: boolean;
@@ -23,12 +38,135 @@ interface OrderSwatchModalProps {
   selectedColor?: string | null;
 }
 
+interface StripeData {
+  clientSecret: string;
+  publishableKey: string;
+  inquiryId: string;
+  amount: number;
+}
+
+/**
+ * Embedded Stripe Payment Component for $45 Swatch Order
+ */
+function StripeSwatchPaymentForm({
+  inquiryId,
+  amount,
+  onSuccess,
+  onBack,
+  isAr,
+}: {
+  inquiryId: string;
+  amount: number;
+  onSuccess: () => void;
+  onBack: () => void;
+  isAr: boolean;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/contact?swatchPaid=${inquiryId}`,
+        },
+        redirect: "if_required",
+      });
+
+      if (error) {
+        toast.error(error.message || "Payment failed");
+        setIsSubmitting(false);
+      } else if (paymentIntent && paymentIntent.status === "succeeded") {
+        // Confirm with server to update inquiry status to PAID
+        try {
+          await fetch("/api/swatch/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              inquiryId,
+              paymentIntentId: paymentIntent.id,
+            }),
+          });
+        } catch (confirmErr) {
+          console.warn("Could not reach confirm endpoint immediately, webhook will handle:", confirmErr);
+        }
+
+        toast.success(isAr ? "تم استلام دفعة 45$ بنجاح!" : "Payment of $45.00 USD confirmed!");
+        onSuccess();
+      }
+    } catch (err: any) {
+      console.error("Stripe confirmPayment error:", err);
+      toast.error(err.message || "Payment failed");
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="p-3.5 bg-surface border border-line rounded-xs flex items-center justify-between text-xs">
+        <span className="flex items-center gap-1.5 font-medium text-ink">
+          <CreditCard className="w-4 h-4 text-accent-navy" />
+          {isAr ? "دفع آمن ومشفر عبر Stripe" : "Encrypted Checkout via Stripe"}
+        </span>
+        <span className="font-mono font-bold text-sm text-ink">
+          ${amount.toFixed(2)} USD
+        </span>
+      </div>
+
+      <div className="p-3 bg-surface border border-line rounded-xs">
+        <PaymentElement />
+      </div>
+
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={isSubmitting}
+          className="px-4 py-2.5 rounded-xs border border-line text-xs font-medium text-ink hover:bg-surface transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+          <span>{isAr ? "تعديل البيانات" : "Back to Details"}</span>
+        </button>
+
+        <button
+          type="submit"
+          disabled={!stripe || isSubmitting}
+          className="flex-1 py-3 px-6 bg-accent-navy hover:bg-accent-navy-hover text-surface-raised font-sans text-xs uppercase tracking-wider font-medium rounded-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60 transition-colors"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>{isAr ? "جاري معالجة الدفع..." : "Processing $45.00 Payment..."}</span>
+            </>
+          ) : (
+            <>
+              <span>{isAr ? "إتمام دفع 45.00$ عبر Stripe" : "Complete $45.00 Payment"}</span>
+              <CheckCircle2 className="w-4 h-4" />
+            </>
+          )}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function OrderSwatchModal({
   isOpen,
   onClose,
   product,
   selectedColor,
 }: OrderSwatchModalProps) {
+  const locale = useLocale();
+  const isAr = locale === "ar";
+
+  // Form State
   const [clientName, setClientName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -39,40 +177,54 @@ export default function OrderSwatchModal({
   const [country, setCountry] = useState("United States");
   const [notes, setNotes] = useState("");
 
+  // Flow State
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [stripeData, setStripeData] = useState<StripeData | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const colorway = selectedColor || "As Pictured / Natural";
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleStartPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMessage("");
 
     try {
-      const res = await requestSampleSwatchOrder({
-        productId: product.id,
-        productName: product.name,
-        color: colorway,
-        clientName,
-        email,
-        phone,
-        address,
-        city,
-        state,
-        postalCode,
-        country,
-        notes,
+      const res = await fetch("/api/swatch/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          productName: product.name,
+          color: colorway,
+          clientName,
+          email,
+          phone,
+          address,
+          city,
+          state,
+          postalCode,
+          country,
+          notes,
+        }),
       });
 
-      if (res.success) {
-        setIsSuccess(true);
-      } else {
-        setErrorMessage(res.message || "Could not submit swatch request. Please try again.");
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to start swatch checkout");
       }
-    } catch {
-      setErrorMessage("Network error. Please try again or WhatsApp our atelier concierge.");
+
+      setStripeData({
+        clientSecret: data.clientSecret,
+        publishableKey: data.publishableKey,
+        inquiryId: data.inquiryId,
+        amount: data.amount || SWATCH_PRICE_USD,
+      });
+    } catch (err: any) {
+      console.error("Swatch Checkout Error:", err);
+      setErrorMessage(err.message || "Failed to initiate payment. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -80,6 +232,7 @@ export default function OrderSwatchModal({
 
   const handleReset = () => {
     setIsSuccess(false);
+    setStripeData(null);
     setErrorMessage("");
     setClientName("");
     setEmail("");
@@ -93,7 +246,7 @@ export default function OrderSwatchModal({
   };
 
   const whatsAppConfirmationUrl = `https://wa.me/971544829117?text=${encodeURIComponent(
-    `Hello Knotiq Rugs, I have submitted a sample swatch request for "${product.name}" in ${colorway}. Please verify courier dispatch to ${city}, ${country}.`
+    `Hello Knotiq Rugs, I have completed the $45 USD swatch order for "${product.name}" in ${colorway}. Please verify courier dispatch to ${city}, ${country}.`
   )}`;
 
   return (
@@ -102,15 +255,23 @@ export default function OrderSwatchModal({
         <div className="p-6 sm:p-8 overflow-y-auto">
           <DialogHeader className="text-left space-y-2 mb-6">
             <span className="text-eyebrow text-ink-muted">
-              Knotiq Rugs Atelier · Physical Swatch Strike-Off
+              {isAr ? "ورشة نوتيك راجز · عينات الصوف الطبيعي" : "Knotiq Rugs Atelier · Physical Swatch Strike-Off"}
             </span>
             <DialogTitle className="font-serif text-2xl sm:text-3xl font-medium text-ink tracking-tight">
-              {isSuccess ? "Swatch Request Confirmed" : "Order A Physical Sample Swatch"}
+              {isSuccess
+                ? (isAr ? "تم تأكيد طلب العينة ودفع الرسوم" : "Swatch Order Confirmed & Paid")
+                : stripeData
+                ? (isAr ? "الدفع الآمن لعينة السجاد (45$)" : "Secure Payment for Sample Swatch ($45)")
+                : (isAr ? "طلب عينة صوف طبيعية (18″ × 18″)" : "Order A Physical Sample Swatch")}
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm text-ink-muted leading-relaxed font-sans">
               {isSuccess
-                ? "Your 18″ × 18″ yarn sample strike-off has been registered with our Bhadohi master weaving atelier. Tracking will be dispatched to your email."
-                : "Experience the true New Zealand wool luster, knot density, and pile depth in your room lighting before commissioning your full-size rug."}
+                ? (isAr
+                    ? "تم تسجيل طلب العينة بقياس 18″ × 18″ لدى ورشتنا في بهادوهي، ورقم التتبع سيُرسل لبريدك الإلكتروني."
+                    : "Your 18″ × 18″ yarn sample strike-off has been registered with our Bhadohi master weaving atelier. Tracking will be dispatched to your email.")
+                : (isAr
+                    ? "عاين ملمس الصوف النيوزيلندي الفاخر وكثافة العقد اليدوية تحت إضاءة منزلك قبل بدء حياكة سجادتك."
+                    : "Experience the true New Zealand wool luster, knot density, and pile depth in your room lighting before commissioning your full-size rug.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -122,10 +283,12 @@ export default function OrderSwatchModal({
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink">
-                  $25 USD Flat Courier Fee · 100% Refundable
+                  {isAr ? "رسوم شحن 45$ دولار أمريكي · مستردة بالكامل 100%" : "$45 USD Flat Courier Fee · 100% Refundable"}
                 </p>
                 <p className="text-[11px] text-ink-muted mt-0.5">
-                  The $25 swatch fee is fully credited toward your full-size bespoke rug purchase.
+                  {isAr
+                    ? "تُخصم رسوم العينة (45$) بالكامل كرصيد عند طلب سجادتك ذات المقاس الكامل."
+                    : "The $45 swatch fee is fully credited toward your full-size bespoke rug purchase."}
                 </p>
               </div>
             </div>
@@ -135,25 +298,26 @@ export default function OrderSwatchModal({
           </div>
 
           {isSuccess ? (
+            /* STEP 3: SUCCESS CONFIRMATION */
             <div className="space-y-6 pt-2">
               <div className="p-5 bg-surface border border-line rounded-xs space-y-3">
                 <div className="flex items-center gap-2 text-ink text-sm font-semibold">
                   <Check className="w-4 h-4 text-emerald-700" />
-                  Order Dispatched To Weaving Team
+                  <span>{isAr ? "تم سداد 45$ بنجاح عبر Stripe وتم إرسال الطلب للورشة" : "Order Dispatched To Weaving Team · $45 Paid via Stripe"}</span>
                 </div>
                 <div className="text-xs text-ink-muted space-y-1.5 pt-1">
-                  <p><strong>Design:</strong> {product.name}</p>
-                  <p><strong>Colorway:</strong> {colorway}</p>
-                  <p><strong>Recipient:</strong> {clientName} ({email})</p>
-                  <p><strong>Delivery Destination:</strong> {address}, {city}, {country}</p>
+                  <p><strong>{isAr ? "التصميم:" : "Design:"}</strong> {product.name}</p>
+                  <p><strong>{isAr ? "اللون:" : "Colorway:"}</strong> {colorway}</p>
+                  <p><strong>{isAr ? "المستلم:" : "Recipient:"}</strong> {clientName} ({email})</p>
+                  <p><strong>{isAr ? "عنوان التوصيل:" : "Delivery Destination:"}</strong> {address}, {city}, {country}</p>
                 </div>
               </div>
 
               <div className="p-4 bg-bg border border-line rounded-xs text-xs text-ink-muted leading-relaxed space-y-2">
-                <p className="font-semibold text-ink">What happens next?</p>
-                <p>• Our atelier pulls the authentic sample strike-off woven from the exact yarn batch and dye vat.</p>
-                <p>• Express international dispatch via DHL / FedEx (approx. 3–5 business days transit).</p>
-                <p>• A personal concierge credit voucher code ($25) will be provided for your full rug commission.</p>
+                <p className="font-semibold text-ink">{isAr ? "الخطوات التالية:" : "What happens next?"}</p>
+                <p>• {isAr ? "تجهيز عينة الصوف المحاكة من نفس حوض الصباغة وأنوال الورشة." : "Our atelier pulls the authentic sample strike-off woven from the exact yarn batch and dye vat."}</p>
+                <p>• {isAr ? "شحن دولي سريع عبر DHL أو FedEx مع تتبع مباشر (3-5 أيام عمل)." : "Express international dispatch via DHL / FedEx (approx. 3–5 business days transit)."}</p>
+                <p>• {isAr ? "سيتم تزويدك بكوبون خصم بقيمة 45$ يُخصم عند طلب السجادة الكاملة." : "A personal concierge credit voucher code ($45) will be provided for your full rug commission."}</p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -163,19 +327,49 @@ export default function OrderSwatchModal({
                   rel="noopener noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xs bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-medium uppercase tracking-wider transition-colors shadow-xs"
                 >
-                  Notify Atelier via WhatsApp
+                  {isAr ? "تأكيد الطلب عبر واتساب الورشة" : "Notify Atelier via WhatsApp"}
                 </a>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-6 py-3 rounded-xs border border-line text-ink text-xs font-medium uppercase tracking-wider hover:bg-surface transition-colors"
+                  className="px-6 py-3 rounded-xs border border-line text-ink text-xs font-medium uppercase tracking-wider hover:bg-surface transition-colors cursor-pointer"
                 >
-                  Close
+                  {isAr ? "إغلاق" : "Close"}
                 </button>
               </div>
             </div>
+          ) : stripeData ? (
+            /* STEP 2: STRIPE EMBEDDED CHECKOUT */
+            <div className="space-y-4">
+              <Elements
+                stripe={loadStripe(stripeData.publishableKey)}
+                options={{
+                  clientSecret: stripeData.clientSecret,
+                  appearance: {
+                    theme: "stripe",
+                    variables: {
+                      colorPrimary: "#1B2A41",
+                      colorBackground: "#FAF7F2",
+                      colorText: "#1F1B16",
+                      colorDanger: "#9E2A2B",
+                      fontFamily: "Inter, sans-serif",
+                      borderRadius: "4px",
+                    },
+                  },
+                }}
+              >
+                <StripeSwatchPaymentForm
+                  inquiryId={stripeData.inquiryId}
+                  amount={stripeData.amount}
+                  isAr={isAr}
+                  onBack={() => setStripeData(null)}
+                  onSuccess={() => setIsSuccess(true)}
+                />
+              </Elements>
+            </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            /* STEP 1: SHIPPING & CONTACT DETAILS FORM */
+            <form onSubmit={handleStartPayment} className="space-y-4">
               {errorMessage && (
                 <div role="alert" aria-live="assertive" className="p-3 bg-red-50 border border-red-200 rounded-xs text-xs text-red-800">
                   {errorMessage}
@@ -185,17 +379,17 @@ export default function OrderSwatchModal({
               {/* Selected Rug Details Strip */}
               <div className="p-3 bg-surface/60 border border-line/80 rounded-xs flex items-center justify-between text-xs">
                 <span className="font-medium text-ink truncate mr-2">
-                  Sample: <span className="font-semibold">{product.name}</span>
+                  {isAr ? "القطعة المطلوبة:" : "Sample:"} <span className="font-semibold">{product.name}</span>
                 </span>
                 <span className="text-ink-muted shrink-0 text-[11px]">
-                  Color: {colorway}
+                  {isAr ? "اللون:" : "Color:"} {colorway}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label htmlFor="swatch-client-name" className="block text-xs font-medium text-ink mb-1">
-                    Your Name <span className="text-red-500">*</span>
+                    {isAr ? "الاسم الكامل" : "Your Name"} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="swatch-client-name"
@@ -203,14 +397,14 @@ export default function OrderSwatchModal({
                     required
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
-                    placeholder="e.g. Lady Sarah Bennett"
+                    placeholder={isAr ? "مثال: سارة بن فهد" : "e.g. Lady Sarah Bennett"}
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="swatch-email" className="block text-xs font-medium text-ink mb-1">
-                    Email Address <span className="text-red-500">*</span>
+                    {isAr ? "البريد الإلكتروني" : "Email Address"} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="swatch-email"
@@ -227,21 +421,21 @@ export default function OrderSwatchModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label htmlFor="swatch-phone" className="block text-xs font-medium text-ink mb-1">
-                    Phone / WhatsApp (for courier delivery)
+                    {isAr ? "رقم الهاتف / واتساب (لمندوب التوصيل)" : "Phone / WhatsApp (for courier delivery)"}
                   </label>
                   <input
                     id="swatch-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+971 50 000 0000"
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="swatch-country" className="block text-xs font-medium text-ink mb-1">
-                    Country <span className="text-red-500">*</span>
+                    {isAr ? "الدولة" : "Country"} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="swatch-country"
@@ -249,7 +443,7 @@ export default function OrderSwatchModal({
                     required
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    placeholder="e.g. United States, UAE, United Kingdom"
+                    placeholder={isAr ? "مثال: الإمارات، السعودية، أمريكا" : "e.g. United States, UAE, United Kingdom"}
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
@@ -257,7 +451,7 @@ export default function OrderSwatchModal({
 
               <div>
                 <label htmlFor="swatch-address" className="block text-xs font-medium text-ink mb-1">
-                  Street Address <span className="text-red-500">*</span>
+                  {isAr ? "عنوان الشارع ورقم المبنى / الفيلا" : "Street Address"} <span className="text-red-500">*</span>
                 </label>
                 <input
                   id="swatch-address"
@@ -265,7 +459,7 @@ export default function OrderSwatchModal({
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street, apartment or suite"
+                  placeholder={isAr ? "الشارع، رقم المبنى، الشقة أو الفيلا" : "Street, apartment or suite"}
                   className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                 />
               </div>
@@ -273,7 +467,7 @@ export default function OrderSwatchModal({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="swatch-city" className="block text-xs font-medium text-ink mb-1">
-                    City <span className="text-red-500">*</span>
+                    {isAr ? "المدينة" : "City"} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="swatch-city"
@@ -281,26 +475,26 @@ export default function OrderSwatchModal({
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="City"
+                    placeholder={isAr ? "دبي" : "City"}
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
                 <div>
                   <label htmlFor="swatch-state" className="block text-xs font-medium text-ink mb-1">
-                    State / Region
+                    {isAr ? "الإمارة / المنطقة" : "State / Region"}
                   </label>
                   <input
                     id="swatch-state"
                     type="text"
                     value={state}
                     onChange={(e) => setState(e.target.value)}
-                    placeholder="State"
+                    placeholder={isAr ? "دبي" : "State"}
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
                 <div>
                   <label htmlFor="swatch-postal-code" className="block text-xs font-medium text-ink mb-1">
-                    Postal Code <span className="text-red-500">*</span>
+                    {isAr ? "الرمز البريدي" : "Postal Code"} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="swatch-postal-code"
@@ -308,7 +502,7 @@ export default function OrderSwatchModal({
                     required
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="Zip / Postal"
+                    placeholder="00000"
                     className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors"
                   />
                 </div>
@@ -316,14 +510,14 @@ export default function OrderSwatchModal({
 
               <div>
                 <label htmlFor="swatch-notes" className="block text-xs font-medium text-ink mb-1">
-                  Design Notes or Specific Color Preferences (Optional)
+                  {isAr ? "ملاحظات إضافية أو تفضيل ألوان معين (اختياري)" : "Design Notes or Specific Color Preferences (Optional)"}
                 </label>
                 <textarea
                   id="swatch-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Planning a living room project, checking contrast with oak floorboards"
+                  placeholder={isAr ? "ملاحظات حول درجات الإضاءة أو ألوان الأرضيات الخشبية..." : "e.g. Checking contrast with oak floorboards in living room"}
                   className="w-full px-3.5 py-2 bg-surface border border-line rounded-xs text-xs text-ink placeholder:text-ink-muted/50 focus:outline-none focus:border-ink transition-colors resize-none"
                 />
               </div>
@@ -332,11 +526,11 @@ export default function OrderSwatchModal({
               <div className="pt-2 flex flex-wrap items-center justify-between text-[11px] text-ink-muted border-t border-line/60">
                 <span className="flex items-center gap-1.5">
                   <Truck className="w-3.5 h-3.5 text-accent-navy" />
-                  Express DHL/FedEx Dispatch
+                  {isAr ? "شحن دولي سريع عبر DHL/FedEx" : "Express DHL/FedEx Dispatch"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-accent-navy" />
-                  100% Refundable as Purchase Credit
+                  {isAr ? "رسوم الـ 45$ مستردة كرصيد شراء 100%" : "100% Refundable as Purchase Credit"}
                 </span>
               </div>
 
@@ -346,7 +540,7 @@ export default function OrderSwatchModal({
                   onClick={onClose}
                   className="px-5 py-3 rounded-xs border border-line text-xs font-medium text-ink hover:bg-surface transition-colors cursor-pointer"
                 >
-                  Cancel
+                  {isAr ? "إلغاء" : "Cancel"}
                 </button>
                 <button
                   type="submit"
@@ -356,12 +550,12 @@ export default function OrderSwatchModal({
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Dispatching Request...</span>
+                      <span>{isAr ? "جاري الإعداد..." : "Setting up checkout..."}</span>
                     </>
                   ) : (
                     <>
-                      <span>Order Swatch · $25</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span>{isAr ? "المتابعة للدفع · 45$" : "Proceed to Payment · $45"}</span>
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </>
                   )}
                 </button>
