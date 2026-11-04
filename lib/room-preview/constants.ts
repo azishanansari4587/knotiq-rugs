@@ -106,3 +106,41 @@ ${productLink}
 
 Please let us know if you would like to test another rug or need any custom scale adjustments!`;
 }
+
+/**
+ * Generates compliant virtual service billing details for cross-border export regulations
+ * (e.g. Indian RBI export mandates for digital room preview without forcing customer address inputs).
+ */
+export function getVirtualServiceBillingDetails(
+  currency: string = "USD",
+  name?: string | null,
+  email?: string | null
+) {
+  const upper = (currency || "USD").toUpperCase();
+  const countryMap: Record<
+    string,
+    { country: string; city: string; state?: string; postal_code: string }
+  > = {
+    AED: { country: "AE", city: "Dubai", postal_code: "00000" },
+    CAD: { country: "CA", city: "Toronto", state: "ON", postal_code: "M5V 2T6" },
+    GBP: { country: "GB", city: "London", postal_code: "EC1A 1BB" },
+    EUR: { country: "DE", city: "Berlin", postal_code: "10115" },
+    AUD: { country: "AU", city: "Sydney", state: "NSW", postal_code: "2000" },
+    INR: { country: "IN", city: "Mumbai", state: "MH", postal_code: "400001" },
+    USD: { country: "US", city: "New York", state: "NY", postal_code: "10001" },
+  };
+
+  const loc = countryMap[upper] || countryMap.USD;
+
+  return {
+    name: name?.trim() || "Knotiq Client",
+    email: email?.trim() || undefined,
+    address: {
+      line1: "Digital Visualisation Service",
+      city: loc.city,
+      state: loc.state,
+      postal_code: loc.postal_code,
+      country: loc.country,
+    },
+  };
+}

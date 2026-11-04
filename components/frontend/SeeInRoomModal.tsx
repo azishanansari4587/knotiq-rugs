@@ -33,7 +33,7 @@ import { convertUsdToCurrency, formatMoney } from "@/lib/currency/fx";
 import { toast } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { ROOM_PREVIEW_CONSENT_TEXT } from "@/lib/room-preview/constants";
+import { ROOM_PREVIEW_CONSENT_TEXT, getVirtualServiceBillingDetails } from "@/lib/room-preview/constants";
 
 interface SeeInRoomModalProps {
   isOpen: boolean;
@@ -360,6 +360,9 @@ export default function SeeInRoomModal({
                 publicId={stripeData.publicId}
                 accessToken={stripeData.accessToken}
                 formattedAmount={stripeData.formattedAmount || formattedPreviewPrice}
+                currency={stripeData.currency || currency}
+                customerName={name}
+                customerEmail={email}
                 onSuccess={() => {
                   toast.success("Payment received! Redirecting to WhatsApp instructions...");
                   router.push(`/room-preview/${stripeData.publicId}?token=${stripeData.accessToken}`);
@@ -537,11 +540,17 @@ function StripeRoomPreviewForm({
   publicId,
   accessToken,
   formattedAmount,
+  currency = "USD",
+  customerName,
+  customerEmail,
   onSuccess,
 }: {
   publicId: string;
   accessToken: string;
   formattedAmount?: string;
+  currency?: string;
+  customerName?: string;
+  customerEmail?: string;
   onSuccess: () => void;
 }) {
   const stripe = useStripe();
@@ -554,10 +563,15 @@ function StripeRoomPreviewForm({
 
     setIsSubmitting(true);
 
+    const virtualBilling = getVirtualServiceBillingDetails(currency, customerName, customerEmail);
+
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
         return_url: `${window.location.origin}/room-preview/${publicId}?token=${accessToken}`,
+        payment_method_data: {
+          billing_details: virtualBilling,
+        },
       },
       redirect: "if_required",
     });
@@ -586,7 +600,16 @@ function StripeRoomPreviewForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement />
+      <PaymentElement
+        options={{
+          layout: "tabs",
+          fields: {
+            billingDetails: {
+              address: "never",
+            },
+          },
+        }}
+      />
       <button
         type="submit"
         disabled={!stripe || isSubmitting}

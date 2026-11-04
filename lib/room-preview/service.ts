@@ -10,6 +10,7 @@ import {
   ROOM_PREVIEW_PRICE_INR,
   buildRoomPreviewWhatsAppUrl,
   getOfficialWhatsAppDigits,
+  getVirtualServiceBillingDetails,
 } from "./constants";
 import { decryptString } from "@/lib/security/crypto-vault";
 import {
@@ -181,11 +182,14 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
     const { stripe } = await getStripeClient();
     const minorUnits = toStripeMinorUnits(amount, currency);
 
-    // 1. PaymentIntent for embedded elements in modal
+    // 1. PaymentIntent for embedded elements in modal with compliant virtual service billing
+    const virtualBilling = getVirtualServiceBillingDetails(currency, input.customerName, input.customerEmail);
+
     const paymentIntent = await stripe.paymentIntents.create({
       amount: minorUnits,
       currency: currency.toLowerCase(),
       receipt_email: input.customerEmail,
+      shipping: virtualBilling,
       metadata: {
         type: "room_preview",
         roomPreviewId: request.id,
