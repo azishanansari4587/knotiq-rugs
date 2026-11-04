@@ -94,8 +94,14 @@ export function checkEmailTypoSuggestion(email: string): string | null {
 export const ATELIER_PHYSICAL_ADDRESS = COMPANY_FACTS.identity.workshopAddress.fullText;
 export const CONCIERGE_PHONE = COMPANY_FACTS.identity.supportPhone;
 export const SUPPORT_EMAIL = COMPANY_FACTS.identity.supportEmail;
-export const SENDER_EMAIL = "atelier@mail.knotiqrugs.com";
-export const SENDER_NAME = "Knotiq Rugs Atelier";
+export const SENDER_EMAIL =
+  process.env.NEWSLETTER_FROM_EMAIL ||
+  process.env.RESEND_FROM_EMAIL ||
+  "atelier@mail.knotiqrugs.com";
+export const SENDER_NAME =
+  process.env.NEWSLETTER_FROM_NAME ||
+  process.env.RESEND_FROM_NAME ||
+  "Knotiq Rugs Atelier";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://knotiqrugs.com";
 export const SUPPORT_WHATSAPP = "+971 544829117";
