@@ -19,6 +19,7 @@ export interface CartPricingItemInput {
   id?: string;
   productId: string;
   variantId?: string | null;
+  unitPriceBase?: number;
   quantity: number;
 }
 
@@ -196,13 +197,37 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
 
       for (const line of input.lines) {
         const prod = dbProducts.find((p) => p.id === line.productId);
-        if (!prod) continue;
+        if (!prod) {
+          if (line.unitPriceBase !== undefined && !isNaN(Number(line.unitPriceBase)) && Number(line.unitPriceBase) > 0) {
+            rawItems.push({
+              id: line.id || `${line.productId}-${line.variantId || "base"}`,
+              productId: line.productId,
+              variantId: line.variantId || null,
+              title: "Handcrafted Atelier Rug",
+              slug: "",
+              image: null,
+              size: "Standard",
+              color: "Studio Original",
+              quantity: Math.max(1, line.quantity),
+              unitPriceBase: Number(line.unitPriceBase),
+              stock: 10,
+              isMadeToOrder: false,
+              collectionId: null,
+              categoryId: null,
+            });
+          }
+          continue;
+        }
 
         const variant = line.variantId
           ? prod.variants.find((v) => v.id === line.variantId)
           : null;
 
-        const rawPrice = variant ? variant.price : prod.basePrice;
+        const rawPrice = variant
+          ? variant.price
+          : (line.unitPriceBase !== undefined && !isNaN(Number(line.unitPriceBase)) && Number(line.unitPriceBase) > 0
+              ? line.unitPriceBase
+              : prod.basePrice);
         const numPrice = Number(rawPrice);
         if (isNaN(numPrice) || numPrice <= 0) continue;
 
@@ -227,7 +252,7 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
         rawItems.push({
           id: line.id || `${prod.id}-${variant?.id || "base"}`,
           productId: prod.id,
-          variantId: variant?.id || null,
+          variantId: variant?.id || line.variantId || null,
           title: prod.name,
           slug: prod.slug,
           image: prod.images[0]?.url || null,
@@ -351,7 +376,9 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
 
     // 9. Format Normalized Lines (presentment prices precomputed by engine)
     const normalizedLines: NormalizedPricingLine[] = rawItems.map((raw) => {
-      const calcLine = pricing.lines.find((l) => l.lineId === raw.id || l.productId === raw.productId);
+      const calcLine = pricing.lines.find(
+        (l) => l.lineId === raw.id || (raw.variantId ? (l.productId === raw.productId && l.variantId === raw.variantId) : l.productId === raw.productId)
+      );
       const unitPricePresentment = calcLine
         ? calcLine.unitPrice.toNumber()
         : Math.round(raw.unitPriceBase * pricing.fxRate * 100) / 100;

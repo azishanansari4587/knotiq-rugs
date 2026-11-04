@@ -11,6 +11,8 @@ import { PricingEngineLineItem } from "@/lib/checkout/pricing-engine";
 export interface CheckoutSummaryItem {
   id: string;
   productId: string;
+  variantId?: string | null;
+  unitPriceBase?: number;
   productName: string;
   image: string;
   size: string | null;

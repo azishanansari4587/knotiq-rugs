@@ -279,4 +279,138 @@ describe("Worldwide Free Delivery & Currency Round-Trip Invariance Verification"
       }
     });
   });
+
+  // =========================================================================
+  // 4. Checkout Variant & Currency Re-Toggle Bit-Exact Invariance
+  // =========================================================================
+  describe("4. Checkout Variant & Currency Re-Toggle Bit-Exact Invariance", () => {
+    const variantCheckoutLines = [
+      {
+        id: "ci_1",
+        productId: "prod_persian_heriz",
+        variantId: "var_8x10_wool",
+        title: "Masterpiece Heriz 8x10",
+        quantity: 2,
+        unitPrice: 85000, // Variant price: ₹85,000 (Base product was ₹25,000)
+      },
+      {
+        id: "ci_2",
+        productId: "prod_persian_heriz",
+        variantId: "var_5x8_wool",
+        title: "Masterpiece Heriz 5x8",
+        quantity: 1,
+        unitPrice: 25000, // Variant price: ₹25,000
+      },
+      {
+        id: "ci_3",
+        productId: "prod_kazak_runner",
+        variantId: "var_runner_custom",
+        title: "Kazak Runner Bespoke",
+        quantity: 1,
+        unitPrice: 65000, // Variant price: ₹65,000
+      },
+    ];
+
+    it("verifies bit-exact invariance across CAD -> AED -> CAD -> USD -> CAD -> EUR -> CAD with multiple variants", () => {
+      // Step 1: Initial CAD checkout load
+      const initialCAD = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "CAD",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      // Step 2: User switches to AED
+      const step2_AED = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "AED",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+      assert.notEqual(step2_AED.total.toNumber(), initialCAD.total.toNumber(), "AED total must reflect AED exchange rate");
+
+      // Step 3: User switches back to CAD
+      const step3_CAD = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "CAD",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      // Verify bit-exact equality between Step 1 and Step 3
+      assert.equal(step3_CAD.subtotal.toNumber(), initialCAD.subtotal.toNumber(), "Subtotal must return to bit-exact CAD value");
+      assert.equal(step3_CAD.discountTotal.toNumber(), initialCAD.discountTotal.toNumber(), "Discount must return to bit-exact CAD value");
+      assert.equal(step3_CAD.shipping.price.toNumber(), initialCAD.shipping.price.toNumber(), "Shipping must stay 0");
+      assert.equal(step3_CAD.total.toNumber(), initialCAD.total.toNumber(), "Order total must return to bit-exact CAD value");
+
+      // Verify line items equality
+      assert.equal(step3_CAD.lines.length, initialCAD.lines.length);
+      for (let i = 0; i < initialCAD.lines.length; i++) {
+        const lineBefore = initialCAD.lines[i];
+        const lineAfter = step3_CAD.lines[i];
+        assert.equal(lineAfter.unitPrice.toNumber(), lineBefore.unitPrice.toNumber(), `Line ${i} unitPrice must match bit-exact`);
+        assert.equal(lineAfter.lineTotal.toNumber(), lineBefore.lineTotal.toNumber(), `Line ${i} lineTotal must match bit-exact`);
+        assert.equal(lineAfter.variantId, lineBefore.variantId, `Line ${i} variantId must be preserved`);
+      }
+
+      // Step 4: User switches to USD
+      const step4_USD = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "USD",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      // Step 5: User switches back to CAD again
+      const step5_CAD = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "CAD",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      assert.equal(step5_CAD.total.toNumber(), initialCAD.total.toNumber(), "Round-trip USD -> CAD must return to bit-exact CAD total");
+
+      // Step 6: User switches to EUR
+      const step6_EUR = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "EUR",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      // Step 7: Final switch back to CAD
+      const step7_CAD = calculatePricingPure(
+        {
+          lines: variantCheckoutLines,
+          destinationCountry: "CA",
+          currency: "CAD",
+          couponCode: "ATELIER15",
+        },
+        { coupon: samplePercentCoupon, now: NOW }
+      );
+
+      assert.equal(step7_CAD.total.toNumber(), initialCAD.total.toNumber(), "Round-trip EUR -> CAD must return to bit-exact CAD total");
+      assert.equal(step7_CAD.subtotal.toNumber(), initialCAD.subtotal.toNumber(), "Round-trip EUR -> CAD must return to bit-exact CAD subtotal");
+    });
+  });
 });
+

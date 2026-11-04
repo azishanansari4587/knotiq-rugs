@@ -157,11 +157,12 @@ export default function CheckoutShell({
       lines: cartItems.map((ci) => ({
         id: ci.id,
         productId: ci.productId,
+        variantId: ci.variantId || null,
         title: ci.productName,
         quantity: ci.quantity,
-        unitPrice: ci.price * (initialFxRate || 1),
-        unitPriceBase: ci.price,
-        lineTotal: ci.price * ci.quantity * (initialFxRate || 1),
+        unitPrice: (ci.unitPriceBase ?? ci.price) * (initialFxRate || 1),
+        unitPriceBase: ci.unitPriceBase ?? ci.price,
+        lineTotal: (ci.unitPriceBase ?? ci.price) * ci.quantity * (initialFxRate || 1),
         image: ci.image,
         size: ci.size,
         color: ci.color,
@@ -216,6 +217,7 @@ export default function CheckoutShell({
   const [currentTotal, setCurrentTotal] = useState<number>(pricing.total);
   const [isRecalculating, setIsRecalculating] = useState<boolean>(false);
   const recalcRequestIdRef = useRef<number>(0);
+  const activeCurrencyRef = useRef<string>(pricing.currency || initialCurrency || "INR");
 
   // Shipping Rates state
   const [availableShippingRates, setAvailableShippingRates] = useState<AvailableShippingRateOption[]>(
@@ -306,6 +308,8 @@ export default function CheckoutShell({
         lines: cartItems.map((ci) => ({
           id: ci.id,
           productId: ci.productId,
+          variantId: ci.variantId || null,
+          unitPriceBase: ci.unitPriceBase ?? ci.price,
           quantity: ci.quantity,
         })),
         currency: targetCurrency,
@@ -319,6 +323,7 @@ export default function CheckoutShell({
       if (res.success) {
         setPricing(res);
         setCurrency(res.currency);
+        activeCurrencyRef.current = res.currency;
         setFxRate(res.fxRate);
         setCurrentSubtotal(res.subtotal);
         setCurrentDiscount(res.discountTotal);
@@ -355,7 +360,9 @@ export default function CheckoutShell({
 
   // Currency Switch Handler
   const handleCurrencySwitch = async (newCurr: string) => {
-    if (newCurr === currency || isRecalculating) return;
+    if (newCurr === currency && newCurr === activeCurrencyRef.current) return;
+    if (isRecalculating) return;
+    activeCurrencyRef.current = newCurr;
     await recalculatePricing({ currency: newCurr });
     try {
       if (useCurrencyStore.getState().currency !== newCurr) {
@@ -386,6 +393,7 @@ export default function CheckoutShell({
       if (
         nextCurr &&
         nextCurr !== currency &&
+        nextCurr !== activeCurrencyRef.current &&
         enabledCurrencies.includes(nextCurr)
       ) {
         void handleCurrencySwitch(nextCurr);

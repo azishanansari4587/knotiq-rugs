@@ -155,6 +155,13 @@ export default async function CheckoutPage({
     }
 
     const initialPricing = await getCartPricing({
+        lines: pricingLines.map((l) => ({
+            id: l.id,
+            productId: l.productId,
+            variantId: l.variantId || null,
+            quantity: l.quantity,
+            unitPriceBase: l.unitPrice,
+        })),
         currency: effectiveCurrency,
         destinationCountry: initialCountry,
         destinationState: defaultAddress?.state,
@@ -193,6 +200,10 @@ export default async function CheckoutPage({
             cartItems={cart.items.map((item) => ({
                 id: item.id,
                 productId: item.product.id,
+                variantId: item.variantId || item.variant?.id || null,
+                unitPriceBase: item.variant
+                    ? Number(item.variant.price)
+                    : Number(item.product.basePrice),
                 productName: item.product.name,
                 image: item.product.images[0]?.url || "",
                 size: item.variant?.size || null,
