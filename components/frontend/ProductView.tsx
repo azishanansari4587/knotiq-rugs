@@ -146,6 +146,10 @@ function getLeadTimeProcess(techniqueOrCategory?: string | null): string {
 export default function ProductView({ product, otherColors = [], similarProducts = [], isInWishlist = false, isPriceVisible, artisan, supportPhone, activeOffer = null }: ProductViewProps) {
     const locale = useLocale();
     const isAr = locale === "ar";
+    const currency = useCurrencyStore((state) => state.currency);
+    const rates = useCurrencyStore((state) => state.rates);
+    const convertedSwatchPrice = convertUsdToCurrency(45.0, currency, rates);
+    const formattedSwatchPrice = formatMoney(convertedSwatchPrice, currency);
 
     // Get URL search params
     const searchParams = useSearchParams();
@@ -1336,7 +1340,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             <p>• <strong>Export Destinations:</strong> We ship directly to the USA, UAE (Dubai), UK, European Union, Australia, Canada, India, and 50+ countries worldwide.</p>
                                             <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke made-to-order rugs are meticulously handwoven in 8–12 weeks before insured air express dispatch.</p>
                                             <p>• <strong>Door-to-Door Insurance:</strong> Full transit insurance and real-time tracking number provided upon dispatch.</p>
-                                            <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees (${formattedSwatchPrice}) are 100% credited toward your full rug purchase.</p>
+                                            <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees ({formattedSwatchPrice}) are 100% credited toward your full rug purchase.</p>
                                             <p className="pt-1 text-xs">
                                                 <Link href="/refund-policy" className="underline hover:text-ink transition-colors font-medium">
                                                     Read complete inspection &amp; refund policy →
