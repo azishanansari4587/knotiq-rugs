@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import Razorpay from "razorpay";
 import {
   ROOM_PREVIEW_STATUS,
-  RoomPreviewStatusType,
+  type RoomPreviewStatusType,
   canTransition,
   ROOM_PREVIEW_PRICE_USD,
   ROOM_PREVIEW_PRICE_INR,
@@ -15,6 +15,12 @@ import {
   sendRoomPreviewPaymentConfirmedEmail,
   sendRoomPreviewDeliveredEmail,
 } from "./emails";
+import {
+  getLiveFxRates,
+  convertUsdToCurrency,
+  formatMoney,
+  toStripeMinorUnits,
+} from "@/lib/currency/fx";
 
 /**
  * Generate cryptographically secure unguessable publicId (e.g. RP-B7X9M2Q4)
@@ -104,10 +110,13 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
     throw new Error("You must agree to send your room photo on WhatsApp to proceed");
   }
 
-  // Server-authoritative pricing (never trust client)
-  const isINR = input.paymentProvider === "razorpay" || input.currency === "INR";
-  const currency = isINR ? "INR" : "USD";
-  const amount = isINR ? ROOM_PREVIEW_PRICE_INR : ROOM_PREVIEW_PRICE_USD;
+  // Server-authoritative pricing with live FX conversion
+  const rawCurrency = (input.currency || (input.paymentProvider === "razorpay" ? "INR" : "USD")).toUpperCase();
+  const isINR = input.paymentProvider === "razorpay" || rawCurrency === "INR";
+  const currency = isINR ? "INR" : rawCurrency;
+  const fxRates = await getLiveFxRates();
+  const amount = isINR ? ROOM_PREVIEW_PRICE_INR : convertUsdToCurrency(ROOM_PREVIEW_PRICE_USD, currency, fxRates);
+  const formattedAmount = formatMoney(amount, currency);
 
   let publicId = generateRoomPreviewPublicId();
   // Ensure uniqueness
@@ -149,30 +158,73 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
 
   // Create gateway intent/order
   let clientSecret: string | null = null;
+  let paymentLinkUrl: string | null = null;
   let razorpayOrderId: string | null = null;
   let publishableKey: string | null = null;
 
   if (input.paymentProvider === "stripe") {
     const { stripe } = await getStripeClient();
-    const amountInCents = Math.round(ROOM_PREVIEW_PRICE_USD * 100); // 200 cents ($2.00)
+    const minorUnits = toStripeMinorUnits(amount, currency);
 
+    // 1. PaymentIntent for embedded elements in modal
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountInCents,
-      currency: "usd",
+      amount: minorUnits,
+      currency: currency.toLowerCase(),
       receipt_email: input.customerEmail,
       metadata: {
         type: "room_preview",
         roomPreviewId: request.id,
         publicId: request.publicId,
         productName: input.productName,
+        currency,
+        amount: String(amount),
       },
-      description: `Room Preview ($2) - ${request.publicId} (${input.productName})`,
+      description: `Room Preview (${formattedAmount}) - ${request.publicId} (${input.productName})`,
     });
 
     clientSecret = paymentIntent.client_secret;
+
+    // 2. Stripe Checkout Session for hosted Payment Link
+    try {
+      const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://knotiqrugs.com";
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: [{
+          price_data: {
+            currency: currency.toLowerCase(),
+            product_data: {
+              name: `Room Preview Service — ${input.productName}`,
+              description: `Visualise ${input.productName} in your room lighting within 1 hour`,
+              images: input.productImage ? [input.productImage.startsWith("http") ? input.productImage : `${appBaseUrl}${input.productImage}`] : undefined,
+            },
+            unit_amount: minorUnits,
+          },
+          quantity: 1,
+        }],
+        mode: "payment",
+        customer_email: input.customerEmail,
+        success_url: `${appBaseUrl}/room-preview/${request.publicId}?token=${request.accessToken}&paid=true&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${appBaseUrl}/room-preview/${request.publicId}?token=${request.accessToken}&cancelled=true`,
+        metadata: {
+          type: "room_preview",
+          roomPreviewId: request.id,
+          publicId: request.publicId,
+          productName: input.productName,
+          currency,
+          amount: String(amount),
+        },
+      });
+      paymentLinkUrl = session.url;
+    } catch (sessionErr) {
+      console.warn("[RoomPreview] Could not create Checkout Session payment link:", sessionErr);
+    }
+
     await (db as any).roomPreviewRequest.update({
       where: { id: request.id },
-      data: { paymentId: paymentIntent.id },
+      data: {
+        paymentId: paymentIntent.id,
+        paymentOrderId: paymentLinkUrl || null,
+      },
     });
 
     const stripeMethod = await db.paymentMethod.findUnique({ where: { provider: "stripe" } });
@@ -207,7 +259,9 @@ export async function createRoomPreviewRequest(input: CreateRoomPreviewInput) {
     accessToken: request.accessToken,
     amount,
     currency,
+    formattedAmount,
     clientSecret,
+    paymentLinkUrl,
     razorpayOrderId,
     publishableKey,
     productName: request.productName,
@@ -468,6 +522,7 @@ export async function getRoomPreviewStatus(params: {
       customerEmail: true,
       amount: true,
       currency: true,
+      paymentOrderId: true,
       status: true,
       paidAt: true,
       photoReceivedAt: true,
@@ -495,8 +550,12 @@ export async function getRoomPreviewStatus(params: {
       })
     : null;
 
+  const formattedAmount = formatMoney(Number(request.amount), request.currency);
+  const paymentLinkUrl = !isPaid && request.paymentOrderId && request.paymentOrderId.startsWith("http") ? request.paymentOrderId : null;
   return {
     ...request,
+    formattedAmount,
+    paymentLinkUrl,
     isPaid,
     whatsappUrl,
     officialNumber: "+971 544829117",

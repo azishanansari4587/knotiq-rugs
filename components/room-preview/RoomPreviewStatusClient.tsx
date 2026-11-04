@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ArrowRight,
   Eye,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +26,8 @@ interface RoomPreviewData {
   customerEmail: string;
   amount: number | string;
   currency: string;
+  formattedAmount?: string;
+  paymentLinkUrl?: string | null;
   status: string;
   paidAt?: Date | string | null;
   photoReceivedAt?: Date | string | null;
@@ -202,16 +205,30 @@ export default function RoomPreviewStatusClient({
 
         {/* Status Alert Sections */}
         {data.status === "PENDING_PAYMENT" && (
-          <div className="mt-5 p-4 rounded-xs bg-surface border border-line text-ink">
+          <div className="mt-5 p-5 rounded-xs bg-surface border border-line text-ink space-y-3">
             <div className="flex items-start gap-3">
               <Clock className="w-4 h-4 text-accent-gold shrink-0 mt-0.5 animate-pulse" />
               <div className="space-y-1">
-                <h4 className="text-xs font-semibold text-ink">Confirming payment...</h4>
+                <h4 className="text-xs font-semibold text-ink">Awaiting Payment Confirmation</h4>
                 <p className="text-xs text-ink-muted leading-relaxed">
-                  We are confirming your $2 payment. As soon as verified, your personalized WhatsApp submission link will appear below.
+                  We are awaiting payment confirmation ({data.formattedAmount || `${Number(data.amount).toFixed(2)} ${data.currency}`}). As soon as verified, your WhatsApp submission link will unlock automatically.
                 </p>
               </div>
             </div>
+
+            {data.paymentLinkUrl && (
+              <div className="pt-1">
+                <a
+                  href={data.paymentLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-11 bg-accent-navy hover:bg-accent-navy-hover text-white font-sans text-xs uppercase tracking-wider font-semibold rounded-xs flex items-center justify-center gap-2 transition-colors shadow-xs"
+                >
+                  <span>Complete Payment via Payment Link ({data.formattedAmount || `${Number(data.amount).toFixed(2)} ${data.currency}`})</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            )}
           </div>
         )}
 
@@ -221,7 +238,7 @@ export default function RoomPreviewStatusClient({
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <h4 className="text-xs font-semibold">Payment Confirmed ($2.00)</h4>
+                  <h4 className="text-xs font-semibold">Payment Confirmed ({data.formattedAmount || `${Number(data.amount).toFixed(2)} ${data.currency}`})</h4>
                   <p className="text-xs text-ink-muted leading-relaxed">
                     Thank you. Tap the button below to send your room photo directly to our interior team on WhatsApp.
                   </p>

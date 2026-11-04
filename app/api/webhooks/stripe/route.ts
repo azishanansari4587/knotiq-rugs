@@ -84,6 +84,20 @@ export async function POST(req: NextRequest) {
 
         // 3. Process event types
         switch (event.type) {
+            case "checkout.session.completed": {
+                const session = event.data.object as Stripe.Checkout.Session;
+                const roomPreviewId = (session.metadata?.roomPreviewId as string) || null;
+                const roomPreviewPublicId = (session.metadata?.publicId as string) || null;
+                if (session.metadata?.type === "room_preview" || roomPreviewId || roomPreviewPublicId) {
+                    await markRoomPreviewPaid({
+                        id: roomPreviewId || undefined,
+                        publicId: roomPreviewPublicId || undefined,
+                        paymentId: (session.payment_intent as string) || session.id,
+                        paymentProvider: "stripe",
+                    });
+                }
+                return NextResponse.json({ received: true, type: event.type }, { status: 200 });
+            }
             case "payment_intent.succeeded": {
                 const paymentIntent = event.data.object as Stripe.PaymentIntent;
                 // Check if this payment is for a Room Preview ($2) order

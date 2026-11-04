@@ -23,6 +23,8 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { toast } from "sonner";
 import { useLocale } from "@/lib/i18n/context";
+import { useCurrencyStore } from "@/store/currency-store";
+import { convertUsdToCurrency, formatMoney } from "@/lib/currency/fx";
 
 export const SWATCH_PRICE_USD = 45.0;
 
@@ -43,6 +45,8 @@ interface StripeData {
   publishableKey: string;
   inquiryId: string;
   amount: number;
+  currency: string;
+  formattedAmount: string;
 }
 
 /**
@@ -51,12 +55,16 @@ interface StripeData {
 function StripeSwatchPaymentForm({
   inquiryId,
   amount,
+  currency,
+  formattedAmount,
   onSuccess,
   onBack,
   isAr,
 }: {
   inquiryId: string;
   amount: number;
+  currency: string;
+  formattedAmount: string;
   onSuccess: () => void;
   onBack: () => void;
   isAr: boolean;
@@ -116,7 +124,7 @@ function StripeSwatchPaymentForm({
           {isAr ? "دفع آمن ومشفر عبر Stripe" : "Encrypted Checkout via Stripe"}
         </span>
         <span className="font-mono font-bold text-sm text-ink">
-          ${amount.toFixed(2)} USD
+          {formattedAmount || `${amount.toFixed(2)} ${currency}`}
         </span>
       </div>
 
@@ -143,11 +151,11 @@ function StripeSwatchPaymentForm({
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{isAr ? "جاري معالجة الدفع..." : "Processing $45.00 Payment..."}</span>
+              <span>{isAr ? "جاري معالجة الدفع..." : `Processing ${formattedAmount} Payment...`}</span>
             </>
           ) : (
             <>
-              <span>{isAr ? "إتمام دفع 45.00$ عبر Stripe" : "Complete $45.00 Payment"}</span>
+              <span>{isAr ? `إتمام الدفع (${formattedAmount}) عبر Stripe` : `Complete ${formattedAmount} Payment`}</span>
               <CheckCircle2 className="w-4 h-4" />
             </>
           )}
@@ -165,6 +173,10 @@ export default function OrderSwatchModal({
 }: OrderSwatchModalProps) {
   const locale = useLocale();
   const isAr = locale === "ar";
+  const currency = useCurrencyStore((state) => state.currency);
+  const rates = useCurrencyStore((state) => state.rates);
+  const convertedPrice = convertUsdToCurrency(SWATCH_PRICE_USD, currency, rates);
+  const formattedPrice = formatMoney(convertedPrice, currency);
 
   // Form State
   const [clientName, setClientName] = useState("");
@@ -261,7 +273,7 @@ export default function OrderSwatchModal({
               {isSuccess
                 ? (isAr ? "تم تأكيد طلب العينة ودفع الرسوم" : "Swatch Order Confirmed & Paid")
                 : stripeData
-                ? (isAr ? "الدفع الآمن لعينة السجاد (45$)" : "Secure Payment for Sample Swatch ($45)")
+                ? (isAr ? `الدفع الآمن لعينة السجاد (${stripeData.formattedAmount || formattedPrice})` : `Secure Payment for Sample Swatch (${stripeData.formattedAmount || formattedPrice})`)
                 : (isAr ? "طلب عينة صوف طبيعية (18″ × 18″)" : "Order A Physical Sample Swatch")}
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm text-ink-muted leading-relaxed font-sans">
@@ -283,12 +295,12 @@ export default function OrderSwatchModal({
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink">
-                  {isAr ? "رسوم شحن 45$ دولار أمريكي · مستردة بالكامل 100%" : "$45 USD Flat Courier Fee · 100% Refundable"}
+                  {isAr ? `رسوم شحن ${formattedPrice} · مستردة بالكامل 100%` : `${formattedPrice} Flat Courier Fee · 100% Refundable`}
                 </p>
                 <p className="text-[11px] text-ink-muted mt-0.5">
                   {isAr
-                    ? "تُخصم رسوم العينة (45$) بالكامل كرصيد عند طلب سجادتك ذات المقاس الكامل."
-                    : "The $45 swatch fee is fully credited toward your full-size bespoke rug purchase."}
+                    ? `تُخصم رسوم العينة (${formattedPrice}) بالكامل كرصيد عند طلب سجادتك ذات المقاس الكامل.`
+                    : `The ${formattedPrice} swatch fee is fully credited toward your full-size bespoke rug purchase.`}
                 </p>
               </div>
             </div>
@@ -303,7 +315,7 @@ export default function OrderSwatchModal({
               <div className="p-5 bg-surface border border-line rounded-xs space-y-3">
                 <div className="flex items-center gap-2 text-ink text-sm font-semibold">
                   <Check className="w-4 h-4 text-emerald-700" />
-                  <span>{isAr ? "تم سداد 45$ بنجاح عبر Stripe وتم إرسال الطلب للورشة" : "Order Dispatched To Weaving Team · $45 Paid via Stripe"}</span>
+                  <span>{isAr ? `تم سداد ${stripeData?.formattedAmount || formattedPrice} بنجاح عبر Stripe وتم إرسال الطلb للورشة` : `Order Dispatched To Weaving Team · ${stripeData?.formattedAmount || formattedPrice} Paid via Stripe`}</span>
                 </div>
                 <div className="text-xs text-ink-muted space-y-1.5 pt-1">
                   <p><strong>{isAr ? "التصميم:" : "Design:"}</strong> {product.name}</p>
@@ -317,7 +329,7 @@ export default function OrderSwatchModal({
                 <p className="font-semibold text-ink">{isAr ? "الخطوات التالية:" : "What happens next?"}</p>
                 <p>• {isAr ? "تجهيز عينة الصوف المحاكة من نفس حوض الصباغة وأنوال الورشة." : "Our atelier pulls the authentic sample strike-off woven from the exact yarn batch and dye vat."}</p>
                 <p>• {isAr ? "شحن دولي سريع عبر DHL أو FedEx مع تتبع مباشر (3-5 أيام عمل)." : "Express international dispatch via DHL / FedEx (approx. 3–5 business days transit)."}</p>
-                <p>• {isAr ? "سيتم تزويدك بكوبون خصم بقيمة 45$ يُخصم عند طلب السجادة الكاملة." : "A personal concierge credit voucher code ($45) will be provided for your full rug commission."}</p>
+                <p>• {isAr ? `سيتم تزويدك بكوبون خصم بقيمة ${stripeData?.formattedAmount || formattedPrice} يُخصم عند طلب السجادة الكاملة.` : `A personal concierge credit voucher code (${stripeData?.formattedAmount || formattedPrice}) will be provided for your full rug commission.`}</p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -361,6 +373,8 @@ export default function OrderSwatchModal({
                 <StripeSwatchPaymentForm
                   inquiryId={stripeData.inquiryId}
                   amount={stripeData.amount}
+                  currency={stripeData.currency}
+                  formattedAmount={stripeData.formattedAmount}
                   isAr={isAr}
                   onBack={() => setStripeData(null)}
                   onSuccess={() => setIsSuccess(true)}
@@ -530,7 +544,7 @@ export default function OrderSwatchModal({
                 </span>
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-accent-navy" />
-                  {isAr ? "رسوم الـ 45$ مستردة كرصيد شراء 100%" : "100% Refundable as Purchase Credit"}
+                  {isAr ? `رسوم ${formattedPrice} مستردة كرصيد شراء 100%` : `${formattedPrice} Refundable as Purchase Credit`}
                 </span>
               </div>
 
@@ -554,7 +568,7 @@ export default function OrderSwatchModal({
                     </>
                   ) : (
                     <>
-                      <span>{isAr ? "المتابعة للدفع · 45$" : "Proceed to Payment · $45"}</span>
+                      <span>{isAr ? `المتابعة للدفع · ${formattedPrice}` : `Proceed to Payment · ${formattedPrice}`}</span>
                       <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </>
                   )}

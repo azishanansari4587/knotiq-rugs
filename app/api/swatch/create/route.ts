@@ -6,6 +6,12 @@ import { sanitizeEmail, sanitizeText, sanitizePhone } from "@/lib/sanitize";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import { decryptString } from "@/lib/security/crypto-vault";
 import { resolveCountryCode } from "@/lib/incoterms";
+import {
+  getLiveFxRates,
+  convertUsdToCurrency,
+  formatMoney,
+  toStripeMinorUnits,
+} from "@/lib/currency/fx";
 
 export const runtime = "nodejs";
 
@@ -24,6 +30,7 @@ const CreateSwatchSchema = z.object({
   postalCode: z.string().min(1, "Postal code is required"),
   country: z.string().min(1, "Country is required"),
   notes: z.string().max(1000).optional().nullable(),
+  currency: z.string().optional().nullable(),
 });
 
 export async function POST(req: NextRequest) {
@@ -58,6 +65,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const targetCurrency = (data.currency || "USD").toUpperCase();
+    const fxRates = await getLiveFxRates();
+    const convertedAmount = convertUsdToCurrency(SWATCH_PRICE_USD, targetCurrency, fxRates);
+    const formattedAmount = formatMoney(convertedAmount, targetCurrency);
+    const minorUnits = toStripeMinorUnits(convertedAmount, targetCurrency);
+
     const names = cleanClientName.trim().split(" ");
     const firstName = names[0] || cleanClientName;
     const lastName = names.slice(1).join(" ") || "Client";
@@ -67,7 +80,7 @@ SAMPLE SWATCH ORDER (18" x 18" Physical Strike-off)
 Product: ${cleanProductName}
 Colorway: ${cleanColor}
 Product ID: ${data.productId || "N/A"}
-Courier Fee: $${SWATCH_PRICE_USD.toFixed(2)} USD (100% credited against bespoke rug purchase)
+Courier Fee: ${formattedAmount} (100% credited against bespoke rug purchase)
 Status: PENDING_PAYMENT
 
 Delivery Address:
@@ -116,15 +129,14 @@ Client Notes: ${cleanNotes || "None"}
       apiVersion: "2026-01-28.clover",
     });
 
-    const amountInCents = Math.round(SWATCH_PRICE_USD * 100); // 4500 cents ($45.00)
     const destCountryIso = resolveCountryCode(cleanCountry);
 
-    // 3. Create Stripe PaymentIntent for $45 USD
+    // 3. Create Stripe PaymentIntent in target currency
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountInCents,
-      currency: "usd",
+      amount: minorUnits,
+      currency: targetCurrency.toLowerCase(),
       receipt_email: cleanEmail,
-      description: `Sample Swatch Order ($45) - ${cleanProductName} (${cleanColor})`,
+      description: `Sample Swatch Order (${formattedAmount}) - ${cleanProductName} (${cleanColor})`,
       shipping: {
         name: cleanClientName,
         phone: cleanPhone || undefined,
@@ -143,6 +155,8 @@ Client Notes: ${cleanNotes || "None"}
         productName: cleanProductName,
         colorway: cleanColor,
         clientName: cleanClientName,
+        currency: targetCurrency,
+        amount: String(convertedAmount),
       },
     });
 
@@ -151,8 +165,9 @@ Client Notes: ${cleanNotes || "None"}
       inquiryId: inquiry.id,
       clientSecret: paymentIntent.client_secret,
       publishableKey,
-      amount: SWATCH_PRICE_USD,
-      currency: "USD",
+      amount: convertedAmount,
+      currency: targetCurrency,
+      formattedAmount,
     });
   } catch (err: any) {
     console.error("[Swatch Create Error]:", err);

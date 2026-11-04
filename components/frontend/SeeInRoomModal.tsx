@@ -25,7 +25,11 @@ import {
   ArrowRight,
   ChevronDown,
   Info,
+  ExternalLink,
+  Copy,
 } from "lucide-react";
+import { useCurrencyStore } from "@/store/currency-store";
+import { convertUsdToCurrency, formatMoney } from "@/lib/currency/fx";
 import { toast } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
@@ -54,6 +58,10 @@ export default function SeeInRoomModal({
   availableSizes = ["5 x 8 ft (150 x 240 cm)", "6 x 9 ft (180 x 270 cm)", "8 x 10 ft (240 x 300 cm)", "9 x 12 ft (270 x 360 cm)", "Custom Size"],
 }: SeeInRoomModalProps) {
   const router = useRouter();
+  const currency = useCurrencyStore((state) => state.currency);
+  const rates = useCurrencyStore((state) => state.rates);
+  const previewPrice = convertUsdToCurrency(2.0, currency, rates);
+  const formattedPreviewPrice = formatMoney(previewPrice, currency);
 
   // Form State
   const [size, setSize] = useState<string>(initialSize || availableSizes[0] || "Standard Size");
@@ -71,6 +79,10 @@ export default function SeeInRoomModal({
     publishableKey: string;
     publicId: string;
     accessToken: string;
+    paymentLinkUrl?: string | null;
+    amount?: number;
+    currency?: string;
+    formattedAmount?: string;
   } | null>(null);
 
   const resetForm = () => {
@@ -112,7 +124,7 @@ export default function SeeInRoomModal({
           customerNote: note,
           consentAccepted: true,
           paymentProvider,
-          currency: paymentProvider === "razorpay" ? "INR" : "USD",
+          currency: paymentProvider === "razorpay" ? "INR" : currency,
         }),
       });
 
@@ -131,6 +143,10 @@ export default function SeeInRoomModal({
           publishableKey: data.publishableKey,
           publicId: data.publicId,
           accessToken: data.accessToken,
+          paymentLinkUrl: data.paymentLinkUrl || null,
+          amount: data.amount,
+          currency: data.currency || currency,
+          formattedAmount: data.formattedAmount || formattedPreviewPrice,
         });
       } else if (paymentProvider === "razorpay") {
         // Handle Razorpay checkout
@@ -197,7 +213,7 @@ export default function SeeInRoomModal({
           </DialogTitle>
 
           <DialogDescription className="text-xs text-ink-muted leading-relaxed">
-            Pay $2, then send your room photo on WhatsApp. Our interior team visualises this rug in your space and sends back your preview within 1 hour (9 AM–12 AM GST).
+            Pay {formattedPreviewPrice}, then send your room photo on WhatsApp. Our interior team visualises this rug in your space and sends back your preview within 1 hour (9 AM–12 AM GST).
           </DialogDescription>
         </DialogHeader>
 
@@ -217,7 +233,7 @@ export default function SeeInRoomModal({
             </div>
           </div>
           <span className="text-xs font-mono font-medium text-ink shrink-0 ms-2">
-            $2.00 USD
+            {formattedPreviewPrice}
           </span>
         </div>
 
@@ -245,7 +261,7 @@ export default function SeeInRoomModal({
               <div className="space-y-1.5">
                 <p className="font-medium text-ink text-[11px] uppercase tracking-wider">3 Simple Steps:</p>
                 <div className="grid grid-cols-1 gap-1 text-[11px]">
-                  <p><span className="font-semibold text-ink">1.</span> Pay $2 securely below to reserve your preview request.</p>
+                  <p><span className="font-semibold text-ink">1.</span> Pay {formattedPreviewPrice} securely below to reserve your preview request.</p>
                   <p><span className="font-semibold text-ink">2.</span> Tap the WhatsApp link to open a chat with Request ID prefilled.</p>
                   <p><span className="font-semibold text-ink">3.</span> Send your room photo in WhatsApp. Our team sends your preview within 1 hour.</p>
                 </div>
@@ -265,18 +281,64 @@ export default function SeeInRoomModal({
               <div className="space-y-1 text-[11px]">
                 <p><strong className="text-ink">Is my photo uploaded to the website?</strong> No. Photos are sent only via WhatsApp.</p>
                 <p><strong className="text-ink">What if I send the photo later?</strong> Your Request ID remains valid for 7 days.</p>
-                <p><strong className="text-ink">Refund Policy:</strong> If our interior team cannot create a preview from your room photo, your $2 is refunded. [TODO_CONFIRM: customer cancellation / expiry refund policy]</p>
+                <p><strong className="text-ink">Refund Policy:</strong> If our interior team cannot create a preview from your room photo, your {formattedPreviewPrice} is refunded.</p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Stripe Elements Form when initiated */}
+        {/* Stripe Checkout & Direct Payment Link when initiated */}
         {stripeData ? (
           <div className="space-y-4 my-2">
-            <div className="p-3 bg-surface border border-line rounded-xs text-xs text-ink">
-              Complete your $2 card payment below to unlock your WhatsApp submission link.
+            {stripeData.paymentLinkUrl && (
+              <div className="p-4 bg-surface-raised border border-accent-gold/50 rounded-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <ExternalLink className="w-3.5 h-3.5 text-accent-gold" />
+                    Instant Payment Link (All Currencies)
+                  </span>
+                  <span className="text-xs font-mono font-bold text-accent-navy">
+                    {stripeData.formattedAmount || formattedPreviewPrice}
+                  </span>
+                </div>
+                <p className="text-[11px] text-ink-muted leading-relaxed">
+                  Pay in your local currency ({stripeData.currency || currency}) using Apple Pay, Google Pay, or Card via Stripe&apos;s hosted payment page:
+                </p>
+                <div className="flex gap-2">
+                  <a
+                    href={stripeData.paymentLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 h-10 bg-accent-navy hover:bg-accent-navy-hover text-white text-xs font-medium uppercase tracking-wider rounded-xs flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                  >
+                    <span>Open Payment Link</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (stripeData.paymentLinkUrl) {
+                        navigator.clipboard.writeText(stripeData.paymentLinkUrl);
+                        toast.success("Payment link copied to clipboard!");
+                      }
+                    }}
+                    className="px-3.5 h-10 border border-line bg-surface hover:bg-surface-raised text-ink text-xs font-medium rounded-xs flex items-center justify-center transition-colors cursor-pointer"
+                    title="Copy Payment Link"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-line"></div>
+              <span className="flex-shrink mx-3 text-[11px] text-ink-muted uppercase tracking-wider">
+                or pay directly with card below
+              </span>
+              <div className="flex-grow border-t border-line"></div>
             </div>
+
             <Elements
               stripe={loadStripe(stripeData.publishableKey)}
               options={{
@@ -297,6 +359,7 @@ export default function SeeInRoomModal({
               <StripeRoomPreviewForm
                 publicId={stripeData.publicId}
                 accessToken={stripeData.accessToken}
+                formattedAmount={stripeData.formattedAmount || formattedPreviewPrice}
                 onSuccess={() => {
                   toast.success("Payment received! Redirecting to WhatsApp instructions...");
                   router.push(`/room-preview/${stripeData.publicId}?token=${stripeData.accessToken}`);
@@ -391,7 +454,7 @@ export default function SeeInRoomModal({
                   <span className="text-xs font-semibold flex items-center gap-1.5 text-ink">
                     <CreditCard className="w-3.5 h-3.5 text-accent-navy" /> Cards / Apple Pay
                   </span>
-                  <span className="text-[11px] font-mono text-ink-muted mt-1">$2.00 USD</span>
+                  <span className="text-[11px] font-mono text-ink-muted mt-1">{formattedPreviewPrice}</span>
                 </button>
 
                 <button
@@ -432,7 +495,7 @@ export default function SeeInRoomModal({
             <div className="flex items-center justify-between text-xs text-ink-muted pt-2 border-t border-line">
               <span>Room Preview Service</span>
               <span className="font-mono font-semibold text-ink">
-                {paymentProvider === "razorpay" ? "₹175.00 INR" : "$2.00 USD"}
+                {paymentProvider === "razorpay" ? "₹175.00 INR" : formattedPreviewPrice}
               </span>
             </div>
 
@@ -473,10 +536,12 @@ export default function SeeInRoomModal({
 function StripeRoomPreviewForm({
   publicId,
   accessToken,
+  formattedAmount,
   onSuccess,
 }: {
   publicId: string;
   accessToken: string;
+  formattedAmount?: string;
   onSuccess: () => void;
 }) {
   const stripe = useStripe();
@@ -516,11 +581,11 @@ function StripeRoomPreviewForm({
         {isSubmitting ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Processing $2.00 Payment...</span>
+            <span>Processing {formattedAmount || "$2.00"} Payment...</span>
           </>
         ) : (
           <>
-            <span>Complete $2.00 Payment</span>
+            <span>Complete {formattedAmount || "$2.00"} Payment</span>
             <CheckCircle2 className="w-4 h-4" />
           </>
         )}

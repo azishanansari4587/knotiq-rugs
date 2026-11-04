@@ -124,3 +124,39 @@ export function formatMoney(amount: number, currency: string = "INR"): string {
     return `${currency.toUpperCase()} ${amount.toFixed(2)}`;
   }
 }
+
+/**
+ * Converts a fixed USD amount (e.g. $45 swatch, $2 preview) to target currency
+ * using live/provided or fallback FX rates (relative to INR base).
+ */
+export function convertUsdToCurrency(
+  amountUsd: number,
+  targetCurrency: string = "USD",
+  rates: Record<string, number> = DEFAULT_FALLBACK_RATES
+): number {
+  const upper = (targetCurrency || "USD").toUpperCase();
+  if (upper === "USD") return amountUsd;
+
+  const usdRate = rates.USD || DEFAULT_FALLBACK_RATES.USD || 0.012;
+  const targetRate = rates[upper] ?? DEFAULT_FALLBACK_RATES[upper] ?? usdRate;
+
+  // Convert USD -> INR -> Target
+  const amountInInr = amountUsd / usdRate;
+  const converted = amountInInr * targetRate;
+
+  if (["JPY", "KRW"].includes(upper)) {
+    return Math.round(converted);
+  }
+  return Math.round(converted * 100) / 100;
+}
+
+/**
+ * Returns Stripe minor units (cents, fils, paise, etc.) for a currency amount.
+ */
+export function toStripeMinorUnits(amount: number, currency: string = "USD"): number {
+  const upper = (currency || "USD").toUpperCase();
+  if (["JPY", "KRW", "BIF", "CLP", "DJF", "GNF", "KMF", "MGA", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"].includes(upper)) {
+    return Math.round(amount);
+  }
+  return Math.round(amount * 100);
+}
