@@ -120,4 +120,24 @@ describe("Cart Rebuild & Knotiq Policy Compliance Suite", () => {
     assert.equal(res.success, true);
     assert.deepEqual(res.items, []);
   });
+
+  it("revalidateCartItemsAction retains fallback details for guest items without dropping them", async () => {
+    const res = await revalidateCartItemsAction([
+      {
+        id: "guest_item_1",
+        productId: "prod_custom_inquiry",
+        name: "Vintage Ziegler Rug",
+        price: 45000,
+        size: "9x12",
+        color: "Ivory",
+        quantity: 2,
+      },
+    ]);
+    assert.equal(res.success, true);
+    assert.equal(res.items.length, 1);
+    assert.equal(res.items[0].id, "guest_item_1");
+    assert.equal(res.items[0].name, "Vintage Ziegler Rug");
+    assert.equal(res.items[0].price, 45000);
+    assert.equal(res.items[0].quantity, 2);
+  });
 });

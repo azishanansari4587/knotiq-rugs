@@ -13,6 +13,7 @@ import {
   updateCartItemQuantity,
   revalidateCartItemsAction,
   mergeGuestCartAction,
+  getUserCartItemsAction,
 } from "@/actions/cart";
 import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 import { useCartStore } from "@/store/cart-store";
@@ -131,6 +132,7 @@ export default function CartClient({
           id: i.id,
           productId: i.productId,
           variantId: i.variantId || null,
+          unitPriceBase: i.price,
           quantity: i.quantity,
         })),
         currency: targetCurrency,
@@ -157,6 +159,29 @@ export default function CartClient({
     }
   };
 
+  // Immediate sync of guest items on mount to prevent any empty-bag flash
+  useEffect(() => {
+    if (!isLoggedIn && typeof window !== "undefined") {
+      const guestList = GuestStorage.getQuoteList();
+      if (guestList.length > 0) {
+        setItems(
+          guestList.map((g) => ({
+            id: g.id,
+            productId: g.productId,
+            name: g.name,
+            slug: g.slug,
+            image: g.image,
+            price: g.price || 0,
+            size: g.size,
+            color: g.color,
+            quantity: g.quantity,
+            isDbItem: false,
+          }))
+        );
+      }
+    }
+  }, [isLoggedIn]);
+
   // Sync guest items and DB items on mount
   useEffect(() => {
     let isMounted = true;
@@ -168,6 +193,7 @@ export default function CartClient({
       let finalItems: CartItemData[] = initialDbItems;
 
       if (isLoggedIn) {
+        let currentDbItems = initialDbItems;
         if (guestList.length > 0) {
           try {
             const mergeResult = await mergeGuestCartAction(
@@ -181,14 +207,25 @@ export default function CartClient({
             if (mergeResult.success && mergeResult.count > 0) {
               GuestStorage.clearQuoteList();
               toast.success(`Merged ${mergeResult.count} guest item(s) into your account bag`);
+              const freshDbItems = await getUserCartItemsAction();
+              if (freshDbItems && freshDbItems.length > 0) {
+                currentDbItems = freshDbItems;
+              }
             }
           } catch (err) {
             console.warn("Could not merge guest cart:", err);
           }
+        } else if (currentDbItems.length === 0) {
+          try {
+            const freshDbItems = await getUserCartItemsAction();
+            if (freshDbItems && freshDbItems.length > 0) {
+              currentDbItems = freshDbItems;
+            }
+          } catch {}
         }
         if (isMounted) {
-          setItems(initialDbItems);
-          finalItems = initialDbItems;
+          setItems(currentDbItems);
+          finalItems = currentDbItems;
         }
       } else {
         // Guest user: validate items against live database products and prices
@@ -198,26 +235,62 @@ export default function CartClient({
               guestList.map((g) => ({
                 id: g.id,
                 productId: g.productId,
+                name: g.name,
+                slug: g.slug,
+                image: g.image,
+                price: g.price,
                 size: g.size,
                 color: g.color,
                 quantity: g.quantity,
               }))
             );
 
-            if (isMounted && revalidated.success) {
-              finalItems = revalidated.items.map((rev) => ({
-                id: rev.id,
-                productId: rev.productId,
-                variantId: rev.variantId,
-                name: rev.name,
-                slug: rev.slug,
-                image: rev.image,
-                price: rev.price,
-                size: rev.size,
-                color: rev.color,
-                quantity: rev.quantity,
-                stock: rev.stock,
-                fulfillmentType: rev.fulfillmentType,
+            if (isMounted && revalidated.success && revalidated.items.length > 0) {
+              const revalidatedMap = new Map(revalidated.items.map((rev) => [rev.id, rev]));
+              finalItems = guestList.map((g) => {
+                const rev = revalidatedMap.get(g.id);
+                if (rev) {
+                  return {
+                    id: rev.id,
+                    productId: rev.productId,
+                    variantId: rev.variantId,
+                    name: rev.name || g.name,
+                    slug: rev.slug || g.slug,
+                    image: rev.image || g.image,
+                    price: rev.price || g.price || 0,
+                    size: rev.size || g.size,
+                    color: rev.color || g.color,
+                    quantity: rev.quantity || g.quantity,
+                    stock: rev.stock ?? 10,
+                    fulfillmentType: rev.fulfillmentType || "Ready to ship",
+                    isDbItem: false,
+                  };
+                }
+                return {
+                  id: g.id,
+                  productId: g.productId,
+                  name: g.name,
+                  slug: g.slug,
+                  image: g.image,
+                  price: g.price || 0,
+                  size: g.size,
+                  color: g.color,
+                  quantity: g.quantity,
+                  isDbItem: false,
+                };
+              });
+              setItems(finalItems);
+            } else if (isMounted) {
+              finalItems = guestList.map((g) => ({
+                id: g.id,
+                productId: g.productId,
+                name: g.name,
+                slug: g.slug,
+                image: g.image,
+                price: g.price || 0,
+                size: g.size,
+                color: g.color,
+                quantity: g.quantity,
                 isDbItem: false,
               }));
               setItems(finalItems);
@@ -250,6 +323,7 @@ export default function CartClient({
 
       if (isMounted) {
         setIsInitializing(false);
+        useCartStore.getState().syncCartCount();
 
         // Fetch or refresh authoritative pricing if needed
         const storeCurr = useCurrencyStore.getState().currency || currency;
@@ -382,6 +456,7 @@ export default function CartClient({
           id: i.id,
           productId: i.productId,
           variantId: i.variantId || null,
+          unitPriceBase: i.price,
           quantity: i.quantity,
         })),
         currency,
