@@ -408,10 +408,6 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                         paymentStatus: "PENDING",
                         status: "PENDING",
                         isPaid: false,
-                        paymentMode: data.paymentPlanType === "MILESTONE_50_40_10" ? "MILESTONE" : "FULL",
-                        amountPaidCents: 0,
-                        balanceCents: milestoneCalc ? milestoneCalc.totalCents : Math.round(total * 100),
-                        dispatchBlockedReason: data.paymentPlanType === "MILESTONE_50_40_10" ? DISPATCH_BLOCKED_REASON : null,
                         incoterm: "DAP",
                         taxIdentifier: data.shippingAddress.country === "India" ? "GST-DOMESTIC" : "EXPORT-LUT",
                         notes: data.notes || null,
@@ -608,7 +604,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 });
 
                 const isZeroDecimal = ["JPY", "KRW"].includes(pricing.currency.toUpperCase());
-                const isMilestone = (order as any).paymentMode === "MILESTONE";
+                const isMilestone = data.paymentPlanType === "MILESTONE_50_40_10";
                 const stage1AmountCents = milestoneCalc ? milestoneCalc.stages[0].amountCents : Math.floor(Math.round(total * 100) * 0.5);
                 const stripeAmount = isMilestone
                     ? stage1AmountCents
@@ -673,7 +669,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     publishableKey: publishableKey,
                     currency: pricing.currency,
                     amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
-                    paymentPlanType: order.paymentMode,
+                    paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
                     milestoneStage: isMilestone ? 1 : undefined,
                 };
             } catch (stripeError) {
@@ -711,7 +707,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                 });
 
                 // Razorpay domestic expects paise (INR)
-                const isMilestone = (order as any).paymentMode === "MILESTONE";
+                const isMilestone = data.paymentPlanType === "MILESTONE_50_40_10";
                 const stage1AmountCents = milestoneCalc ? milestoneCalc.stages[0].amountCents : Math.floor(Math.round(total * 100) * 0.5);
                 const rzpAmount = isMilestone ? stage1AmountCents : Math.round(total * 100);
 
@@ -741,7 +737,7 @@ export async function createCheckoutOrder(data: CreateCheckoutOrderInput) {
                     razorpayKeyId: keyId,
                     currency: "INR",
                     amount: isMilestone && milestoneCalc ? milestoneCalc.stages[0].amountDecimal : total,
-                    paymentPlanType: order.paymentMode,
+                    paymentPlanType: isMilestone ? "MILESTONE_50_40_10" : "FULL",
                     milestoneStage: isMilestone ? 1 : undefined,
                 };
             } catch (rzpError) {
@@ -852,6 +848,7 @@ export async function verifyPayment(data: {
 
         const order = await db.order.findUnique({
             where: { id: data.orderId },
+            include: { paymentPlan: true },
         });
 
         if (!order) {
@@ -911,7 +908,7 @@ export async function verifyPayment(data: {
             });
 
             const rzpOrder = await razorpay.orders.fetch(order.paymentId);
-            const isMilestone = (order as any).paymentMode === "MILESTONE";
+            const isMilestone = Boolean(order.paymentPlan);
             let expectedPaise = Math.round(Number(order.totalAmount) * 100);
             if (isMilestone) {
                 const stage1 = await (db as any).paymentInstallment.findFirst({
@@ -1022,6 +1019,7 @@ export async function verifyStripePayment(
 
         const order = await db.order.findUnique({
             where: { id: resolvedOrderId },
+            include: { paymentPlan: true },
         });
 
         if (!order) {
@@ -1034,7 +1032,7 @@ export async function verifyStripePayment(
         }
 
         if (paymentIntent.status === "succeeded") {
-            const isMilestone = (order as any).paymentMode === "MILESTONE";
+            const isMilestone = Boolean(order.paymentPlan);
             let expectedAmountCents = Math.round(Number(order.totalAmount) * 100);
             if (isMilestone) {
                 const stage1 = await (db as any).paymentInstallment.findFirst({

@@ -88,16 +88,6 @@ export async function createPaymentPlanForOrder(
     },
   });
 
-  // Update order with milestone flags and block dispatch pending Stage 2
-  await (tx as any).order.update({
-    where: { id: params.orderId },
-    data: {
-      paymentMode: "MILESTONE",
-      amountPaidCents: 0,
-      balanceCents: calculation.totalCents,
-      dispatchBlockedReason: DISPATCH_BLOCKED_REASON,
-    },
-  });
 
   return plan;
 }
@@ -150,8 +140,6 @@ export async function markInstallmentPaid(params: {
     });
 
     const plan = installment.plan;
-    const currentPaidCents = (plan.order?.amountPaidCents || 0) + installment.amountCents;
-    const remainingBalanceCents = Math.max(0, plan.totalCents - currentPaidCents);
 
     // Stage 1 Paid: Order confirmed and manufacturing starts
     if (installment.stage === 1) {
@@ -161,8 +149,6 @@ export async function markInstallmentPaid(params: {
           isPaid: false, // full payment is false
           paymentStatus: "PARTIALLY_PAID",
           status: "PROCESSING",
-          amountPaidCents: currentPaidCents,
-          balanceCents: remainingBalanceCents,
         },
       });
 
@@ -183,15 +169,6 @@ export async function markInstallmentPaid(params: {
 
     // Stage 2 Paid: 90% collected -> Dispatch lock is lifted!
     if (installment.stage === 2) {
-      await (tx as any).order.update({
-        where: { id: plan.orderId },
-        data: {
-          amountPaidCents: currentPaidCents,
-          balanceCents: remainingBalanceCents,
-          dispatchBlockedReason: null, // UNLOCKED FOR SHIPPING
-        },
-      });
-
       await (tx as any).paymentPlanEvent.create({
         data: {
           planId: plan.id,
@@ -219,8 +196,6 @@ export async function markInstallmentPaid(params: {
         data: {
           isPaid: true,
           paymentStatus: "PAID",
-          amountPaidCents: currentPaidCents,
-          balanceCents: 0,
         },
       });
 
@@ -365,7 +340,7 @@ export async function verifyDispatchAllowed(orderId: string): Promise<{
     return { allowed: false, reason: "Order not found." };
   }
 
-  if (order.paymentMode !== "MILESTONE" || !order.paymentPlan) {
+  if (!order.paymentPlan) {
     // Normal full-payment order: proceed with standard checks
     return { allowed: true };
   }

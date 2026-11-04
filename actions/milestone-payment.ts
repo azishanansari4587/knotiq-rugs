@@ -44,6 +44,11 @@ export async function getMilestoneInstallmentDetails(token: string) {
       orderBy: { stage: "asc" },
     });
 
+    const paidCents = allInstallments
+      .filter((i: any) => i.status === "PAID")
+      .reduce((sum: number, i: any) => sum + (i.amountCents || 0), 0);
+    const balanceCents = Math.max(0, (plan.totalCents || 0) - paidCents);
+
     return {
       success: true,
       installment: {
@@ -64,8 +69,8 @@ export async function getMilestoneInstallmentDetails(token: string) {
         orderNumber: order.orderNumber,
         currency: order.currency,
         totalAmount: Number(order.totalAmount),
-        amountPaidDecimal: Number(order.amountPaidCents || 0) / 100,
-        balanceDecimal: Number(order.balanceCents || 0) / 100,
+        amountPaidDecimal: paidCents / 100,
+        balanceDecimal: balanceCents / 100,
         status: order.status,
         customerName: order.user ? `${order.user.firstName || ""} ${order.user.lastName || ""}`.trim() : "Valued Collector",
         customerEmail: order.user?.email || order.email,

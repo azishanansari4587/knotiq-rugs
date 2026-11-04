@@ -253,7 +253,7 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                     )}
 
                     {/* Milestone Plan Tracker Card */}
-                    {(order as any).paymentMode === "MILESTONE" && (order as any).paymentPlan && (
+                    {Boolean((order as any).paymentPlan) && (
                         <div className="mt-4 p-5 rounded-lg border border-stone-200 bg-white space-y-4">
                             <div className="flex items-center justify-between pb-3 border-b border-stone-200">
                                 <div>
@@ -267,7 +267,14 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                 <div className="text-right text-xs">
                                     <span className="text-stone-500 block">Balance Remaining</span>
                                     <span className="font-semibold text-stone-900">
-                                        {formatMoney(((order as any).balanceCents || 0) / 100, currency)}
+                                        {(() => {
+                                            const plan = (order as any).paymentPlan;
+                                            const paidCents = (plan?.installments || [])
+                                                .filter((i: any) => i.status === "PAID")
+                                                .reduce((sum: number, i: any) => sum + (i.amountCents || 0), 0);
+                                            const remainingCents = Math.max(0, (plan?.totalCents || 0) - paidCents);
+                                            return formatMoney(remainingCents / 100, currency);
+                                        })()}
                                     </span>
                                 </div>
                             </div>
@@ -326,14 +333,22 @@ export default function OrderTrackingClient({ order }: { order: Order }) {
                                 })}
                             </div>
 
-                            {(order as any).dispatchBlockedReason && (
-                                <div className="p-3 rounded bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-                                    <Clock className="w-4 h-4 shrink-0 text-amber-700" />
-                                    <span>
-                                        <strong>Dispatch Notice:</strong> {(order as any).dispatchBlockedReason}
-                                    </span>
-                                </div>
-                            )}
+                            {(() => {
+                                const plan = (order as any).paymentPlan;
+                                const stage2 = (plan?.installments || []).find((i: any) => i.stage === 2);
+                                const isStage2Paid = stage2?.status === "PAID";
+                                if (plan && !isStage2Paid) {
+                                    return (
+                                        <div className="p-3 rounded bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                                            <Clock className="w-4 h-4 shrink-0 text-amber-700" />
+                                            <span>
+                                                <strong>Dispatch Notice:</strong> Rugs are held at weaving atelier until Stage 2 (40%) dispatch payment is cleared.
+                                            </span>
+                                        </div>
+                                    );
+                                }
+                                return null;
+                            })()}
                         </div>
                     )}
                 </div>

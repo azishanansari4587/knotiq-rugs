@@ -32,10 +32,6 @@ interface AdminMilestoneCardProps {
     orderNumber: number;
     currency: string;
     totalAmount: number;
-    paymentMode?: string;
-    amountPaidCents?: number;
-    balanceCents?: number;
-    dispatchBlockedReason?: string | null;
     paymentPlan?: {
       id: string;
       status: string;
@@ -79,7 +75,7 @@ function formatMoney(amount: number, currency: string) {
 
 export default function AdminMilestoneCard({ order }: AdminMilestoneCardProps) {
   const plan = order.paymentPlan;
-  if (!plan || order.paymentMode !== "MILESTONE") return null;
+  if (!plan) return null;
 
   const [isProcessingStage2, setIsProcessingStage2] = useState(false);
   const [isProcessingStage3, setIsProcessingStage3] = useState(false);
@@ -203,7 +199,13 @@ export default function AdminMilestoneCard({ order }: AdminMilestoneCardProps) {
         <div className="text-left sm:text-right text-xs">
           <span className="text-muted-foreground block">Balance Pending</span>
           <span className="font-semibold text-foreground text-sm font-mono">
-            {formatMoney((order.balanceCents || 0) / 100, order.currency)}
+            {(() => {
+              const paidCents = (plan.installments || [])
+                .filter((i: any) => i.status === "PAID")
+                .reduce((sum: number, i: any) => sum + (i.amountCents || 0), 0);
+              const remainingBalanceCents = Math.max(0, (plan.totalCents || 0) - paidCents);
+              return formatMoney(remainingBalanceCents / 100, order.currency);
+            })()}
           </span>
         </div>
       </div>

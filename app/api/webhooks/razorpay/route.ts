@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
                     break;
                 }
 
-                const isMilestone = notes.paymentPlanType === "MILESTONE_50_40_10" || Boolean(notes.stage) || (order as any).paymentMode === "MILESTONE";
+                const isMilestone = notes.paymentPlanType === "MILESTONE_50_40_10" || Boolean(notes.stage);
                 const stageNum = notes.stage ? parseInt(notes.stage, 10) : 1;
                 const installmentId = (notes.installmentId as string) || undefined;
 
