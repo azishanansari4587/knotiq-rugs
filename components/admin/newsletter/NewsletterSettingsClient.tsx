@@ -21,6 +21,7 @@ interface SettingsData {
   provider: string;
   defaultSenderName: string;
   defaultSenderEmail: string;
+  sendingDomain?: string;
   bounceThreshold: number;
   autoPauseOnSpike: boolean;
   welcomeSeriesEnabled: boolean;
@@ -39,6 +40,7 @@ export default function NewsletterSettingsClient({ initialSettings }: Props) {
   const [provider, setProvider] = useState(initialSettings.provider);
   const [senderName, setSenderName] = useState(initialSettings.defaultSenderName);
   const [senderEmail, setSenderEmail] = useState(initialSettings.defaultSenderEmail);
+  const [sendingDomain, setSendingDomain] = useState(initialSettings.sendingDomain || "knotiqrugs.com");
   const [bounceThreshold, setBounceThreshold] = useState(initialSettings.bounceThreshold);
   const [autoPauseOnSpike, setAutoPauseOnSpike] = useState(initialSettings.autoPauseOnSpike);
   const [welcomeSeriesEnabled, setWelcomeSeriesEnabled] = useState(initialSettings.welcomeSeriesEnabled);
@@ -51,6 +53,7 @@ export default function NewsletterSettingsClient({ initialSettings }: Props) {
         provider,
         defaultSenderName: senderName,
         defaultSenderEmail: senderEmail,
+        sendingDomain,
         bounceThreshold,
         autoPauseOnSpike,
         welcomeSeriesEnabled,
@@ -111,6 +114,20 @@ export default function NewsletterSettingsClient({ initialSettings }: Props) {
 
           <div>
             <label className="block text-xs font-medium uppercase text-[#5F574D] mb-1">
+              Sending Domain (Custom Brand Domain)
+            </label>
+            <input
+              type="text"
+              required
+              value={sendingDomain}
+              onChange={(e) => setSendingDomain(e.target.value)}
+              placeholder="knotiqrugs.com"
+              className="w-full text-xs p-2.5 border border-[#E2D9CB] rounded-md focus:outline-none focus:ring-1 focus:ring-[#1B2A41]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium uppercase text-[#5F574D] mb-1">
               Active Sending Provider
             </label>
             <select
@@ -118,7 +135,8 @@ export default function NewsletterSettingsClient({ initialSettings }: Props) {
               onChange={(e) => setProvider(e.target.value)}
               className="w-full text-xs p-2.5 border border-[#E2D9CB] rounded-md bg-white focus:outline-none"
             >
-              <option value="RESEND">Resend API (Production Infrastructure)</option>
+              <option value="SMTP">Hostinger Professional SMTP (info@knotiqrugs.com) [Connected]</option>
+              <option value="RESEND">Resend API (knotiqrugs.com)</option>
               <option value="MOCK_CONSOLE">Mock Console Transport (Local Dev / Staging)</option>
             </select>
           </div>

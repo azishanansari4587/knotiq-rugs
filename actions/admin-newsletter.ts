@@ -706,6 +706,7 @@ export async function getNewsletterSettingsAdmin() {
     provider: getNewsletterProvider().name.toUpperCase(),
     defaultSenderName: settings?.newsletterFromName || SENDER_NAME,
     defaultSenderEmail: settings?.newsletterFromEmail || SENDER_EMAIL,
+    sendingDomain: settings?.newsletterSendingDomain || "knotiqrugs.com",
     bounceThreshold: Number(settings?.newsletterAutoPauseBounce || 2),
     autoPauseOnSpike: true,
     welcomeSeriesEnabled: true,
@@ -718,6 +719,7 @@ export async function updateNewsletterSettingsAdmin(data: {
   provider?: string;
   defaultSenderName?: string;
   defaultSenderEmail?: string;
+  sendingDomain?: string;
   bounceThreshold?: number;
   autoPauseOnSpike?: boolean;
   welcomeSeriesEnabled?: boolean;
@@ -731,6 +733,7 @@ export async function updateNewsletterSettingsAdmin(data: {
   const payload: any = {
     newsletterFromName: data.defaultSenderName || SENDER_NAME,
     newsletterFromEmail: data.defaultSenderEmail || SENDER_EMAIL,
+    newsletterSendingDomain: data.sendingDomain || "knotiqrugs.com",
     newsletterAutoPauseBounce: data.bounceThreshold ?? 2,
     newsletterDoubleOptInRequired: data.doubleOptInRequired ?? true,
   };

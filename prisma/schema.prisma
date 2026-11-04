@@ -749,10 +749,10 @@ model Settings {
   milestoneGracePeriodDays            Int      @default(14)
   // Newsletter Settings
   newsletterDoubleOptInRequired       Boolean  @default(true)
-  newsletterFromEmail                 String?  @default("atelier@mail.knotiqrugs.com")
+  newsletterFromEmail                 String?  @default("info@knotiqrugs.com")
   newsletterFromName                  String?  @default("Knotiq Rugs Atelier")
   newsletterReplyTo                   String?  @default("info@knotiqrugs.com")
-  newsletterSendingDomain             String?  @default("mail.knotiqrugs.com")
+  newsletterSendingDomain             String?  @default("knotiqrugs.com")
   newsletterMaxFrequencyPerWeek       Int      @default(2)
   newsletterAutoPauseComplaint        Decimal? @default(0.10) @db.Decimal(5, 2)
   newsletterAutoPauseBounce           Decimal? @default(2.00) @db.Decimal(5, 2)

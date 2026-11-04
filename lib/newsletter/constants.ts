@@ -101,6 +101,8 @@ export const SENDER_EMAIL =
 export const SENDER_NAME =
   process.env.NEWSLETTER_FROM_NAME ||
   "Knotiq Rugs Atelier";
+export const SENDING_DOMAIN =
+  process.env.NEWSLETTER_SENDING_DOMAIN || "knotiqrugs.com";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://knotiqrugs.com";
 export const SUPPORT_WHATSAPP = "+971 544829117";

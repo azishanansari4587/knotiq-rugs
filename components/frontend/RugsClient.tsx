@@ -374,7 +374,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
                         </div>
                     ) : visibleProducts.length > 0 ? (
                         /* PRODUCT GRID */
-                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
                             {visibleProducts.map((product) => (
                                 <ProductCard
                                     key={product.id}
