@@ -98,8 +98,8 @@ describe("Cart Rebuild & Knotiq Policy Compliance Suite", () => {
     });
 
     assert.equal(Number(result.subtotal), 1200);
-    assert.equal(Number(result.shipping.price), 54);
-    assert.equal(Number(result.total), 1254);
+    assert.equal(Number(result.shipping.price), 0); // Worldwide Free Delivery (O1)
+    assert.equal(Number(result.total), 1200);
     assert.equal(result.currency, "USD");
     assert.equal(result.baseCurrency, "INR");
   });

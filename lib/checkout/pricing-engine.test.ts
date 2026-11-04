@@ -4,10 +4,10 @@ import { Prisma } from "@prisma/client";
 import {
     calculatePricingPure,
     recordCouponRedemption,
-    PricingEngineInput,
-    CouponModelLike,
-    OfferModelLike,
-    ShippingRateModelLike,
+    type PricingEngineInput,
+    type CouponModelLike,
+    type OfferModelLike,
+    type ShippingRateModelLike,
 } from "./pricing-engine";
 
 const NOW = new Date("2026-10-26T12:00:00Z");
@@ -170,7 +170,7 @@ describe("Pricing Engine — Pure Calculations", () => {
             isActive: true,
         };
 
-        // Without coupon: shipping is charged
+        // Under Worldwide Free Delivery Policy (O1), shipping is complimentary
         const inputWithout: PricingEngineInput = {
             lines: [sampleLineItem],
             destinationCountry: "US",
@@ -178,10 +178,10 @@ describe("Pricing Engine — Pure Calculations", () => {
             shippingRateId: "rate_intl",
         };
         const resWithout = calculatePricingPure(inputWithout, { shippingRates, now: NOW });
-        assert.equal(resWithout.shipping.isFree, false);
-        assert.equal(resWithout.shipping.price.toString(), "5000");
+        assert.equal(resWithout.shipping.isFree, true);
+        assert.equal(resWithout.shipping.price.toString(), "0");
 
-        // With coupon: shipping is waived
+        // With FREE_SHIPPING coupon: coupon is marked valid and grants free shipping
         const inputWith: PricingEngineInput = {
             ...inputWithout,
             couponCode: "FREESHIP",

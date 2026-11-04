@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "crypto";
 import {
   calculatePricingPure,
-  PricingEngineLineItem,
+  type PricingEngineLineItem,
 } from "../lib/checkout/pricing-engine";
 import { resolveCountryCode, resolveIncotermForCountry } from "../lib/incoterms";
 

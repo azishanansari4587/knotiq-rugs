@@ -3,7 +3,7 @@
  * Use as the FIRST line of every admin-only Server Action and Route Handler.
  */
 
-import { getCurrentSession, SessionPayload } from "@/lib/auth-session";
+import { getCurrentSession, type SessionPayload } from "@/lib/auth-session";
 
 /**
  * Asserts that the incoming request is executed by an authenticated administrator.
