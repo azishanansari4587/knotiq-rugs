@@ -1,0 +1,80 @@
+-- Migration SQL for Knotiq Rugs Quotations Module
+-- Generated on: 2026-11-05
+-- Safe idempotent adjustments for MySQL (Hostinger)
+
+-- 1. Modify Quote Table
+ALTER TABLE `Quote`
+  MODIFY COLUMN `tradeAccountId` VARCHAR(191) NULL,
+  ADD COLUMN `parentQuoteId` VARCHAR(191) NULL,
+  ADD COLUMN `buyerType` ENUM('RETAIL', 'INTERIOR_DESIGNER', 'WHOLESALE', 'HOSPITALITY', 'OTHER') NOT NULL DEFAULT 'RETAIL',
+  ADD COLUMN `buyerName` VARCHAR(255) NOT NULL DEFAULT 'Knotiq Client',
+  ADD COLUMN `buyerCompany` VARCHAR(255) NULL,
+  ADD COLUMN `buyerEmail` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN `buyerPhone` VARCHAR(100) NULL,
+  ADD COLUMN `buyerCountry` VARCHAR(10) NOT NULL DEFAULT 'US',
+  ADD COLUMN `buyerTaxId` VARCHAR(100) NULL,
+  ADD COLUMN `billingAddress` JSON NULL,
+  ADD COLUMN `shippingAddress` JSON NULL,
+  ADD COLUMN `projectName` VARCHAR(255) NULL,
+  ADD COLUMN `reference` VARCHAR(255) NULL,
+  ADD COLUMN `sourceType` VARCHAR(100) NULL,
+  ADD COLUMN `sourceId` VARCHAR(191) NULL,
+  ADD COLUMN `baseCurrency` VARCHAR(10) NOT NULL DEFAULT 'INR',
+  ADD COLUMN `fxRateToINR` DECIMAL(12, 6) NOT NULL DEFAULT 1.000000,
+  ADD COLUMN `discountType` VARCHAR(20) NULL,
+  ADD COLUMN `discountValue` DECIMAL(10, 2) NULL,
+  ADD COLUMN `discountAmount` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `packingCharge` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `taxMode` ENUM('NONE', 'EXPORT_ZERO_RATED', 'GST_DOMESTIC', 'VAT_DESTINATION') NOT NULL DEFAULT 'EXPORT_ZERO_RATED',
+  ADD COLUMN `taxRate` DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `taxAmount` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `totalAmountBaseINR` DECIMAL(12, 2) NULL,
+  ADD COLUMN `deliveryPort` VARCHAR(255) NULL,
+  ADD COLUMN `leadTimeDays` INT NULL,
+  ADD COLUMN `depositPercent` INT NULL DEFAULT 50,
+  ADD COLUMN `paymentMilestones` JSON NULL,
+  ADD COLUMN `issueDate` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ADD COLUMN `bankDetailsSnapshot` JSON NULL,
+  ADD COLUMN `termsSnapshot` TEXT NULL,
+  ADD COLUMN `coverNote` TEXT NULL,
+  ADD COLUMN `attachments` JSON NULL,
+  ADD COLUMN `publicToken` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN `sentAt` DATETIME(3) NULL,
+  ADD COLUMN `viewedAt` DATETIME(3) NULL,
+  ADD COLUMN `viewCount` INT NOT NULL DEFAULT 0,
+  ADD COLUMN `lastReminderAt` DATETIME(3) NULL,
+  ADD COLUMN `convertedOrderId` VARCHAR(191) NULL;
+
+-- 2. Modify QuoteItem Table
+ALTER TABLE `QuoteItem`
+  ADD COLUMN `imageUrl` VARCHAR(1024) NULL,
+  ADD COLUMN `description` TEXT NULL,
+  ADD COLUMN `collection` VARCHAR(255) NULL,
+  ADD COLUMN `quality` VARCHAR(255) NULL,
+  ADD COLUMN `pileHeight` VARCHAR(100) NULL,
+  ADD COLUMN `origin` VARCHAR(255) DEFAULT 'Handmade in Bhadohi, India',
+  ADD COLUMN `hsCode` VARCHAR(100) NULL,
+  ADD COLUMN `isCustom` BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN `unitPrice` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `unitPriceBaseINR` DECIMAL(12, 2) NULL,
+  MODIFY COLUMN `unitTradePrice` DECIMAL(10, 2) NULL,
+  ADD COLUMN `lineDiscount` DECIMAL(10, 2) NULL DEFAULT 0.00,
+  ADD COLUMN `lineTotal` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `leadTimeDays` INT NULL,
+  ADD COLUMN `sortOrder` INT NOT NULL DEFAULT 0;
+
+-- 3. Create QuoteActivity Table
+CREATE TABLE IF NOT EXISTS `QuoteActivity` (
+  `id` VARCHAR(191) NOT NULL,
+  `quoteId` VARCHAR(191) NOT NULL,
+  `action` VARCHAR(100) NOT NULL,
+  `actorType` VARCHAR(50) NOT NULL DEFAULT 'ADMIN',
+  `actorId` VARCHAR(191) NULL,
+  `details` JSON NULL,
+  `ipHash` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  INDEX `QuoteActivity_quoteId_idx` (`quoteId`),
+  INDEX `QuoteActivity_createdAt_idx` (`createdAt`),
+  CONSTRAINT `QuoteActivity_quoteId_fkey` FOREIGN KEY (`quoteId`) REFERENCES `Quote` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

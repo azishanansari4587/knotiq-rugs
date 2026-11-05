@@ -1136,10 +1136,27 @@ enum TradeAppDocType {
 enum QuoteStatus {
   DRAFT
   SENT
+  VIEWED
   REVISION_REQUESTED
   ACCEPTED
   DECLINED
   EXPIRED
+  CANCELLED
+}
+
+enum BuyerType {
+  RETAIL
+  INTERIOR_DESIGNER
+  WHOLESALE
+  HOSPITALITY
+  OTHER
+}
+
+enum TaxMode {
+  NONE
+  EXPORT_ZERO_RATED
+  GST_DOMESTIC
+  VAT_DESTINATION
 }
 
 enum TradeOrderStatus {
@@ -1476,63 +1493,151 @@ model RFQItem {
 }
 
 model Quote {
-  id              String       @id @default(uuid())
-  quoteNumber     String       @unique
-  tradeAccountId  String
-  tradeAccount    TradeAccount @relation(fields: [tradeAccountId], references: [id], onDelete: Cascade)
-  rfqId           String?      @unique
-  rfq             RFQ?         @relation(fields: [rfqId], references: [id])
-  status          QuoteStatus  @default(DRAFT)
-  version         Int          @default(1)
-  currency        String       @default("USD")
-  incoterm        String       @default("FOB")
-  shippingMethod  String?
-  paymentTerms    String?
-  subtotalAmount  Decimal      @db.Decimal(12, 2)
-  shippingAmount  Decimal      @default(0.00) @db.Decimal(10, 2)
-  insuranceAmount Decimal      @default(0.00) @db.Decimal(10, 2)
-  totalAmount     Decimal      @db.Decimal(12, 2)
-  leadTimeWeeks   String?
-  validUntil      DateTime
-  notes           String?      @db.Text
-  internalNotes   String?      @db.Text
-  pdfUrl          String?
-  createdBy       String
-  acceptedAt      DateTime?
-  declinedAt      DateTime?
-  declineReason   String?      @db.Text
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id                  String         @id @default(uuid())
+  quoteNumber         String         @unique
+  parentQuoteId       String?
+  parentQuote         Quote?         @relation("QuoteRevisions", fields: [parentQuoteId], references: [id])
+  revisions           Quote[]        @relation("QuoteRevisions")
 
-  items    QuoteItem[]
-  versions QuoteVersion[]
-  order    TradeOrder?
+  // Buyer & Account Linkage (tradeAccountId optional for standalone quotes)
+  tradeAccountId      String?
+  tradeAccount        TradeAccount?  @relation(fields: [tradeAccountId], references: [id], onDelete: SetNull)
+  buyerType           BuyerType      @default(RETAIL)
+  buyerName           String         @default("Knotiq Client")
+  buyerCompany        String?
+  buyerEmail          String         @default("")
+  buyerPhone          String?
+  buyerCountry        String         @default("US")
+  buyerTaxId          String?
+  billingAddress      Json?
+  shippingAddress     Json?
+  projectName         String?
+  reference           String?
+
+  sourceType          String?
+  sourceId            String?
+
+  rfqId               String?        @unique
+  rfq                 RFQ?           @relation(fields: [rfqId], references: [id])
+  status              QuoteStatus    @default(DRAFT)
+  version             Int            @default(1)
+
+  currency            String         @default("USD")
+  baseCurrency        String         @default("INR")
+  fxRateToINR         Decimal        @default(1.000000) @db.Decimal(12, 6)
+
+  subtotalAmount      Decimal        @db.Decimal(12, 2)
+  discountType        String?        // "PERCENT" | "FIXED"
+  discountValue       Decimal?       @db.Decimal(10, 2)
+  discountAmount      Decimal        @default(0.00) @db.Decimal(10, 2)
+  packingCharge       Decimal        @default(0.00) @db.Decimal(10, 2)
+  shippingAmount      Decimal        @default(0.00) @db.Decimal(10, 2)
+  insuranceAmount     Decimal        @default(0.00) @db.Decimal(10, 2)
+
+  taxMode             TaxMode        @default(EXPORT_ZERO_RATED)
+  taxRate             Decimal        @default(0.00) @db.Decimal(5, 2)
+  taxAmount           Decimal        @default(0.00) @db.Decimal(10, 2)
+  totalAmount         Decimal        @db.Decimal(12, 2)
+  totalAmountBaseINR  Decimal?       @db.Decimal(12, 2)
+
+  incoterm            String         @default("DAP")
+  deliveryPort        String?
+  leadTimeWeeks       String?
+  leadTimeDays        Int?
+  depositPercent      Int?           @default(50)
+  paymentTerms        String?
+  paymentMilestones   Json?
+  validUntil          DateTime
+  issueDate           DateTime       @default(now())
+
+  bankDetailsSnapshot Json?
+  termsSnapshot       String?        @db.Text
+  coverNote           String?        @db.Text
+  internalNotes       String?        @db.Text
+  pdfUrl              String?
+  attachments         Json?
+
+  publicToken         String         @unique @default(uuid())
+  sentAt              DateTime?
+  viewedAt            DateTime?
+  viewCount           Int            @default(0)
+  lastReminderAt      DateTime?
+
+  convertedOrderId    String?
+  order               TradeOrder?
+  
+  createdBy           String
+  acceptedAt          DateTime?
+  declinedAt          DateTime?
+  declineReason       String?        @db.Text
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  items               QuoteItem[]
+  versions            QuoteVersion[]
+  activities          QuoteActivity[]
 
   @@index([tradeAccountId])
   @@index([status])
+  @@index([validUntil])
+  @@index([buyerEmail])
+  @@index([createdAt])
+  @@index([publicToken])
 }
 
 model QuoteItem {
-  id              String   @id @default(uuid())
-  quoteId         String
-  quote           Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
-  productId       String?
-  productName     String
-  sku             String?
-  craft           String?
-  material        String?
-  size            String
-  shape           String?
-  color           String?
-  customSpecs     Json?
-  quantity        Int      @default(1)
-  unitRetailPrice Decimal? @db.Decimal(10, 2)
-  unitTradePrice  Decimal  @db.Decimal(10, 2)
-  totalPrice      Decimal  @db.Decimal(12, 2)
-  leadTimeWeeks   String?
-  notes           String?  @db.Text
+  id               String   @id @default(uuid())
+  quoteId          String
+  quote            Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId        String?
+  productName      String
+  sku              String?
+  imageUrl         String?  @db.VarChar(1024)
+  description      String?  @db.Text
+  collection       String?
+  craft            String?
+  quality          String?
+  pileHeight       String?
+  material         String?
+  origin           String?  @default("Handmade in Bhadohi, India")
+  hsCode           String?
+  size             String
+  shape            String?
+  color            String?
+  isCustom         Boolean  @default(false)
+  customSpecs      Json?
+  quantity         Int      @default(1)
+  
+  unitPrice        Decimal  @default(0.00) @db.Decimal(12, 2)
+  unitPriceBaseINR Decimal? @db.Decimal(12, 2)
+  unitRetailPrice  Decimal? @db.Decimal(10, 2)
+  unitTradePrice   Decimal? @db.Decimal(10, 2)
+  lineDiscount     Decimal? @default(0.00) @db.Decimal(10, 2)
+  lineTotal        Decimal  @default(0.00) @db.Decimal(12, 2)
+  totalPrice       Decimal  @default(0.00) @db.Decimal(12, 2) // Backward compatibility
+
+  leadTimeDays     Int?
+  leadTimeWeeks    String?
+  notes            String?  @db.Text
+  sortOrder        Int      @default(0)
 
   @@index([quoteId])
+  @@index([sortOrder])
+}
+
+model QuoteActivity {
+  id        String   @id @default(uuid())
+  quoteId   String
+  quote     Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  action    String   // "CREATED" | "EDITED" | "SENT_EMAIL" | "WHATSAPP_OPENED" | "VIEWED" | "ACCEPTED" | "DECLINED" | "REVISED" | "CONVERTED"
+  actorType String   @default("ADMIN") // "ADMIN" | "BUYER" | "SYSTEM"
+  actorId   String?
+  details   Json?
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([quoteId])
+  @@index([createdAt])
 }
 
 model QuoteVersion {

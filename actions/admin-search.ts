@@ -7,7 +7,7 @@ export interface SearchResultItem {
   id: string;
   title: string;
   subtitle?: string;
-  category: "Products" | "Orders" | "Customers" | "Inquiries";
+  category: "Products" | "Orders" | "Customers" | "Inquiries" | "Quotations";
   href: string;
   badge?: string;
 }
@@ -17,6 +17,7 @@ export interface AdminSearchResults {
   orders: SearchResultItem[];
   customers: SearchResultItem[];
   inquiries: SearchResultItem[];
+  quotations: SearchResultItem[];
 }
 
 export async function searchAdmin(query: string): Promise<AdminSearchResults> {
@@ -29,13 +30,23 @@ export async function searchAdmin(query: string): Promise<AdminSearchResults> {
       orders: [],
       customers: [],
       inquiries: [],
+      quotations: [],
     };
   }
 
   const numericQuery = parseInt(trimmed, 10);
   const isNumeric = !isNaN(numericQuery);
 
-  const [products, orders, users, contactInquiries, customInquiries, tradeApplications, catalogueRequests] = await Promise.all([
+  const [
+    products,
+    orders,
+    users,
+    quotes,
+    contactInquiries,
+    customInquiries,
+    tradeApplications,
+    catalogueRequests,
+  ] = await Promise.all([
     // Products (search name or slug)
     db.product.findMany({
       where: {
@@ -93,6 +104,30 @@ export async function searchAdmin(query: string): Promise<AdminSearchResults> {
       },
       take: 4,
     }),
+
+    // Quotations (search by quoteNumber, buyerName, buyerCompany, buyerEmail)
+    ((db as any).quote?.findMany?.({
+      where: {
+        OR: [
+          { quoteNumber: { contains: trimmed } },
+          { buyerName: { contains: trimmed } },
+          { buyerCompany: { contains: trimmed } },
+          { buyerEmail: { contains: trimmed } },
+        ],
+      },
+      select: {
+        id: true,
+        quoteNumber: true,
+        buyerName: true,
+        buyerCompany: true,
+        buyerEmail: true,
+        status: true,
+        totalAmount: true,
+        currency: true,
+      },
+      take: 4,
+      orderBy: { createdAt: "desc" },
+    }) || Promise.resolve([])) as Promise<any[]>,
 
     // Contact Inquiries
     db.contactInquiry.findMany({
@@ -180,7 +215,7 @@ export async function searchAdmin(query: string): Promise<AdminSearchResults> {
       id: p.id,
       title: p.name,
       subtitle: p.category?.name || "Uncategorized",
-      category: "Products",
+      category: "Products" as const,
       href: `/admin/products/${p.id}`,
     })),
 
@@ -188,7 +223,7 @@ export async function searchAdmin(query: string): Promise<AdminSearchResults> {
       id: o.id,
       title: `Order #${o.orderNumber}`,
       subtitle: `${o.user?.firstName || ""} ${o.user?.lastName || ""} (${o.user?.email || ""})`.trim(),
-      category: "Orders",
+      category: "Orders" as const,
       href: `/admin/orders/${o.id}`,
       badge: o.status,
     })),
@@ -197,9 +232,18 @@ export async function searchAdmin(query: string): Promise<AdminSearchResults> {
       id: u.id,
       title: `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.email,
       subtitle: u.email,
-      category: "Customers",
+      category: "Customers" as const,
       href: `/admin/customers/${u.id}`,
       badge: u.role,
+    })),
+
+    quotations: ((quotes || []) as any[]).map((q) => ({
+      id: q.id,
+      title: `Quote ${q.quoteNumber || ""}`,
+      subtitle: `${q.buyerName || ""} ${q.buyerCompany ? "(" + q.buyerCompany + ")" : ""} · ${q.currency || "USD"} ${Number(q.totalAmount || 0).toLocaleString()}`.trim(),
+      category: "Quotations" as const,
+      href: `/admin/quotations/${q.id}`,
+      badge: q.status,
     })),
 
     inquiries: [

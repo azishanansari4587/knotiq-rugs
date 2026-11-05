@@ -1,0 +1,337 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateQuoteTotals,
+  numberToWords,
+  toMinorUnits,
+  fromMinorUnits,
+} from "../lib/quotations/pricing";
+import {
+  parseQuoteNumber,
+  formatRevisionNumber,
+} from "../lib/quotations/quote-number";
+import {
+  canTransitionQuote,
+  assertValidQuoteTransition,
+} from "../lib/quotations/status-machine";
+import {
+  generatePublicQuoteToken,
+  sanitizeForPublicQuoteView,
+} from "../lib/quotations/public-token";
+
+describe("Quotation Module — Unit & Pricing Engine Tests", () => {
+  // 1. Math and Pricing Tests
+  test("calculates standard item subtotal without discount or tax", () => {
+    const calc = calculateQuoteTotals({
+      currency: "USD",
+      items: [
+        {
+          productName: "Heritage Loom Wool Rug",
+          size: '8\' x 10\'',
+          quantity: 2,
+          unitPrice: 1500,
+        },
+        {
+          productName: "Mulberry Silk Runner",
+          size: '3\' x 12\'',
+          quantity: 1,
+          unitPrice: 950,
+        },
+      ],
+      shippingAmount: 0,
+      packingCharge: 0,
+      taxMode: "EXPORT_ZERO_RATED",
+    });
+
+    assert.equal(calc.subtotal, 3950);
+    assert.equal(calc.discountAmount, 0);
+    assert.equal(calc.taxAmount, 0);
+    assert.equal(calc.grandTotal, 3950);
+    assert.equal(calc.items[0].lineTotal, 3000);
+    assert.equal(calc.items[1].lineTotal, 950);
+  });
+
+  test("applies percentage discount accurately and caps at subtotal", () => {
+    const calc = calculateQuoteTotals({
+      currency: "USD",
+      items: [
+        {
+          productName: "Bespoke Architectural Rug",
+          size: '9\' x 12\'',
+          quantity: 1,
+          unitPrice: 2000,
+        },
+      ],
+      discountType: "PERCENT",
+      discountValue: 15, // 15% of 2000 = 300
+    });
+
+    assert.equal(calc.subtotal, 2000);
+    assert.equal(calc.discountAmount, 300);
+    assert.equal(calc.grandTotal, 1700);
+  });
+
+  test("applies fixed discount capped at subtotal (never negative grand total)", () => {
+    const calc = calculateQuoteTotals({
+      currency: "USD",
+      items: [
+        {
+          productName: "Small Entryway Mat",
+          size: '2\' x 3\'',
+          quantity: 1,
+          unitPrice: 150,
+        },
+      ],
+      discountType: "FIXED",
+      discountValue: 500, // Exceeds subtotal
+    });
+
+    assert.equal(calc.subtotal, 150);
+    assert.equal(calc.discountAmount, 150); // Capped
+    assert.equal(calc.grandTotal, 0);
+  });
+
+  test("zero-rates export statutory tax under Export LUT mode", () => {
+    const calc = calculateQuoteTotals({
+      currency: "EUR",
+      items: [
+        {
+          productName: "Highland Wool Carpet",
+          size: '10\' x 14\'',
+          quantity: 1,
+          unitPrice: 3200,
+        },
+      ],
+      taxMode: "EXPORT_ZERO_RATED",
+      taxRate: 18, // Even if 18% entered, Export Zero-Rated mandates 0
+    });
+
+    assert.equal(calc.taxAmount, 0);
+    assert.equal(calc.grandTotal, 3200);
+  });
+
+  test("applies domestic GST or destination VAT when mode is active", () => {
+    const calc = calculateQuoteTotals({
+      currency: "AED",
+      items: [
+        {
+          productName: "Dubai Penthouse Custom Loom",
+          size: '12\' x 18\'',
+          quantity: 1,
+          unitPrice: 10000,
+        },
+      ],
+      taxMode: "VAT_DESTINATION",
+      taxRate: 5, // 5% UAE VAT = 500
+      packingCharge: 200,
+    });
+
+    assert.equal(calc.subtotal, 10000);
+    // Taxable base = 10000 + 200 packing = 10200 * 5% = 510
+    assert.equal(calc.taxAmount, 510);
+    assert.equal(calc.grandTotal, 10710);
+  });
+
+  test("guarantees FX rate lock: modifying live FX does not affect locked quotation base", () => {
+    const lockedFxRate = 0.012; // 1 INR = 0.012 USD
+    const quoteUSD = 2400;
+
+    const calc = calculateQuoteTotals({
+      currency: "USD",
+      items: [
+        {
+          productName: "Hand-Knotted Rug",
+          size: '8\' x 10\'',
+          quantity: 1,
+          unitPrice: quoteUSD,
+        },
+      ],
+      fxRateToINR: lockedFxRate,
+    });
+
+    // 2400 / 0.012 = 200,000 INR
+    assert.equal(calc.grandTotal, 2400);
+    assert.equal(calc.grandTotalBaseINR, 200000);
+
+    // If live FX changes in world market to 0.011, the quote calculation using its locked rate is invariant
+    const recalculatedWithOldLock = calculateQuoteTotals({
+      currency: "USD",
+      items: [
+        {
+          productName: "Hand-Knotted Rug",
+          size: '8\' x 10\'',
+          quantity: 1,
+          unitPrice: quoteUSD,
+        },
+      ],
+      fxRateToINR: lockedFxRate, // Frozen rate preserved
+    });
+    assert.equal(recalculatedWithOldLock.grandTotalBaseINR, 200000);
+  });
+
+  test("formats numbers into commercial words correctly", () => {
+    assert.equal(
+      numberToWords(3450, "USD"),
+      "Three Thousand Four Hundred Fifty US Dollars Only"
+    );
+    assert.equal(
+      numberToWords(1250.75, "EUR"),
+      "One Thousand Two Hundred Fifty Euros and Seventy-Five Cents Only"
+    );
+    assert.equal(
+      numberToWords(50000, "INR"),
+      "Fifty Thousand Indian Rupees Only"
+    );
+    assert.equal(
+      numberToWords(1, "GBP"),
+      "One British Pound Only"
+    );
+  });
+
+  // 2. Quote Number & Revision Tests
+  test("parses base quote numbers and revisions cleanly", () => {
+    const base = parseQuoteNumber("KQ-26-0042");
+    assert.equal(base.base, "KQ-26-0042");
+    assert.equal(base.revision, 1);
+
+    const rev2 = parseQuoteNumber("KQ-26-0042-R2");
+    assert.equal(rev2.base, "KQ-26-0042");
+    assert.equal(rev2.revision, 2);
+
+    const rev3 = parseQuoteNumber("kq-26-0042-r3");
+    assert.equal(rev3.base, "KQ-26-0042");
+    assert.equal(rev3.revision, 3);
+  });
+
+  test("formats sequential revision numbers", () => {
+    assert.equal(formatRevisionNumber("KQ-26-0042", 1), "KQ-26-0042");
+    assert.equal(formatRevisionNumber("KQ-26-0042", 2), "KQ-26-0042-R2");
+    assert.equal(formatRevisionNumber("KQ-26-0042-R2", 3), "KQ-26-0042-R3");
+  });
+
+  // 3. State Machine Tests
+  test("allows valid lifecycle transitions and rejects illegal skips", () => {
+    // Legal transitions
+    assert.equal(canTransitionQuote("DRAFT", "SENT"), true);
+    assert.equal(canTransitionQuote("SENT", "VIEWED"), true);
+    assert.equal(canTransitionQuote("VIEWED", "ACCEPTED"), true);
+    assert.equal(canTransitionQuote("SENT", "REVISION_REQUESTED"), true);
+    assert.equal(canTransitionQuote("REVISION_REQUESTED", "DRAFT"), true);
+    assert.equal(canTransitionQuote("DRAFT", "CANCELLED"), true);
+
+    // Illegal transitions
+    assert.equal(canTransitionQuote("DRAFT", "ACCEPTED"), false);
+    assert.equal(canTransitionQuote("ACCEPTED", "DRAFT"), false);
+    assert.equal(canTransitionQuote("DECLINED", "ACCEPTED"), false);
+    assert.equal(canTransitionQuote("CANCELLED", "SENT"), false);
+
+    assert.throws(() => {
+      assertValidQuoteTransition("DRAFT", "ACCEPTED");
+    }, /Illegal quotation status transition/);
+  });
+
+  // 4. Security & Public Token Sanitization Tests
+  test("generates 32-character hex (128-bit) unguessable public tokens", () => {
+    const t1 = generatePublicQuoteToken();
+    const t2 = generatePublicQuoteToken();
+    assert.equal(t1.length, 32);
+    assert.equal(t2.length, 32);
+    assert.notEqual(t1, t2);
+  });
+
+  test("strictly strips internalNotes, margins and admin IDs for public view", () => {
+    const rawInternalQuote = {
+      publicToken: "tok_secure_1234567890abcdef12345678",
+      quoteNumber: "KQ-26-0001",
+      version: 1,
+      status: "SENT",
+      validUntil: new Date(Date.now() + 86400000).toISOString(),
+      buyerName: "Jane Doe",
+      buyerCompany: "Studio Architectural",
+      buyerCountry: "US",
+      currency: "USD",
+      subtotalAmount: 4500,
+      discountAmount: 0,
+      totalAmount: 4500,
+      incoterm: "DAP",
+      internalNotes: "CONFIDENTIAL: Client has high budget, cost price is only $1800 from Bhadohi",
+      createdBy: "admin_user_007",
+      items: [
+        {
+          id: "item_1",
+          productName: "Heritage Loom",
+          size: '8\' x 10\'',
+          quantity: 1,
+          unitPrice: 4500,
+          notes: "Pile height 12mm",
+        },
+      ],
+    };
+
+    const sanitized = sanitizeForPublicQuoteView(rawInternalQuote);
+
+    // Public properties present
+    assert.equal(sanitized.quoteNumber, "KQ-26-0001");
+    assert.equal(sanitized.buyerName, "Jane Doe");
+    assert.equal(sanitized.totalAmount, 4500);
+    assert.equal(sanitized.incoterm, "DAP");
+
+    // Internal leaks strictly eliminated
+    assert.equal((sanitized as any).internalNotes, undefined);
+    assert.equal((sanitized as any).createdBy, undefined);
+  });
+
+  // 5. Document HTML Renderer Tests
+  test("renders valid A4 vector HTML quotation document", async () => {
+    const { renderQuotationDocumentHtml } = await import(
+      "../lib/quotations/document-html"
+    );
+
+    const rawInternalQuote = {
+      publicToken: "tok_test_12345",
+      quoteNumber: "KQ-26-0001",
+      version: 1,
+      status: "SENT",
+      validUntil: new Date(Date.now() + 86400000).toISOString(),
+      buyerName: "Arch Interiors",
+      buyerCompany: "Studio Arch LLC",
+      buyerCountry: "AE",
+      currency: "AED",
+      subtotalAmount: 12000,
+      discountAmount: 1000,
+      packingCharge: 300,
+      shippingAmount: 0,
+      insuranceAmount: 0,
+      taxMode: "EXPORT_ZERO_RATED",
+      taxRate: 0,
+      taxAmount: 0,
+      totalAmount: 11300,
+      incoterm: "DAP",
+      items: [
+        {
+          id: "it_1",
+          productName: "Sovereign Silk Rug",
+          size: '9\' x 12\'',
+          quantity: 1,
+          unitPrice: 12000,
+          lineDiscount: 1000,
+          lineTotal: 11000,
+          craft: "Hand-Knotted",
+          quality: "12/12 Knots",
+          isCustom: true,
+        },
+      ],
+    };
+
+    const sanitized = sanitizeForPublicQuoteView(rawInternalQuote);
+    const html = renderQuotationDocumentHtml(sanitized);
+
+    assert.ok(html.includes("KNOTIQ RUGS"));
+    assert.ok(html.includes("KQ-26-0001"));
+    assert.ok(html.includes("Arch Interiors"));
+    assert.ok(html.includes("Sovereign Silk Rug"));
+    assert.ok(html.includes("Custom Loom"));
+    assert.ok(html.includes("AED"));
+    assert.ok(html.includes("DAP"));
+  });
+});

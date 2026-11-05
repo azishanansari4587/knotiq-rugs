@@ -233,6 +233,8 @@ export default function OrderSwatchModal({
         publishableKey: data.publishableKey,
         inquiryId: data.inquiryId,
         amount: data.amount || SWATCH_PRICE_USD,
+        currency: data.currency || "USD",
+        formattedAmount: data.formattedAmount || "$25.00",
       });
     } catch (err: any) {
       console.error("Swatch Checkout Error:", err);

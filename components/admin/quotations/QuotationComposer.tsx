@@ -1,0 +1,1505 @@
+"use client";
+
+import React, { useState, useEffect, useMemo, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { format, addDays } from "date-fns";
+import {
+  FileText,
+  Plus,
+  Trash2,
+  Save,
+  Send,
+  Eye,
+  Download,
+  Copy,
+  Search,
+  Sparkles,
+  RefreshCw,
+  Layers,
+  ArrowLeft,
+  ChevronDown,
+  Building,
+  User,
+  Mail,
+  Phone,
+  Globe,
+  DollarSign,
+  Percent,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Calendar,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import StatusBadge from "@/components/admin/ui/StatusBadge";
+import { calculateQuoteTotals } from "@/lib/quotations/pricing";
+import { renderQuotationDocumentHtml } from "@/lib/quotations/document-html";
+import {
+  saveQuotationDraftAction,
+  searchProductsForQuotation,
+  searchBuyersForQuotation,
+  getQuotationLiveRatesAction,
+  sendQuotationEmailAction,
+} from "@/actions/admin-quotations";
+import { COMPANY_FACTS } from "@/lib/company-facts";
+
+interface QuotationComposerProps {
+  initialData?: any; // Existing quote if editing, or prepopulated inquiry data
+  isNew?: boolean;
+}
+
+const DEFAULT_CURRENCY_RATES: Record<string, number> = {
+  USD: 0.012,
+  EUR: 0.011,
+  GBP: 0.0094,
+  AED: 0.044,
+  INR: 1.0,
+  CAD: 0.016,
+  AUD: 0.018,
+};
+
+export default function QuotationComposer({
+  initialData,
+  isNew = false,
+}: QuotationComposerProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  // 1. Form States
+  const [id, setId] = useState<string | undefined>(initialData?.id);
+  const [quoteNumber, setQuoteNumber] = useState<string>(initialData?.quoteNumber || "Draft (New)");
+  const [version, setVersion] = useState<number>(initialData?.version || 1);
+  const [status, setStatus] = useState<string>(initialData?.status || "DRAFT");
+  const [publicToken, setPublicToken] = useState<string>(initialData?.publicToken || "");
+
+  // Buyer Info
+  const [buyerType, setBuyerType] = useState<string>(initialData?.buyerType || "RETAIL");
+  const [buyerName, setBuyerName] = useState<string>(initialData?.buyerName || "");
+  const [buyerCompany, setBuyerCompany] = useState<string>(initialData?.buyerCompany || "");
+  const [buyerEmail, setBuyerEmail] = useState<string>(initialData?.buyerEmail || "");
+  const [buyerPhone, setBuyerPhone] = useState<string>(initialData?.buyerPhone || "");
+  const [buyerCountry, setBuyerCountry] = useState<string>(initialData?.buyerCountry || "US");
+  const [buyerTaxId, setBuyerTaxId] = useState<string>(initialData?.buyerTaxId || "");
+  const [projectName, setProjectName] = useState<string>(initialData?.projectName || "");
+  const [reference, setReference] = useState<string>(initialData?.reference || "");
+  const [tradeAccountId, setTradeAccountId] = useState<string | null>(initialData?.tradeAccountId || null);
+
+  // Address
+  const [shippingStreet, setShippingStreet] = useState<string>(initialData?.shippingAddress?.addressLine1 || "");
+  const [shippingCity, setShippingCity] = useState<string>(initialData?.shippingAddress?.city || "");
+  const [shippingState, setShippingState] = useState<string>(initialData?.shippingAddress?.state || "");
+  const [shippingPostalCode, setShippingPostalCode] = useState<string>(initialData?.shippingAddress?.postalCode || "");
+
+  // Currency & FX
+  const [currency, setCurrency] = useState<string>(initialData?.currency || "USD");
+  const [fxRateToINR, setFxRateToINR] = useState<number>(initialData?.fxRateToINR || DEFAULT_CURRENCY_RATES[initialData?.currency || "USD"] || 0.012);
+  const [liveFxRates, setLiveFxRates] = useState<Record<string, number>>(DEFAULT_CURRENCY_RATES);
+  const [isFetchingFx, setIsFetchingFx] = useState(false);
+
+  // Items
+  const [items, setItems] = useState<any[]>(
+    initialData?.items && initialData.items.length > 0
+      ? initialData.items.map((it: any, idx: number) => ({
+          id: it.id || `item_${idx}_${Date.now()}`,
+          productId: it.productId || null,
+          productName: it.productName || "Bespoke Hand-Knotted Rug",
+          sku: it.sku || null,
+          imageUrl: it.imageUrl || null,
+          description: it.description || null,
+          collection: it.collection || null,
+          craft: it.craft || "Hand-Knotted",
+          quality: it.quality || "100 Knots/sq inch",
+          pileHeight: it.pileHeight || "10-12mm",
+          material: it.material || "Hand-spun New Zealand Wool & Pure Mulberry Silk",
+          origin: it.origin || "Handmade in Bhadohi, India",
+          hsCode: it.hsCode || null,
+          size: it.size || '8\' x 10\' (240 x 300 cm)',
+          shape: it.shape || "Rectangular",
+          color: it.color || "Sand / Terracotta",
+          isCustom: Boolean(it.isCustom),
+          quantity: Number(it.quantity) || 1,
+          unitPrice: Number(it.unitPrice || it.unitTradePrice || 0),
+          unitPriceBaseINR: it.unitPriceBaseINR ? Number(it.unitPriceBaseINR) : null,
+          lineDiscount: Number(it.lineDiscount || 0),
+          leadTimeWeeks: it.leadTimeWeeks || "10-12 Weeks",
+          notes: it.notes || null,
+        }))
+      : [
+          {
+            id: `item_0_${Date.now()}`,
+            productId: null,
+            productName: "Signature Oushak Hand-Knotted Rug",
+            sku: "KR-OSH-01",
+            imageUrl: "https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=800&q=80",
+            description: "Master artisan hand-knotted wool and botanical silk area rug",
+            collection: "Heritage Revival",
+            craft: "Hand-Knotted",
+            quality: "100 KPSI",
+            pileHeight: "10-12mm",
+            material: "New Zealand Wool & Bamboo Silk",
+            origin: "Handmade in Bhadohi, India",
+            size: '8\' x 10\' (240 x 300 cm)',
+            shape: "Rectangular",
+            color: "Ivory / Ochre / Slate",
+            isCustom: false,
+            quantity: 1,
+            unitPrice: 3200,
+            unitPriceBaseINR: 260000,
+            lineDiscount: 0,
+            leadTimeWeeks: "Ready to Dispatch (4-7 days)",
+            notes: "Available in warehouse inventory",
+          },
+        ]
+  );
+
+  // Pricing & Commercial Terms
+  const [discountType, setDiscountType] = useState<string>(initialData?.discountType || "NONE");
+  const [discountValue, setDiscountValue] = useState<number>(Number(initialData?.discountValue || 0));
+  const [packingCharge, setPackingCharge] = useState<number>(Number(initialData?.packingCharge || 0));
+  const [shippingAmount, setShippingAmount] = useState<number>(Number(initialData?.shippingAmount || 0));
+  const [insuranceAmount, setInsuranceAmount] = useState<number>(Number(initialData?.insuranceAmount || 0));
+  const [taxMode, setTaxMode] = useState<string>(initialData?.taxMode || "EXPORT_ZERO_RATED");
+  const [taxRate, setTaxRate] = useState<number>(Number(initialData?.taxRate || 0));
+  const [incoterm, setIncoterm] = useState<string>(initialData?.incoterm || "DAP");
+  const [deliveryPort, setDeliveryPort] = useState<string>(initialData?.deliveryPort || "");
+  const [depositPercent, setDepositPercent] = useState<number>(Number(initialData?.depositPercent || 50));
+  const [paymentTerms, setPaymentTerms] = useState<string>(
+    initialData?.paymentTerms || "50% advance upon order placement, 50% prior to dispatch from atelier"
+  );
+  const [validUntil, setValidUntil] = useState<string>(
+    initialData?.validUntil
+      ? format(new Date(initialData.validUntil), "yyyy-MM-dd")
+      : format(addDays(new Date(), 14), "yyyy-MM-dd")
+  );
+  const [coverNote, setCoverNote] = useState<string>(
+    initialData?.coverNote ||
+      "Thank you for considering Knotiq Rugs for your bespoke project. Each rug is individually hand-knotted by master artisans in our Bhadohi atelier using pure natural fibers."
+  );
+  const [termsSnapshot, setTermsSnapshot] = useState<string>(
+    initialData?.termsSnapshot ||
+      "1. Validity: 14 days from issue date.\n2. Delivery Term: DAP (Buyer responsible for destination customs clearance and local import taxes/VAT if applicable).\n3. Handcrafted Tolerances: Dimensional and color variations of up to ±3% are inherent to authentic handmade weaving.\n4. Returns: 14 days inspection for eligible standard sizes; bespoke/custom commissioned pieces are final sale."
+  );
+
+  // 2. Autocomplete States
+  const [buyerQuery, setBuyerQuery] = useState("");
+  const [buyerSearchResults, setBuyerSearchResults] = useState<any[]>([]);
+  const [isSearchingBuyers, setIsSearchingBuyers] = useState(false);
+
+  const [productQuery, setProductQuery] = useState("");
+  const [productSearchResults, setProductSearchResults] = useState<any[]>([]);
+  const [isSearchingProducts, setIsSearchingProducts] = useState(false);
+
+  // Email Send Modal State
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailRecipient, setEmailRecipient] = useState(buyerEmail);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailCustomMessage, setEmailCustomMessage] = useState("");
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+
+  // Zoom / View scale
+  const [previewZoom, setPreviewZoom] = useState<number>(100);
+
+  // Load initial live FX rates
+  useEffect(() => {
+    getQuotationLiveRatesAction().then((res) => {
+      if (res.success && res.rates) {
+        setLiveFxRates(res.rates);
+      }
+    });
+  }, []);
+
+  // Sync email recipient when buyerEmail changes
+  useEffect(() => {
+    setEmailRecipient(buyerEmail);
+    setEmailSubject(`Quotation ${quoteNumber} — Knotiq Rugs Bespoke Atelier`);
+  }, [buyerEmail, quoteNumber]);
+
+  // Handle Currency Change
+  const handleCurrencyChange = (newCurrency: string) => {
+    setCurrency(newCurrency);
+    const rate = liveFxRates[newCurrency] || DEFAULT_CURRENCY_RATES[newCurrency] || 1.0;
+    setFxRateToINR(rate);
+
+    // Prompt option to recalculate item prices from Base INR
+    const shouldRecalc = confirm(
+      `Currency switched to ${newCurrency}. Would you like to recalculate unit prices based on base INR amounts at current exchange rate?`
+    );
+    if (shouldRecalc) {
+      setItems((prev) =>
+        prev.map((it) => {
+          if (it.unitPriceBaseINR) {
+            return {
+              ...it,
+              unitPrice: Math.round(it.unitPriceBaseINR * rate * 100) / 100,
+            };
+          }
+          return it;
+        })
+      );
+    }
+  };
+
+  const handleRefreshFxRate = async () => {
+    setIsFetchingFx(true);
+    try {
+      const res = await getQuotationLiveRatesAction();
+      if (res.success && res.rates) {
+        setLiveFxRates(res.rates);
+        const newRate = res.rates[currency] || DEFAULT_CURRENCY_RATES[currency] || 1.0;
+        setFxRateToINR(newRate);
+        toast.success(`Updated FX rate: 1 INR = ${newRate} ${currency}`);
+      } else {
+        toast.error("Could not fetch latest rates; using cached values");
+      }
+    } finally {
+      setIsFetchingFx(false);
+    }
+  };
+
+  // Buyer Search debounce
+  useEffect(() => {
+    if (!buyerQuery.trim() || buyerQuery.trim().length < 2) {
+      setBuyerSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsSearchingBuyers(true);
+      try {
+        const results = await searchBuyersForQuotation(buyerQuery);
+        setBuyerSearchResults(results);
+      } finally {
+        setIsSearchingBuyers(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [buyerQuery]);
+
+  // Product Search debounce
+  useEffect(() => {
+    if (!productQuery.trim() || productQuery.trim().length < 2) {
+      setProductSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsSearchingProducts(true);
+      try {
+        const results = await searchProductsForQuotation(productQuery);
+        setProductSearchResults(results);
+      } finally {
+        setIsSearchingProducts(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [productQuery]);
+
+  // Select Buyer from Autocomplete
+  const handleSelectBuyer = (b: any) => {
+    setBuyerName(b.name || "");
+    setBuyerCompany(b.company || "");
+    setBuyerEmail(b.email || "");
+    setBuyerPhone(b.phone || "");
+    setBuyerCountry(b.country || "US");
+    if (b.taxId) setBuyerTaxId(b.taxId);
+    if (b.buyerType) setBuyerType(b.buyerType);
+    if (b.tradeAccountId) setTradeAccountId(b.tradeAccountId);
+    if (b.shippingAddress) {
+      setShippingStreet(b.shippingAddress.addressLine1 || "");
+      setShippingCity(b.shippingAddress.city || "");
+      setShippingState(b.shippingAddress.state || "");
+      setShippingPostalCode(b.shippingAddress.postalCode || "");
+    }
+    setBuyerQuery("");
+    setBuyerSearchResults([]);
+    toast.success(`Autofilled client details for ${b.name}`);
+  };
+
+  // Add Product from Catalog
+  const handleAddProductFromCatalog = (product: any, variant: any) => {
+    const unitPriceConverted =
+      currency === "INR"
+        ? variant.price
+        : Math.round(variant.price * fxRateToINR * 100) / 100;
+
+    const newItem = {
+      id: `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      productId: product.id,
+      productName: product.name,
+      sku: variant.sku || `KR-${product.id.slice(0, 5)}`,
+      imageUrl: variant.image || null,
+      description: `${product.craft} rug in ${variant.color}`,
+      collection: product.collection || null,
+      craft: product.craft || "Hand-Knotted",
+      quality: "100 KPSI",
+      pileHeight: product.pileHeight || "10-12mm",
+      material: product.material,
+      origin: "Handmade in Bhadohi, India",
+      size: variant.size,
+      shape: "Rectangular",
+      color: variant.color,
+      isCustom: false,
+      quantity: 1,
+      unitPrice: unitPriceConverted,
+      unitPriceBaseINR: variant.price,
+      lineDiscount: 0,
+      leadTimeWeeks: "10-12 Weeks",
+      notes: null,
+    };
+
+    setItems((prev) => [...prev, newItem]);
+    setProductQuery("");
+    setProductSearchResults([]);
+    toast.success(`Added ${product.name} (${variant.size})`);
+  };
+
+  // Add Custom Bespoke Line
+  const handleAddCustomLine = () => {
+    const newItem = {
+      id: `custom_${Date.now()}`,
+      productId: null,
+      productName: "Bespoke Custom Rug Commission",
+      sku: null,
+      imageUrl: null,
+      description: "Custom commissioned rug woven to client specifications",
+      collection: "Bespoke Atelier",
+      craft: "Hand-Knotted",
+      quality: "100 KPSI",
+      pileHeight: "10-12mm",
+      material: "Pure New Zealand Wool & Natural Silk",
+      origin: "Handmade in Bhadohi, India",
+      size: '9\' x 12\' (274 x 366 cm)',
+      shape: "Rectangular",
+      color: "Custom Palette",
+      isCustom: true,
+      quantity: 1,
+      unitPrice: currency === "INR" ? 280000 : 3400,
+      unitPriceBaseINR: 280000,
+      lineDiscount: 0,
+      leadTimeWeeks: "12-14 Weeks",
+      notes: "Custom strike-off sample included prior to loom mounting",
+    };
+    setItems((prev) => [...prev, newItem]);
+    toast.success("Added bespoke custom rug line");
+  };
+
+  // Remove Item
+  const handleRemoveItem = (index: number) => {
+    if (items.length <= 1) {
+      toast.error("Quotation must have at least one line item.");
+      return;
+    }
+    setItems((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // Update Item Field
+  const handleUpdateItem = (index: number, field: string, value: any) => {
+    setItems((prev) => {
+      const copy = [...prev];
+      copy[index] = { ...copy[index], [field]: value };
+      return copy;
+    });
+  };
+
+  // 3. Deterministic Real-time Pricing Calculation
+  const calculation = useMemo(() => {
+    return calculateQuoteTotals({
+      currency,
+      fxRateToINR,
+      items: items.map((it) => ({
+        productName: it.productName || "Handmade Rug",
+        size: it.size || '8x10',
+        quantity: Number(it.quantity) || 1,
+        unitPrice: Number(it.unitPrice) || 0,
+        lineDiscount: Number(it.lineDiscount) || 0,
+      })),
+      discountType: discountType === "NONE" ? undefined : (discountType as any),
+      discountValue: Number(discountValue) || 0,
+      packingCharge: Number(packingCharge) || 0,
+      shippingAmount: Number(shippingAmount) || 0,
+      insuranceAmount: Number(insuranceAmount) || 0,
+      taxMode: taxMode as any,
+      taxRate: Number(taxRate) || 0,
+    });
+  }, [items, discountType, discountValue, packingCharge, shippingAmount, insuranceAmount, taxMode, taxRate]);
+
+  // 4. Real-time Live Document HTML Preview
+  const previewHtml = useMemo(() => {
+    const previewQuote: any = {
+      quoteNumber: quoteNumber || "KQ-DRAFT",
+      version: version || 1,
+      status: status || "DRAFT",
+      issueDate: new Date().toISOString(),
+      validUntil: validUntil ? new Date(validUntil).toISOString() : new Date().toISOString(),
+      buyerName: buyerName || "Valued Client",
+      buyerCompany: buyerCompany || null,
+      buyerCountry: buyerCountry || "US",
+      projectName: projectName || null,
+      reference: reference || null,
+      currency,
+      subtotalAmount: calculation.subtotal,
+      discountAmount: calculation.discountAmount,
+      packingCharge: calculation.packingCharge,
+      shippingAmount: calculation.shippingAmount,
+      insuranceAmount: calculation.insuranceAmount,
+      taxMode: calculation.taxMode,
+      taxRate: calculation.taxRate,
+      taxAmount: calculation.taxAmount,
+      totalAmount: calculation.grandTotal,
+      totalInWords: calculation.totalInWords,
+      incoterm,
+      incotermDescription: incoterm === "DAP" ? "Delivered at Place (Buyer pays local import VAT/duties)" : incoterm,
+      deliveryPort: deliveryPort || null,
+      leadTimeWeeks: "10-12 Weeks",
+      depositPercent,
+      paymentTerms,
+      coverNote,
+      termsSnapshot,
+      shippingAddress: shippingStreet
+        ? {
+            addressLine1: shippingStreet,
+            city: shippingCity,
+            state: shippingState,
+            postalCode: shippingPostalCode,
+            country: buyerCountry,
+          }
+        : null,
+      items: items.map((it) => ({
+        id: it.id,
+        productName: it.productName,
+        imageUrl: it.imageUrl,
+        description: it.description,
+        craft: it.craft,
+        quality: it.quality,
+        pileHeight: it.pileHeight,
+        material: it.material,
+        origin: it.origin,
+        size: it.size,
+        color: it.color,
+        isCustom: it.isCustom,
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+        lineDiscount: it.lineDiscount,
+        lineTotal: Math.max(0, it.quantity * it.unitPrice - (it.lineDiscount || 0)),
+        leadTimeWeeks: it.leadTimeWeeks,
+        notes: it.notes,
+      })),
+    };
+
+    return renderQuotationDocumentHtml(previewQuote);
+  }, [
+    quoteNumber,
+    version,
+    status,
+    validUntil,
+    buyerName,
+    buyerCompany,
+    buyerCountry,
+    projectName,
+    reference,
+    currency,
+    calculation,
+    incoterm,
+    deliveryPort,
+    depositPercent,
+    paymentTerms,
+    coverNote,
+    termsSnapshot,
+    shippingStreet,
+    shippingCity,
+    shippingState,
+    shippingPostalCode,
+    items,
+  ]);
+
+  // 5. Save Draft Action
+  const handleSaveDraft = async () => {
+    if (!buyerName.trim()) {
+      toast.error("Please enter a Buyer / Client Name.");
+      return;
+    }
+    if (!buyerEmail.trim() || !buyerEmail.includes("@")) {
+      toast.error("Please enter a valid Buyer Email.");
+      return;
+    }
+    if (items.length === 0) {
+      toast.error("Please add at least one line item.");
+      return;
+    }
+
+    const payload = {
+      id,
+      buyerType: buyerType as any,
+      buyerName,
+      buyerCompany: buyerCompany || null,
+      buyerEmail,
+      buyerPhone: buyerPhone || null,
+      buyerCountry,
+      buyerTaxId: buyerTaxId || null,
+      projectName: projectName || null,
+      reference: reference || null,
+      tradeAccountId: tradeAccountId || null,
+
+      shippingAddress: shippingStreet
+        ? {
+            addressLine1: shippingStreet,
+            city: shippingCity,
+            state: shippingState,
+            postalCode: shippingPostalCode,
+            country: buyerCountry,
+          }
+        : null,
+
+      currency,
+      fxRateToINR,
+
+      items: items.map((it, idx) => ({
+        id: it.id?.startsWith("item_") || it.id?.startsWith("custom_") ? undefined : it.id,
+        productId: it.productId || null,
+        productName: it.productName,
+        sku: it.sku || null,
+        imageUrl: it.imageUrl || null,
+        description: it.description || null,
+        collection: it.collection || null,
+        craft: it.craft || null,
+        quality: it.quality || null,
+        pileHeight: it.pileHeight || null,
+        material: it.material || null,
+        origin: it.origin || "Handmade in Bhadohi, India",
+        hsCode: it.hsCode || null,
+        size: it.size,
+        shape: it.shape || null,
+        color: it.color || null,
+        isCustom: Boolean(it.isCustom),
+        quantity: Number(it.quantity) || 1,
+        unitPrice: Number(it.unitPrice) || 0,
+        unitPriceBaseINR: it.unitPriceBaseINR ? Number(it.unitPriceBaseINR) : null,
+        lineDiscount: Number(it.lineDiscount) || 0,
+        leadTimeWeeks: it.leadTimeWeeks || null,
+        notes: it.notes || null,
+        sortOrder: idx,
+      })),
+
+      discountType: discountType === "NONE" ? null : (discountType as any),
+      discountValue: Number(discountValue) || 0,
+      packingCharge: Number(packingCharge) || 0,
+      shippingAmount: Number(shippingAmount) || 0,
+      insuranceAmount: Number(insuranceAmount) || 0,
+      taxMode: taxMode as any,
+      taxRate: Number(taxRate) || 0,
+
+      incoterm,
+      deliveryPort: deliveryPort || null,
+      depositPercent: Number(depositPercent) || 50,
+      paymentTerms: paymentTerms || null,
+      validUntil: new Date(validUntil).toISOString(),
+
+      coverNote: coverNote || null,
+      termsSnapshot: termsSnapshot || null,
+    };
+
+    const promise = saveQuotationDraftAction(payload);
+    toast.promise(promise, {
+      loading: "Saving quotation draft...",
+      success: (res) => {
+        if (!res.success) throw new Error(res.message);
+        const q = (res as any).quote;
+        setId(q.id);
+        setQuoteNumber(q.quoteNumber);
+        setPublicToken(q.publicToken);
+        return `Saved quotation ${q.quoteNumber}`;
+      },
+      error: (err) => err.message || "Failed to save draft",
+    });
+  };
+
+  // 6. Send Email Action
+  const handleSendEmail = async () => {
+    if (!id) {
+      toast.error("Please save the quotation first before emailing.");
+      return;
+    }
+    if (!emailRecipient || !emailRecipient.includes("@")) {
+      toast.error("Please enter a valid recipient email.");
+      return;
+    }
+
+    setIsSendingEmail(true);
+    try {
+      const res = await sendQuotationEmailAction(id, {
+        customSubject: emailSubject,
+        customMessage: emailCustomMessage,
+      });
+
+      if (!res.success) {
+        throw new Error(res.message || "Failed to send email");
+      }
+
+      setStatus("SENT");
+      setIsEmailModalOpen(false);
+      toast.success(`Quotation email successfully dispatched to ${emailRecipient}`);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to dispatch email");
+    } finally {
+      setIsSendingEmail(false);
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (!publicToken) {
+      toast.error("Save the draft first to generate the public buyer link.");
+      return;
+    }
+    const url = `${window.location.origin}/q/${publicToken}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Buyer link copied to clipboard");
+  };
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden bg-background">
+      {/* Sticky Top Header Bar */}
+      <header className="h-14 border-b bg-card px-4 flex items-center justify-between shrink-0 z-10">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/quotations"
+            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              {quoteNumber}
+            </h1>
+            {version > 1 && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                Rev v{version}
+              </span>
+            )}
+            <StatusBadge status={status} />
+          </div>
+        </div>
+
+        {/* Action Controls */}
+        <div className="flex items-center gap-2">
+          {publicToken && (
+            <Button variant="outline" size="sm" onClick={handleCopyLink} className="h-8 gap-1.5 text-xs">
+              <Copy className="h-3.5 w-3.5" />
+              Copy Link
+            </Button>
+          )}
+
+          {id && (
+            <a href={`/api/admin/quotations/${id}/pdf`} target="_blank" rel="noreferrer">
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+                <Download className="h-3.5 w-3.5" />
+                View PDF
+              </Button>
+            </a>
+          )}
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsEmailModalOpen(true)}
+            disabled={!id || isPending}
+            className="h-8 gap-1.5 text-xs text-blue-600 border-blue-200 hover:bg-blue-50"
+          >
+            <Send className="h-3.5 w-3.5" />
+            Send Email
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={handleSaveDraft}
+            disabled={isPending}
+            className="h-8 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+          >
+            <Save className="h-3.5 w-3.5" />
+            Save Draft
+          </Button>
+        </div>
+      </header>
+
+      {/* Main 2-Pane Work Area */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left Pane: Composer Form (Scrollable) */}
+        <div className="w-full lg:w-[52%] xl:w-[50%] h-full overflow-y-auto p-5 space-y-6 border-r custom-scrollbar bg-card/40">
+          {/* Section 1: Buyer & Project Information */}
+          <div className="rounded-lg border bg-card p-4 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b pb-2.5">
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-primary" />
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Buyer & Client Details
+                </h2>
+              </div>
+              <span className="text-[11px] text-muted-foreground">Required</span>
+            </div>
+
+            {/* Quick Autocomplete Search */}
+            <div className="relative">
+              <Label className="text-xs text-muted-foreground">Quick Autofill (Existing Customers / Trade / Leads)</Label>
+              <div className="relative mt-1">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search customer, trade account, or lead name/email..."
+                  value={buyerQuery}
+                  onChange={(e) => setBuyerQuery(e.target.value)}
+                  className="pl-8 text-xs h-8"
+                />
+              </div>
+
+              {buyerSearchResults.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-popover border rounded-md shadow-lg z-20 max-h-48 overflow-y-auto p-1 divide-y divide-border">
+                  {buyerSearchResults.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => handleSelectBuyer(b)}
+                      className="w-full text-left px-3 py-2 text-xs hover:bg-muted rounded flex items-center justify-between"
+                    >
+                      <div>
+                        <p className="font-medium text-foreground">{b.name} {b.company ? `(${b.company})` : ""}</p>
+                        <p className="text-[11px] text-muted-foreground">{b.email} · {b.country}</p>
+                      </div>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
+                        {b.source}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Client Name *</Label>
+                <Input
+                  value={buyerName}
+                  onChange={(e) => setBuyerName(e.target.value)}
+                  placeholder="e.g. Eleanor Vance"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Company / Studio</Label>
+                <Input
+                  value={buyerCompany}
+                  onChange={(e) => setBuyerCompany(e.target.value)}
+                  placeholder="e.g. Vance Interiors LLC"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Email Address *</Label>
+                <Input
+                  type="email"
+                  value={buyerEmail}
+                  onChange={(e) => setBuyerEmail(e.target.value)}
+                  placeholder="eleanor@vanceinteriors.com"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Phone / WhatsApp</Label>
+                <Input
+                  value={buyerPhone}
+                  onChange={(e) => setBuyerPhone(e.target.value)}
+                  placeholder="+1 (415) 555-0192"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs">Buyer Type</Label>
+                <Select value={buyerType} onValueChange={setBuyerType}>
+                  <SelectTrigger className="h-8 text-xs mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="RETAIL">Retail</SelectItem>
+                    <SelectItem value="INTERIOR_DESIGNER">Interior Designer</SelectItem>
+                    <SelectItem value="WHOLESALE">Wholesale</SelectItem>
+                    <SelectItem value="HOSPITALITY">Hospitality</SelectItem>
+                    <SelectItem value="OTHER">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs">Destination Country</Label>
+                <Input
+                  value={buyerCountry}
+                  onChange={(e) => setBuyerCountry(e.target.value.toUpperCase())}
+                  placeholder="US, GB, AE, DE..."
+                  className="h-8 text-xs mt-1 font-mono uppercase"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Tax ID / VAT / GSTIN</Label>
+                <Input
+                  value={buyerTaxId}
+                  onChange={(e) => setBuyerTaxId(e.target.value)}
+                  placeholder="Optional VAT/Tax ID"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Project / Residence Name</Label>
+                <Input
+                  value={projectName}
+                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="e.g. Aspen Penthouse Suite"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Buyer's PO / Reference</Label>
+                <Input
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  placeholder="e.g. PO-2026-88"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            {/* Delivery Address */}
+            <div className="border-t pt-3 space-y-2">
+              <Label className="text-xs font-medium text-foreground">Delivery Address (DAP Destination)</Label>
+              <Input
+                placeholder="Street address line..."
+                value={shippingStreet}
+                onChange={(e) => setShippingStreet(e.target.value)}
+                className="h-8 text-xs"
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <Input
+                  placeholder="City"
+                  value={shippingCity}
+                  onChange={(e) => setShippingCity(e.target.value)}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  placeholder="State / Region"
+                  value={shippingState}
+                  onChange={(e) => setShippingState(e.target.value)}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  placeholder="Postal Code"
+                  value={shippingPostalCode}
+                  onChange={(e) => setShippingPostalCode(e.target.value)}
+                  className="h-8 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Currency & Live FX Locking */}
+          <div className="rounded-lg border bg-card p-4 space-y-3 shadow-2xs">
+            <div className="flex items-center justify-between border-b pb-2">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4 text-emerald-600" />
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Quote Currency & Locked FX Rate
+                </h2>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleRefreshFxRate}
+                disabled={isFetchingFx}
+                className="h-6 text-[11px] gap-1 px-2"
+              >
+                <RefreshCw className={`h-3 w-3 ${isFetchingFx ? "animate-spin" : ""}`} />
+                Refresh Rate
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 items-center">
+              <div>
+                <Label className="text-xs">Proposal Currency</Label>
+                <Select value={currency} onValueChange={handleCurrencyChange}>
+                  <SelectTrigger className="h-8 text-xs mt-1 font-semibold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="USD">USD ($) — United States Dollar</SelectItem>
+                    <SelectItem value="EUR">EUR (€) — Euro</SelectItem>
+                    <SelectItem value="GBP">GBP (£) — British Pound</SelectItem>
+                    <SelectItem value="AED">AED (AED) — UAE Dirham</SelectItem>
+                    <SelectItem value="INR">INR (₹) — Indian Rupee</SelectItem>
+                    <SelectItem value="CAD">CAD (C$) — Canadian Dollar</SelectItem>
+                    <SelectItem value="AUD">AUD (A$) — Australian Dollar</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-xs">Locked FX Rate (1 INR = {currency})</Label>
+                <Input
+                  type="number"
+                  step="0.000001"
+                  value={fxRateToINR}
+                  onChange={(e) => setFxRateToINR(Number(e.target.value) || 0.012)}
+                  className="h-8 text-xs mt-1 font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="rounded bg-muted/50 p-2 text-[11px] text-muted-foreground flex items-center justify-between">
+              <span>All line items lock this conversion rate for commercial audit integrity.</span>
+              <span className="font-mono text-foreground font-medium">Base Store Currency: INR</span>
+            </div>
+          </div>
+
+          {/* Section 3: Line Items */}
+          <div className="rounded-lg border bg-card p-4 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between border-b pb-2.5">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-primary" />
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Quotation Line Items ({items.length})
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddCustomLine}
+                  className="h-7 text-xs gap-1"
+                >
+                  <Sparkles className="h-3 w-3 text-amber-500" />
+                  + Custom Bespoke Rug
+                </Button>
+              </div>
+            </div>
+
+            {/* Catalog Search Bar */}
+            <div className="relative">
+              <Label className="text-xs text-muted-foreground">Add from Knotiq Rug Catalog</Label>
+              <div className="relative mt-1">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search catalog product name or collection..."
+                  value={productQuery}
+                  onChange={(e) => setProductQuery(e.target.value)}
+                  className="pl-8 text-xs h-8"
+                />
+              </div>
+
+              {productSearchResults.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-popover border rounded-md shadow-lg z-20 max-h-60 overflow-y-auto p-1 divide-y divide-border">
+                  {productSearchResults.map((prod) => (
+                    <div key={prod.id} className="p-2 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold text-foreground">{prod.name}</p>
+                        <span className="text-[10px] text-muted-foreground">{prod.craft}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {prod.variants.map((v: any) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => handleAddProductFromCatalog(prod, v)}
+                            className="px-2 py-1 text-[11px] rounded border bg-muted/50 hover:bg-primary hover:text-primary-foreground transition-colors text-left flex items-center gap-1.5"
+                          >
+                            <span>{v.size}</span>
+                            <span className="opacity-70">({v.color})</span>
+                            <span className="font-semibold num">
+                              {currency === "INR" ? `₹${v.price}` : `$${Math.round(v.price * fxRateToINR)}`}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Items List */}
+            <div className="space-y-4">
+              {items.map((it, idx) => {
+                const lineTotal = Math.max(0, (Number(it.quantity) || 1) * (Number(it.unitPrice) || 0) - (Number(it.lineDiscount) || 0));
+
+                return (
+                  <div
+                    key={it.id || idx}
+                    className="rounded-md border p-3 bg-muted/20 space-y-3 relative group"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-muted-foreground">
+                          #{idx + 1}
+                        </span>
+                        {it.isCustom && (
+                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                            Custom Bespoke
+                          </span>
+                        )}
+                        <Input
+                          value={it.productName}
+                          onChange={(e) => handleUpdateItem(idx, "productName", e.target.value)}
+                          placeholder="Product Name / Description"
+                          className="h-7 text-xs font-semibold text-foreground bg-transparent w-64"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <div className="text-right">
+                          <span className="text-xs font-bold text-foreground num">
+                            {currency} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          </span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleRemoveItem(idx)}
+                          className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 text-xs">
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Size / Dimensions</Label>
+                        <Input
+                          value={it.size}
+                          onChange={(e) => handleUpdateItem(idx, "size", e.target.value)}
+                          placeholder='e.g. 8x10 ft'
+                          className="h-7 text-xs mt-0.5"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Color / Palette</Label>
+                        <Input
+                          value={it.color || ""}
+                          onChange={(e) => handleUpdateItem(idx, "color", e.target.value)}
+                          placeholder="Color"
+                          className="h-7 text-xs mt-0.5"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Quantity</Label>
+                        <Input
+                          type="number"
+                          min="1"
+                          value={it.quantity}
+                          onChange={(e) => handleUpdateItem(idx, "quantity", Number(e.target.value) || 1)}
+                          className="h-7 text-xs mt-0.5 num"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Unit Price ({currency})</Label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={it.unitPrice}
+                          onChange={(e) => handleUpdateItem(idx, "unitPrice", Number(e.target.value) || 0)}
+                          className="h-7 text-xs mt-0.5 font-semibold num"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Material</Label>
+                        <Input
+                          value={it.material || ""}
+                          onChange={(e) => handleUpdateItem(idx, "material", e.target.value)}
+                          placeholder="Wool & Silk"
+                          className="h-7 text-xs mt-0.5"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Craft / Quality</Label>
+                        <Input
+                          value={it.quality || ""}
+                          onChange={(e) => handleUpdateItem(idx, "quality", e.target.value)}
+                          placeholder="100 KPSI Hand-Knotted"
+                          className="h-7 text-xs mt-0.5"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] text-muted-foreground">Lead Time</Label>
+                        <Input
+                          value={it.leadTimeWeeks || ""}
+                          onChange={(e) => handleUpdateItem(idx, "leadTimeWeeks", e.target.value)}
+                          placeholder="10-12 Weeks"
+                          className="h-7 text-xs mt-0.5"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 4: Commercial Terms, Incoterms & Taxes */}
+          <div className="rounded-lg border bg-card p-4 space-y-4 shadow-2xs">
+            <div className="flex items-center gap-2 border-b pb-2">
+              <Globe className="h-4 w-4 text-blue-600" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                Incoterms, Freight & Taxes
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs">Incoterm</Label>
+                <Select value={incoterm} onValueChange={setIncoterm}>
+                  <SelectTrigger className="h-8 text-xs mt-1 font-semibold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DAP">DAP — Delivered at Place (Standard)</SelectItem>
+                    <SelectItem value="CIF">CIF — Cost, Insurance & Freight</SelectItem>
+                    <SelectItem value="FOB">FOB — Free on Board</SelectItem>
+                    <SelectItem value="EXW">EXW — Ex Works (Atelier Bhadohi)</SelectItem>
+                    <SelectItem value="DDP">DDP — Delivered Duty Paid</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-xs">Destination Port / Airport</Label>
+                <Input
+                  value={deliveryPort}
+                  onChange={(e) => setDeliveryPort(e.target.value)}
+                  placeholder="e.g. JFK / Dubai DXB"
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs">Taxation Mode</Label>
+                <Select value={taxMode} onValueChange={setTaxMode}>
+                  <SelectTrigger className="h-8 text-xs mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="EXPORT_ZERO_RATED">Export — Zero-Rated 0% (LUT)</SelectItem>
+                    <SelectItem value="NONE">None / Exempt (0%)</SelectItem>
+                    <SelectItem value="GST_DOMESTIC">Domestic GST (12% / 18%)</SelectItem>
+                    <SelectItem value="VAT_DESTINATION">Destination VAT</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {taxMode !== "EXPORT_ZERO_RATED" && taxMode !== "NONE" && (
+              <div className="w-1/3">
+                <Label className="text-xs">Tax Rate (%)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                  className="h-8 text-xs mt-1 num"
+                />
+              </div>
+            )}
+
+            {/* Freight, Packing, Insurance */}
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs">Shipping Charge ({currency})</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  value={shippingAmount}
+                  onChange={(e) => setShippingAmount(Number(e.target.value) || 0)}
+                  placeholder="0 (Free worldwide)"
+                  className="h-8 text-xs mt-1 num"
+                />
+                <span className="text-[10px] text-muted-foreground">Default 0 = Free Delivery</span>
+              </div>
+
+              <div>
+                <Label className="text-xs">Packing & Crating ({currency})</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  value={packingCharge}
+                  onChange={(e) => setPackingCharge(Number(e.target.value) || 0)}
+                  placeholder="0"
+                  className="h-8 text-xs mt-1 num"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs">Transit Insurance ({currency})</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  value={insuranceAmount}
+                  onChange={(e) => setInsuranceAmount(Number(e.target.value) || 0)}
+                  placeholder="0 (On request)"
+                  className="h-8 text-xs mt-1 num"
+                />
+                <span className="text-[10px] text-muted-foreground">0 = Quoted on request</span>
+              </div>
+            </div>
+
+            {/* Discount Section */}
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t">
+              <div>
+                <Label className="text-xs">Proposal Discount</Label>
+                <Select value={discountType} onValueChange={setDiscountType}>
+                  <SelectTrigger className="h-8 text-xs mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="NONE">No Discount</SelectItem>
+                    <SelectItem value="PERCENT">Percentage (%)</SelectItem>
+                    <SelectItem value="FIXED">Fixed Amount ({currency})</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {discountType !== "NONE" && (
+                <div>
+                  <Label className="text-xs">Discount Value ({discountType === "PERCENT" ? "%" : currency})</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(Number(e.target.value) || 0)}
+                    className="h-8 text-xs mt-1 num"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Section 5: Terms, Validity & Notes */}
+          <div className="rounded-lg border bg-card p-4 space-y-4 shadow-2xs">
+            <div className="flex items-center gap-2 border-b pb-2">
+              <Calendar className="h-4 w-4 text-purple-600" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                Validity & Payment Terms
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Valid Until (Expiry Date)</Label>
+                <Input
+                  type="date"
+                  value={validUntil}
+                  onChange={(e) => setValidUntil(e.target.value)}
+                  className="h-8 text-xs mt-1 num"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs">Advance Deposit (%)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={depositPercent}
+                  onChange={(e) => setDepositPercent(Number(e.target.value) || 50)}
+                  className="h-8 text-xs mt-1 num"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs">Payment Schedule / Terms Description</Label>
+              <Input
+                value={paymentTerms}
+                onChange={(e) => setPaymentTerms(e.target.value)}
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs">Personal Cover Note to Client</Label>
+              <Textarea
+                rows={2}
+                value={coverNote}
+                onChange={(e) => setCoverNote(e.target.value)}
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs">Commercial Terms & Conditions Snapshot</Label>
+              <Textarea
+                rows={3}
+                value={termsSnapshot}
+                onChange={(e) => setTermsSnapshot(e.target.value)}
+                className="text-xs mt-1 font-mono text-[11px]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right Pane: Live Document Preview (1:1 with PDF) */}
+        <div className="hidden lg:flex flex-1 flex-col h-full bg-[#E8E2D9] overflow-hidden">
+          {/* Preview Toolbar */}
+          <div className="h-10 border-b bg-[#DDD5C7] px-4 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1B16]">
+              <Eye className="h-3.5 w-3.5 text-primary" />
+              <span>Live A4 Document Preview</span>
+              <span className="text-[10px] text-muted-foreground font-normal">
+                (Vector Print Exact Match)
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPreviewZoom((z) => Math.max(50, z - 10))}
+                className="h-6 w-6 text-foreground hover:bg-black/10"
+              >
+                <ZoomOut className="h-3 w-3" />
+              </Button>
+              <span className="text-[11px] font-mono text-foreground font-semibold px-1">
+                {previewZoom}%
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPreviewZoom((z) => Math.min(150, z + 10))}
+                className="h-6 w-6 text-foreground hover:bg-black/10"
+              >
+                <ZoomIn className="h-3 w-3" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPreviewZoom(100)}
+                className="h-6 w-6 text-foreground hover:bg-black/10 text-[10px]"
+                title="Reset Zoom"
+              >
+                100%
+              </Button>
+            </div>
+          </div>
+
+          {/* Iframe Viewport Container */}
+          <div className="flex-1 overflow-auto p-6 flex justify-center items-start custom-scrollbar">
+            <div
+              style={{
+                transform: `scale(${previewZoom / 100})`,
+                transformOrigin: "top center",
+                transition: "transform 0.15s ease-out",
+                width: "210mm",
+                minHeight: "297mm",
+                boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+              }}
+              className="bg-white rounded-xs overflow-hidden shrink-0"
+            >
+              <iframe
+                srcDoc={previewHtml}
+                title="Live Quotation Document"
+                className="w-full h-full min-h-[297mm] border-0"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Email Dispatch Modal */}
+      <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-primary" />
+              Send Quotation to Buyer
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div>
+              <Label className="text-xs">Recipient Email Address</Label>
+              <Input
+                type="email"
+                value={emailRecipient}
+                onChange={(e) => setEmailRecipient(e.target.value)}
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs">Subject Line</Label>
+              <Input
+                value={emailSubject}
+                onChange={(e) => setEmailSubject(e.target.value)}
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs">Personalized Message (Optional)</Label>
+              <Textarea
+                rows={3}
+                placeholder="Include any personal remarks, workshop notes, or shipping details..."
+                value={emailCustomMessage}
+                onChange={(e) => setEmailCustomMessage(e.target.value)}
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div className="rounded bg-muted/50 p-2 text-xs text-muted-foreground flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Includes instant link to online client portal and attached vector A4 PDF.</span>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setIsEmailModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              onClick={handleSendEmail}
+              disabled={isSendingEmail}
+              className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {isSendingEmail ? "Dispatching..." : "Send Quotation"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

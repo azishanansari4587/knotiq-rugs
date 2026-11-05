@@ -1,0 +1,43 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/require-admin";
+import { renderQuotationDocumentHtml } from "@/lib/quotations/document-html";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireAdmin();
+    const { id } = await params;
+
+    const quote = await (db as any).quote.findUnique({
+      where: { id },
+      include: {
+        items: {
+          orderBy: { sortOrder: "asc" },
+        },
+        versions: {
+          orderBy: { versionNumber: "desc" },
+        },
+      },
+    });
+
+    if (!quote) {
+      return new NextResponse("Quotation not found", { status: 404 });
+    }
+
+    const html = renderQuotationDocumentHtml(quote);
+
+    return new NextResponse(html, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store, max-age=0",
+      },
+    });
+  } catch (error: any) {
+    console.error("Error generating quotation PDF view:", error);
+    return new NextResponse("Unauthorized or Internal Error", { status: 401 });
+  }
+}

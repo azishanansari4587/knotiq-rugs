@@ -6,6 +6,7 @@ import {
   Search,
   ShoppingBag,
   ShoppingCart,
+  FileText,
   Users,
   Inbox,
   Mail,
@@ -31,6 +32,7 @@ interface CommandPaletteProps {
 const quickNavItems = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, category: "Navigation" },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart, category: "Navigation" },
+  { label: "Quotations", href: "/admin/quotations", icon: FileText, category: "Navigation" },
   { label: "Products", href: "/admin/products", icon: ShoppingBag, category: "Navigation" },
   { label: "Inventory", href: "/admin/inventory", icon: Package, category: "Navigation" },
   { label: "Customers", href: "/admin/customers", icon: Users, category: "Navigation" },
@@ -50,12 +52,13 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     orders: [],
     customers: [],
     inquiries: [],
+    quotations: [],
   });
 
   // Debounce search
   useEffect(() => {
     if (!query.trim() || query.trim().length < 2) {
-      setResults({ products: [], orders: [], customers: [], inquiries: [] });
+      setResults({ products: [], orders: [], customers: [], inquiries: [], quotations: [] });
       return;
     }
 
@@ -95,7 +98,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     results.products.length > 0 ||
     results.orders.length > 0 ||
     results.customers.length > 0 ||
-    results.inquiries.length > 0;
+    results.inquiries.length > 0 ||
+    (results.quotations && results.quotations.length > 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -149,6 +153,36 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <ShoppingCart className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate num">
+                                {item.title}
+                              </p>
+                              <p className="text-xs text-muted-foreground truncate num">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          {item.badge && <StatusBadge status={item.badge} />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {results.quotations && results.quotations.length > 0 && (
+                  <div>
+                    <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Quotations
+                    </div>
+                    <div className="space-y-1">
+                      {results.quotations.map((item) => (
+                        <button
+                          key={item.id}
+                          onClick={() => handleSelect(item.href)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-md hover:bg-muted/50 text-left transition-colors group"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-foreground truncate num">
                                 {item.title}
