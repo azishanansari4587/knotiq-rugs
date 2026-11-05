@@ -37,6 +37,10 @@ import {
   Upload,
   X,
   Loader2,
+  Ruler,
+  Scale,
+  Calculator,
+  Wand2,
 } from "lucide-react";
 import { CldUploadWidget } from "next-cloudinary";
 import { toast } from "sonner";
@@ -128,35 +132,43 @@ export default function QuotationComposer({
   // Items
   const [items, setItems] = useState<any[]>(
     initialData?.items && initialData.items.length > 0
-      ? initialData.items.map((it: any, idx: number) => ({
-          id: it.id || `item_${idx}_${Date.now()}`,
-          productId: it.productId || null,
-          productName: it.productName || "Bespoke Hand-Knotted Rug",
-          sku: it.sku || null,
-          imageUrl: it.imageUrl || null,
-          description: it.description || null,
-          collection: it.collection || null,
-          craft: it.craft || "Hand-Knotted",
-          quality: it.quality || "100 Knots/sq inch",
-          pileHeight: it.pileHeight || "10-12mm",
-          areaUnit: it.areaUnit || (it.customSpecs as any)?.areaUnit || "SQ_FT",
-          areaValue: it.areaValue ?? (it.customSpecs as any)?.areaValue ?? 80,
-          unitAreaRate: it.unitAreaRate ?? (it.customSpecs as any)?.unitAreaRate ?? (it.unitPrice ? Math.round((Number(it.unitPrice) / 80) * 100) / 100 : 40),
-          approxWeight: it.approxWeight || (it.customSpecs as any)?.approxWeight || "Approx. 28 kg (62 lbs)",
-          material: it.material || "Hand-spun New Zealand Wool & Pure Mulberry Silk",
-          origin: it.origin || "Handmade in Bhadohi, India",
-          hsCode: it.hsCode || null,
-          size: it.size || '8\' x 10\' (240 x 300 cm)',
-          shape: it.shape || "Rectangular",
-          color: it.color || "Sand / Terracotta",
-          isCustom: Boolean(it.isCustom),
-          quantity: Number(it.quantity) || 1,
-          unitPrice: Number(it.unitPrice || it.unitTradePrice || 0),
-          unitPriceBaseINR: it.unitPriceBaseINR ? Number(it.unitPriceBaseINR) : null,
-          lineDiscount: Number(it.lineDiscount || 0),
-          leadTimeWeeks: it.leadTimeWeeks || "10-12 Weeks",
-          notes: it.notes || null,
-        }))
+      ? initialData.items.map((it: any, idx: number) => {
+          const dims = parseRugDimensions(it.size || "8x10");
+          const defaultArea = dims.sqFt || 80;
+          const parsedPrice = Number(it.unitPrice || it.unitTradePrice || 0);
+          return {
+            id: it.id || `item_${idx}_${Date.now()}`,
+            productId: it.productId || null,
+            productName: it.productName || "Bespoke Hand-Knotted Rug",
+            sku: it.sku || null,
+            imageUrl: it.imageUrl || null,
+            description: it.description || null,
+            collection: it.collection || null,
+            craft: it.craft || "Hand-Knotted",
+            quality: it.quality || "100 Knots/sq inch",
+            pileHeight: it.pileHeight || "10-12mm",
+            areaUnit: it.areaUnit || (it.customSpecs as any)?.areaUnit || "SQ_FT",
+            areaValue: it.areaValue ?? (it.customSpecs as any)?.areaValue ?? defaultArea,
+            unitAreaRate:
+              it.unitAreaRate ??
+              (it.customSpecs as any)?.unitAreaRate ??
+              (parsedPrice > 0 ? Math.round((parsedPrice / defaultArea) * 100) / 100 : 40),
+            approxWeight: it.approxWeight || (it.customSpecs as any)?.approxWeight || "Approx. 28 kg (62 lbs)",
+            material: it.material || "Hand-spun New Zealand Wool & Pure Mulberry Silk",
+            origin: it.origin || "Handmade in Bhadohi, India",
+            hsCode: it.hsCode || null,
+            size: it.size || "8' x 10' (240 x 300 cm)",
+            shape: it.shape || "Rectangular",
+            color: it.color || "Sand / Terracotta",
+            isCustom: Boolean(it.isCustom),
+            quantity: Number(it.quantity) || 1,
+            unitPrice: parsedPrice,
+            unitPriceBaseINR: it.unitPriceBaseINR ? Number(it.unitPriceBaseINR) : null,
+            lineDiscount: Number(it.lineDiscount || 0),
+            leadTimeWeeks: it.leadTimeWeeks || "10-12 Weeks",
+            notes: it.notes || null,
+          };
+        })
       : [
           {
             id: `item_0_${Date.now()}`,
@@ -265,10 +277,18 @@ export default function QuotationComposer({
     if (shouldRecalc) {
       setItems((prev) =>
         prev.map((it) => {
-          if (it.unitPriceBaseINR) {
+          const baseINR = it.unitPriceBaseINR || (currency === "INR" ? it.unitPrice : null);
+          if (baseINR) {
+            const newUnitPrice = newCurrency === "INR" ? baseINR : Math.round(baseINR * rate * 100) / 100;
+            const newAreaRate =
+              it.areaValue && it.areaValue > 0
+                ? Math.round((newUnitPrice / it.areaValue) * 100) / 100
+                : it.unitAreaRate;
             return {
               ...it,
-              unitPrice: Math.round(it.unitPriceBaseINR * rate * 100) / 100,
+              unitPrice: newUnitPrice,
+              unitAreaRate: newAreaRate,
+              unitPriceBaseINR: baseINR,
             };
           }
           return it;
@@ -400,11 +420,12 @@ export default function QuotationComposer({
 
   // Add Custom Bespoke Line
   const handleAddCustomLine = () => {
-    const customSize = '9\' x 12\' (274 x 366 cm)';
+    const customSize = "9' x 12' (274 x 366 cm)";
     const dims = parseRugDimensions(customSize);
     const weightEst = estimateRugWeight({ sizeStr: customSize, craft: "Hand-Knotted" });
-    const unitPriceVal = currency === "INR" ? 280000 : 3400;
     const areaSqFt = dims.sqFt || 108;
+    const baseINR = 280000;
+    const unitPriceVal = currency === "INR" ? baseINR : Math.round(baseINR * fxRateToINR * 100) / 100 || 3400;
     const unitAreaRate = Math.round((unitPriceVal / areaSqFt) * 100) / 100;
 
     const newItem = {
@@ -430,7 +451,7 @@ export default function QuotationComposer({
       isCustom: true,
       quantity: 1,
       unitPrice: unitPriceVal,
-      unitPriceBaseINR: 280000,
+      unitPriceBaseINR: baseINR,
       lineDiscount: 0,
       leadTimeWeeks: "12-14 Weeks",
       notes: "Custom strike-off sample included prior to loom mounting",
@@ -439,19 +460,126 @@ export default function QuotationComposer({
     toast.success("Added bespoke custom rug line");
   };
 
+  // Handle rate per unit area change
+  const handleRateChange = (idx: number, rawVal: string) => {
+    const rate = parseFloat(rawVal);
+    setItems((prev) => {
+      const copy = [...prev];
+      const it = copy[idx];
+      const newRate = isNaN(rate) ? null : rate;
+      let newPrice = it.unitPrice;
+      if (newRate !== null && it.areaValue && it.areaValue > 0) {
+        newPrice = Math.round(newRate * it.areaValue * 100) / 100;
+      }
+      copy[idx] = {
+        ...it,
+        unitAreaRate: newRate,
+        unitPrice: newPrice,
+      };
+      return copy;
+    });
+  };
+
+  // Handle rug area value change
+  const handleAreaChange = (idx: number, rawVal: string) => {
+    const area = parseFloat(rawVal);
+    setItems((prev) => {
+      const copy = [...prev];
+      const it = copy[idx];
+      const newArea = isNaN(area) ? null : area;
+      let newPrice = it.unitPrice;
+      if (newArea !== null && it.unitAreaRate && it.unitAreaRate > 0) {
+        newPrice = Math.round(it.unitAreaRate * newArea * 100) / 100;
+      }
+      copy[idx] = {
+        ...it,
+        areaValue: newArea,
+        unitPrice: newPrice,
+      };
+      return copy;
+    });
+  };
+
+  // Handle unit price change directly
+  const handleUnitPriceChange = (idx: number, rawVal: string) => {
+    const price = parseFloat(rawVal);
+    setItems((prev) => {
+      const copy = [...prev];
+      const it = copy[idx];
+      const newPrice = isNaN(price) ? 0 : price;
+      let newRate = it.unitAreaRate;
+      if (it.areaValue && it.areaValue > 0) {
+        newRate = Math.round((newPrice / it.areaValue) * 100) / 100;
+      }
+      copy[idx] = {
+        ...it,
+        unitPrice: newPrice,
+        unitAreaRate: newRate,
+      };
+      return copy;
+    });
+  };
+
+  // Toggle area unit between SQ_FT and SQ_M with automatic conversion
+  const handleToggleAreaUnit = (idx: number, newUnit: "SQ_FT" | "SQ_M") => {
+    setItems((prev) => {
+      const copy = [...prev];
+      const it = copy[idx];
+      if (it.areaUnit === newUnit) return copy;
+
+      const currentArea = it.areaValue;
+      const currentPrice = it.unitPrice || 0;
+
+      let newArea = currentArea;
+      if (currentArea && currentArea > 0) {
+        if (newUnit === "SQ_M") {
+          newArea = Math.round(currentArea * 0.092903 * 100) / 100;
+        } else {
+          newArea = Math.round(currentArea * 10.7639 * 10) / 10;
+        }
+      }
+
+      const newRate =
+        newArea && newArea > 0 && currentPrice > 0
+          ? Math.round((currentPrice / newArea) * 100) / 100
+          : it.unitAreaRate;
+
+      copy[idx] = {
+        ...it,
+        areaUnit: newUnit,
+        areaValue: newArea,
+        unitAreaRate: newRate,
+      };
+      return copy;
+    });
+  };
+
   // Auto-calc area from size string
   const handleAutoCalcArea = (idx: number, sizeStr: string, unit: string) => {
     const { sqFt, sqM } = parseRugDimensions(sizeStr);
     const area = unit === "SQ_M" ? sqM : sqFt;
-    if (area) {
-      handleUpdateItem(idx, "areaValue", area);
-      const it = items[idx];
-      if (it.unitPrice && (!it.unitAreaRate || it.unitAreaRate === 0)) {
-        const rate = Math.round((it.unitPrice / area) * 100) / 100;
-        handleUpdateItem(idx, "unitAreaRate", rate);
-      } else if (it.unitAreaRate) {
-        handleUpdateItem(idx, "unitPrice", Math.round(it.unitAreaRate * area * 100) / 100);
-      }
+    if (area && area > 0) {
+      setItems((prev) => {
+        const copy = [...prev];
+        const it = copy[idx];
+        let newUnitPrice = it.unitPrice;
+        let newAreaRate = it.unitAreaRate;
+
+        if (newAreaRate && newAreaRate > 0) {
+          newUnitPrice = Math.round(newAreaRate * area * 100) / 100;
+        } else if (newUnitPrice && newUnitPrice > 0) {
+          newAreaRate = Math.round((newUnitPrice / area) * 100) / 100;
+        }
+
+        copy[idx] = {
+          ...it,
+          areaValue: area,
+          areaUnit: unit,
+          unitPrice: newUnitPrice,
+          unitAreaRate: newAreaRate,
+        };
+        return copy;
+      });
       toast.success(`Calculated area: ${area} ${unit === "SQ_M" ? "m²" : "sq ft"}`);
     } else {
       toast.error("Could not parse dimensions from size. Enter area manually.");
@@ -473,20 +601,6 @@ export default function QuotationComposer({
     } else {
       toast.info("Please enter size (e.g. 8x10 ft) or area to estimate weight.");
     }
-  };
-
-  // Recalculate area and rate when unit toggles between SQ_FT and SQ_M
-  const handleRecalculateAreaRate = (idx: number, newUnit: string, currentArea?: number, unitPrice?: number) => {
-    if (!currentArea || !unitPrice) return;
-    let newArea = currentArea;
-    if (newUnit === "SQ_M") {
-      newArea = Math.round(currentArea * 0.092903 * 100) / 100;
-    } else {
-      newArea = Math.round(currentArea * 10.7639 * 10) / 10;
-    }
-    handleUpdateItem(idx, "areaValue", newArea);
-    const newRate = Math.round((unitPrice / newArea) * 100) / 100;
-    handleUpdateItem(idx, "unitAreaRate", newRate);
   };
 
   // Remove Item
@@ -1180,67 +1294,73 @@ export default function QuotationComposer({
             {/* Items List */}
             <div className="space-y-4">
               {items.map((it, idx) => {
-                const lineTotal = Math.max(0, (Number(it.quantity) || 1) * (Number(it.unitPrice) || 0) - (Number(it.lineDiscount) || 0));
+                const lineTotal = Math.max(
+                  0,
+                  (Number(it.quantity) || 1) * (Number(it.unitPrice) || 0) - (Number(it.lineDiscount) || 0)
+                );
 
                 return (
                   <div
                     key={it.id || idx}
-                    className="rounded-md border p-3 bg-muted/20 space-y-3 relative group"
+                    className="rounded-xl border border-border/80 p-4 bg-card/70 shadow-xs space-y-4 relative group"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-muted-foreground">
+                    {/* 1. Header Bar: Line Number, Custom Bespoke Toggle, Product Title, Line Total & Actions */}
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
+                      <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
+                        <span className="text-xs font-mono font-bold text-muted-foreground bg-muted px-2 py-1 rounded shrink-0">
                           #{idx + 1}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleUpdateItem(idx, "isCustom", !it.isCustom)}
-                          className={`text-[10px] font-medium px-2 py-0.5 rounded transition-colors ${
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 shrink-0 ${
                             it.isCustom
-                              ? "bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300"
-                              : "bg-muted text-muted-foreground hover:bg-muted/80 border border-border"
+                              ? "bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800"
+                              : "bg-muted text-muted-foreground border border-border hover:bg-muted/80"
                           }`}
-                          title="Toggle Custom Bespoke / Catalog standard"
+                          title="Toggle Custom Bespoke vs Standard Catalog"
                         >
                           {it.isCustom ? "★ Custom Bespoke" : "Standard Catalog"}
                         </button>
                         <Input
                           value={it.productName}
                           onChange={(e) => handleUpdateItem(idx, "productName", e.target.value)}
-                          placeholder="Product Name / Description"
-                          className="h-7 text-xs font-semibold text-foreground bg-transparent w-64"
+                          placeholder="Rug Title / Commission Name"
+                          className="h-8 text-xs font-semibold text-foreground bg-background flex-1 min-w-[200px]"
                         />
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
                         <div className="text-right">
-                          <span className="text-xs font-bold text-foreground num">
-                            {currency} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">Line Total</span>
+                          <span className="text-sm font-bold text-foreground font-mono">
+                            {currency} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleRemoveItem(idx)}
-                          className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                          title="Remove item"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
 
-                    {/* Buyer Reference Image / Artwork Upload Section */}
+                    {/* 2. Buyer Reference Image / Artwork Upload Section */}
                     <div
-                      className={`p-2.5 rounded-md border ${
+                      className={`p-3 rounded-lg border ${
                         it.isCustom
-                          ? "bg-amber-50/50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900"
-                          : "bg-card border-border"
+                          ? "bg-amber-50/50 border-amber-200/90 dark:bg-amber-950/20 dark:border-amber-900/60"
+                          : "bg-muted/30 border-border/70"
                       } space-y-2`}
                     >
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-3">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           {it.imageUrl ? (
-                            <div className="relative group/img w-14 h-14 shrink-0 rounded border border-border overflow-hidden bg-background shadow-2xs">
+                            <div className="relative group/img w-14 h-14 shrink-0 rounded-lg border border-border overflow-hidden bg-background shadow-2xs">
                               <img
                                 src={it.imageUrl}
                                 alt={it.productName || "Rug preview"}
@@ -1250,41 +1370,41 @@ export default function QuotationComposer({
                                 href={it.imageUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white"
-                                title="Open full image"
+                                className="absolute inset-0 bg-black/50 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white"
+                                title="Open full image in new tab"
                               >
-                                <ExternalLink className="h-3.5 w-3.5" />
+                                <ExternalLink className="h-4 w-4" />
                               </a>
                             </div>
                           ) : (
-                            <div className="w-14 h-14 shrink-0 rounded border border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-muted-foreground bg-muted/20">
+                            <div className="w-14 h-14 shrink-0 rounded-lg border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-muted-foreground bg-muted/40">
                               <ImagePlus className="h-4 w-4 opacity-50" />
-                              <span className="text-[8px] mt-0.5 opacity-60">No image</span>
+                              <span className="text-[8px] mt-0.5 opacity-70">No image</span>
                             </div>
                           )}
 
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <Label className="text-xs font-semibold text-foreground">
                                 {it.isCustom
-                                  ? "Buyer Design Reference / Inspiration Image"
+                                  ? "Buyer Design Reference / Inspiration CAD"
                                   : "Item Image"}
                               </Label>
-                              {it.isCustom && it.imageUrl && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-amber-200/80 text-amber-900 border border-amber-300">
-                                  Attached to PDF
+                              {it.imageUrl && (
+                                <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                  ✓ Attached to PDF
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">
                               {it.isCustom
-                                ? "Upload sketch, photo or architectural CAD provided by buyer. Rendered in quotation & A4 PDF."
+                                ? "Upload client sketch, room photo or CAD artwork. Rendered in quotation & A4 PDF."
                                 : "Product thumbnail displayed in the quotation document."}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-wrap">
                           {/* Direct Device File Upload */}
                           <label className="cursor-pointer inline-flex">
                             <input
@@ -1318,7 +1438,7 @@ export default function QuotationComposer({
                             </Button>
                           </label>
 
-                          {/* Cloudinary Upload Widget (Unblocked via CSP) */}
+                          {/* Cloudinary Upload Widget */}
                           <CldUploadWidget
                             onSuccess={(result: any) => {
                               if (result?.info?.secure_url) {
@@ -1347,13 +1467,6 @@ export default function QuotationComposer({
                             )}
                           </CldUploadWidget>
 
-                          <Input
-                            value={it.imageUrl || ""}
-                            onChange={(e) => handleUpdateItem(idx, "imageUrl", e.target.value)}
-                            placeholder="Or paste image URL (https://...)"
-                            className="h-7 text-[11px] font-mono bg-background flex-1 sm:w-48"
-                          />
-
                           {it.imageUrl && (
                             <Button
                               type="button"
@@ -1368,178 +1481,275 @@ export default function QuotationComposer({
                           )}
                         </div>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-4 gap-2 text-xs">
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Size / Dimensions</Label>
+                      {/* Direct URL Input fallback */}
+                      <div className="pt-0.5">
                         <Input
-                          value={it.size}
-                          onChange={(e) => handleUpdateItem(idx, "size", e.target.value)}
-                          placeholder='e.g. 8x10 ft'
-                          className="h-7 text-xs mt-0.5"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Color / Palette</Label>
-                        <Input
-                          value={it.color || ""}
-                          onChange={(e) => handleUpdateItem(idx, "color", e.target.value)}
-                          placeholder="Color"
-                          className="h-7 text-xs mt-0.5"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Quantity</Label>
-                        <Input
-                          type="number"
-                          min="1"
-                          value={it.quantity}
-                          onChange={(e) => handleUpdateItem(idx, "quantity", Number(e.target.value) || 1)}
-                          className="h-7 text-xs mt-0.5 num"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Unit Price ({currency})</Label>
-                        <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={it.unitPrice}
-                          onChange={(e) => handleUpdateItem(idx, "unitPrice", Number(e.target.value) || 0)}
-                          className="h-7 text-xs mt-0.5 font-semibold num"
+                          value={it.imageUrl || ""}
+                          onChange={(e) => handleUpdateItem(idx, "imageUrl", e.target.value)}
+                          placeholder="Or paste direct image URL (https://...)"
+                          className="h-7 text-[11px] font-mono bg-background"
                         />
                       </div>
                     </div>
 
-                    {/* Rate Basis (Price per ft / m), Area, Pile Height (Manual) & Approx Weight */}
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs p-2.5 rounded bg-muted/40 border border-border/60">
-                      <div>
-                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
-                          <span>Rate Basis (ft / m)</span>
-                          <span className="text-[9px] text-muted-foreground font-normal">Pricing</span>
-                        </Label>
-                        <div className="flex items-center gap-1 mt-0.5">
-                          <Select
-                            value={it.areaUnit || "SQ_FT"}
-                            onValueChange={(val) => {
-                              handleUpdateItem(idx, "areaUnit", val);
-                              handleRecalculateAreaRate(idx, val, it.areaValue, it.unitPrice);
-                            }}
-                          >
-                            <SelectTrigger className="h-7 text-[11px] w-24">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="SQ_FT">/ sq ft</SelectItem>
-                              <SelectItem value="SQ_M">/ m²</SelectItem>
-                            </SelectContent>
-                          </Select>
+                    {/* 3. Dimensions & Physical Atelier Specifications */}
+                    <div className="rounded-lg border border-border/70 bg-background/50 p-3 space-y-3">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <Ruler className="h-3.5 w-3.5 text-primary" />
+                        <span>Dimensions & Physical Specifications</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground flex items-center justify-between">
+                            <span>Rug Dimensions (ft / cm) *</span>
+                            <span className="text-[10px] text-muted-foreground">e.g. 9&apos; x 12&apos; (274 x 366 cm)</span>
+                          </Label>
                           <Input
-                            type="number"
-                            step="0.01"
-                            value={it.unitAreaRate ?? ""}
-                            onChange={(e) => {
-                              const rate = parseFloat(e.target.value);
-                              handleUpdateItem(idx, "unitAreaRate", isNaN(rate) ? null : rate);
-                              if (!isNaN(rate) && it.areaValue) {
-                                handleUpdateItem(idx, "unitPrice", Math.round(rate * it.areaValue * 100) / 100);
-                              }
-                            }}
-                            placeholder={it.areaUnit === "SQ_M" ? "Rate / m²" : "Rate / sq ft"}
-                            className="h-7 text-xs num font-medium flex-1"
+                            value={it.size}
+                            onChange={(e) => handleUpdateItem(idx, "size", e.target.value)}
+                            placeholder="e.g. 9' x 12' (274 x 366 cm) or 8x10 ft"
+                            className="h-8 text-xs mt-1 font-medium"
+                          />
+                        </div>
+
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground">Color / Palette</Label>
+                          <Input
+                            value={it.color || ""}
+                            onChange={(e) => handleUpdateItem(idx, "color", e.target.value)}
+                            placeholder="e.g. Custom Palette / Natural Undyed"
+                            className="h-8 text-xs mt-1"
                           />
                         </div>
                       </div>
 
-                      <div>
-                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
-                          <span>Area ({it.areaUnit === "SQ_M" ? "m²" : "sq ft"})</span>
-                          <button
-                            type="button"
-                            onClick={() => handleAutoCalcArea(idx, it.size, it.areaUnit || "SQ_FT")}
-                            className="text-[9px] text-primary hover:underline font-normal"
-                            title="Auto calculate area from dimensions"
-                          >
-                            Auto calc
-                          </button>
-                        </Label>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          value={it.areaValue ?? ""}
-                          onChange={(e) => {
-                            const area = parseFloat(e.target.value);
-                            handleUpdateItem(idx, "areaValue", isNaN(area) ? null : area);
-                            if (!isNaN(area) && it.unitAreaRate) {
-                              handleUpdateItem(idx, "unitPrice", Math.round(it.unitAreaRate * area * 100) / 100);
-                            }
-                          }}
-                          placeholder={it.areaUnit === "SQ_M" ? "e.g. 7.43" : "e.g. 80.0"}
-                          className="h-7 text-xs mt-0.5 num"
-                        />
-                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground flex items-center justify-between">
+                            <span className="flex items-center gap-1">
+                              <span>Pile Height</span>
+                              <span className="text-[9px] px-1 py-0.2 rounded font-semibold bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950 dark:text-amber-300">
+                                Manual
+                              </span>
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">Specified in mm</span>
+                          </Label>
+                          <Input
+                            value={it.pileHeight || ""}
+                            onChange={(e) => handleUpdateItem(idx, "pileHeight", e.target.value)}
+                            placeholder="e.g. 10-12 mm / 8 mm / Low Flatweave"
+                            className="h-8 text-xs mt-1 font-medium"
+                          />
+                        </div>
 
-                      <div>
-                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
-                          <span>Pile Height</span>
-                          <span className="text-[9px] text-amber-700 dark:text-amber-400 font-medium">Manual</span>
-                        </Label>
-                        <Input
-                          value={it.pileHeight || ""}
-                          onChange={(e) => handleUpdateItem(idx, "pileHeight", e.target.value)}
-                          placeholder="e.g. 10-12mm / 8mm"
-                          className="h-7 text-xs mt-0.5 font-medium"
-                        />
-                      </div>
-
-                      <div>
-                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
-                          <span>Approx. Weight</span>
-                          <button
-                            type="button"
-                            onClick={() => handleAutoEstimateWeight(idx, it.size, it.areaValue, it.areaUnit)}
-                            className="text-[9px] text-primary hover:underline font-normal"
-                            title="Estimate weight based on dimensions"
-                          >
-                            Estimate
-                          </button>
-                        </Label>
-                        <Input
-                          value={it.approxWeight || ""}
-                          onChange={(e) => handleUpdateItem(idx, "approxWeight", e.target.value)}
-                          placeholder="e.g. 28 kg (62 lbs)"
-                          className="h-7 text-xs mt-0.5"
-                        />
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground flex items-center justify-between">
+                            <span>Approx. Finished Weight</span>
+                            <button
+                              type="button"
+                              onClick={() => handleAutoEstimateWeight(idx, it.size, it.areaValue, it.areaUnit)}
+                              className="text-[10px] text-primary hover:underline font-semibold flex items-center gap-1"
+                              title="Auto estimate weight based on dimensions and weave"
+                            >
+                              <Scale className="h-3 w-3" />
+                              <span>⚡ Auto Estimate</span>
+                            </button>
+                          </Label>
+                          <Input
+                            value={it.approxWeight || ""}
+                            onChange={(e) => handleUpdateItem(idx, "approxWeight", e.target.value)}
+                            placeholder="e.g. Approx. 38 kg (84 lbs)"
+                            className="h-8 text-xs mt-1"
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Material</Label>
-                        <Input
-                          value={it.material || ""}
-                          onChange={(e) => handleUpdateItem(idx, "material", e.target.value)}
-                          placeholder="Wool & Silk"
-                          className="h-7 text-xs mt-0.5"
-                        />
+                    {/* 4. Commercial Pricing & Area Rate Engine */}
+                    <div className="rounded-lg border border-amber-300/80 bg-amber-50/40 dark:bg-amber-950/20 dark:border-amber-900/60 p-3.5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-950 dark:text-amber-200">
+                          <Calculator className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                          <span>Commercial Pricing & Area Rate Engine</span>
+                        </div>
+                        <span className="text-[10px] font-mono font-medium text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-900/50 px-2 py-0.5 rounded border border-amber-200/60">
+                          Quotation Currency: {currency}
+                        </span>
                       </div>
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Craft / Quality</Label>
-                        <Input
-                          value={it.quality || ""}
-                          onChange={(e) => handleUpdateItem(idx, "quality", e.target.value)}
-                          placeholder="100 KPSI Hand-Knotted"
-                          className="h-7 text-xs mt-0.5"
-                        />
+
+                      {/* Row 1: Area Rate Basis, Rate Input, and Total Area */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground">
+                            Pricing Unit
+                          </Label>
+                          <Select
+                            value={it.areaUnit || "SQ_FT"}
+                            onValueChange={(val: "SQ_FT" | "SQ_M") => handleToggleAreaUnit(idx, val)}
+                          >
+                            <SelectTrigger className="h-8 text-xs mt-1 bg-background font-medium">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="SQ_FT">Per sq ft (/ sq ft)</SelectItem>
+                              <SelectItem value="SQ_M">Per sq meter (/ m²)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground">
+                            Rate per {it.areaUnit === "SQ_M" ? "m²" : "sq ft"} ({currency})
+                          </Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={it.unitAreaRate ?? ""}
+                            onChange={(e) => handleRateChange(idx, e.target.value)}
+                            placeholder={it.areaUnit === "SQ_M" ? "e.g. 340.00" : "e.g. 31.50"}
+                            className="h-8 text-xs mt-1 bg-background font-mono font-medium num"
+                          />
+                        </div>
+
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                            <span>Total Area ({it.areaUnit === "SQ_M" ? "m²" : "sq ft"})</span>
+                            <button
+                              type="button"
+                              onClick={() => handleAutoCalcArea(idx, it.size, it.areaUnit || "SQ_FT")}
+                              className="text-[10px] text-primary hover:underline font-semibold flex items-center gap-0.5"
+                              title="Auto calculate area from size dimensions"
+                            >
+                              <Wand2 className="h-3 w-3" />
+                              <span>⚡ Auto Calc</span>
+                            </button>
+                          </Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={it.areaValue ?? ""}
+                            onChange={(e) => handleAreaChange(idx, e.target.value)}
+                            placeholder={it.areaUnit === "SQ_M" ? "e.g. 10.03" : "e.g. 108.00"}
+                            className="h-8 text-xs mt-1 bg-background font-mono num"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <Label className="text-[10px] text-muted-foreground">Lead Time</Label>
+
+                      {/* Row 2: Final Unit Price, Quantity & Line Discount */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1 border-t border-amber-200/60 dark:border-amber-900/40">
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground">
+                            Unit Price ({currency}) *
+                          </Label>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={it.unitPrice ?? 0}
+                            onChange={(e) => handleUnitPriceChange(idx, e.target.value)}
+                            className="h-8 text-xs mt-1 bg-background font-mono font-bold text-foreground num"
+                          />
+                        </div>
+
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground">Quantity</Label>
+                          <Input
+                            type="number"
+                            min="1"
+                            value={it.quantity ?? 1}
+                            onChange={(e) => handleUpdateItem(idx, "quantity", Math.max(1, parseInt(e.target.value, 10) || 1))}
+                            className="h-8 text-xs mt-1 bg-background font-mono num"
+                          />
+                        </div>
+
+                        <div>
+                          <Label className="text-[11px] font-semibold text-foreground">Line Discount ({currency})</Label>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={it.lineDiscount ?? 0}
+                            onChange={(e) => handleUpdateItem(idx, "lineDiscount", Math.max(0, parseFloat(e.target.value) || 0))}
+                            placeholder="0.00"
+                            className="h-8 text-xs mt-1 bg-background font-mono num"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 3: Live Calculation Hint & Formula Strip */}
+                      <div className="rounded-md bg-amber-100/70 dark:bg-amber-950/60 px-3 py-1.5 text-[11px] text-amber-950 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 border border-amber-200/70 dark:border-amber-900/50">
+                        <div className="flex items-center gap-1.5 font-medium flex-wrap">
+                          <span>📐 Formula:</span>
+                          {it.areaValue && it.unitAreaRate ? (
+                            <span>
+                              {it.areaValue} {it.areaUnit === "SQ_M" ? "m²" : "sq ft"} × {currency} {it.unitAreaRate} ={" "}
+                              <strong className="font-semibold">
+                                {currency} {(Math.round(it.areaValue * it.unitAreaRate * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                              </strong>
+                            </span>
+                          ) : it.areaValue && it.unitPrice ? (
+                            <span>
+                              {currency} {it.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} ÷ {it.areaValue} {it.areaUnit === "SQ_M" ? "m²" : "sq ft"} ={" "}
+                              <strong className="font-semibold">
+                                {currency} {(Math.round((it.unitPrice / it.areaValue) * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })} / {it.areaUnit === "SQ_M" ? "m²" : "sq ft"}
+                              </strong>
+                            </span>
+                          ) : (
+                            <span className="opacity-80">Enter Rate and Area (or Unit Price) to compute line pricing</span>
+                          )}
+                        </div>
+
+                        <div className="text-right font-mono font-bold text-amber-900 dark:text-amber-100 shrink-0">
+                          Total: {currency} {lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 5. Atelier Craft, Materials & Production Notes */}
+                    <div className="rounded-lg border border-border/70 bg-background/50 p-3 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground">Material Composition</Label>
+                          <Input
+                            value={it.material || ""}
+                            onChange={(e) => handleUpdateItem(idx, "material", e.target.value)}
+                            placeholder="e.g. Wool & Bamboo Silk"
+                            className="h-8 text-xs mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground">Craft / Knot Density</Label>
+                          <Input
+                            value={it.quality || ""}
+                            onChange={(e) => handleUpdateItem(idx, "quality", e.target.value)}
+                            placeholder="e.g. 100 KPSI Hand-Knotted"
+                            className="h-8 text-xs mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px] font-medium text-foreground">Lead Time</Label>
+                          <Input
+                            value={it.leadTimeWeeks || ""}
+                            onChange={(e) => handleUpdateItem(idx, "leadTimeWeeks", e.target.value)}
+                            placeholder="e.g. 10-12 Weeks"
+                            className="h-8 text-xs mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="text-xs pt-1 border-t border-border/50">
+                        <Label className="text-[11px] font-medium text-muted-foreground">
+                          Artisan Production Notes / Special Weaving Instructions
+                        </Label>
                         <Input
-                          value={it.leadTimeWeeks || ""}
-                          onChange={(e) => handleUpdateItem(idx, "leadTimeWeeks", e.target.value)}
-                          placeholder="10-12 Weeks"
-                          className="h-7 text-xs mt-0.5"
+                          value={it.notes || ""}
+                          onChange={(e) => handleUpdateItem(idx, "notes", e.target.value)}
+                          placeholder="e.g. Strike-off sample approval required prior to loom mounting"
+                          className="h-8 text-xs mt-1"
                         />
                       </div>
                     </div>
