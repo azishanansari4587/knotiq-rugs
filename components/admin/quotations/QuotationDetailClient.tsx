@@ -409,24 +409,56 @@ export default function QuotationDetailClient({ quote }: QuotationDetailClientPr
                     return (
                       <tr key={it.id || idx} className="hover:bg-muted/20 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-foreground flex items-center gap-1.5">
-                            {it.productName}
-                            {it.isCustom && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
-                                Bespoke
-                              </span>
+                          <div className="flex items-start gap-3">
+                            {it.imageUrl ? (
+                              <a
+                                href={it.imageUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="shrink-0 relative group block w-12 h-12 rounded border border-border overflow-hidden bg-muted hover:ring-2 hover:ring-primary/40 transition-all"
+                                title="Click to open full-resolution design reference"
+                              >
+                                <img
+                                  src={it.imageUrl}
+                                  alt={it.productName}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                />
+                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                  <ExternalLink className="h-3 w-3" />
+                                </div>
+                              </a>
+                            ) : (
+                              <div className="shrink-0 w-12 h-12 rounded border border-dashed border-muted-foreground/30 bg-muted/20 flex items-center justify-center text-[10px] text-muted-foreground font-semibold">
+                                RUG
+                              </div>
                             )}
+
+                            <div>
+                              <div className="font-semibold text-foreground flex items-center gap-1.5 flex-wrap">
+                                <span>{it.productName}</span>
+                                {it.isCustom && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-medium">
+                                    Bespoke Loom
+                                  </span>
+                                )}
+                                {it.isCustom && it.imageUrl && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-300 font-semibold flex items-center gap-0.5">
+                                    📷 Buyer Ref
+                                  </span>
+                                )}
+                              </div>
+                              {it.description && (
+                                <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                                  {it.description}
+                                </p>
+                              )}
+                              {it.collection && (
+                                <p className="text-[10px] text-primary/80 mt-0.5">
+                                  Collection: {it.collection}
+                                </p>
+                              )}
+                            </div>
                           </div>
-                          {it.description && (
-                            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
-                              {it.description}
-                            </p>
-                          )}
-                          {it.collection && (
-                            <p className="text-[10px] text-primary/80 mt-0.5">
-                              Collection: {it.collection}
-                            </p>
-                          )}
                         </td>
                         <td className="py-3 px-3 text-foreground whitespace-nowrap">
                           {it.size}
@@ -536,6 +568,58 @@ export default function QuotationDetailClient({ quote }: QuotationDetailClientPr
               </div>
             </div>
           </div>
+
+          {/* Buyer Design Reference / Artwork Gallery */}
+          {quote.items?.some((it: any) => it.imageUrl) && (
+            <div className="rounded-lg border bg-card p-5 space-y-3 shadow-xs">
+              <div className="flex items-center justify-between border-b pb-2.5">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
+                  <span className="text-base">📷</span>
+                  Buyer Design Reference Artwork ({quote.items.filter((it: any) => it.imageUrl).length})
+                </h2>
+                <span className="text-[11px] text-muted-foreground">
+                  Atelier Loom Calibration
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                {quote.items
+                  .filter((it: any) => it.imageUrl)
+                  .map((it: any, idx: number) => (
+                    <div
+                      key={it.id || idx}
+                      className="rounded border p-3 bg-muted/20 flex gap-3 items-start"
+                    >
+                      <a
+                        href={it.imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0 w-20 h-20 rounded border border-border overflow-hidden bg-background relative group"
+                        title="Click to view full image"
+                      >
+                        <img
+                          src={it.imageUrl}
+                          alt={it.productName}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                          <ExternalLink className="h-4 w-4" />
+                        </div>
+                      </a>
+                      <div className="space-y-1 text-xs">
+                        <p className="font-semibold text-foreground">{it.productName}</p>
+                        <p className="text-muted-foreground text-[11px]">
+                          {it.size} · {it.color || "Custom Palette"}
+                        </p>
+                        <span className="inline-block text-[10px] font-medium px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
+                          {it.isCustom ? "Client Design Reference" : "Catalog Reference"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
 
           {/* Logistics, Incoterms & Payment Terms */}
           <div className="rounded-lg border bg-card p-5 space-y-4 shadow-xs">

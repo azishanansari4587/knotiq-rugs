@@ -334,4 +334,53 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
     assert.ok(html.includes("AED"));
     assert.ok(html.includes("DAP"));
   });
+
+  test("renders custom buyer reference image and bespoke gallery in quotation document HTML", async () => {
+    const { renderQuotationDocumentHtml } = await import(
+      "../lib/quotations/document-html"
+    );
+
+    const customQuote: any = {
+      id: "q_custom_ref",
+      quoteNumber: "KQ-26-0099",
+      version: 1,
+      status: "SENT",
+      issueDate: new Date().toISOString(),
+      validUntil: new Date().toISOString(),
+      currency: "USD",
+      buyerName: "Eleanor Vance",
+      buyerCompany: "Vance Design Studio",
+      buyerCountry: "US",
+      subtotalAmount: 4800,
+      totalAmount: 4800,
+      totalInWords: "Four Thousand Eight Hundred US Dollars",
+      incoterm: "DAP",
+      items: [
+        {
+          id: "it_bespoke",
+          productName: "Bespoke Persian Agra Rug",
+          size: '10\' x 14\'',
+          quantity: 1,
+          unitPrice: 4800,
+          lineDiscount: 0,
+          lineTotal: 4800,
+          craft: "Hand-Knotted",
+          quality: "120 KPSI",
+          isCustom: true,
+          imageUrl: "https://res.cloudinary.com/demo/image/upload/sample_rug_cad.jpg",
+          description: "Woven according to architect's CAD floorplan & watercolor palette",
+        },
+      ],
+    };
+
+    const html = renderQuotationDocumentHtml(customQuote);
+
+    // Verify buyer reference badge
+    assert.ok(html.includes("Buyer Reference Attached"));
+    // Verify image url rendered in item thumbnail
+    assert.ok(html.includes("sample_rug_cad.jpg"));
+    // Verify bespoke gallery showcase is rendered
+    assert.ok(html.includes("Client Visual Reference &amp; Atelier Loom Calibration") || html.includes("Client Visual Reference & Atelier Loom Calibration"));
+    assert.ok(html.includes("Bespoke Commission Archive"));
+  });
 });

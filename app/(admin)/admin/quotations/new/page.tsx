@@ -32,6 +32,23 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
       if (from === "custom_inquiry" || from === "custom_order") {
         const inq = await db.customInquiry.findUnique({ where: { id } });
         if (inq) {
+          let firstInspirationImage: string | null = null;
+          if (Array.isArray(inq.inspirationImages) && inq.inspirationImages.length > 0) {
+            const first = inq.inspirationImages[0];
+            firstInspirationImage = typeof first === "string" ? first : (first as any)?.url || null;
+          } else if (typeof inq.inspirationImages === "string") {
+            try {
+              const parsed = JSON.parse(inq.inspirationImages);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                firstInspirationImage = typeof parsed[0] === "string" ? parsed[0] : parsed[0]?.url || null;
+              } else {
+                firstInspirationImage = inq.inspirationImages;
+              }
+            } catch {
+              firstInspirationImage = inq.inspirationImages;
+            }
+          }
+
           initialData = {
             buyerName: inq.name,
             buyerEmail: inq.email,
@@ -43,6 +60,7 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
             items: [
               {
                 productName: inq.patternVision || "Custom Hand-Knotted Rug",
+                imageUrl: firstInspirationImage,
                 craft: "Hand-Knotted",
                 quality: "100 KPSI",
                 size: inq.standardSize || '8\' x 10\' (240 x 300 cm)',

@@ -78,3 +78,4 @@ CREATE TABLE IF NOT EXISTS `QuoteActivity` (
   INDEX `QuoteActivity_createdAt_idx` (`createdAt`),
   CONSTRAINT `QuoteActivity_quoteId_fkey` FOREIGN KEY (`quoteId`) REFERENCES `Quote` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+

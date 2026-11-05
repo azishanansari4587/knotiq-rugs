@@ -36,3 +36,4 @@ export default async function QuotationDetailPage({
 
   return <QuotationDetailClient quote={quote} />;
 }
+

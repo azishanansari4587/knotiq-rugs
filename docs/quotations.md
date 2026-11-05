@@ -108,7 +108,22 @@ Instead of running heavy server-side Chromium/Puppeteer processes (which frequen
 
 ---
 
-## 8. Order Conversion Flow
+## 8. Bespoke Custom Rugs & Buyer Reference Artwork
+
+When quoting bespoke commissioned rugs:
+1. **Cloudinary Direct Upload & URL Input**:
+   - In `QuotationComposer`, each line item has an image attachment panel with `CldUploadWidget` (`splendid_preset`) and a direct URL input box.
+   - Admin can upload client photos, architectural CAD sketches, watercolor drawings, or fabric swatches.
+2. **Inquiry Pre-population**:
+   - Creating a quotation from a `CustomInquiry` (`/admin/quotations/new?from=custom_inquiry&id=...`) automatically parses `inquiry.inspirationImages` and attaches the buyer's reference image into the custom line item.
+3. **Quotation & PDF Presentation**:
+   - Line items table renders a 64x64 thumbnail with a `📷 Buyer Reference Attached` badge.
+   - A dedicated **"Client Visual Reference & Atelier Loom Calibration"** gallery showcase appears on the vector document, providing large previews of the reference image along with loom calibration notes.
+   - Admin detail view (`/admin/quotations/[id]`) and public buyer portal (`/q/[token]`) both display high-resolution visual previews with 1-click full-screen zoom.
+
+---
+
+## 9. Order Conversion Flow
 
 When a quotation is accepted:
 1. Admin clicks **"Convert to Order"** in the action menu or detail page.
@@ -119,7 +134,7 @@ When a quotation is accepted:
 
 ---
 
-## 9. Verification & Running Tests
+## 10. Verification & Running Tests
 
 Unit tests covering pricing calculation, FX locking, quote numbering, status state machine, token generation, and HTML rendering are located in `tests/quotation.test.ts`.
 
@@ -131,3 +146,4 @@ To run only quotation tests:
 ```bash
 npx tsx --test tests/quotation.test.ts
 ```
+

@@ -56,6 +56,10 @@ export function renderQuotationDocumentHtml(
     buyerAddress?.country || quote.buyerCountry,
   ].filter(Boolean);
 
+  const customItemsWithImages = quote.items.filter(
+    (item) => Boolean(item.imageUrl)
+  );
+
   const itemsHtml = quote.items
     .map((item, idx) => {
       const lineNo = idx + 1;
@@ -63,9 +67,13 @@ export function renderQuotationDocumentHtml(
         ? `<span style="display:inline-block; font-size:9px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; background:#B5573A; color:#FFFFFF; padding:2px 6px; border-radius:3px; margin-left:6px;">Custom Loom</span>`
         : "";
 
+      const refBadge = (item.isCustom && item.imageUrl)
+        ? `<div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #A88A4E; background: #FAF7F2; border: 1px solid #E2D9CB; padding: 1px 5px; border-radius: 3px; margin-top: 3px; display: inline-block;">📷 Buyer Reference Attached</div>`
+        : "";
+
       const imageHtml = item.imageUrl
-        ? `<img src="${item.imageUrl}" alt="${item.productName}" style="width:54px; height:54px; object-fit:cover; border-radius:4px; border:1px solid #E2D9CB;" />`
-        : `<div style="width:54px; height:54px; background:#F2ECE2; border:1px solid #E2D9CB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#A88A4E; font-weight:600;">RUG</div>`;
+        ? `<div style="text-align: center;"><img src="${item.imageUrl}" alt="${item.productName}" style="width:64px; height:64px; object-fit:cover; border-radius:4px; border:1px solid #E2D9CB; display:block; margin:0 auto;" />${item.isCustom ? `<span style="font-size:7.5px; font-weight:700; color:#A88A4E; text-transform:uppercase; display:block; margin-top:2px;">Design Ref</span>` : ""}</div>`
+        : `<div style="width:64px; height:64px; background:#F2ECE2; border:1px solid #E2D9CB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#A88A4E; font-weight:600; margin:0 auto;">RUG</div>`;
 
       const specDetails = [
         item.craft ? `Craft: ${item.craft}` : null,
@@ -82,13 +90,14 @@ export function renderQuotationDocumentHtml(
           <td style="padding: 12px 8px; vertical-align: top; font-size: 11px; color: #5F574D; font-weight: 500; text-align: center; width: 28px;">
             ${lineNo}
           </td>
-          <td style="padding: 12px 8px; vertical-align: top; width: 62px;">
+          <td style="padding: 12px 8px; vertical-align: top; width: 72px;">
             ${imageHtml}
           </td>
           <td style="padding: 12px 10px; vertical-align: top;">
             <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 15px; font-weight: 600; color: #1F1B16; line-height: 1.3;">
               ${item.productName} ${customBadge}
             </div>
+            ${refBadge}
             ${
               specDetails
                 ? `<div style="font-size: 10px; color: #5F574D; margin-top: 3px; line-height: 1.4;">${specDetails}</div>`
@@ -333,6 +342,46 @@ export function renderQuotationDocumentHtml(
         ${itemsHtml}
       </tbody>
     </table>
+
+    ${
+      customItemsWithImages.length > 0
+        ? `
+      <!-- Bespoke Design Reference Gallery -->
+      <div style="margin-bottom: 22px; padding: 14px 16px; background: #FAF7F2; border: 1px solid #E2D9CB; border-radius: 6px; page-break-inside: avoid;">
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E2D9CB; padding-bottom: 6px; margin-bottom: 10px;">
+          <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #A88A4E;">
+            Client Visual Reference & Atelier Loom Calibration
+          </div>
+          <div style="font-size: 9px; font-weight: 600; color: #5F574D; text-transform: uppercase;">
+            Bespoke Commission Archive
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          ${customItemsWithImages
+            .map(
+              (ci, cIdx) => `
+            <div style="display: flex; gap: 12px; background: #FFFFFF; border: 1px solid #E2D9CB; border-radius: 4px; padding: 10px; flex: 1 1 calc(50% - 12px); min-width: 250px; box-sizing: border-box;">
+              <img src="${ci.imageUrl}" alt="${ci.productName}" style="width: 88px; height: 88px; object-fit: cover; border-radius: 3px; border: 1px solid #D5CBBB; shrink: 0;" />
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 14px; font-weight: 700; color: #1B2A41; line-height: 1.25;">
+                  ${ci.productName}
+                </div>
+                <div style="font-size: 10.5px; color: #B5573A; font-weight: 600; margin-top: 2px;">
+                  ${ci.size} ${ci.color ? `&bull; ${ci.color}` : ""}
+                </div>
+                <div style="font-size: 9.5px; color: #5F574D; margin-top: 4px; line-height: 1.4;">
+                  ${ci.isCustom ? "Client reference artwork/photograph attached. Custom loom mounting, wool dyeing and knotting density will be matched to this design." : "Catalog design specification reference."}
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+        : ""
+    }
 
     <!-- Totals and Commercial Summary -->
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; page-break-inside: avoid;">

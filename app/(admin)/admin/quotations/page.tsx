@@ -55,3 +55,4 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
     />
   );
 }
+

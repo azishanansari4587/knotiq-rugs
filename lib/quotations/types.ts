@@ -227,3 +227,4 @@ export interface PublicQuoteView {
     notes?: string | null;
   }>;
 }
+

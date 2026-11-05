@@ -397,12 +397,39 @@ export default function PublicQuotationClient({ quote }: PublicQuotationClientPr
             <div className="divide-y divide-[#E8E2D9] space-y-3">
               {quote.items?.map((it: any, idx: number) => (
                 <div key={it.id || idx} className="pt-3 first:pt-0 space-y-1.5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="font-semibold text-sm text-[#1B2A41]">{it.productName}</p>
-                      <p className="text-xs text-[#7B8494]">{it.size} · {it.craft || "Hand-Knotted"}</p>
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="flex items-start gap-2.5">
+                      {it.imageUrl && (
+                        <a
+                          href={it.imageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 w-12 h-12 rounded border border-[#E8E2D9] overflow-hidden bg-[#FAF7F2] block"
+                          title="View reference image"
+                        >
+                          <img
+                            src={it.imageUrl}
+                            alt={it.productName}
+                            className="w-full h-full object-cover"
+                          />
+                        </a>
+                      )}
+                      <div>
+                        <p className="font-semibold text-sm text-[#1B2A41] flex items-center gap-1.5 flex-wrap">
+                          <span>{it.productName}</span>
+                          {it.isCustom && (
+                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-medium">
+                              Bespoke Loom
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-[#7B8494]">{it.size} · {it.craft || "Hand-Knotted"}</p>
+                        {it.isCustom && it.imageUrl && (
+                          <p className="text-[10px] text-[#A88A4E] font-medium">📷 Client Design Reference Attached</p>
+                        )}
+                      </div>
                     </div>
-                    <span className="font-bold text-sm text-[#1F1B16] num">
+                    <span className="font-bold text-sm text-[#1F1B16] num shrink-0">
                       {quote.currency} {Number(it.lineTotal).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -416,6 +443,46 @@ export default function PublicQuotationClient({ quote }: PublicQuotationClientPr
               ))}
             </div>
           </div>
+
+          {/* Bespoke Visual Reference Gallery (Mobile) */}
+          {quote.items?.some((it: any) => it.imageUrl) && (
+            <div className="rounded-lg border border-[#E8E2D9] bg-white p-5 shadow-xs space-y-3">
+              <h2 className="text-xs font-semibold text-[#1B2A41] uppercase tracking-wider">
+                Bespoke Design References
+              </h2>
+              <div className="space-y-3">
+                {quote.items
+                  .filter((it: any) => it.imageUrl)
+                  .map((it: any, idx: number) => (
+                    <div
+                      key={it.id || idx}
+                      className="flex items-center gap-3 p-2 rounded bg-[#FAF7F2] border border-[#E8E2D9]"
+                    >
+                      <a
+                        href={it.imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0 block"
+                        title="View high-resolution reference"
+                      >
+                        <img
+                          src={it.imageUrl}
+                          alt={it.productName}
+                          className="w-16 h-16 object-cover rounded border border-[#E2D9CB]"
+                        />
+                      </a>
+                      <div className="text-xs">
+                        <p className="font-semibold text-[#1B2A41]">{it.productName}</p>
+                        <p className="text-[11px] text-[#7B8494]">{it.size}</p>
+                        <span className="text-[10px] text-[#A88A4E] font-medium">
+                          {it.isCustom ? "Client reference artwork" : "Product catalog reference"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
 
           {/* Terms & Notes (Mobile) */}
           <div className="rounded-lg border border-[#E8E2D9] bg-white p-5 shadow-xs space-y-3 text-xs">

@@ -40,3 +40,4 @@ export default async function PublicQuotationPage({
 
   return <PublicQuotationClient quote={res.quote} />;
 }
+

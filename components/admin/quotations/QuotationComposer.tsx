@@ -33,7 +33,11 @@ import {
   ZoomOut,
   Maximize2,
   Calendar,
+  ImagePlus,
+  Upload,
+  X,
 } from "lucide-react";
+import { CldUploadWidget } from "next-cloudinary";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -1062,11 +1066,18 @@ export default function QuotationComposer({
                         <span className="text-xs font-mono font-bold text-muted-foreground">
                           #{idx + 1}
                         </span>
-                        {it.isCustom && (
-                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                            Custom Bespoke
-                          </span>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateItem(idx, "isCustom", !it.isCustom)}
+                          className={`text-[10px] font-medium px-2 py-0.5 rounded transition-colors ${
+                            it.isCustom
+                              ? "bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80 border border-border"
+                          }`}
+                          title="Toggle Custom Bespoke / Catalog standard"
+                        >
+                          {it.isCustom ? "★ Custom Bespoke" : "Standard Catalog"}
+                        </button>
                         <Input
                           value={it.productName}
                           onChange={(e) => handleUpdateItem(idx, "productName", e.target.value)}
@@ -1089,6 +1100,112 @@ export default function QuotationComposer({
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
+                      </div>
+                    </div>
+
+                    {/* Buyer Reference Image / Artwork Upload Section */}
+                    <div
+                      className={`p-2.5 rounded-md border ${
+                        it.isCustom
+                          ? "bg-amber-50/50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900"
+                          : "bg-card border-border"
+                      } space-y-2`}
+                    >
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-3">
+                          {it.imageUrl ? (
+                            <div className="relative group/img w-14 h-14 shrink-0 rounded border border-border overflow-hidden bg-background shadow-2xs">
+                              <img
+                                src={it.imageUrl}
+                                alt={it.productName || "Rug preview"}
+                                className="w-full h-full object-cover"
+                              />
+                              <a
+                                href={it.imageUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white"
+                                title="Open full image"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            </div>
+                          ) : (
+                            <div className="w-14 h-14 shrink-0 rounded border border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-muted-foreground bg-muted/20">
+                              <ImagePlus className="h-4 w-4 opacity-50" />
+                              <span className="text-[8px] mt-0.5 opacity-60">No image</span>
+                            </div>
+                          )}
+
+                          <div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Label className="text-xs font-semibold text-foreground">
+                                {it.isCustom
+                                  ? "Buyer Design Reference / Inspiration Image"
+                                  : "Item Image"}
+                              </Label>
+                              {it.isCustom && it.imageUrl && (
+                                <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-amber-200/80 text-amber-900 border border-amber-300">
+                                  Attached to PDF
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">
+                              {it.isCustom
+                                ? "Upload sketch, photo or architectural CAD provided by buyer. Rendered in quotation & A4 PDF."
+                                : "Product thumbnail displayed in the quotation document."}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                          <CldUploadWidget
+                            onSuccess={(result: any) => {
+                              if (result?.info?.secure_url) {
+                                handleUpdateItem(idx, "imageUrl", result.info.secure_url);
+                                toast.success("Design reference image uploaded!");
+                              }
+                            }}
+                            uploadPreset="splendid_preset"
+                            options={{
+                              multiple: false,
+                              maxFiles: 1,
+                            }}
+                          >
+                            {({ open }) => (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => open()}
+                                className="h-7 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/10 shrink-0"
+                              >
+                                <Upload className="h-3 w-3" />
+                                <span>{it.imageUrl ? "Change Image" : "Upload Reference"}</span>
+                              </Button>
+                            )}
+                          </CldUploadWidget>
+
+                          <Input
+                            value={it.imageUrl || ""}
+                            onChange={(e) => handleUpdateItem(idx, "imageUrl", e.target.value)}
+                            placeholder="Or paste image URL (https://...)"
+                            className="h-7 text-[11px] font-mono bg-background flex-1 sm:w-56"
+                          />
+
+                          {it.imageUrl && (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => handleUpdateItem(idx, "imageUrl", null)}
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0"
+                              title="Remove image"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
 

@@ -29,3 +29,4 @@ export default async function EditQuotationPage({ params }: EditQuotationPagePro
 
   return <QuotationComposer initialData={quote} isNew={false} />;
 }
+
