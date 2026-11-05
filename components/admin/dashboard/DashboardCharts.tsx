@@ -75,7 +75,7 @@ export function DashboardCharts({
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Daily revenue trajectory and transaction volumes
+              Daily revenue trajectory (INR ₹) and transaction volumes
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export function DashboardCharts({
         <div className="flex items-center gap-4 py-3 text-xs border-b border-border/50 text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: chartTokens.revenue }} />
-            <span>Total Revenue:</span>
+            <span>Total Revenue (INR):</span>
             <span className="font-semibold text-foreground font-mono">
               ₹{totalPeriodRevenue.toLocaleString("en-IN")}
             </span>

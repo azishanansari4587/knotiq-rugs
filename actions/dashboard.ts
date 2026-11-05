@@ -4,6 +4,13 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
 import { getUnifiedLeads } from "@/actions/leads";
 import { LeadType } from "@/types/leads";
+import {
+  getLiveFxRates,
+  DEFAULT_FALLBACK_RATES,
+  convertOrderAmountToINR,
+} from "@/lib/currency/fx";
+
+export { convertOrderAmountToINR };
 
 export interface DashboardDateRange {
   rangeKey: string;
@@ -97,6 +104,7 @@ export interface DashboardData {
     customer: string;
     email: string;
     amount: string;
+    originalAmount?: string;
     status: string;
     date: string;
   }[];
@@ -273,6 +281,8 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
       activeProducts,
       // Recent orders list
       recentOrders,
+      // Live FX rates against base INR
+      liveFxRates,
     ] = await Promise.all([
       db.order.findMany({
         where: {
@@ -283,6 +293,8 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
           id: true,
           orderNumber: true,
           totalAmount: true,
+          currency: true,
+          fxRate: true,
           createdAt: true,
         },
         orderBy: { createdAt: "asc" },
@@ -295,6 +307,8 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
         },
         select: {
           totalAmount: true,
+          currency: true,
+          fxRate: true,
         },
       }),
 
@@ -371,6 +385,8 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
           id: true,
           orderNumber: true,
           totalAmount: true,
+          currency: true,
+          fxRate: true,
           status: true,
           createdAt: true,
           user: {
@@ -382,15 +398,17 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
           },
         },
       }),
+
+      getLiveFxRates().catch(() => DEFAULT_FALLBACK_RATES),
     ]);
 
-    // 1. REVENUE CALCULATION
+    // 1. REVENUE CALCULATION (All currencies converted to base INR)
     const currentRevenueTotal = currentOrders.reduce(
-      (acc, o) => acc + Number(o.totalAmount || 0),
+      (acc, o) => acc + convertOrderAmountToINR(o, liveFxRates),
       0
     );
     const prevRevenueTotal = prevOrders.reduce(
-      (acc, o) => acc + Number(o.totalAmount || 0),
+      (acc, o) => acc + convertOrderAmountToINR(o, liveFxRates),
       0
     );
     const revenueDelta = calculateDelta(currentRevenueTotal, prevRevenueTotal);
@@ -476,7 +494,7 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
       });
       const bucket = dayMap.get(dateKey);
       if (bucket) {
-        bucket.revenue += Number(order.totalAmount || 0);
+        bucket.revenue += convertOrderAmountToINR(order, liveFxRates);
         bucket.orders += 1;
       }
     }
@@ -641,13 +659,14 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
           href: "/admin/orders",
         },
         revenue: {
-          value: `₹${currentRevenueTotal.toLocaleString("en-IN")}`,
-          rawValue: currentRevenueTotal,
-          prevRawValue: prevRevenueTotal,
+          value: `₹${Math.round(currentRevenueTotal).toLocaleString("en-IN")}`,
+          rawValue: Math.round(currentRevenueTotal),
+          prevRawValue: Math.round(prevRevenueTotal),
           delta: revenueDelta,
           sparkline: revenueSparkline,
           sparklineColor: "#1B2A41",
           href: "/admin/orders",
+          subtext: "Converted to INR (₹) at locked/live FX",
         },
         lowStock: {
           value: lowStockVariants.length,
@@ -679,18 +698,25 @@ export async function getDashboardData(rangeKey = "30d"): Promise<DashboardData>
         timeSeries: timeSeriesChartData,
         pipeline: pipelineData,
       },
-      recentOrders: recentOrders.map((o) => ({
-        id: o.id,
-        orderNumber: o.orderNumber,
-        customer: `${o.user.firstName} ${o.user.lastName || ""}`.trim(),
-        email: o.user.email,
-        amount: `₹${Number(o.totalAmount).toLocaleString("en-IN")}`,
-        status: o.status,
-        date: new Date(o.createdAt).toLocaleDateString("en-IN", {
-          day: "numeric",
-          month: "short",
-        }),
-      })),
+      recentOrders: recentOrders.map((o) => {
+        const inrAmount = convertOrderAmountToINR(o, liveFxRates);
+        const isNonInr = o.currency && o.currency.toUpperCase() !== "INR";
+        return {
+          id: o.id,
+          orderNumber: o.orderNumber,
+          customer: `${o.user?.firstName || "Customer"} ${o.user?.lastName || ""}`.trim(),
+          email: o.user?.email || "No email",
+          amount: `₹${Math.round(inrAmount).toLocaleString("en-IN")}`,
+          originalAmount: isNonInr
+            ? `${(o.currency || "").toUpperCase()} ${Number(o.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : undefined,
+          status: o.status,
+          date: new Date(o.createdAt).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+          }),
+        };
+      }),
       lowStockProducts: lowStockVariants.map((v) => ({
         id: v.id,
         sku: v.sku,

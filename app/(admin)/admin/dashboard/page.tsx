@@ -6,7 +6,7 @@ import {
   Clock,
   Calculator,
   ShoppingBag,
-  DollarSign,
+  IndianRupee,
   Package,
   Handshake,
   ArrowUpRight,
@@ -102,14 +102,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
       {/* 2. QUIET KPI CARDS GRID (7 Required Metrics) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1: Revenue */}
+        {/* KPI 1: Revenue (All converted to INR) */}
         <QuietKpiCard
-          title="Revenue"
+          title="Revenue (INR)"
           value={kpis.revenue.value}
           delta={kpis.revenue.delta}
+          subtext={kpis.revenue.subtext}
           sparklineData={kpis.revenue.sparkline}
           sparklineColor="#1B2A41"
-          icon={<DollarSign className="w-3.5 h-3.5" />}
+          icon={<IndianRupee className="w-3.5 h-3.5" />}
           href="/admin/orders"
         />
 
@@ -243,6 +244,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono font-medium num text-foreground">
                         {order.amount}
+                        {order.originalAmount && (
+                          <span className="block text-[10px] text-muted-foreground font-mono">
+                            {order.originalAmount}
+                          </span>
+                        )}
                         <span className="block text-[10px] text-muted-foreground font-sans">
                           {order.date}
                         </span>

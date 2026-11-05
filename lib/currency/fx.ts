@@ -160,3 +160,69 @@ export function toStripeMinorUnits(amount: number, currency: string = "USD"): nu
   }
   return Math.round(amount * 100);
 }
+
+/**
+ * Converts an order's total amount from its presentment currency into base INR (₹).
+ * 
+ * In Knotiq Rugs, fxRate represents: 1 INR = fxRate in target currency.
+ * (e.g. 1 INR = 0.012 USD, 1 INR = 0.011 EUR, 1 INR = 0.044 AED).
+ * Therefore: INR Amount = Target Amount / fxRate.
+ * 
+ * If fxRate was stored inverted (e.g. 1 USD = 83.5 INR, fxRate >= 10),
+ * it safely calculates Target Amount * fxRate.
+ */
+export function convertOrderAmountToINR(
+  order: {
+    totalAmount: any;
+    currency?: string | null;
+    fxRate?: any;
+  },
+  liveRates: Record<string, number> = DEFAULT_FALLBACK_RATES
+): number {
+  const rawAmount = Number(order.totalAmount || 0);
+  if (!rawAmount || isNaN(rawAmount)) return 0;
+
+  const currency = (order.currency || "INR").trim().toUpperCase();
+  if (currency === "INR") {
+    return rawAmount;
+  }
+
+  // 1. Order's stored fxRate snapshot
+  const orderFx =
+    order.fxRate !== null && order.fxRate !== undefined ? Number(order.fxRate) : null;
+
+  if (orderFx && !isNaN(orderFx) && orderFx > 0) {
+    // If orderFx is stored as "1 INR = X currency" (e.g. 0.012 for USD, 0.044 for AED):
+    if (orderFx <= 1 && currency !== "JPY") {
+      return Math.round((rawAmount / orderFx) * 100) / 100;
+    }
+    // If JPY (where 1 INR ~ 1.85 JPY)
+    if (currency === "JPY" && orderFx > 1 && orderFx < 10) {
+      return Math.round((rawAmount / orderFx) * 100) / 100;
+    }
+    // If fxRate was stored inverted (e.g. 83.5 INR per USD):
+    if (orderFx >= 10 && currency !== "JPY") {
+      return Math.round(rawAmount * orderFx * 100) / 100;
+    }
+    return Math.round((rawAmount / orderFx) * 100) / 100;
+  }
+
+  // 2. Live / Fallback FX rates relative to base INR
+  const rate = liveRates[currency] ?? DEFAULT_FALLBACK_RATES[currency];
+  if (rate && rate > 0) {
+    return Math.round((rawAmount / rate) * 100) / 100;
+  }
+
+  // 3. Fallback static multiplier if unknown
+  const multiplierTable: Record<string, number> = {
+    USD: 84.0,
+    EUR: 91.5,
+    GBP: 107.0,
+    AED: 22.8,
+    CAD: 62.0,
+    AUD: 55.0,
+    SGD: 63.0,
+  };
+  const multiplier = multiplierTable[currency] || 1.0;
+  return Math.round(rawAmount * multiplier * 100) / 100;
+}
