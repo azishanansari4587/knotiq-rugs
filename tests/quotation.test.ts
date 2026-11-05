@@ -383,4 +383,64 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
     assert.ok(html.includes("Client Visual Reference &amp; Atelier Loom Calibration") || html.includes("Client Visual Reference & Atelier Loom Calibration"));
     assert.ok(html.includes("Bespoke Commission Archive"));
   });
+
+  test("calculates rug area and estimates weight accurately, rendering pile height, unit area rate and weight on quotation document", async () => {
+    const { parseRugDimensions, estimateRugWeight } = await import(
+      "../lib/quotations/dimensions"
+    );
+    const { renderQuotationDocumentHtml } = await import(
+      "../lib/quotations/document-html"
+    );
+
+    // 1. Test Dimensions Parsing (feet & cm)
+    const feetDims = parseRugDimensions("8' x 10' (240 x 300 cm)");
+    assert.equal(feetDims.sqFt, 80);
+    assert.equal(feetDims.sqM, 7.43);
+
+    // 2. Test Weight Estimation
+    const weightEst = estimateRugWeight({ sizeStr: "8' x 10'", craft: "Hand-Knotted" });
+    assert.ok(weightEst.kg && weightEst.kg > 20);
+    assert.ok(weightEst.formattedText?.includes("kg"));
+
+    // 3. Test Quotation Document Rendering with Pile Height, Rate Basis, and Approx Weight
+    const quoteWithSpecs: any = {
+      id: "q_spec_test",
+      quoteNumber: "KQ-26-0105",
+      version: 1,
+      status: "SENT",
+      issueDate: new Date().toISOString(),
+      validUntil: new Date().toISOString(),
+      currency: "EUR",
+      buyerName: "Matteo Rossi",
+      buyerCountry: "IT",
+      subtotalAmount: 3200,
+      totalAmount: 3200,
+      totalInWords: "Three Thousand Two Hundred Euros",
+      incoterm: "DAP",
+      items: [
+        {
+          id: "it_spec_1",
+          productName: "Heritage Oushak Rug",
+          size: "8' x 10' (240 x 300 cm)",
+          quantity: 1,
+          unitPrice: 3200,
+          lineTotal: 3200,
+          pileHeight: "14-16mm Plush",
+          areaUnit: "SQ_FT",
+          areaValue: 80,
+          unitAreaRate: 40,
+          approxWeight: "Approx. 28 kg (62 lbs)",
+          craft: "Hand-Knotted",
+          isCustom: true,
+        },
+      ],
+    };
+
+    const docHtml = renderQuotationDocumentHtml(quoteWithSpecs);
+
+    assert.ok(docHtml.includes("14-16mm Plush"), "Pile Height should be rendered");
+    assert.ok(docHtml.includes("Pricing Basis:"), "Pricing basis should be rendered");
+    assert.ok(docHtml.includes("40.00 / sq ft") || docHtml.includes("40 / sq ft"), "Unit area rate should be rendered");
+    assert.ok(docHtml.includes("Approx. 28 kg (62 lbs)"), "Approx weight should be rendered");
+  });
 });

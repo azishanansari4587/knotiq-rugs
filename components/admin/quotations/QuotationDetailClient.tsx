@@ -461,15 +461,30 @@ export default function QuotationDetailClient({ quote }: QuotationDetailClientPr
                           </div>
                         </td>
                         <td className="py-3 px-3 text-foreground whitespace-nowrap">
-                          {it.size}
+                          <div>{it.size}</div>
                           {it.color && (
                             <span className="block text-[11px] text-muted-foreground">{it.color}</span>
+                          )}
+                          {(it.unitAreaRate || (it.customSpecs as any)?.unitAreaRate) && (
+                            <span className="block text-[10px] text-amber-700 dark:text-amber-400 font-medium mt-0.5">
+                              {quote.currency} {Number(it.unitAreaRate || (it.customSpecs as any)?.unitAreaRate).toFixed(2)} / {(it.areaUnit || (it.customSpecs as any)?.areaUnit) === "SQ_M" ? "m²" : "sq ft"}
+                            </span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-muted-foreground">
                           <span>{it.craft || "Hand-Knotted"}</span>
                           {it.material && (
                             <span className="block text-[10px] text-muted-foreground/80">{it.material}</span>
+                          )}
+                          {it.pileHeight && (
+                            <span className="block text-[10px] text-foreground font-medium mt-0.5">
+                              Pile: {it.pileHeight}
+                            </span>
+                          )}
+                          {(it.approxWeight || (it.customSpecs as any)?.approxWeight) && (
+                            <span className="block text-[10px] text-muted-foreground mt-0.5">
+                              Weight: {it.approxWeight || (it.customSpecs as any)?.approxWeight}
+                            </span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-center font-semibold text-foreground num">

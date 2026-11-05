@@ -69,6 +69,7 @@ import {
   sendQuotationEmailAction,
   uploadQuotationReferenceImageAction,
 } from "@/actions/admin-quotations";
+import { parseRugDimensions, estimateRugWeight } from "@/lib/quotations/dimensions";
 import { COMPANY_FACTS } from "@/lib/company-facts";
 
 interface QuotationComposerProps {
@@ -138,6 +139,10 @@ export default function QuotationComposer({
           craft: it.craft || "Hand-Knotted",
           quality: it.quality || "100 Knots/sq inch",
           pileHeight: it.pileHeight || "10-12mm",
+          areaUnit: it.areaUnit || (it.customSpecs as any)?.areaUnit || "SQ_FT",
+          areaValue: it.areaValue ?? (it.customSpecs as any)?.areaValue ?? 80,
+          unitAreaRate: it.unitAreaRate ?? (it.customSpecs as any)?.unitAreaRate ?? (it.unitPrice ? Math.round((Number(it.unitPrice) / 80) * 100) / 100 : 40),
+          approxWeight: it.approxWeight || (it.customSpecs as any)?.approxWeight || "Approx. 28 kg (62 lbs)",
           material: it.material || "Hand-spun New Zealand Wool & Pure Mulberry Silk",
           origin: it.origin || "Handmade in Bhadohi, India",
           hsCode: it.hsCode || null,
@@ -164,6 +169,10 @@ export default function QuotationComposer({
             craft: "Hand-Knotted",
             quality: "100 KPSI",
             pileHeight: "10-12mm",
+            areaUnit: "SQ_FT",
+            areaValue: 80,
+            unitAreaRate: 40,
+            approxWeight: "Approx. 28 kg (62 lbs)",
             material: "New Zealand Wool & Bamboo Silk",
             origin: "Handmade in Bhadohi, India",
             size: '8\' x 10\' (240 x 300 cm)',
@@ -349,6 +358,11 @@ export default function QuotationComposer({
         ? variant.price
         : Math.round(variant.price * fxRateToINR * 100) / 100;
 
+    const dims = parseRugDimensions(variant.size);
+    const weightEst = estimateRugWeight({ sizeStr: variant.size, craft: product.craft });
+    const areaSqFt = dims.sqFt || 80;
+    const unitAreaRate = Math.round((unitPriceConverted / areaSqFt) * 100) / 100;
+
     const newItem = {
       id: `item_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       productId: product.id,
@@ -360,6 +374,10 @@ export default function QuotationComposer({
       craft: product.craft || "Hand-Knotted",
       quality: "100 KPSI",
       pileHeight: product.pileHeight || "10-12mm",
+      areaUnit: "SQ_FT",
+      areaValue: areaSqFt,
+      unitAreaRate: unitAreaRate,
+      approxWeight: weightEst.formattedText || "Approx. 28 kg (62 lbs)",
       material: product.material,
       origin: "Handmade in Bhadohi, India",
       size: variant.size,
@@ -382,6 +400,13 @@ export default function QuotationComposer({
 
   // Add Custom Bespoke Line
   const handleAddCustomLine = () => {
+    const customSize = '9\' x 12\' (274 x 366 cm)';
+    const dims = parseRugDimensions(customSize);
+    const weightEst = estimateRugWeight({ sizeStr: customSize, craft: "Hand-Knotted" });
+    const unitPriceVal = currency === "INR" ? 280000 : 3400;
+    const areaSqFt = dims.sqFt || 108;
+    const unitAreaRate = Math.round((unitPriceVal / areaSqFt) * 100) / 100;
+
     const newItem = {
       id: `custom_${Date.now()}`,
       productId: null,
@@ -392,15 +417,19 @@ export default function QuotationComposer({
       collection: "Bespoke Atelier",
       craft: "Hand-Knotted",
       quality: "100 KPSI",
-      pileHeight: "10-12mm",
+      pileHeight: "12-14mm",
+      areaUnit: "SQ_FT",
+      areaValue: areaSqFt,
+      unitAreaRate: unitAreaRate,
+      approxWeight: weightEst.formattedText || "Approx. 38 kg (84 lbs)",
       material: "Pure New Zealand Wool & Natural Silk",
       origin: "Handmade in Bhadohi, India",
-      size: '9\' x 12\' (274 x 366 cm)',
+      size: customSize,
       shape: "Rectangular",
       color: "Custom Palette",
       isCustom: true,
       quantity: 1,
-      unitPrice: currency === "INR" ? 280000 : 3400,
+      unitPrice: unitPriceVal,
       unitPriceBaseINR: 280000,
       lineDiscount: 0,
       leadTimeWeeks: "12-14 Weeks",
@@ -408,6 +437,56 @@ export default function QuotationComposer({
     };
     setItems((prev) => [...prev, newItem]);
     toast.success("Added bespoke custom rug line");
+  };
+
+  // Auto-calc area from size string
+  const handleAutoCalcArea = (idx: number, sizeStr: string, unit: string) => {
+    const { sqFt, sqM } = parseRugDimensions(sizeStr);
+    const area = unit === "SQ_M" ? sqM : sqFt;
+    if (area) {
+      handleUpdateItem(idx, "areaValue", area);
+      const it = items[idx];
+      if (it.unitPrice && (!it.unitAreaRate || it.unitAreaRate === 0)) {
+        const rate = Math.round((it.unitPrice / area) * 100) / 100;
+        handleUpdateItem(idx, "unitAreaRate", rate);
+      } else if (it.unitAreaRate) {
+        handleUpdateItem(idx, "unitPrice", Math.round(it.unitAreaRate * area * 100) / 100);
+      }
+      toast.success(`Calculated area: ${area} ${unit === "SQ_M" ? "m²" : "sq ft"}`);
+    } else {
+      toast.error("Could not parse dimensions from size. Enter area manually.");
+    }
+  };
+
+  // Auto-estimate weight based on size and craft
+  const handleAutoEstimateWeight = (idx: number, sizeStr: string, areaVal?: number, unit?: string) => {
+    const it = items[idx];
+    const est = estimateRugWeight({
+      sizeStr,
+      areaValue: areaVal,
+      areaUnit: unit,
+      craft: it?.craft,
+    });
+    if (est.formattedText) {
+      handleUpdateItem(idx, "approxWeight", est.formattedText);
+      toast.success(`Estimated weight: ${est.formattedText}`);
+    } else {
+      toast.info("Please enter size (e.g. 8x10 ft) or area to estimate weight.");
+    }
+  };
+
+  // Recalculate area and rate when unit toggles between SQ_FT and SQ_M
+  const handleRecalculateAreaRate = (idx: number, newUnit: string, currentArea?: number, unitPrice?: number) => {
+    if (!currentArea || !unitPrice) return;
+    let newArea = currentArea;
+    if (newUnit === "SQ_M") {
+      newArea = Math.round(currentArea * 0.092903 * 100) / 100;
+    } else {
+      newArea = Math.round(currentArea * 10.7639 * 10) / 10;
+    }
+    handleUpdateItem(idx, "areaValue", newArea);
+    const newRate = Math.round((unitPrice / newArea) * 100) / 100;
+    handleUpdateItem(idx, "unitAreaRate", newRate);
   };
 
   // Remove Item
@@ -522,6 +601,16 @@ export default function QuotationComposer({
         craft: it.craft,
         quality: it.quality,
         pileHeight: it.pileHeight,
+        areaUnit: it.areaUnit,
+        areaValue: it.areaValue,
+        unitAreaRate: it.unitAreaRate,
+        approxWeight: it.approxWeight,
+        customSpecs: {
+          areaUnit: it.areaUnit,
+          areaValue: it.areaValue,
+          unitAreaRate: it.unitAreaRate,
+          approxWeight: it.approxWeight,
+        },
         material: it.material,
         origin: it.origin,
         size: it.size,
@@ -614,6 +703,17 @@ export default function QuotationComposer({
         craft: it.craft || null,
         quality: it.quality || null,
         pileHeight: it.pileHeight || null,
+        unitAreaRate: it.unitAreaRate ? Number(it.unitAreaRate) : null,
+        areaUnit: it.areaUnit || "SQ_FT",
+        areaValue: it.areaValue ? Number(it.areaValue) : null,
+        approxWeight: it.approxWeight || null,
+        customSpecs: {
+          ...(typeof it.customSpecs === "object" && it.customSpecs ? it.customSpecs : {}),
+          unitAreaRate: it.unitAreaRate ? Number(it.unitAreaRate) : null,
+          areaUnit: it.areaUnit || "SQ_FT",
+          areaValue: it.areaValue ? Number(it.areaValue) : null,
+          approxWeight: it.approxWeight || null,
+        },
         material: it.material || null,
         origin: it.origin || "Handmade in Bhadohi, India",
         hsCode: it.hsCode || null,
@@ -1308,6 +1408,108 @@ export default function QuotationComposer({
                           value={it.unitPrice}
                           onChange={(e) => handleUpdateItem(idx, "unitPrice", Number(e.target.value) || 0)}
                           className="h-7 text-xs mt-0.5 font-semibold num"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Rate Basis (Price per ft / m), Area, Pile Height (Manual) & Approx Weight */}
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs p-2.5 rounded bg-muted/40 border border-border/60">
+                      <div>
+                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
+                          <span>Rate Basis (ft / m)</span>
+                          <span className="text-[9px] text-muted-foreground font-normal">Pricing</span>
+                        </Label>
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <Select
+                            value={it.areaUnit || "SQ_FT"}
+                            onValueChange={(val) => {
+                              handleUpdateItem(idx, "areaUnit", val);
+                              handleRecalculateAreaRate(idx, val, it.areaValue, it.unitPrice);
+                            }}
+                          >
+                            <SelectTrigger className="h-7 text-[11px] w-24">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="SQ_FT">/ sq ft</SelectItem>
+                              <SelectItem value="SQ_M">/ m²</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={it.unitAreaRate ?? ""}
+                            onChange={(e) => {
+                              const rate = parseFloat(e.target.value);
+                              handleUpdateItem(idx, "unitAreaRate", isNaN(rate) ? null : rate);
+                              if (!isNaN(rate) && it.areaValue) {
+                                handleUpdateItem(idx, "unitPrice", Math.round(rate * it.areaValue * 100) / 100);
+                              }
+                            }}
+                            placeholder={it.areaUnit === "SQ_M" ? "Rate / m²" : "Rate / sq ft"}
+                            className="h-7 text-xs num font-medium flex-1"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
+                          <span>Area ({it.areaUnit === "SQ_M" ? "m²" : "sq ft"})</span>
+                          <button
+                            type="button"
+                            onClick={() => handleAutoCalcArea(idx, it.size, it.areaUnit || "SQ_FT")}
+                            className="text-[9px] text-primary hover:underline font-normal"
+                            title="Auto calculate area from dimensions"
+                          >
+                            Auto calc
+                          </button>
+                        </Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          value={it.areaValue ?? ""}
+                          onChange={(e) => {
+                            const area = parseFloat(e.target.value);
+                            handleUpdateItem(idx, "areaValue", isNaN(area) ? null : area);
+                            if (!isNaN(area) && it.unitAreaRate) {
+                              handleUpdateItem(idx, "unitPrice", Math.round(it.unitAreaRate * area * 100) / 100);
+                            }
+                          }}
+                          placeholder={it.areaUnit === "SQ_M" ? "e.g. 7.43" : "e.g. 80.0"}
+                          className="h-7 text-xs mt-0.5 num"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
+                          <span>Pile Height</span>
+                          <span className="text-[9px] text-amber-700 dark:text-amber-400 font-medium">Manual</span>
+                        </Label>
+                        <Input
+                          value={it.pileHeight || ""}
+                          onChange={(e) => handleUpdateItem(idx, "pileHeight", e.target.value)}
+                          placeholder="e.g. 10-12mm / 8mm"
+                          className="h-7 text-xs mt-0.5 font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-[10px] font-semibold text-foreground flex items-center justify-between">
+                          <span>Approx. Weight</span>
+                          <button
+                            type="button"
+                            onClick={() => handleAutoEstimateWeight(idx, it.size, it.areaValue, it.areaUnit)}
+                            className="text-[9px] text-primary hover:underline font-normal"
+                            title="Estimate weight based on dimensions"
+                          >
+                            Estimate
+                          </button>
+                        </Label>
+                        <Input
+                          value={it.approxWeight || ""}
+                          onChange={(e) => handleUpdateItem(idx, "approxWeight", e.target.value)}
+                          placeholder="e.g. 28 kg (62 lbs)"
+                          className="h-7 text-xs mt-0.5"
                         />
                       </div>
                     </div>

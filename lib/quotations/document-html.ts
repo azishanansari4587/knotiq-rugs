@@ -75,11 +75,22 @@ export function renderQuotationDocumentHtml(
         ? `<div style="text-align: center;"><img src="${item.imageUrl}" alt="${item.productName}" style="width:64px; height:64px; object-fit:cover; border-radius:4px; border:1px solid #E2D9CB; display:block; margin:0 auto;" />${item.isCustom ? `<span style="font-size:7.5px; font-weight:700; color:#A88A4E; text-transform:uppercase; display:block; margin-top:2px;">Design Ref</span>` : ""}</div>`
         : `<div style="width:64px; height:64px; background:#F2ECE2; border:1px solid #E2D9CB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#A88A4E; font-weight:600; margin:0 auto;">RUG</div>`;
 
+      const customSpecs = ((item as any).customSpecs || {}) as any;
+      const areaUnit = (item as any).areaUnit || customSpecs.areaUnit || "SQ_FT";
+      const areaUnitLabel = areaUnit === "SQ_M" ? "m²" : "sq ft";
+      const unitAreaRate = (item as any).unitAreaRate ?? customSpecs.unitAreaRate;
+      const areaValue = (item as any).areaValue ?? customSpecs.areaValue;
+      const approxWeight = (item as any).approxWeight || customSpecs.approxWeight;
+      const pileHeight = (item as any).pileHeight;
+
+      const rateDisplay = unitAreaRate
+        ? `${quote.currency} ${Number(unitAreaRate).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / ${areaUnitLabel}`
+        : null;
+
       const specDetails = [
         item.craft ? `Craft: ${item.craft}` : null,
         item.quality ? `Quality: ${item.quality}` : null,
         item.material ? `Material: ${item.material}` : null,
-        item.pileHeight ? `Pile: ${item.pileHeight}` : null,
         item.origin ? `Origin: ${item.origin}` : "Origin: Bhadohi, India",
       ]
         .filter(Boolean)
@@ -103,8 +114,18 @@ export function renderQuotationDocumentHtml(
                 ? `<div style="font-size: 10px; color: #5F574D; margin-top: 3px; line-height: 1.4;">${specDetails}</div>`
                 : ""
             }
-            <div style="font-size: 11px; color: #1F1B16; margin-top: 4px;">
-              <strong>Size:</strong> ${item.size} ${item.color ? `&bull; <strong>Colour:</strong> ${item.color}` : ""}
+            <div style="font-size: 11px; color: #1F1B16; margin-top: 4px; line-height: 1.45;">
+              <strong>Dimensions:</strong> ${item.size} ${item.color ? `&bull; <strong>Colour:</strong> ${item.color}` : ""}
+              ${
+                rateDisplay
+                  ? `<br /><span style="color:#A88A4E; font-weight:600;">Pricing Basis:</span> ${areaValue ? `${areaValue} ${areaUnitLabel} @ ` : ""}<strong>${rateDisplay}</strong>`
+                  : ""
+              }
+              ${
+                (pileHeight || approxWeight)
+                  ? `<br />${pileHeight ? `<strong>Pile Height:</strong> ${pileHeight}` : ""}${pileHeight && approxWeight ? ` &bull; ` : ""}${approxWeight ? `<strong>Approx. Weight:</strong> ${approxWeight}` : ""}`
+                  : ""
+              }
             </div>
             ${
               item.description
@@ -311,6 +332,17 @@ export function renderQuotationDocumentHtml(
               <td style="color: #5F574D; padding: 2px 0;">Payment Terms:</td>
               <td style="font-weight: 600; color: #1F1B16; text-align: right;">${quote.paymentTerms || "50% Advance / 50% Before Dispatch"}</td>
             </tr>
+            ${
+              quote.items?.some((it: any) => it.approxWeight || (it.customSpecs as any)?.approxWeight)
+                ? `<tr>
+                    <td style="color: #5F574D; padding: 2px 0;">Est. Weight:</td>
+                    <td style="font-weight: 600; color: #1B2A41; text-align: right;">${quote.items
+                      .map((it: any) => it.approxWeight || (it.customSpecs as any)?.approxWeight)
+                      .filter(Boolean)
+                      .join(", ")}</td>
+                   </tr>`
+                : ""
+            }
           </table>
         </td>
       </tr>

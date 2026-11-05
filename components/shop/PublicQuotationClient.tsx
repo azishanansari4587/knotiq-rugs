@@ -424,6 +424,19 @@ export default function PublicQuotationClient({ quote }: PublicQuotationClientPr
                           )}
                         </p>
                         <p className="text-xs text-[#7B8494]">{it.size} · {it.craft || "Hand-Knotted"}</p>
+                        {it.pileHeight && (
+                          <p className="text-[11px] text-[#1F1B16]">Pile Height: <strong>{it.pileHeight}</strong></p>
+                        )}
+                        {(it.unitAreaRate || (it.customSpecs as any)?.unitAreaRate) && (
+                          <p className="text-[11px] text-[#A88A4E] font-medium">
+                            Rate: {quote.currency} {Number(it.unitAreaRate || (it.customSpecs as any)?.unitAreaRate).toFixed(2)} / {(it.areaUnit || (it.customSpecs as any)?.areaUnit) === "SQ_M" ? "m²" : "sq ft"}
+                          </p>
+                        )}
+                        {(it.approxWeight || (it.customSpecs as any)?.approxWeight) && (
+                          <p className="text-[11px] text-[#7B8494]">
+                            Weight: {it.approxWeight || (it.customSpecs as any)?.approxWeight}
+                          </p>
+                        )}
                         {it.isCustom && it.imageUrl && (
                           <p className="text-[10px] text-[#A88A4E] font-medium">📷 Client Design Reference Attached</p>
                         )}

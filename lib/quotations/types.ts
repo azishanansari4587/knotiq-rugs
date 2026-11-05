@@ -78,6 +78,10 @@ export interface QuoteItemInput {
   color?: string | null;
   isCustom?: boolean;
   customSpecs?: Record<string, unknown> | null;
+  unitAreaRate?: number | null;
+  areaUnit?: "SQ_FT" | "SQ_M" | string | null;
+  areaValue?: number | null;
+  approxWeight?: string | null;
   quantity: number;
   unitPrice: number; // In quote currency
   unitPriceBaseINR?: number | null;
@@ -219,6 +223,11 @@ export interface PublicQuoteView {
     size: string;
     color?: string | null;
     isCustom: boolean;
+    customSpecs?: Record<string, any> | null;
+    unitAreaRate?: number | null;
+    areaUnit?: string | null;
+    areaValue?: number | null;
+    approxWeight?: string | null;
     quantity: number;
     unitPrice: number;
     lineDiscount: number;
