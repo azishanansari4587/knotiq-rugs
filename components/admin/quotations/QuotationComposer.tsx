@@ -36,6 +36,7 @@ import {
   ImagePlus,
   Upload,
   X,
+  Loader2,
 } from "lucide-react";
 import { CldUploadWidget } from "next-cloudinary";
 import { toast } from "sonner";
@@ -66,6 +67,7 @@ import {
   searchBuyersForQuotation,
   getQuotationLiveRatesAction,
   sendQuotationEmailAction,
+  uploadQuotationReferenceImageAction,
 } from "@/actions/admin-quotations";
 import { COMPANY_FACTS } from "@/lib/company-facts";
 
@@ -221,6 +223,7 @@ export default function QuotationComposer({
   const [emailSubject, setEmailSubject] = useState("");
   const [emailCustomMessage, setEmailCustomMessage] = useState("");
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [uploadingItemIndex, setUploadingItemIndex] = useState<number | null>(null);
 
   // Zoom / View scale
   const [previewZoom, setPreviewZoom] = useState<number>(100);
@@ -423,6 +426,29 @@ export default function QuotationComposer({
       copy[index] = { ...copy[index], [field]: value };
       return copy;
     });
+  };
+
+  // Direct File Upload from Device
+  const handleDirectFileSelect = async (idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingItemIndex(idx);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await uploadQuotationReferenceImageAction(formData);
+      if (!res.success || !res.url) {
+        throw new Error(res.error || "Failed to upload file");
+      }
+      handleUpdateItem(idx, "imageUrl", res.url);
+      toast.success("Design reference uploaded successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to upload image file.");
+    } finally {
+      setUploadingItemIndex(null);
+      e.target.value = "";
+    }
   };
 
   // 3. Deterministic Real-time Pricing Calculation
@@ -1158,7 +1184,41 @@ export default function QuotationComposer({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+                          {/* Direct Device File Upload */}
+                          <label className="cursor-pointer inline-flex">
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/avif"
+                              className="hidden"
+                              disabled={uploadingItemIndex === idx}
+                              onChange={(e) => handleDirectFileSelect(idx, e)}
+                            />
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              asChild
+                              disabled={uploadingItemIndex === idx}
+                              className="h-7 text-xs gap-1 border-primary/40 text-primary hover:bg-primary/10 shrink-0 pointer-events-none"
+                            >
+                              <span>
+                                {uploadingItemIndex === idx ? (
+                                  <>
+                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                    <span>Uploading...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="h-3 w-3" />
+                                    <span>{it.imageUrl ? "Replace File" : "Choose File"}</span>
+                                  </>
+                                )}
+                              </span>
+                            </Button>
+                          </label>
+
+                          {/* Cloudinary Upload Widget (Unblocked via CSP) */}
                           <CldUploadWidget
                             onSuccess={(result: any) => {
                               if (result?.info?.secure_url) {
@@ -1176,12 +1236,13 @@ export default function QuotationComposer({
                               <Button
                                 type="button"
                                 size="sm"
-                                variant="outline"
+                                variant="ghost"
                                 onClick={() => open()}
-                                className="h-7 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/10 shrink-0"
+                                className="h-7 text-xs gap-1 text-muted-foreground hover:text-foreground shrink-0 border border-border/60"
+                                title="Open Cloudinary Media Widget"
                               >
-                                <Upload className="h-3 w-3" />
-                                <span>{it.imageUrl ? "Change Image" : "Upload Reference"}</span>
+                                <ImagePlus className="h-3 w-3" />
+                                <span className="hidden sm:inline">Cloudinary</span>
                               </Button>
                             )}
                           </CldUploadWidget>
@@ -1190,7 +1251,7 @@ export default function QuotationComposer({
                             value={it.imageUrl || ""}
                             onChange={(e) => handleUpdateItem(idx, "imageUrl", e.target.value)}
                             placeholder="Or paste image URL (https://...)"
-                            className="h-7 text-[11px] font-mono bg-background flex-1 sm:w-56"
+                            className="h-7 text-[11px] font-mono bg-background flex-1 sm:w-48"
                           />
 
                           {it.imageUrl && (

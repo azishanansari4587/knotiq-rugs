@@ -1497,3 +1497,96 @@ export async function getQuotationLiveRatesAction() {
     return { success: false, error: error.message || "Failed to fetch live FX rates" };
   }
 }
+
+/**
+ * Direct file upload server action for quotation buyer design references.
+ * Uploads directly to Cloudinary without depending on client-side iframes or third-party cookies.
+ */
+export async function uploadQuotationReferenceImageAction(formData: FormData) {
+  try {
+    await requireAdmin();
+    const file = formData.get("file") as File | null;
+    if (!file) {
+      return { success: false, error: "No file provided." };
+    }
+
+    if (!file.type.startsWith("image/")) {
+      return {
+        success: false,
+        error: "Only image files (JPEG, PNG, WEBP, AVIF) are accepted.",
+      };
+    }
+
+    if (file.size > 12 * 1024 * 1024) {
+      return { success: false, error: "File exceeds 12MB limit." };
+    }
+
+    const cloudName =
+      process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
+      process.env.CLOUD_NAME ||
+      process.env.NEW_CLOUD_NAME ||
+      "ibqqiajv";
+    const apiKey = process.env.API_KEY || process.env.NEW_API_KEY;
+    const apiSecret = process.env.API_SECRET || process.env.NEW_API_SECRET;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // If server has API Key + Secret, use Cloudinary v2 SDK uploader
+    if (apiKey && apiSecret) {
+      const cloudinary = (await import("cloudinary")).v2;
+      cloudinary.config({
+        cloud_name: cloudName,
+        api_key: apiKey,
+        api_secret: apiSecret,
+      });
+
+      const uploadResult = await new Promise<any>((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            folder: "KnotiqRugs/quotations",
+            transformation: [{ width: 1600, height: 1600, crop: "limit", quality: "auto:good" }],
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        );
+        stream.end(buffer);
+      });
+
+      return {
+        success: true,
+        url: uploadResult.secure_url || uploadResult.url,
+      };
+    }
+
+    // Unsigned upload fallback
+    const unsignedFormData = new FormData();
+    const blob = new Blob([buffer], { type: file.type });
+    unsignedFormData.append("file", blob, file.name);
+    unsignedFormData.append("upload_preset", "splendid_preset");
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: "POST",
+      body: unsignedFormData,
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      throw new Error(data.error?.message || "Failed to upload image to Cloudinary");
+    }
+
+    return {
+      success: true,
+      url: data.secure_url,
+    };
+  } catch (err: any) {
+    console.error("Direct quotation image upload failed:", err);
+    return {
+      success: false,
+      error: err.message || "Failed to upload image.",
+    };
+  }
+}
+

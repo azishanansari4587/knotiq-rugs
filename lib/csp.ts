@@ -34,6 +34,10 @@ export function buildCspPolicy(nonce?: string): {
     "https://*.razorpay.com",
     "https://js.stripe.com",
     "https://*.stripe.com",
+    // Cloudinary Upload Widget & Scripts
+    "https://widget.cloudinary.com",
+    "https://*.cloudinary.com",
+    "https://upload-widget.cloudinary.com",
   ];
 
   if (nonce) {
@@ -57,6 +61,7 @@ export function buildCspPolicy(nonce?: string): {
       "blob:",
       // CDNs & Stock imagery
       "https://res.cloudinary.com",
+      "https://*.cloudinary.com",
       "https://images.unsplash.com",
       "https://images.pexels.com",
       // Google Analytics & Tag Manager & DoubleClick
@@ -89,7 +94,12 @@ export function buildCspPolicy(nonce?: string): {
       "https://api.stripe.com",
       "https://*.stripe.com",
       "https://checkout.stripe.com",
+      // Cloudinary APIs & Upload endpoints
       "https://res.cloudinary.com",
+      "https://api.cloudinary.com",
+      "https://*.cloudinary.com",
+      "https://widget.cloudinary.com",
+      "https://upload-widget.cloudinary.com",
     ],
     "frame-src": [
       "'self'",
@@ -103,9 +113,13 @@ export function buildCspPolicy(nonce?: string): {
       "https://js.stripe.com",
       "https://*.stripe.com",
       "https://checkout.stripe.com",
+      // Cloudinary Upload Widget iframe
+      "https://widget.cloudinary.com",
+      "https://*.cloudinary.com",
+      "https://upload-widget.cloudinary.com",
     ],
     "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
-    "media-src": ["'self'", "https://res.cloudinary.com"],
+    "media-src": ["'self'", "https://res.cloudinary.com", "https://*.cloudinary.com"],
     "frame-ancestors": ["'self'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
