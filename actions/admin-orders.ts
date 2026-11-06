@@ -84,6 +84,7 @@ export async function getAdminOrderDetails(orderId: string) {
         shippingTotal: Number(order.shippingTotal),
         taxTotal: Number(order.taxTotal),
         totalAmount: Number(order.totalAmount),
+        fxRate: order.fxRate ? Number(order.fxRate) : null,
         items: order.items.map((i) => ({
           ...i,
           price: Number(i.price),

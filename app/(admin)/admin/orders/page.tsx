@@ -40,20 +40,44 @@ export default async function AdminOrdersPage({
         );
     }
 
-    // Convert Decimal to number for client component
-    const ordersWithNumbers = (result.orders || []).map((order) => ({
-        ...order,
-        totalAmount: Number(order.totalAmount),
+    // Convert Prisma Decimal objects and nested records to plain serializable primitives for Client Components
+    const sanitizedOrders = (result.orders || []).map((order: any) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        currency: order.currency || "INR",
+        totalAmount: Number(order.totalAmount || 0),
+        subtotal: Number(order.subtotal || 0),
+        discountTotal: Number(order.discountTotal || 0),
+        shippingTotal: Number(order.shippingTotal || 0),
+        taxTotal: Number(order.taxTotal || 0),
+        fxRate: order.fxRate ? Number(order.fxRate) : null,
+        status: String(order.status),
+        isPaid: Boolean(order.isPaid),
+        createdAt: order.createdAt instanceof Date ? order.createdAt.toISOString() : String(order.createdAt),
+        user: order.user
+            ? {
+                  id: order.user.id,
+                  firstName: order.user.firstName || "",
+                  lastName: order.user.lastName || null,
+                  email: order.user.email || "",
+              }
+            : null,
+        items: (order.items || []).map((item: any) => ({
+            id: item.id,
+            name: item.name,
+            quantity: Number(item.quantity || 1),
+            price: item.price ? Number(item.price) : undefined,
+        })),
     }));
 
     return (
         <AdminOrdersClient
-            orders={ordersWithNumbers}
+            orders={sanitizedOrders}
             pagination={
                 result.pagination || {
                     page: 1,
                     limit: 20,
-                    total: ordersWithNumbers.length,
+                    total: sanitizedOrders.length,
                     totalPages: 1,
                 }
             }

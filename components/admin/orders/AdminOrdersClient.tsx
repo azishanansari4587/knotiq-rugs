@@ -31,6 +31,8 @@ export interface Order {
   id: string;
   orderNumber: number;
   totalAmount: number;
+  currency?: string;
+  fxRate?: number | null;
   status: string;
   isPaid?: boolean;
   createdAt: string | Date;
@@ -111,11 +113,33 @@ export default function AdminOrdersClient({
       {
         accessorKey: "totalAmount",
         header: () => <div className="text-right">Total</div>,
-        cell: ({ row }) => (
-          <div className="text-right font-medium text-foreground num">
-            ₹{Number(row.original.totalAmount).toLocaleString("en-IN")}
-          </div>
-        ),
+        cell: ({ row }) => {
+          const ord = row.original;
+          const currency = (ord.currency || "INR").toUpperCase();
+          const rawAmount = Number(ord.totalAmount || 0);
+          const isNonInr = currency !== "INR";
+
+          let inrAmount = rawAmount;
+          if (isNonInr) {
+            const fx = ord.fxRate && ord.fxRate > 0 ? ord.fxRate : null;
+            if (fx && fx <= 1) {
+              inrAmount = rawAmount / fx;
+            } else if (fx && fx >= 10) {
+              inrAmount = rawAmount * fx;
+            }
+          }
+
+          return (
+            <div className="text-right font-medium text-foreground num">
+              <div>₹{Math.round(inrAmount).toLocaleString("en-IN")}</div>
+              {isNonInr && (
+                <div className="text-[10px] text-muted-foreground font-mono">
+                  {currency} {rawAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+              )}
+            </div>
+          );
+        },
       },
       {
         accessorKey: "status",
