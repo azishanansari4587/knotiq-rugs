@@ -16,3 +16,4 @@ export function escapeXmlUrl(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 }
+
