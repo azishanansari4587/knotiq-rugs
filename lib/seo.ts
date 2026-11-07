@@ -207,4 +207,6 @@ export function buildLocalizedSeoDescription(
   return fallback;
 }
 
+export { escapeXmlUrl } from "./seo/xml-escape";
+
 

@@ -2,12 +2,16 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { SITE_URL } from "@/lib/seo";
+import { escapeXmlUrl } from "@/lib/seo/xml-escape";
 import { hasUnconfirmedFacts } from "@/lib/company-facts";
 
 export const revalidate = 3600; // 1 hour revalidation
 
+export { escapeXmlUrl };
+
 /**
- * Validates that every sitemap URL strictly belongs to SITE_URL.
+ * Validates that every sitemap URL strictly belongs to SITE_URL and
+ * escapes all XML entities in URLs, alternates, and image links.
  * Any foreign origin (social platforms, external marketplaces) is strictly dropped and logged in dev.
  */
 function sanitizeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
@@ -24,15 +28,32 @@ function sanitizeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap 
         continue;
       }
 
-      // Sanitize image URLs for Google Image indexing
+      // XML-escape the main canonical URL
+      entry.url = escapeXmlUrl(entry.url);
+
+      // XML-escape localized alternate language links
+      if (entry.alternates?.languages) {
+        const sanitizedLangs: Record<string, string> = {};
+        for (const [lang, langUrl] of Object.entries(entry.alternates.languages)) {
+          if (typeof langUrl === "string") {
+            sanitizedLangs[lang] = escapeXmlUrl(langUrl);
+          }
+        }
+        entry.alternates = {
+          ...entry.alternates,
+          languages: sanitizedLangs,
+        };
+      }
+
+      // Sanitize and XML-escape image URLs for Google Image indexing
       if (entry.images && Array.isArray(entry.images)) {
         entry.images = entry.images
           .filter((img) => typeof img === "string" && img.trim().length > 0)
           .map((img) => {
-            if (img.startsWith("http://") || img.startsWith("https://")) {
-              return img;
-            }
-            return `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+            const fullUrl = (img.startsWith("http://") || img.startsWith("https://"))
+              ? img
+              : `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+            return escapeXmlUrl(fullUrl);
           });
       }
 
