@@ -350,3 +350,4 @@ export function CreateReferrerDialog({ onSuccess }: CreateReferrerDialogProps) {
     </Dialog>
   );
 }
+

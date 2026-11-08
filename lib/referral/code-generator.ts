@@ -61,3 +61,4 @@ export async function generateUniqueReferralCode(
   const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${basePrefix}${pctSuffix}-${randomSuffix}`;
 }
+

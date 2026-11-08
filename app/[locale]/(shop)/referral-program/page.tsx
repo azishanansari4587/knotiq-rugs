@@ -83,3 +83,4 @@ export default function ReferralProgramPage() {
     </div>
   );
 }
+

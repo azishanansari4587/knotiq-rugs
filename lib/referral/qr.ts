@@ -103,3 +103,4 @@ export function getQrCodeDataUri(text: string, size: number = 200): string {
   const svg = generateQrCodeSvg(text, size);
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
+

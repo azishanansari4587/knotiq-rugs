@@ -184,3 +184,4 @@ CREATE TABLE IF NOT EXISTS `ReferralNotification` (
   PRIMARY KEY (`id`),
   CONSTRAINT `ReferralNotification_referrerId_fkey` FOREIGN KEY (`referrerId`) REFERENCES `Referrer`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+

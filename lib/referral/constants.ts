@@ -51,3 +51,4 @@ export const DEFAULT_REFERRAL_RULES = {
   allowedCurrencies: [...SUPPORTED_REFERRAL_CURRENCIES],
   allowStacking: false, // Cannot stack with other discount coupons
 };
+
