@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecordPayoutDialog } from "./RecordPayoutDialog";
 import { approveCommissionAction, updateReferrerAction } from "@/actions/referral";
-import { generateQrCodeSvg, getQrCodeDataUri } from "@/lib/referral/qr";
+import { generateQrCodeSvg, getQrCodeDataUri, generateQrCodePngDataUri } from "@/lib/referral/qr";
 import { formatMoney } from "@/lib/currency/fx";
 
 interface ReferrerDetailClientProps {
@@ -38,7 +38,7 @@ export function ReferrerDetailClient({ referrer }: ReferrerDetailClientProps) {
   const primaryCode = referrer.codes[0];
   const codeStr = primaryCode?.code || "REF10";
   const referralUrl = `https://www.knotiqrugs.com/r/${codeStr}`;
-  const qrDataUri = getQrCodeDataUri(referralUrl, 220);
+  const qrDataUri = getQrCodeDataUri(referralUrl, { size: 250, margin: 3 });
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -51,6 +51,19 @@ export function ReferrerDetailClient({ referrer }: ReferrerDetailClientProps) {
     link.download = `knotiq-qr-${codeStr}.svg`;
     link.click();
     toast.success("QR code downloaded as SVG!");
+  };
+
+  const downloadQrPng = async () => {
+    try {
+      const pngUri = await generateQrCodePngDataUri(referralUrl, { size: 600 });
+      const link = document.createElement("a");
+      link.href = pngUri;
+      link.download = `knotiq-qr-${codeStr}.png`;
+      link.click();
+      toast.success("High-res QR code downloaded as PNG!");
+    } catch {
+      toast.error("Failed to generate PNG");
+    }
   };
 
   const handleToggleStatus = async () => {
@@ -229,20 +242,37 @@ export function ReferrerDetailClient({ referrer }: ReferrerDetailClientProps) {
         </div>
 
         {/* QR Code */}
-        <div className="flex items-center gap-4 p-3 bg-stone-50 border border-stone-200 rounded-xl">
-          <img src={qrDataUri} alt={`QR Code for ${codeStr}`} className="w-20 h-20 rounded border border-stone-200" />
+        <div className="flex items-center gap-4 p-3.5 bg-stone-50 border border-stone-200 rounded-xl">
+          <img
+            src={qrDataUri}
+            alt={`Scannable QR Code for ${codeStr}`}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg border border-stone-200 bg-white p-1.5 shadow-2xs"
+          />
           <div className="space-y-1">
             <p className="text-xs font-semibold text-stone-800">Scan & Order QR</p>
-            <p className="text-[10px] text-stone-500">SVG vector ready for prints & stories</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={downloadQrCode}
-              className="h-7 text-[11px] gap-1 px-2.5 mt-1"
-            >
-              <Download className="w-3 h-3" />
-              <span>Download SVG</span>
-            </Button>
+            <p className="text-[10px] text-stone-500">Standard ISO/IEC 18004 &bull; Camera ready</p>
+            <div className="flex items-center gap-1.5 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadQrCode}
+                className="h-7 text-[11px] gap-1 px-2.5"
+                title="Download scalable SVG for print"
+              >
+                <Download className="w-3 h-3" />
+                <span>SVG</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadQrPng}
+                className="h-7 text-[11px] gap-1 px-2.5"
+                title="Download high-resolution PNG for mobile and stories"
+              >
+                <Download className="w-3 h-3" />
+                <span>PNG</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>

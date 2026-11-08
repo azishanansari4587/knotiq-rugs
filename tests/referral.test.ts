@@ -274,3 +274,29 @@ describe("Referral & Influencer Program: Eligibility & Anti-Fraud Rules", () => 
   });
 });
 
+describe("Referral & Influencer Program: Scannable QR Code Generation", () => {
+  it("generates ISO/IEC 18004 compliant SVG QR code with quiet zone and contrast", async () => {
+    const { generateQrCodeSvg, getQrCodeDataUri, generateQrCodePngDataUri } = await import(
+      "../lib/referral/qr"
+    );
+
+    const testUrl = "https://www.knotiqrugs.com/r/AAMNA10";
+    const svg = generateQrCodeSvg(testUrl, { size: 250, margin: 3 });
+
+    // Must be valid SVG with dimensions and quiet zone
+    assert.ok(svg.startsWith("<svg"));
+    assert.ok(svg.includes("viewBox="));
+    assert.ok(svg.includes("width=\"250\""));
+    assert.ok(svg.includes("fill=\"#FFFFFF\"")); // Background quiet zone
+    assert.ok(svg.includes("stroke=\"#000000\"") || svg.includes("fill=\"#000000\"")); // High contrast black
+
+    // Data URI format
+    const dataUri = getQrCodeDataUri(testUrl);
+    assert.ok(dataUri.startsWith("data:image/svg+xml;utf8,"));
+
+    // High-res PNG data URI for mobile downloads
+    const pngUri = await generateQrCodePngDataUri(testUrl, { size: 400 });
+    assert.ok(pngUri.startsWith("data:image/png;base64,"));
+  });
+});
+

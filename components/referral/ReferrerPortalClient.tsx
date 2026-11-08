@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { getQrCodeDataUri } from "@/lib/referral/qr";
+import { getQrCodeDataUri, generateQrCodePngDataUri } from "@/lib/referral/qr";
 import { formatMoney } from "@/lib/currency/fx";
 
 interface ReferrerPortalClientProps {
@@ -91,7 +91,7 @@ export function ReferrerPortalClient({
   const primaryCode = referrer.codes[0];
   const codeStr = primaryCode?.code || "REF10";
   const referralUrl = `https://www.knotiqrugs.com/r/${codeStr}`;
-  const qrDataUri = getQrCodeDataUri(referralUrl, 220);
+  const qrDataUri = getQrCodeDataUri(referralUrl, { size: 250, margin: 3 });
 
   const availableInr = balance?.availableBalanceInr || 0;
   const pendingInr = balance?.pendingBalanceInr || 0;
@@ -105,6 +105,19 @@ export function ReferrerPortalClient({
     link.download = `knotiq-qr-${codeStr}.svg`;
     link.click();
     toast.success("QR code downloaded as SVG!");
+  };
+
+  const downloadQrPng = async () => {
+    try {
+      const pngUri = await generateQrCodePngDataUri(referralUrl, { size: 600 });
+      const link = document.createElement("a");
+      link.href = pngUri;
+      link.download = `knotiq-qr-${codeStr}.png`;
+      link.click();
+      toast.success("High-res QR code downloaded as PNG!");
+    } catch {
+      toast.error("Failed to generate PNG");
+    }
   };
 
   return (
@@ -164,19 +177,36 @@ export function ReferrerPortalClient({
 
         {/* QR Code */}
         <div className="flex items-center gap-4 p-4 bg-stone-50 border border-stone-200 rounded-xl">
-          <img src={qrDataUri} alt={`QR Code for ${codeStr}`} className="w-24 h-24 rounded border border-stone-200" />
+          <img
+            src={qrDataUri}
+            alt={`Scannable QR Code for ${codeStr}`}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg border border-stone-200 bg-white p-1.5 shadow-2xs"
+          />
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-stone-800">Custom QR Monogram</p>
-            <p className="text-[11px] text-stone-500">Perfect for story slides & print collateral</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={downloadQrCode}
-              className="h-8 text-xs gap-1.5 px-3 mt-1"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download SVG</span>
-            </Button>
+            <p className="text-xs font-semibold text-stone-800">Scan & Order QR</p>
+            <p className="text-[10px] text-stone-500">Standard ISO/IEC 18004 &bull; Camera ready</p>
+            <div className="flex items-center gap-1.5 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadQrCode}
+                className="h-8 text-xs gap-1.5 px-3"
+                title="Download SVG for print"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>SVG</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadQrPng}
+                className="h-8 text-xs gap-1.5 px-3"
+                title="Download PNG for mobile and stories"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>PNG</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
