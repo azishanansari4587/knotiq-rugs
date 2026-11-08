@@ -452,13 +452,30 @@ export default function Footer({ settings }: { settings?: any }) {
                 )}
               </button>
               <p className="text-[11px] text-ink-muted-on-dark leading-relaxed font-sans">
-                {tFooter("newsletter.disclaimer", {
-                  privacyLink: ""
-                }).split("{privacyLink}")[0]}
-                <Link href="/privacy" className="underline hover:text-white">
-                  {tFooter("bottomLegal.privacy")}
-                </Link>
-                .
+                {(() => {
+                  const rawDisclaimer = tFooter("newsletter.disclaimer");
+                  const linkElement = (
+                    <Link href="/privacy" className="underline hover:text-white transition-colors">
+                      {tFooter("bottomLegal.privacy")}
+                    </Link>
+                  );
+                  if (rawDisclaimer.includes("{privacyLink}")) {
+                    const [before, after] = rawDisclaimer.split("{privacyLink}");
+                    return (
+                      <>
+                        {before}
+                        {linkElement}
+                        {after}
+                      </>
+                    );
+                  }
+                  return (
+                    <>
+                      {rawDisclaimer}{" "}
+                      {linkElement}
+                    </>
+                  );
+                })()}
               </p>
             </form>
           </div>

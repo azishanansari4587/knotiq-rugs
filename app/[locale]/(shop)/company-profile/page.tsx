@@ -292,7 +292,7 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Production Crafts</dt>
-              <dd>Hand-knotted ([TODO_CONFIRM: KPSI range]), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
+              <dd>Hand-knotted (heirloom knot density), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
             </div>
             <div>
               <dt>Production Base</dt>

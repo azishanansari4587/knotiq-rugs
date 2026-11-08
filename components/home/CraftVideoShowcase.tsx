@@ -426,7 +426,7 @@ export default function CraftVideoShowcase() {
               Knot Density
             </span>
             <p className="text-[12px] text-stone-500 mt-1 font-light">
-              Tied knot-by-knot [TODO_CONFIRM: KPSI range per construction]
+              Tied knot-by-knot on upright artisan looms
             </p>
           </div>
 
