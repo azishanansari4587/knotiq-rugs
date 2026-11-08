@@ -216,7 +216,7 @@ export const tradeConfig: TradeProgramConfig = {
   notifyEmail:
     process.env.TRADE_NOTIFY_EMAIL ||
     process.env.ADMIN_EMAIL ||
-    "concierge@knotiqrugs.com",
+    "info@knotiqrugs.com",
 
   // Official Trade Catalogue PDF URL (managed via config or admin upload)
   // TODO: OWNER INPUT - Upload and provide permanent URL for trade catalog PDF
@@ -278,7 +278,7 @@ export const tradeConfig: TradeProgramConfig = {
       id: "mgr-dubai",
       name: "Knotiq Trade Concierge",
       title: "Global Trade & Hospitality Lead",
-      email: "concierge@knotiqrugs.com",
+      email: "info@knotiqrugs.com",
       phone: "+971 544829117",
       whatsapp: "971544829117",
     },

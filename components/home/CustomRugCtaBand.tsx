@@ -40,7 +40,7 @@ export default function CustomRugCtaBand() {
               </Link>
 
               <a
-                href="https://wa.me/919935402092?text=Hello%20Knotiq%20Rugs,%20I%20would%20like%20to%20discuss%20a%20custom%20rug%20commission."
+                href="https://wa.me/971544829117?text=Hello%20Knotiq%20Rugs,%20I%20would%20like%20to%20discuss%20a%20custom%20rug%20commission."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center h-12 px-7 border border-white/30 hover:border-white text-white font-medium text-xs uppercase tracking-wider rounded-xs transition-colors bg-white/5"

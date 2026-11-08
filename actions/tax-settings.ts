@@ -252,8 +252,8 @@ export async function updateStoreTaxProfile(data: {
             create: {
                 id: "settings",
                 storeName: "Knotiq Rugs",
-                supportEmail: "concierge@knotiq.com",
-                supportPhone: "+91 97212 34567",
+                supportEmail: "info@knotiqrugs.com",
+                supportPhone: "+971 544829117",
                 legalEntityName: validated.legalEntityName || null,
                 gstin: validated.gstin ? validated.gstin.trim().toUpperCase() : null,
                 iec: validated.iec ? validated.iec.trim().toUpperCase() : null,

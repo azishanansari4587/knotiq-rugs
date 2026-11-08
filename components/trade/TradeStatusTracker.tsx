@@ -685,7 +685,7 @@ export function TradeStatusTracker({
                   <span>WhatsApp Concierge</span>
                 </a>
                 <a
-                  href="mailto:concierge@knotiqrugs.com"
+                  href="mailto:info@knotiqrugs.com"
                   className="px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-800 hover:bg-stone-50 transition-colors flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5 text-stone-600" />

@@ -21,7 +21,7 @@ export default function ContactInfo({ settings }: { settings?: any }) {
     { key: "whatsapp", label: "WhatsApp", icon: WhatsApp, defaultUrl: whatsappUrl },
     { key: "instagram", label: "Instagram", icon: Instagram, defaultUrl: "https://instagram.com/knotiqrugs" },
     { key: "facebook", label: "Facebook", icon: Facebook, defaultUrl: "https://facebook.com/knotiqrugs" },
-    { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiqrugs" },
+    { key: "linkedin", label: "LinkedIn", icon: Linkedin, defaultUrl: "https://linkedin.com/company/knotiq-rugs" },
     { key: "pinterest", label: "Pinterest", icon: Pinterest, defaultUrl: "https://pinterest.com/knotiqrugs" },
     { key: "tiktok", label: "TikTok", icon: Tiktok, defaultUrl: "" },
     { key: "etsy", label: "Etsy", icon: Etsy, defaultUrl: "" },

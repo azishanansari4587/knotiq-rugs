@@ -116,7 +116,7 @@ export const siteConfig: SiteConfig = {
   // Task 5: Contact details (only real verified facts)
   contact: {
     phone: "+971 544829117",
-    email: "concierge@knotiqrugs.com", // TODO: OWNER INPUT - Confirm primary public inquiry mailbox
+    email: "info@knotiqrugs.com",
     whatsappNumber: "971544829117",
     whatsappDisplay: "+971 544829117",
     factoryAddress: {

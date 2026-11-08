@@ -142,7 +142,7 @@ export function TradeInviteAcceptanceClient({
               </Button>
             ) : (
               <Button asChild className="w-full bg-stone-900 hover:bg-stone-800 text-white text-xs uppercase tracking-wider h-10">
-                <a href="mailto:concierge@knotiqrugs.com?subject=Request%20Fresh%20Trade%20Invitation">
+                <a href="mailto:info@knotiqrugs.com?subject=Request%20Fresh%20Trade%20Invitation">
                   <Mail className="w-3.5 h-3.5 mr-2" />
                   <span>Request Fresh Invite Link</span>
                 </a>

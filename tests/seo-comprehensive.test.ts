@@ -42,10 +42,10 @@ describe("PHASE 4 — Technical SEO: Canonical & Hreflang Integrity", () => {
 
   it("ensures localized alternates on homepage point to root and /ar", () => {
     const homeAlternates = getLocalizedAlternates("/", "en");
-    assert.equal(homeAlternates.canonical, "https://www.knotiqrugs.com/");
-    assert.equal(homeAlternates.languages.en, "https://www.knotiqrugs.com/");
+    assert.equal(homeAlternates.canonical, "https://www.knotiqrugs.com");
+    assert.equal(homeAlternates.languages.en, "https://www.knotiqrugs.com");
     assert.equal(homeAlternates.languages.ar, "https://www.knotiqrugs.com/ar");
-    assert.equal(homeAlternates.languages["x-default"], "https://www.knotiqrugs.com/");
+    assert.equal(homeAlternates.languages["x-default"], "https://www.knotiqrugs.com");
   });
 });
 

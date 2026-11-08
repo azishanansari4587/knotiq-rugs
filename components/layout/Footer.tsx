@@ -69,7 +69,7 @@ export default function Footer({ settings }: { settings?: any }) {
     },
     {
       label: "Knotiq Rugs on LinkedIn",
-      href: SITE_LINKS.linkedin?.url || "https://linkedin.com/company/knotiqrugs",
+      href: SITE_LINKS.linkedin?.url || "https://linkedin.com/company/knotiq-rugs",
       icon: Linkedin,
     },
     {

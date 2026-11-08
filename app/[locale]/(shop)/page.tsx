@@ -47,10 +47,27 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
       languages: alternates.languages,
     },
     openGraph: {
+      type: "website",
+      siteName: "Knotiq Rugs",
       title,
       description,
       url: alternates.canonical,
+      images: [
+        {
+          url: "/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Knotiq Rugs - Luxury Handcrafted Rugs & Carpets",
+          type: "image/jpeg",
+        },
+      ],
       ...ogLocales,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og-image.jpg"],
     },
   };
 }

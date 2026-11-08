@@ -993,7 +993,7 @@ export interface TradeApplicationEmailData {
 export async function sendTradeApplicationSubmittedEmails(data: TradeApplicationEmailData) {
   const config = getSmtpConfig();
   const transporter = createTransporter();
-  const tradeNotifyEmail = process.env.TRADE_NOTIFY_EMAIL || config.adminEmail || "concierge@knotiqrugs.com";
+  const tradeNotifyEmail = process.env.TRADE_NOTIFY_EMAIL || config.adminEmail || "info@knotiqrugs.com";
 
   // 1. Applicant Confirmation Email
   const applicantMailOptions = {
@@ -1598,7 +1598,7 @@ export async function sendRFQSubmittedEmails(params: {
 }) {
   const config = getSmtpConfig();
   const transporter = createTransporter();
-  const tradeNotifyEmail = process.env.TRADE_NOTIFY_EMAIL || config.adminEmail || "concierge@knotiqrugs.com";
+  const tradeNotifyEmail = process.env.TRADE_NOTIFY_EMAIL || config.adminEmail || "info@knotiqrugs.com";
 
   const applicantMailOptions = {
     from: config.from,

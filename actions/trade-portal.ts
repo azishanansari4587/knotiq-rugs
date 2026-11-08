@@ -131,7 +131,7 @@ export async function getBuyerDashboardData() {
     id: "mgr-default",
     name: "Knotiq Trade Concierge",
     title: "Dedicated B2B Trade Director",
-    email: "concierge@knotiqrugs.com",
+    email: "info@knotiqrugs.com",
     phone: siteConfig.contact.phone,
     whatsapp: siteConfig.contact.whatsappNumber,
   };

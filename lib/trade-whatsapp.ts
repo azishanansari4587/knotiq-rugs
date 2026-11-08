@@ -39,7 +39,7 @@ export function getTradeAccountManager(managerIdOrName?: string | null): TradeAc
     id: "mgr-default",
     name: "Knotiq Trade Concierge",
     title: "Global Trade & Hospitality Lead",
-    email: "concierge@knotiqrugs.com",
+    email: "info@knotiqrugs.com",
     phone: "+971 544829117",
     whatsapp: "971544829117",
   };

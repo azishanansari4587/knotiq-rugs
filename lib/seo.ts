@@ -136,7 +136,7 @@ export function getLocalizedAlternates(path: string, currentLocale: Locale | str
   const { cleanPath } = stripLocaleFromPath(path);
   const normalized = cleanPath === "/" || cleanPath === "" ? "" : cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
 
-  const enUrl = `${SITE_URL}${normalized || "/"}`;
+  const enUrl = `${SITE_URL}${normalized}`;
   const arUrl = `${SITE_URL}/ar${normalized}`;
 
   return {

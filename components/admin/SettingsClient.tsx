@@ -56,7 +56,7 @@ const SOCIAL_PLATFORMS = [
     { key: 'instagram', label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/knotiqrugs' },
     { key: 'facebook', label: 'Facebook', icon: Facebook, placeholder: 'https://facebook.com/knotiqrugs' },
     { key: 'whatsapp', label: 'WhatsApp', icon: WhatsApp, placeholder: 'https://wa.me/9715855703' },
-    { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, placeholder: 'https://linkedin.com/company/knotiqrugs' },
+    { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, placeholder: 'https://linkedin.com/company/knotiq-rugs' },
     { key: 'pinterest', label: 'Pinterest', icon: Pinterest, placeholder: 'https://pinterest.com/knotiqrugs' },
     { key: 'tiktok', label: 'TikTok', icon: Tiktok, placeholder: 'https://tiktok.com/@knotiqrugs' },
     { key: 'etsy', label: 'Etsy Shop', icon: Etsy, placeholder: 'https://etsy.com/shop/knotiqrugs' },

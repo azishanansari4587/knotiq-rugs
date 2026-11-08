@@ -24,7 +24,7 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
   },
   linkedin: {
     platform: "linkedin",
-    url: "https://linkedin.com/company/knotiqrugs",
+    url: "https://linkedin.com/company/knotiq-rugs",
     label: "LinkedIn",
     enabled: true,
     category: "social",

@@ -120,7 +120,7 @@ export default function CatalogRequestModal({
               </div>
 
               <p className="text-[11px] text-ink-muted text-center">
-                For trade swatches or architectural specifications, contact our Dubai concierge at concierge@knotiqrugs.com
+                For trade swatches or architectural specifications, contact our Dubai concierge at info@knotiqrugs.com
               </p>
             </div>
           ) : (
