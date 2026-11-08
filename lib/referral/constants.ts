@@ -49,6 +49,6 @@ export const DEFAULT_REFERRAL_RULES = {
   firstOrderOnly: false,
   perBuyerUsageLimit: 1, // TODO_CONFIRM: One redemption per customer per referrer code
   allowedCurrencies: [...SUPPORTED_REFERRAL_CURRENCIES],
-  allowStacking: false, // Cannot stack with other discount coupons
+  allowStacking: true, // TODO_CONFIRM: Stacks with store promotions for extra buyer discount
 };
 

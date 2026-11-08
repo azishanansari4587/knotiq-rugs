@@ -427,7 +427,7 @@ export async function createReferrerAction(rawInput: CreateReferrerInput) {
         isReferral: true,
         isActive: input.status === ReferrerStatus.ACTIVE,
         firstOrderOnly: input.rules?.firstOrderOnly ?? false,
-        stackable: input.rules?.allowStacking ?? false,
+        stackable: input.rules?.allowStacking ?? true,
       },
     });
 
@@ -439,7 +439,11 @@ export async function createReferrerAction(rawInput: CreateReferrerInput) {
         couponId: coupon.id,
         buyerDiscountPct: new Prisma.Decimal(input.buyerDiscountPct),
         commissionPct: new Prisma.Decimal(input.commissionPct),
-        rules: (input.rules as any) || Prisma.JsonNull,
+        rules: {
+          ...DEFAULT_REFERRAL_RULES,
+          ...(input.rules || {}),
+          allowStacking: input.rules?.allowStacking ?? true,
+        } as any,
         isActive: input.status === ReferrerStatus.ACTIVE,
       },
     });

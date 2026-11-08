@@ -30,7 +30,7 @@ export const ReferralCodeRulesSchema = z.object({
   firstOrderOnly: z.boolean().default(false),
   perBuyerUsageLimit: z.number().int().min(1).default(1),
   allowedCurrencies: z.array(z.string()).default(["INR", "AED", "GBP", "USD", "CAD", "AUD", "EUR"]),
-  allowStacking: z.boolean().default(false),
+  allowStacking: z.boolean().default(true),
 });
 
 export type ReferralCodeRules = z.infer<typeof ReferralCodeRulesSchema>;

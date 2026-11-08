@@ -33,6 +33,7 @@ export function CreateReferrerDialog({ onSuccess }: CreateReferrerDialogProps) {
   const [commissionPct, setCommissionPct] = useState(15);
   const [excludeCustomRugs, setExcludeCustomRugs] = useState(true);
   const [firstOrderOnly, setFirstOrderOnly] = useState(false);
+  const [allowStacking, setAllowStacking] = useState(true);
   const [payoutMethod, setPayoutMethod] = useState<"BANK_TRANSFER" | "UPI" | "PAYPAL" | "STORE_CREDIT">("BANK_TRANSFER");
   const [payoutDetails, setPayoutDetails] = useState("");
   const [notes, setNotes] = useState("");
@@ -72,7 +73,7 @@ export function CreateReferrerDialog({ onSuccess }: CreateReferrerDialogProps) {
           firstOrderOnly,
           perBuyerUsageLimit: 1,
           allowedCurrencies: ["INR", "AED", "GBP", "USD", "CAD", "AUD", "EUR"],
-          allowStacking: false,
+          allowStacking,
         },
         payoutMethod,
         payoutDetails: payoutDetails ? { details: payoutDetails } : undefined,
@@ -277,6 +278,11 @@ export function CreateReferrerDialog({ onSuccess }: CreateReferrerDialogProps) {
               <label className="flex items-center gap-2.5 text-xs text-stone-700 cursor-pointer">
                 <Switch checked={firstOrderOnly} onCheckedChange={setFirstOrderOnly} />
                 <span>First-Order Only (New Clients)</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 text-xs text-stone-700 cursor-pointer sm:col-span-2">
+                <Switch checked={allowStacking} onCheckedChange={setAllowStacking} />
+                <span>Allow Stacking with Promotions (Extra discount on top of catalog sales)</span>
               </label>
             </div>
           </div>
