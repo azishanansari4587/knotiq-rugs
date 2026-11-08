@@ -23,6 +23,7 @@ import {
     sendWireInstructionsEmail,
     sendPaymentReceivedEmail,
 } from "@/lib/checkout/order-emails";
+import { recordAttributionOnOrderPaid } from "@/lib/referral/service";
 
 /**
  * Get enabled payment methods for checkout
@@ -818,6 +819,13 @@ export async function markOrderAsPaid(
         revalidatePath(`/admin/orders`);
         revalidatePath(`/admin/orders/${orderId}`);
 
+        if (order.couponCode) {
+            recordAttributionOnOrderPaid({
+                orderId,
+                referralCode: order.couponCode,
+            }).catch((err) => console.error("[Referral Attribution Error]:", err));
+        }
+
         return { success: true, message: "Order marked as paid successfully." };
     } catch (err: any) {
         console.error("Error marking order as paid:", err);
@@ -954,6 +962,13 @@ export async function verifyPayment(data: {
 
             sendPaymentReceivedEmail(data.orderId).catch(console.error);
 
+            if (order.couponCode) {
+                recordAttributionOnOrderPaid({
+                    orderId: data.orderId,
+                    referralCode: order.couponCode,
+                }).catch((err) => console.error("[Referral Attribution Error]:", err));
+            }
+
             return { success: true, message: "Payment verified successfully." };
         }
 
@@ -1077,6 +1092,13 @@ export async function verifyStripePayment(
             revalidatePath("/profile");
 
             sendPaymentReceivedEmail(resolvedOrderId).catch(console.error);
+
+            if (order.couponCode) {
+                recordAttributionOnOrderPaid({
+                    orderId: resolvedOrderId,
+                    referralCode: order.couponCode,
+                }).catch((err) => console.error("[Referral Attribution Error]:", err));
+            }
 
             return {
                 success: true,

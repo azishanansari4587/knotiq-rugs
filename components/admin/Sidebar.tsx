@@ -86,6 +86,7 @@ export const navigationGroups: NavGroup[] = [
     items: [
       { label: "Coupons", icon: Ticket, href: "/admin/marketing/coupons" },
       { label: "Offers & Promos", icon: Sparkles, href: "/admin/marketing/offers" },
+      { label: "Referrals & Influencers", icon: Users, href: "/admin/referrals" },
     ],
   },
   {

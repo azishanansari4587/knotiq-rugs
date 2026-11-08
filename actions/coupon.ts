@@ -619,6 +619,9 @@ export async function validateStorefrontCoupon(params: {
             where: { code: cleanCode },
             include: {
                 _count: { select: { redemptions: true } },
+                referralCode: {
+                    include: { referrer: true },
+                },
             },
         });
 
@@ -676,6 +679,24 @@ export async function validateStorefrontCoupon(params: {
                 success: false,
                 error: "Invalid or expired coupon code.",
             };
+        }
+
+        // Referral specific anti-fraud and eligibility checks
+        if ((targetCoupon as any).isReferral && (targetCoupon as any).referralCode) {
+            const ref = (targetCoupon as any).referralCode.referrer;
+            if (session?.userId && ref.userId && session.userId === ref.userId) {
+                return { success: false, error: "You cannot use your own referral promo code." };
+            }
+            const rules = ((targetCoupon as any).referralCode.rules as any) || {};
+            const excludeCustom = rules.excludeCustomRugs !== false;
+            if (excludeCustom && params.lines.length > 0) {
+                const hasOnlyCustom = params.lines.every((l) => 
+                    (l as any).isCustom === true || (l.title && l.title.toLowerCase().includes("bespoke"))
+                );
+                if (hasOnlyCustom) {
+                    return { success: false, error: "Referral promo codes are not valid on custom or bespoke rugs." };
+                }
+            }
         }
 
         let previousOrderCount = 0;

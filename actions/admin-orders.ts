@@ -20,6 +20,7 @@ import {
   sendRefundIssuedEmail,
   sendOrderCancelledEmail,
 } from "@/lib/checkout/order-emails";
+import { recordAttributionOnOrderPaid, reverseCommission } from "@/lib/referral/service";
 
 /**
  * 1. Fetch full admin order details with payments, refunds, and audit event timeline
@@ -260,6 +261,14 @@ export async function refundOrderAction(input: {
       reason: input.reason,
     }).catch(console.error);
 
+    // Reverse associated referral commission proportionally
+    reverseCommission({
+      orderId: order.id,
+      refundAmount: input.amount,
+      reason: `Admin refund: ${input.reason || "Manual refund issued"}`,
+      actor: adminSession.userId,
+    }).catch((err) => console.error("[Referral Reversal Error]:", err));
+
     revalidatePath(`/admin/orders/${order.id}`);
     revalidatePath(`/orders/${order.id}`);
 
@@ -339,6 +348,14 @@ export async function markWireOrderPaidAction(input: {
 
     // Send Payment Received confirmation email
     sendPaymentReceivedEmail(order.id).catch(console.error);
+
+    // Accrue referral commission if order used a referral promo code
+    if (order.couponCode) {
+      recordAttributionOnOrderPaid({
+        orderId: order.id,
+        referralCode: order.couponCode,
+      }).catch((err) => console.error("[Referral Attribution Error]:", err));
+    }
 
     revalidatePath(`/admin/orders/${order.id}`);
     revalidatePath(`/orders/${order.id}`);
@@ -479,6 +496,13 @@ export async function cancelOrderAction(input: {
     });
 
     sendOrderCancelledEmail(order.id, input.reason).catch(console.error);
+
+    // Reverse associated referral commission
+    reverseCommission({
+      orderId: order.id,
+      reason: input.reason || "Order cancelled by administrator",
+      actor: adminSession.userId,
+    }).catch((err) => console.error("[Referral Reversal Error]:", err));
 
     revalidatePath(`/admin/orders/${order.id}`);
     revalidatePath(`/orders/${order.id}`);

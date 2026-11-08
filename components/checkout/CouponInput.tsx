@@ -128,7 +128,7 @@ export function CouponInput({
                         <div className="relative flex-1">
                             <Tag className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
                             <Input
-                                placeholder="Promo or gift code"
+                                placeholder="Referral / promo code"
                                 value={code}
                                 onChange={(e) => {
                                     setCode(e.target.value.toUpperCase());

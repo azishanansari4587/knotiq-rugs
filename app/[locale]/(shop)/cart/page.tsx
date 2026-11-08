@@ -20,18 +20,23 @@ export const metadata: Metadata = {
 export default async function CartPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ coupon?: string; currency?: string; country?: string }>;
+  searchParams?: Promise<{ coupon?: string; ref?: string; currency?: string; country?: string }>;
 }) {
   const resolvedParams = searchParams ? await searchParams : {};
   const cookieStore = await cookies();
   const cookieCoupon = cookieStore.get("user-coupon")?.value;
+  const cookieRefCode = cookieStore.get("knotiq_ref_code")?.value;
   const cookieCurrency = cookieStore.get("user-currency")?.value?.toUpperCase();
   const cookieCountry = cookieStore.get("user-country")?.value;
 
   const initialCoupon = resolvedParams?.coupon
     ? String(resolvedParams.coupon).trim().toUpperCase()
+    : resolvedParams?.ref
+    ? String(resolvedParams.ref).trim().toUpperCase()
     : cookieCoupon
     ? String(cookieCoupon).trim().toUpperCase()
+    : cookieRefCode
+    ? String(cookieRefCode).trim().toUpperCase()
     : null;
 
   const initialCurrency = resolvedParams?.currency
