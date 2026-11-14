@@ -251,7 +251,9 @@ export default function CompanyProfilePage() {
             <div className="pt-4 flex flex-wrap gap-4 items-center">
               <a
                 href="/downloads/knotiq-capability-linesheet.pdf"
-                download="Knotiq-Rugs-Capability-LineSheet.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                download="Knotiq-Rugs-Company-Profile-2026-27.pdf"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-white text-[#11142A] font-medium text-sm rounded-sm hover:bg-neutral-100 transition shadow-sm"
               >
                 <span>Download Capability &amp; Line Sheet (PDF)</span>
@@ -580,7 +582,9 @@ export default function CompanyProfilePage() {
               <div className="pt-2">
                 <a
                   href="/downloads/knotiq-capability-linesheet.pdf"
-                  download="Knotiq-Rugs-Capability-LineSheet.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Knotiq-Rugs-Company-Profile-2026-27.pdf"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 hover:underline"
                 >
                   <span>Download Capability &amp; Line Sheet (PDF)</span>
