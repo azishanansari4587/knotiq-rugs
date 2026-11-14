@@ -161,7 +161,7 @@ export default async function ConnectPage() {
                   Verified Marketplace Stores
                 </h2>
                 <p className="text-stone-500 text-sm mt-1">
-                  Shop across verified international marketplace accounts. [TODO_CONFIRM: marketplace store links]
+                  Shop across verified international marketplace accounts.
                 </p>
               </div>
 

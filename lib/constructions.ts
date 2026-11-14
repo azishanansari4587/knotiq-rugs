@@ -25,7 +25,6 @@ export interface RugConstruction {
 
 /**
  * 5 Confirmed Authentic Handcrafted Traditions
- * [TODO_CONFIRM: finalized construction list with business owner]
  */
 export const CONFIRMED_CONSTRUCTIONS: RugConstruction[] = [
   {

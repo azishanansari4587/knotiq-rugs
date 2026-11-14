@@ -20,7 +20,7 @@ type Tab = {
 
 const COMPANY = "Knotiq Rugs";
 const EMAIL = "info@knotiqrugs.com";
-const WHATSAPP = "+971 544829117"; // [TODO_CONFIRM: primary contact number]
+const WHATSAPP = "+971 544829117";
 
 const tabs: Tab[] = [
   {
