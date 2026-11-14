@@ -294,7 +294,7 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Production Crafts</dt>
-              <dd>Hand-knotted (heirloom knot density), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
+              <dd>Hand-knotted (300+ KPSI heirloom density), Hand-tufted, Hand-loom, Reversible flat-weave, and Hand-hooked rugs.</dd>
             </div>
             <div>
               <dt>Production Base</dt>
@@ -445,7 +445,7 @@ export default function CompanyProfilePage() {
               <span className="cp-mono text-[var(--madder)] text-xs">Pinnacle Craft</span>
               <h3 className="font-semibold text-lg text-[var(--fg)]">Hand-Knotted</h3>
               <p className="text-sm text-[var(--muted)] leading-relaxed">
-                Vertical loom construction with individual knots tied onto cotton/wool warps. 60 to 200+ KPSI for true heirloom durability.
+                Vertical loom construction with individual knots tied onto cotton/wool warps. 300+ KPSI for true heirloom durability.
               </p>
             </div>
             <div className="bg-[var(--card)] border border-[var(--line)] rounded-sm p-6 space-y-2">

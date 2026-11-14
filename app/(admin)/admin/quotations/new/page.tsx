@@ -62,7 +62,7 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
                 productName: inq.patternVision || "Custom Hand-Knotted Rug",
                 imageUrl: firstInspirationImage,
                 craft: "Hand-Knotted",
-                quality: "100 KPSI",
+                quality: "300+ KPSI",
                 size: inq.standardSize || '8\' x 10\' (240 x 300 cm)',
                 color: inq.colors || "Custom Palette",
                 material: "New Zealand Wool & Mulberry Silk",

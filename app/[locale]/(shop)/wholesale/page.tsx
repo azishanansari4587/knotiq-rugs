@@ -229,7 +229,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
                 <td className="p-4 sm:p-5 font-medium font-serif">
                   Master Hand-Knotted
                   <span className="block text-xs text-ink-muted font-sans font-normal mt-0.5">
-                    Individual knot-tied upright looms (60 to 300+ KPSI custom spec)
+                    Individual knot-tied upright looms (300+ KPSI custom spec)
                   </span>
                 </td>
                 <td className="p-4 sm:p-5">

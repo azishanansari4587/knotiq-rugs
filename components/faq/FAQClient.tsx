@@ -415,7 +415,7 @@ export default function FAQClient() {
                   <span className="font-semibold block text-stone-900">
                     Formal Luxury &amp; Luster:
                   </span>
-                  Specify Wool-Silk blend (70% Wool, 30% Silk) or pure Silk in Hand-Knotted 100+ KPSI.
+                  Specify Wool-Silk blend (70% Wool, 30% Silk) or pure Silk in Hand-Knotted 300+ KPSI.
                 </div>
                 <div className="p-3 bg-stone-50 rounded-md">
                   <span className="font-semibold block text-stone-900">

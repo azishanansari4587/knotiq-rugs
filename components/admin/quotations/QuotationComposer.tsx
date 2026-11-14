@@ -179,7 +179,7 @@ export default function QuotationComposer({
             description: "Master artisan hand-knotted wool and botanical silk area rug",
             collection: "Heritage Revival",
             craft: "Hand-Knotted",
-            quality: "100 KPSI",
+            quality: "300+ KPSI",
             pileHeight: "10-12mm",
             areaUnit: "SQ_FT",
             areaValue: 80,
@@ -392,7 +392,7 @@ export default function QuotationComposer({
       description: `${product.craft} rug in ${variant.color}`,
       collection: product.collection || null,
       craft: product.craft || "Hand-Knotted",
-      quality: "100 KPSI",
+      quality: "300+ KPSI",
       pileHeight: product.pileHeight || "10-12mm",
       areaUnit: "SQ_FT",
       areaValue: areaSqFt,
@@ -437,7 +437,7 @@ export default function QuotationComposer({
       description: "Custom commissioned rug woven to client specifications",
       collection: "Bespoke Atelier",
       craft: "Hand-Knotted",
-      quality: "100 KPSI",
+      quality: "300+ KPSI",
       pileHeight: "12-14mm",
       areaUnit: "SQ_FT",
       areaValue: areaSqFt,
@@ -1726,7 +1726,7 @@ export default function QuotationComposer({
                           <Input
                             value={it.quality || ""}
                             onChange={(e) => handleUpdateItem(idx, "quality", e.target.value)}
-                            placeholder="e.g. 100 KPSI Hand-Knotted"
+                            placeholder="e.g. 300+ KPSI Hand-Knotted"
                             className="h-8 text-xs mt-1"
                           />
                         </div>

@@ -35,7 +35,7 @@ export const CONFIRMED_CONSTRUCTIONS: RugConstruction[] = [
     shortDescription: "Every individual knot tied by hand on vertical timber looms.",
     fullDescription: "Master weavers tie individual knots across vertical cotton warps on upright looms. Only genuine hand-knotted rugs possess measurable knot density across heirloom grades, creating an investment-grade heirloom that endures for generations.",
     leadTime: "8 to 14 weeks",
-    kpsiEstimate: "60 to 300+ KPSI (grade-dependent)",
+    kpsiEstimate: "300+ KPSI (heirloom grade)",
     trafficSuitability: "High to Heirloom",
     isHandmade: true,
   },

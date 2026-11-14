@@ -351,7 +351,7 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { name: "Hand-Knotted Rugs", slug: "hand-knotted-rugs", desc: "Heirloom 100–300+ KPSI master carpets" },
+                { name: "Hand-Knotted Rugs", slug: "hand-knotted-rugs", desc: "Heirloom 300+ KPSI master carpets" },
                 { name: "Hand-Tufted Rugs", slug: "hand-tufted-rugs", desc: "Plush, sculpted contemporary wool rugs" },
                 { name: "Hand-Loom Rugs", slug: "hand-loom-rugs", desc: "Minimalist pan-loom architectural textures" },
                 { name: "Flat-Weave Rugs", slug: "flat-weave-rugs", desc: "Reversible low-profile dhurrie rugs" },

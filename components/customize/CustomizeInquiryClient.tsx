@@ -34,7 +34,7 @@ const CONSTRUCTIONS = [
     id: "Hand-Knotted",
     title: "Hand-Knotted",
     subtitle: "Heirloom Masterpiece",
-    desc: "Individually tied knots on upright timber looms. Highest density & longevity (60–300+ KPSI).",
+    desc: "Individually tied knots on upright timber looms. Highest density & longevity (300+ KPSI).",
   },
   {
     id: "Hand-Tufted",

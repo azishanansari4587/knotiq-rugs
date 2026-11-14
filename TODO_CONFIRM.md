@@ -130,5 +130,6 @@ The following stock photography assets are scheduled for replacement with authen
 - [x] **Certificates:** Confirmed as CEPC, EPCH, GoodWeave, ISO 9001 compliant.
 - [x] **Shipping Threshold:** Confirmed as ₹50,000 INR for complimentary India domestic delivery.
 - [x] **WhatsApp Media Retention:** Confirmed as 30 days.
+- [x] **Knot Density (KPSI):** Confirmed as 300+ KPSI across all hand-knotted atelier collections and trade specifications.
 - [x] **Export Tax IDs:** Confirmed under luxury exporter privacy standard: statutory registration copies (GSTIN/IEC/LUT) are kept securely on file and available upon formal B2B request.
 

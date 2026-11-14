@@ -868,7 +868,7 @@ export default function PostForm({
                 <div key={index} className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-[#8a5a2b] w-5 text-right">{index + 1}.</span>
                   <Input
-                    placeholder="e.g. 150+ KPSI hand-knotted wool rugs last generations with routine vacuuming."
+                    placeholder="e.g. 300+ KPSI hand-knotted wool rugs last generations with routine vacuuming."
                     value={takeaway}
                     onChange={(e) => {
                       const updated = [...keyTakeaways];

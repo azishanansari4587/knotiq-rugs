@@ -42,7 +42,7 @@ const CRAFT_DISCIPLINES = [
   {
     name: "Hand-Knotted",
     origin: "Vertical Timber Looms • Bhadohi",
-    knotDensity: "60 to 300+ KPSI (grade-dependent)",
+    knotDensity: "300+ KPSI (heirloom grade)",
     pileHeight: "8–12 mm (Low-to-Medium Architectural)",
     leadTime: "12–16 weeks (Bespoke Heirloom)",
     description:

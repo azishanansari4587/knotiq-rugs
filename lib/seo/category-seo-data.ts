@@ -23,7 +23,7 @@ export const CATEGORY_SEO_DATA: Record<string, CategorySeoContent> = {
       {
         question: "What makes hand-knotted rugs heirloom quality?",
         answerHtml:
-          "Each knot is individually tied by master artisans onto vertical warp threads on traditional looms. Taking between four to nine months to complete, their dense knot structure (up to 100+ KPSI) allows them to endure for decades across generations without backing failure.",
+          "Each knot is individually tied by master artisans onto vertical warp threads on traditional looms. Taking between four to nine months to complete, their dense knot structure (300+ KPSI) allows them to endure for decades across generations without backing failure.",
         answerPlain:
           "Each knot is individually tied by master artisans onto vertical warp threads on traditional looms. Taking between four to nine months to complete, their dense knot structure allows them to endure for decades across generations.",
       },
