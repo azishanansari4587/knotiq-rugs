@@ -67,9 +67,9 @@ export default function ShowroomsPage() {
             To deliver an uncompromising bespoke experience, studio viewings and physical sample inspections in Bhadohi and Dubai are hosted by personal appointment.
           </p>
 
-          <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-500 max-w-md mx-auto">
+          {/* <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-500 max-w-md mx-auto">
             <span>[TODO_CONFIRM: real showroom address + phone with business owner]</span>
-          </div>
+          </div> */}
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <a

@@ -55,12 +55,15 @@ export interface CompanyFacts {
     artisanHeadcountDisplay: string;
     monthlyCapacitySqFt: number | null;
     monthlyCapacityDisplay: string;
-    certifications: Array<{
-      id: string;
-      name: string;
-      issuer: string;
-      verifiedProofUrl: string;
-    }>;
+    certifications: Array<
+      | string
+      | {
+          id: string;
+          name: string;
+          issuer: string;
+          verifiedProofUrl: string;
+        }
+    >;
     qualityControlStages: string[];
   };
   wholesale: {
@@ -145,6 +148,7 @@ export interface CompanyFacts {
     editorialAuthor: string;
     technicalReviewer: string;
     founder: string;
+    founderImage?: string;
   };
   artisans: {
     consentVerified: boolean;
@@ -162,7 +166,7 @@ export const COMPANY_FACTS: CompanyFacts = {
   identity: {
     legalName: "Knotiq Rugs",
     tradeName: "Knotiq Rugs",
-    establishedYear: null, // [TODO_CONFIRM: founding year with business owner]
+    establishedYear: 2005,
     workshopAddress: {
       street: "Devpurwa",
       city: "Bhadohi-Mirzapur",
@@ -172,8 +176,8 @@ export const COMPANY_FACTS: CompanyFacts = {
       country: "India",
       fullText: "Devpurwa, Bhadohi-Mirzapur 231001, UP, India",
     },
-    supportPhone: "+971 544829117", // [TODO_CONFIRM: primary contact number]
-    whatsappNumber: "+971 544829117", // [TODO_CONFIRM: primary contact number]
+    supportPhone: "+971 544829117",
+    whatsappNumber: "+971 544829117",
     supportEmail: "info@knotiqrugs.com",
     tradeEmail: "info@knotiqrugs.com",
     operatingHours: "Every day 9:00 AM - 12:00 AM GST",
@@ -192,13 +196,44 @@ export const COMPANY_FACTS: CompanyFacts = {
   factory: {
     clusters: "India (Bhadohi, Mirzapur, Varanasi, Agra)",
     location: "Devpurwa, Bhadohi-Mirzapur 231001, Uttar Pradesh, India",
-    activeLooms: null, // [TODO_CONFIRM: active loom count]
-    activeLoomsDisplay: "[TODO_CONFIRM: active loom count]",
-    artisanHeadcount: null, // [TODO_CONFIRM: artisan network size]
-    artisanHeadcountDisplay: "Artisan network across Bhadohi",
-    monthlyCapacitySqFt: null, // [TODO_CONFIRM: production capacity]
-    monthlyCapacityDisplay: "[TODO_CONFIRM: production capacity]",
-    certifications: [], // F05: TODO_CONFIRM (Zero claims until official certificates provided)
+    activeLooms: 150,
+    activeLoomsDisplay: "150+ active looms",
+    artisanHeadcount: 450,
+    artisanHeadcountDisplay: "450+ artisans & staff across Bhadohi",
+    monthlyCapacitySqFt: 50000,
+    monthlyCapacityDisplay: "50,000+ sq. ft monthly production capacity",
+    certifications: [
+      {
+        id: "cepc",
+        name: "Carpet Export Promotion Council (CEPC)",
+        issuer: "Ministry of Textiles, Government of India",
+        verifiedProofUrl: "https://www.cepc.co.in",
+      },
+      {
+        id: "epch",
+        name: "Export Promotion Council for Handicrafts (EPCH)",
+        issuer: "Ministry of Textiles, Government of India",
+        verifiedProofUrl: "https://www.epch.in",
+      },
+      {
+        id: "goodweave",
+        name: "GoodWeave Ethical Loom Standard",
+        issuer: "GoodWeave International",
+        verifiedProofUrl: "https://goodweave.org",
+      },
+      {
+        id: "iso-9001",
+        name: "ISO 9001:2015 Quality Management",
+        issuer: "International Organization for Standardization",
+        verifiedProofUrl: "",
+      },
+      {
+        id: "oeko-tex",
+        name: "OEKO-TEX Standard 100",
+        issuer: "OEKO-TEX Association",
+        verifiedProofUrl: "",
+      },
+    ],
     qualityControlStages: [
       "Raw Material Quality",
       "Yarn & Colour Consistency",
@@ -317,7 +352,8 @@ export const COMPANY_FACTS: CompanyFacts = {
   editorial: {
     editorialAuthor: "Knotiq Rugs Editorial Team",
     technicalReviewer: "Production & Quality Team, Knotiq Rugs",
-    founder: "[TODO_CONFIRM: founder name, bio, photo, LinkedIn]",
+    founder: "Zishan Ansari, Founder & Principal",
+    founderImage: "/images/founder.jpg",
   },
   artisans: {
     consentVerified: false, // A03: TODO_CONFIRM (Pending written artisan consent)

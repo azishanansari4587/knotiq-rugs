@@ -560,15 +560,6 @@ export function calculatePricingPure(
                 discountAmountBase: new Prisma.Decimal(0),
                 freeShipping: false,
             };
-        } else if (hasNonStackableApplied && !coupon.stackable) {
-            couponResult = {
-                code: cleanCode,
-                isValid: false,
-                rejectionReason: "This coupon cannot be combined with existing promotions.",
-                discountAmount: new Prisma.Decimal(0),
-                discountAmountBase: new Prisma.Decimal(0),
-                freeShipping: false,
-            };
         } else {
             // Check minSubtotal requirement
             let minSubtotalReq = new Prisma.Decimal(0);
@@ -637,17 +628,29 @@ export function calculatePricingPure(
                     // Valid coupon! Calculate discount based on type
                     const couponValDec = new Prisma.Decimal(coupon.value);
                     if (coupon.type === "FREE_SHIPPING") {
-                        grantsFreeShipping = true;
-                        couponResult = {
-                            code: cleanCode,
-                            isValid: true,
-                            couponId: coupon.id,
-                            type: "FREE_SHIPPING",
-                            value: 0,
-                            discountAmount: new Prisma.Decimal(0),
-                            discountAmountBase: new Prisma.Decimal(0),
-                            freeShipping: true,
-                        };
+                        if (hasNonStackableApplied && !coupon.stackable) {
+                            const promoTitle = appliedAutoOffers[0]?.title || "existing promotions";
+                            couponResult = {
+                                code: cleanCode,
+                                isValid: false,
+                                rejectionReason: `This coupon cannot be combined with ${promoTitle}.`,
+                                discountAmount: new Prisma.Decimal(0),
+                                discountAmountBase: new Prisma.Decimal(0),
+                                freeShipping: false,
+                            };
+                        } else {
+                            grantsFreeShipping = true;
+                            couponResult = {
+                                code: cleanCode,
+                                isValid: true,
+                                couponId: coupon.id,
+                                type: "FREE_SHIPPING",
+                                value: 0,
+                                discountAmount: new Prisma.Decimal(0),
+                                discountAmountBase: new Prisma.Decimal(0),
+                                freeShipping: true,
+                            };
+                        }
                     } else if (coupon.type === "PERCENT") {
                         let disc = eligibleBase.mul(couponValDec).div(100);
                         if (coupon.maxDiscount) {
@@ -658,40 +661,99 @@ export function calculatePricingPure(
                             }
                             disc = Prisma.Decimal.min(disc, maxDiscBase);
                         }
-                        // Bound by remaining subtotal
-                        const remaining = rawBaseSubtotal.sub(autoOfferDiscountBase);
-                        couponDiscountBase = Prisma.Decimal.min(disc, remaining);
 
-                        couponResult = {
-                            code: cleanCode,
-                            isValid: true,
-                            couponId: coupon.id,
-                            type: "PERCENT",
-                            value: couponValDec.toNumber(),
-                            discountAmount: toPresentment(couponDiscountBase),
-                            discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
-                            freeShipping: false,
-                        };
+                        if (hasNonStackableApplied && !coupon.stackable) {
+                            if (disc.greaterThan(autoOfferDiscountBase)) {
+                                // User coupon provides greater savings than automatic promotion: overrule auto-offer
+                                appliedAutoOffers.length = 0;
+                                autoOfferDiscountBase = new Prisma.Decimal(0);
+                                couponDiscountBase = Prisma.Decimal.min(disc, rawBaseSubtotal);
+                                couponResult = {
+                                    code: cleanCode,
+                                    isValid: true,
+                                    couponId: coupon.id,
+                                    type: "PERCENT",
+                                    value: couponValDec.toNumber(),
+                                    discountAmount: toPresentment(couponDiscountBase),
+                                    discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
+                                    freeShipping: false,
+                                };
+                            } else {
+                                const promoTitle = appliedAutoOffers[0]?.title || "existing promotions";
+                                couponResult = {
+                                    code: cleanCode,
+                                    isValid: false,
+                                    rejectionReason: `This coupon cannot be combined with existing promotions (${promoTitle}).`,
+                                    discountAmount: new Prisma.Decimal(0),
+                                    discountAmountBase: new Prisma.Decimal(0),
+                                    freeShipping: false,
+                                };
+                            }
+                        } else {
+                            // Bound by remaining subtotal
+                            const remaining = rawBaseSubtotal.sub(autoOfferDiscountBase);
+                            couponDiscountBase = Prisma.Decimal.min(disc, remaining);
+
+                            couponResult = {
+                                code: cleanCode,
+                                isValid: true,
+                                couponId: coupon.id,
+                                type: "PERCENT",
+                                value: couponValDec.toNumber(),
+                                discountAmount: toPresentment(couponDiscountBase),
+                                discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
+                                freeShipping: false,
+                            };
+                        }
                     } else if (coupon.type === "FIXED") {
                         let fixedBase = couponValDec;
                         if (coupon.currency && coupon.currency.toUpperCase() !== BASE_STORE_CURRENCY) {
                             const cRate = rates[coupon.currency.toUpperCase()] || 1.0;
                             fixedBase = fixedBase.div(cRate);
                         }
-                        const remaining = rawBaseSubtotal.sub(autoOfferDiscountBase);
-                        couponDiscountBase = Prisma.Decimal.min(fixedBase, eligibleBase);
-                        couponDiscountBase = Prisma.Decimal.min(couponDiscountBase, remaining);
+                        const disc = Prisma.Decimal.min(fixedBase, eligibleBase);
 
-                        couponResult = {
-                            code: cleanCode,
-                            isValid: true,
-                            couponId: coupon.id,
-                            type: "FIXED",
-                            value: couponValDec.toNumber(),
-                            discountAmount: toPresentment(couponDiscountBase),
-                            discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
-                            freeShipping: false,
-                        };
+                        if (hasNonStackableApplied && !coupon.stackable) {
+                            if (disc.greaterThan(autoOfferDiscountBase)) {
+                                appliedAutoOffers.length = 0;
+                                autoOfferDiscountBase = new Prisma.Decimal(0);
+                                couponDiscountBase = Prisma.Decimal.min(disc, rawBaseSubtotal);
+                                couponResult = {
+                                    code: cleanCode,
+                                    isValid: true,
+                                    couponId: coupon.id,
+                                    type: "FIXED",
+                                    value: couponValDec.toNumber(),
+                                    discountAmount: toPresentment(couponDiscountBase),
+                                    discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
+                                    freeShipping: false,
+                                };
+                            } else {
+                                const promoTitle = appliedAutoOffers[0]?.title || "existing promotions";
+                                couponResult = {
+                                    code: cleanCode,
+                                    isValid: false,
+                                    rejectionReason: `This coupon cannot be combined with existing promotions (${promoTitle}).`,
+                                    discountAmount: new Prisma.Decimal(0),
+                                    discountAmountBase: new Prisma.Decimal(0),
+                                    freeShipping: false,
+                                };
+                            }
+                        } else {
+                            const remaining = rawBaseSubtotal.sub(autoOfferDiscountBase);
+                            couponDiscountBase = Prisma.Decimal.min(disc, remaining);
+
+                            couponResult = {
+                                code: cleanCode,
+                                isValid: true,
+                                couponId: coupon.id,
+                                type: "FIXED",
+                                value: couponValDec.toNumber(),
+                                discountAmount: toPresentment(couponDiscountBase),
+                                discountAmountBase: couponDiscountBase.toDecimalPlaces(2, roundMode),
+                                freeShipping: false,
+                            };
+                        }
                     }
                 }
             }

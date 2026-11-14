@@ -33,6 +33,7 @@ model User {
   couponRedemptions  CouponRedemption[]
   subscribers        Subscriber[]
   paymentPlans       PaymentPlan[]
+  referrer           Referrer?
   sessionVersion     Int                @default(1)
   mfaSecret          String?
   mfaEnabled         Boolean            @default(false)
@@ -270,6 +271,7 @@ model Order {
   stockReservations StockReservation[]
   couponRedemptions CouponRedemption[]
   paymentPlan       PaymentPlan?
+  referralAttribution ReferralAttribution?
 
   @@index([userId])
   @@index([trackingNumber])
@@ -2089,11 +2091,13 @@ model Coupon {
   targetIds        Json? // Array of product, collection, or category IDs
   excludeSaleItems Boolean         @default(false)
   stackable        Boolean         @default(false)
+  isReferral       Boolean         @default(false)
   isActive         Boolean         @default(true)
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  redemptions CouponRedemption[]
+  redemptions  CouponRedemption[]
+  referralCode ReferralCode?
 
   @@index([code, isActive])
   @@index([isActive, startsAt, endsAt])
@@ -2334,4 +2338,234 @@ model PaymentPlanEvent {
   createdAt DateTime    @default(now())
 
   @@index([planId, createdAt])
+}
+
+
+// ==========================================
+// REFERRAL & INFLUENCER PROGRAM MODELS
+// ==========================================
+
+enum ReferrerType {
+  INFLUENCER
+  CUSTOMER
+  PARTNER
+  DESIGNER
+}
+
+enum ReferrerStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  TERMINATED
+}
+
+enum ReferralAttributionSource {
+  LINK
+  MANUAL
+}
+
+enum CommissionStatus {
+  PENDING
+  APPROVED
+  PAID
+  REVERSED
+}
+
+enum CommissionLedgerType {
+  ACCRUAL
+  APPROVAL
+  PAYOUT
+  REVERSAL
+  ADJUSTMENT
+}
+
+enum ReferralNotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum ReferralNotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model Referrer {
+  id              String         @id @default(uuid())
+  name            String
+  email           String         @unique
+  phone           String // E.164 format, e.g. +971544829117
+  whatsappOptIn   Boolean        @default(true)
+  whatsappOptInAt DateTime?
+  country         String?        @default("India")
+  type            ReferrerType   @default(INFLUENCER)
+  socialLinks     Json? // { instagram, youtube, website, etc. }
+  status          ReferrerStatus @default(PENDING)
+  payoutMethod    String? // "BANK_TRANSFER" | "UPI" | "PAYPAL" | "STORE_CREDIT"
+  payoutDetails   String?        @db.Text // AES-256-GCM encrypted payload
+  taxInfo         String?        @db.Text // Encrypted tax id / GST / PAN if provided
+  notes           String?        @db.Text // Internal admin notes
+  userId          String?        @unique
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user             User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  codes            ReferralCode[]
+  attributions     ReferralAttribution[]
+  commissionLedger CommissionLedger[]
+  payouts          Payout[]
+  notifications    ReferralNotification[]
+
+  @@index([status])
+  @@index([email])
+  @@index([phone])
+}
+
+model ReferralCode {
+  id               String    @id @default(uuid())
+  code             String    @unique // Uppercase, alphanumeric, e.g. AAMNA10
+  referrerId       String
+  couponId         String    @unique
+  buyerDiscountPct Decimal   @default(10.00) @db.Decimal(5, 2)
+  commissionPct    Decimal   @default(15.00) @db.Decimal(5, 2)
+  rules            Json? // { excludeCustomRugs: true, allowedCurrencies: [...], etc. }
+  isActive         Boolean   @default(true)
+  usageCount       Int       @default(0)
+  totalUsageLimit  Int?
+  startsAt         DateTime  @default(now())
+  endsAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  referrer     Referrer              @relation(fields: [referrerId], references: [id], onDelete: Cascade)
+  coupon       Coupon                @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  attributions ReferralAttribution[]
+  clicks       ReferralClick[]
+
+  @@index([code, isActive])
+  @@index([referrerId])
+}
+
+model ReferralAttribution {
+  id                  String                    @id @default(uuid())
+  orderId             String                    @unique
+  referralCodeId      String
+  referrerId          String
+  buyerEmail          String?
+  buyerUserId         String?
+  source              ReferralAttributionSource @default(MANUAL)
+  clickId             String?
+  discountAmount      Decimal                   @db.Decimal(12, 2)
+  commissionBase      Decimal                   @db.Decimal(12, 2)
+  commissionAmount    Decimal                   @db.Decimal(12, 2)
+  commissionBaseInr   Decimal                   @db.Decimal(12, 2)
+  commissionAmountInr Decimal                   @db.Decimal(12, 2)
+  currency            String
+  fxRate              Decimal                   @default(1.000000) @db.Decimal(12, 6)
+  status              CommissionStatus          @default(PENDING)
+  flags               Json? // { selfReferral: bool, duplicateIp: bool, etc. }
+  approvedAt          DateTime?
+  approvalDueDate     DateTime? // Default 14 days post-delivery
+  paidAt              DateTime?
+  reversedAt          DateTime?
+  reversalReason      String?                   @db.Text
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  order            Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  referralCode     ReferralCode       @relation(fields: [referralCodeId], references: [id], onDelete: Restrict)
+  referrer         Referrer           @relation(fields: [referrerId], references: [id], onDelete: Restrict)
+  commissionLedger CommissionLedger[]
+
+  @@index([referrerId, status])
+  @@index([referralCodeId])
+  @@index([status, approvalDueDate])
+}
+
+model CommissionLedger {
+  id                String               @id @default(uuid())
+  referrerId        String
+  attributionId     String?
+  orderId           String?
+  payoutId          String?
+  type              CommissionLedgerType
+  amount            Decimal              @db.Decimal(12, 2) // Signed (+ for accrual, - for payout/reversal)
+  amountInr         Decimal              @db.Decimal(12, 2) // Normalized INR base
+  currency          String
+  runningBalanceInr Decimal              @db.Decimal(12, 2) // Snapshot after transaction
+  reason            String               @db.VarChar(255)
+  metadata          Json?
+  createdBy         String? // "SYSTEM" | admin userId
+  createdAt         DateTime             @default(now())
+
+  referrer    Referrer             @relation(fields: [referrerId], references: [id], onDelete: Cascade)
+  attribution ReferralAttribution? @relation(fields: [attributionId], references: [id], onDelete: SetNull)
+  payout      Payout?              @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@index([referrerId, createdAt])
+  @@index([attributionId])
+  @@index([payoutId])
+}
+
+model Payout {
+  id           String   @id @default(uuid())
+  payoutNumber Int      @unique @default(autoincrement())
+  referrerId   String
+  amount       Decimal  @db.Decimal(12, 2)
+  amountInr    Decimal  @db.Decimal(12, 2)
+  currency     String   @default("INR")
+  method       String // "BANK_TRANSFER" | "UPI" | "PAYPAL" | "STORE_CREDIT"
+  reference    String // Transaction UTR, PayPal Tx ID, etc.
+  status       String   @default("PAID") // "PAID" | "FAILED"
+  note         String?  @db.Text
+  paidAt       DateTime @default(now())
+  paidBy       String // Admin ID or name
+  createdAt    DateTime @default(now())
+
+  referrer      Referrer           @relation(fields: [referrerId], references: [id], onDelete: Restrict)
+  ledgerEntries CommissionLedger[]
+
+  @@index([referrerId, paidAt])
+}
+
+model ReferralClick {
+  id               String   @id @default(uuid())
+  referralCodeId   String
+  code             String
+  ipHash           String? // SHA-256 hashed IP for fraud checks and uniqueness
+  userAgentFamily  String?
+  country          String?
+  landingPath      String   @default("/")
+  converted        Boolean  @default(false)
+  convertedOrderId String?
+  createdAt        DateTime @default(now())
+
+  referralCode ReferralCode @relation(fields: [referralCodeId], references: [id], onDelete: Cascade)
+
+  @@index([referralCodeId, createdAt])
+  @@index([code, createdAt])
+}
+
+model ReferralNotification {
+  id                String                      @id @default(uuid())
+  referrerId        String
+  orderId           String?
+  channel           ReferralNotificationChannel
+  event             String // "ORDER_PAID_COMMISSION" | "COMMISSION_APPROVED" | "PAYOUT_PROCESSED"
+  dedupeKey         String                      @unique // orderId_referrerId_event_channel
+  recipient         String // Email or Phone
+  status            ReferralNotificationStatus  @default(QUEUED)
+  providerMessageId String?
+  payload           Json?
+  error             String?                     @db.Text
+  retryCount        Int                         @default(0)
+  sentAt            DateTime?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+
+  referrer Referrer @relation(fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId, createdAt])
+  @@index([status, retryCount])
 }

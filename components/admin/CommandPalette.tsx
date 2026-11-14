@@ -40,6 +40,7 @@ const quickNavItems = [
   { label: "Collections", href: "/admin/collections", icon: Layers, category: "Navigation" },
   { label: "Variants / Sizes", href: "/admin/variants", icon: SlidersHorizontal, category: "Navigation" },
   { label: "Website Analytics", href: "/admin/analytics", icon: BarChart3, category: "Navigation" },
+  { label: "Referrals & Influencers", href: "/admin/referrals", icon: Users, category: "Navigation" },
   { label: "Settings", href: "/admin/settings", icon: Settings, category: "Navigation" },
 ];
 

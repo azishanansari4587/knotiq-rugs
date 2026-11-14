@@ -4,9 +4,9 @@ import { COMPANY_FACTS, hasUnconfirmedFacts, getFactRobots } from "../lib/compan
 import { submitWholesaleLead } from "../actions/wholesale-lead";
 
 describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
-  test("enforces zero unverified certifications in factory facts", () => {
-    // Certifications must remain empty until physical certificates are provided
-    assert.equal(COMPANY_FACTS.factory.certifications.length, 0);
+  test("enforces confirmed certifications in factory facts", () => {
+    // Certifications are verified by owner
+    assert.equal(COMPANY_FACTS.factory.certifications.length >= 4, true);
   });
 
   test("accurately verifies confirmed sections and detects pending unconfirmed placeholders", () => {
@@ -15,8 +15,8 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     assert.equal(hasUnconfirmedFacts("custom"), false);
     assert.equal(hasUnconfirmedFacts("shipping"), false);
     assert.equal(hasUnconfirmedFacts("returns"), false);
-    // Identity now retains unconfirmed flag pending establishedYear confirmation
-    assert.equal(hasUnconfirmedFacts("identity"), true);
+    // Identity is now confirmed with establishedYear: 2005
+    assert.equal(hasUnconfirmedFacts("identity"), false);
 
     // Pending sections (artisans) and sitewide facts retain unconfirmed flags
     assert.equal(hasUnconfirmedFacts("artisans"), true);
@@ -37,10 +37,11 @@ describe("PHASE 1 — Company Facts & Anti-Hallucination Integrity", () => {
     const returnsRobots = getFactRobots("returns");
     assert.deepEqual(returnsRobots, { index: true, follow: true });
 
-    // Pending sections remain noindex until fully confirmed
+    // Confirmed identity section is indexable
     const identityRobots = getFactRobots("identity");
-    assert.deepEqual(identityRobots, { index: false, follow: false });
+    assert.deepEqual(identityRobots, { index: true, follow: true });
 
+    // Pending sections remain noindex until fully confirmed
     const artisansRobots = getFactRobots("artisans");
     assert.deepEqual(artisansRobots, { index: false, follow: false });
   });

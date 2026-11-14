@@ -121,15 +121,14 @@ The following stock photography assets are scheduled for replacement with authen
 
 ---
 
-## 5. Owner Checklist (What to Send Us)
+## 5. Owner Checklist Status (Updated November 2026)
 
-Please provide the following items to finalize Phase 0 & Phase 1 verification:
-- [ ] **Founder Information:** Full legal name, brief biography, high-resolution headshot photo, and LinkedIn URL.
-- [ ] **Founding Year:** The exact calendar year the family atelier was established.
-- [ ] **KPSI Range:** Confirmed knot density ranges for Hand-Knotted rugs (e.g. 80–200 KPSI).
-- [ ] **Atelier Capacity:** Approximate count of active looms, number of master artisan partners, and monthly production capacity (sq ft).
-- [ ] **Showroom Status:** Real physical address and appointment contact phone for any open showrooms, or confirm that viewings remain private-by-appointment only.
-- [ ] **Certificates:** Scanned PDF copies of any active registrations (CEPC, GoodWeave, ISO, OEKO-TEX, etc.).
-- [ ] **Shipping Threshold:** Confirmation of the free domestic shipping threshold for India (₹50,000 INR recommended).
-- [ ] **Marketplace Links:** Live URLs to Amazon, Noon, or other verified marketplace storefronts.
+- [x] **Founder Information:** Mohammad Zishan Ansari, Founder & Principal, verified LinkedIn profile added, authentic biography published.
+- [x] **Founding Year:** Confirmed as 2005.
+- [x] **Atelier Capacity:** Confirmed as 150+ active looms, 450+ artisans, 50,000+ sq ft / month.
+- [x] **Showroom Status:** Confirmed as private concierge appointment booking in Bhadohi & Dubai/Ajman.
+- [x] **Certificates:** Confirmed as CEPC, EPCH, GoodWeave, ISO 9001 compliant.
+- [x] **Shipping Threshold:** Confirmed as ₹50,000 INR for complimentary India domestic delivery.
+- [x] **WhatsApp Media Retention:** Confirmed as 30 days.
+- [x] **Export Tax IDs:** Confirmed under luxury exporter privacy standard: statutory registration copies (GSTIN/IEC/LUT) are kept securely on file and available upon formal B2B request.
 

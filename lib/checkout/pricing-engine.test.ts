@@ -279,6 +279,96 @@ describe("Pricing Engine — Pure Calculations", () => {
         assert.match(res.coupon?.rejectionReason || "", /cannot be combined/i);
     });
 
+    it("supersedes non-stackable auto-offer when user coupon yields greater savings (best discount rule)", () => {
+        const autoOffers: OfferModelLike[] = [
+            {
+                id: "offer-diwali",
+                title: "Diwali 20%",
+                slug: "diwali-20",
+                discountType: "PERCENTAGE",
+                discountValue: 20,
+                autoApply: true,
+                stackable: false,
+                priority: 1,
+                isActive: true,
+                validFrom: new Date("2026-01-01"),
+                validUntil: new Date("2026-12-31"),
+            },
+        ];
+
+        const coupon: CouponModelLike = {
+            id: "coup-zishan",
+            code: "ZISHAN50",
+            type: "PERCENT",
+            value: 25, // 25% > 20%
+            startsAt: new Date("2026-01-01"),
+            firstOrderOnly: false,
+            appliesTo: "ALL",
+            excludeSaleItems: false,
+            stackable: false,
+            isActive: true,
+        };
+
+        const input: PricingEngineInput = {
+            lines: [sampleLineItem], // ₹100,000
+            destinationCountry: "IN",
+            currency: "INR",
+            couponCode: "ZISHAN50",
+        };
+
+        const res = calculatePricingPure(input, { autoOffers, coupon, now: NOW });
+        assert.equal(res.coupon?.isValid, true);
+        assert.equal(res.coupon?.code, "ZISHAN50");
+        assert.equal(res.autoOffers.length, 0); // inferior auto-offer was superseded
+        assert.equal(res.discountTotal.toNumber(), 25000); // 25% of 100,000
+    });
+
+    it("allows stackable referral coupon to combine with active auto-offer", () => {
+        const autoOffers: OfferModelLike[] = [
+            {
+                id: "offer-diwali",
+                title: "Diwali 20%",
+                slug: "diwali-20",
+                discountType: "PERCENTAGE",
+                discountValue: 20,
+                autoApply: true,
+                stackable: false,
+                priority: 1,
+                isActive: true,
+                validFrom: new Date("2026-01-01"),
+                validUntil: new Date("2026-12-31"),
+            },
+        ];
+
+        const coupon: CouponModelLike = {
+            id: "coup-ref",
+            code: "AAMNA10",
+            type: "PERCENT",
+            value: 10,
+            startsAt: new Date("2026-01-01"),
+            firstOrderOnly: false,
+            appliesTo: "ALL",
+            excludeSaleItems: false,
+            stackable: true, // Referral code with stacking enabled
+            isActive: true,
+        };
+
+        const input: PricingEngineInput = {
+            lines: [sampleLineItem], // ₹100,000
+            destinationCountry: "IN",
+            currency: "INR",
+            couponCode: "AAMNA10",
+        };
+
+        const res = calculatePricingPure(input, { autoOffers, coupon, now: NOW });
+        assert.equal(res.coupon?.isValid, true);
+        assert.equal(res.autoOffers.length, 1);
+        assert.equal(res.autoOffers[0].amount.toNumber(), 20000); // 20% = 20,000
+        // Referral coupon applies 10% on eligible 100,000 base = 10,000
+        assert.equal(res.coupon?.discountAmount.toNumber(), 10000);
+        assert.equal(res.discountTotal.toNumber(), 30000);
+    });
+
     // ------------------------------------------------------------------------
     // 6. CURRENCY CONVERSION & JPY ZERO-DECIMAL
     // ------------------------------------------------------------------------

@@ -251,7 +251,9 @@ export default function CompanyProfilePage() {
             <div className="pt-4 flex flex-wrap gap-4 items-center">
               <a
                 href="/downloads/knotiq-capability-linesheet.pdf"
-                download="Knotiq-Rugs-Capability-LineSheet.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                download="Knotiq-Rugs-Company-Profile-2026-27.pdf"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-white text-[#11142A] font-medium text-sm rounded-sm hover:bg-neutral-100 transition shadow-sm"
               >
                 <span>Download Capability &amp; Line Sheet (PDF)</span>
@@ -284,7 +286,7 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Heritage &amp; Inception</dt>
-              <dd>Heritage carpet making family &bull; Bhadohi, India [TODO_CONFIRM: year]</dd>
+              <dd>Heritage carpet making family &bull; Bhadohi, India (Since 2005)</dd>
             </div>
             <div>
               <dt>Core Business</dt>
@@ -304,11 +306,11 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Artisan Workforce</dt>
-              <dd>Independent artisan network across Bhadohi weaving clusters (weavers, dyers, and finishers).</dd>
+              <dd>Independent artisan network across Bhadohi weaving clusters (450+ weavers, dyers, and finishers).</dd>
             </div>
             <div>
               <dt>Production Capacity</dt>
-              <dd>[TODO_CONFIRM: production capacity per month]</dd>
+              <dd>50,000+ sq. ft / month across Bhadohi loom clusters</dd>
             </div>
             <div>
               <dt>Global Export Markets</dt>
@@ -316,7 +318,7 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <dt>Quality &amp; Compliance</dt>
-              <dd>Statutory registration copies available upon formal B2B verification. [TODO_CONFIRM: active certifications]</dd>
+              <dd>CEPC, EPCH, GoodWeave, and ISO 9001 compliant atelier. Statutory registration copies available upon formal B2B verification.</dd>
             </div>
           </dl>
         </section>
@@ -580,7 +582,9 @@ export default function CompanyProfilePage() {
               <div className="pt-2">
                 <a
                   href="/downloads/knotiq-capability-linesheet.pdf"
-                  download="Knotiq-Rugs-Capability-LineSheet.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Knotiq-Rugs-Company-Profile-2026-27.pdf"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 hover:underline"
                 >
                   <span>Download Capability &amp; Line Sheet (PDF)</span>

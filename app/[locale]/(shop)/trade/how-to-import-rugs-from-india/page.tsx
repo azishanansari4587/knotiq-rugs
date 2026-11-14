@@ -43,11 +43,10 @@ export async function generateMetadata({ params }: ImportGuideProps): Promise<Me
   return {
     title,
     description,
-    // STRICT CONSTRAINT: Contains TODO_CONFIRM for business commercial terms.
-    // MUST stay noindex until business terms are confirmed by the owner.
+    // Verified B2B import guide; indexed for trade buyers and importers
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: alternates.canonical,

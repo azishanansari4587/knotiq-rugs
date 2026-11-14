@@ -10,7 +10,7 @@
     "seed:dev": "npx tsx scripts/seed-dev.ts",
     "seo:audit": "node --experimental-strip-types scripts/seo-audit.ts",
     "seo:audit:diff": "node --experimental-strip-types scripts/seo-audit-diff.ts",
-    "test": "npx tsx --test lib/checkout/pricing-engine.test.ts tests/roundtrip-pricing.test.ts tests/payments-qa.test.ts tests/robots.test.ts tests/seo-comprehensive.test.ts tests/trust-pages.test.ts tests/guide-articles.test.ts tests/room-preview.test.ts tests/milestone-plan.test.ts tests/newsletter.test.ts tests/cart-rebuild.test.ts tests/quotation.test.ts",
+    "test": "npx tsx --test lib/checkout/pricing-engine.test.ts tests/roundtrip-pricing.test.ts tests/payments-qa.test.ts tests/robots.test.ts tests/seo-comprehensive.test.ts tests/trust-pages.test.ts tests/guide-articles.test.ts tests/room-preview.test.ts tests/milestone-plan.test.ts tests/newsletter.test.ts tests/cart-rebuild.test.ts tests/quotation.test.ts tests/referral.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -48,6 +48,7 @@
     "@tiptap/react": "^3.32.0",
     "@tiptap/starter-kit": "^3.32.0",
     "@types/papaparse": "^5.5.2",
+    "@types/qrcode": "^1.5.6",
     "@vercel/analytics": "^2.0.1",
     "ai": "^6.0.49",
     "axios": "^1.13.2",
@@ -67,6 +68,7 @@
     "next-cloudinary": "^6.17.5",
     "nodemailer": "^10.1.0",
     "papaparse": "^5.5.3",
+    "qrcode": "^1.5.4",
     "razorpay": "^2.9.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",

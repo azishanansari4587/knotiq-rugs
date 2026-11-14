@@ -72,55 +72,70 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   // 1. Fetch published, indexable products
-  const products: any[] = await (db.product as any).findMany({
-    where: {
-      isArchived: false,
-      NOT: { noindex: true },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-      images: {
-        select: {
-          url: true,
-          isMain: true,
-        },
-        orderBy: [{ isMain: "desc" }, { createdAt: "asc" }],
+  let products: any[] = [];
+  try {
+    products = await (db.product as any).findMany({
+      where: {
+        isArchived: false,
+        NOT: { noindex: true },
       },
-    },
-  });
+      select: {
+        slug: true,
+        updatedAt: true,
+        images: {
+          select: {
+            url: true,
+            isMain: true,
+          },
+          orderBy: [{ isMain: "desc" }, { createdAt: "asc" }],
+        },
+      },
+    });
+  } catch (e) {
+    console.warn("Could not fetch products for sitemap:", e);
+  }
 
   // 2. Fetch categories with latest product update
-  const categories = await db.category.findMany({
-    where: {
-      slug: {
-        notIn: ["rugs", "all-rugs"],
+  let categories: any[] = [];
+  try {
+    categories = await db.category.findMany({
+      where: {
+        slug: {
+          notIn: ["rugs", "all-rugs"],
+        },
       },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-      products: {
-        select: { updatedAt: true },
-        orderBy: { updatedAt: "desc" },
-        take: 1,
+      select: {
+        slug: true,
+        updatedAt: true,
+        products: {
+          select: { updatedAt: true },
+          orderBy: { updatedAt: "desc" },
+          take: 1,
+        },
       },
-    },
-  });
+    });
+  } catch (e) {
+    console.warn("Could not fetch categories for sitemap:", e);
+  }
 
   // 3. Fetch collections with latest product update
-  const collections = await db.collection.findMany({
-    where: { isActive: true },
-    select: {
-      slug: true,
-      updatedAt: true,
-      products: {
-        select: { updatedAt: true },
-        orderBy: { updatedAt: "desc" },
-        take: 1,
+  let collections: any[] = [];
+  try {
+    collections = await db.collection.findMany({
+      where: { isActive: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        products: {
+          select: { updatedAt: true },
+          orderBy: { updatedAt: "desc" },
+          take: 1,
+        },
       },
-    },
-  });
+    });
+  } catch (e) {
+    console.warn("Could not fetch collections for sitemap:", e);
+  }
 
   // 4. Fetch published blog posts + taxonomy
   let blogPosts: Array<{ slug: string; updatedAt: Date; publishedAt?: Date | null; coverImage?: string | null }> = [];
