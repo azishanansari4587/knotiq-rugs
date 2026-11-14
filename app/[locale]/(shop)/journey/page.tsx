@@ -238,7 +238,7 @@ export default function JourneyPage() {
         {/* Header Hero */}
         <header className="py-8 md:py-14 grid gap-5">
           <p className="journey-mono text-[var(--j-madder)] font-semibold tracking-widest">
-            Knotiq Rugs &middot; Family in carpets since [TODO_CONFIRM: year]
+            Knotiq Rugs &middot; Family in carpets since 2005
           </p>
           <h1 className="journey-font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5rem] text-[var(--j-fg)] tracking-tight leading-[1.08] max-w-[15ch]">
             It began with one loom in one small room.
@@ -273,7 +273,7 @@ export default function JourneyPage() {
         {/* Chronological Timeline Story */}
         <section className="journey-story" aria-label="Our heritage story">
           <article className="journey-chapter">
-            <p className="journey-mono text-[var(--j-saffron)] font-medium">ORIGIN &bull; [TODO_CONFIRM: year]</p>
+            <p className="journey-mono text-[var(--j-saffron)] font-medium">ORIGIN &bull; 2005</p>
             <h2 className="journey-font-display text-2xl sm:text-3xl md:text-4xl text-[var(--j-fg)]">
               A small room in a small town
             </h2>

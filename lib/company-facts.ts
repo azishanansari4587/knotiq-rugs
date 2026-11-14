@@ -148,6 +148,7 @@ export interface CompanyFacts {
     editorialAuthor: string;
     technicalReviewer: string;
     founder: string;
+    founderImage?: string;
   };
   artisans: {
     consentVerified: boolean;
@@ -352,6 +353,7 @@ export const COMPANY_FACTS: CompanyFacts = {
     editorialAuthor: "Knotiq Rugs Editorial Team",
     technicalReviewer: "Production & Quality Team, Knotiq Rugs",
     founder: "Zishan Ansari, Founder & Principal",
+    founderImage: "/images/founder.jpg",
   },
   artisans: {
     consentVerified: false, // A03: TODO_CONFIRM (Pending written artisan consent)

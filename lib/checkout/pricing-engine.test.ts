@@ -284,6 +284,7 @@ describe("Pricing Engine — Pure Calculations", () => {
             {
                 id: "offer-diwali",
                 title: "Diwali 20%",
+                slug: "diwali-20",
                 discountType: "PERCENTAGE",
                 discountValue: 20,
                 autoApply: true,
@@ -327,6 +328,7 @@ describe("Pricing Engine — Pure Calculations", () => {
             {
                 id: "offer-diwali",
                 title: "Diwali 20%",
+                slug: "diwali-20",
                 discountType: "PERCENTAGE",
                 discountValue: 20,
                 autoApply: true,

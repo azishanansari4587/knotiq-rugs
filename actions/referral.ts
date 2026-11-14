@@ -8,6 +8,7 @@ import { getCurrentSession } from "@/lib/auth-session";
 import { checkRateLimit, getClientIpAsync } from "@/lib/rate-limiter";
 import { encryptString, decryptString } from "@/lib/security/crypto-vault";
 import { generateUniqueReferralCode, sanitizeCodeCandidate } from "@/lib/referral/code-generator";
+import { DEFAULT_REFERRAL_RULES } from "@/lib/referral/constants";
 import { calculateCommission, roundMoney } from "@/lib/referral/commission";
 import { evaluateReferralEligibility } from "@/lib/referral/eligibility";
 import {

@@ -172,7 +172,7 @@ export default function PrivacyPage() {
                 <li><strong>No Website Photo Uploads:</strong> You do NOT upload your private room photos to our web servers. Room photographs are shared directly with our interior studio over WhatsApp (protected by WhatsApp end-to-end transport encryption).</li>
                 <li><strong>Strict Exclusive Purpose:</strong> Your room photograph is utilized strictly and exclusively by our interior design studio to scale and render your visualization preview.</li>
                 <li><strong>Zero Marketing Reuse Without Consent:</strong> Our internal policy strictly prohibits using customer home interior photos for marketing, advertising, social media, or public portfolios unless separate, affirmative written consent is given.</li>
-                <li><strong>Media Retention &amp; Deletion:</strong> Room preview media received via WhatsApp is retained for up to 30 days [TODO_CONFIRM: exact retention window with owner] to facilitate follow-up size consultations and revisions, after which you may request immediate deletion by emailing <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a> or messaging our WhatsApp concierge desk.</li>
+                <li><strong>Media Retention &amp; Deletion:</strong> Room preview media received via WhatsApp is retained for up to 30 days to facilitate follow-up size consultations and revisions, after which you may request immediate deletion by emailing <a href="mailto:info@knotiqrugs.com" className="text-amber-800 underline">info@knotiqrugs.com</a> or messaging our WhatsApp concierge desk.</li>
               </ul>
             </div>
           </section>
