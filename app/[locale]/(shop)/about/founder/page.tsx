@@ -148,18 +148,27 @@ export default async function FounderPage() {
 
           {/* Narrative Content */}
           <div className="space-y-4 text-sm sm:text-base text-stone-700 leading-relaxed font-light">
+            <h2 className="font-serif text-2xl font-medium text-stone-900">The Hands Behind Knotiq Rugs</h2>
             <p>
-              Raised amidst the rhythmic cadence of wooden looms in Bhadohi—India&apos;s historic carpet heartland—Zishan Ansari founded Knotiq Rugs with a singular, uncompromising vision: to elevate generational Indian weaving from anonymous commodity trading into recognized, architectural haute couture.
+              In Bhadohi, where the rhythm of wooden looms has echoed through generations, a single loom was set up in 2005 with a simple belief in honest craft. That workshop, started by Zishan Ansari’s father, became the foundation of everything Knotiq Rugs is today.
             </p>
             <p>
-              Beginning with a modest single-loom setting in 2005, the atelier has expanded under Zishan&apos;s stewardship into an ethical guild of over 150 active vertical and pit looms, supporting more than 450 master knotters, yarn spinners, and natural dye artisans. By pairing authentic centuries-old hand-knotting and hand-tufting traditions with contemporary minimalist geometry, Knotiq delivers bespoke floorcoverings to prestigious residences, boutique hotels, and design studios across the GCC, Europe, and North America.
+              Growing up within that world, Zishan inherited more than a business. He inherited a deep respect for the weaver’s hand. Carrying the family legacy forward, he founded Knotiq Rugs with a clear vision: to lift Indian weaving out of anonymous commodity trade and present it as architectural art.
             </p>
             <p>
-              Operating between the master production workshops in Bhadohi and international trade desks in the United Arab Emirates, Zishan champions fair artisan compensation, child-labor-free loom certification (GoodWeave, CEPC, EPCH), and transparent bespoke commissioning. For Zishan, every knot tied is not merely decorative textile, but a living dialogue between artisan hands and modern architectural space.
+              Today, Knotiq is a guild of more than 150 vertical and pit looms, sustaining over 450 master knotters, yarn spinners and natural-dye artisans. Centuries-old hand-knotting and hand-tufting traditions meet contemporary minimalist geometry, resulting in bespoke floorcoverings for private residences, boutique hotels and design studios across the GCC, Europe and North America.
+            </p>
+
+            <p>
+              From our production ateliers in Bhadohi and our international trade desk in the United Arab Emirates, every commission is developed in close collaboration with designers and clients, with transparency from first sketch to final knot.
+            </p>
+
+            <p>
+              Our principles are how we work, not just what we say. We champion fair artisan compensation and uphold child-labor-free production, backed by GoodWeave, CEPC, EPCH and OEKO-TEX certifications.
             </p>
 
             <blockquote className="p-5 bg-stone-50 rounded-xl border border-stone-200 text-sm font-serif italic text-stone-800 my-4">
-              &ldquo;A truly fine handmade rug is never manufactured; it is woven one breath and one knot at a time. Our responsibility is to honor the hands that weave it while creating timeless heirlooms that anchor the world&apos;s most beautiful spaces.&rdquo;
+              &ldquo;A truly fine handmade rug is never manufactured; it is woven one breath and one knot at a time. Our responsibility is to honor the hands that weave it, while creating timeless heirlooms that anchor the world&apos;s most beautiful spaces.&rdquo;
               <footer className="mt-2 text-xs font-mono uppercase tracking-wider text-stone-500 not-italic">
                 &mdash; Zishan Ansari, Founder &amp; Principal
               </footer>

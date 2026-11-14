@@ -254,7 +254,7 @@ export default function TaxSettingsPage() {
                     <div className="text-sm font-semibold tracking-wide flex items-center gap-2">
                         <span>Chartered Accountant Compliance Mandatory</span>
                         <Badge variant="outline" className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px]">
-                            TODO_CONFIRM
+                            Statutory Requirement
                         </Badge>
                     </div>
                     <p className="text-xs text-amber-200/90 leading-relaxed">

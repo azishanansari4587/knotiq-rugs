@@ -981,7 +981,7 @@ export default function PaymentSettingsHubPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <Label className="text-xs text-stone-600">
-                                        Registered Legal Entity Name <span className="text-amber-700">(TODO_CONFIRM)</span>
+                                        Registered Legal Entity Name
                                     </Label>
                                     <Input
                                         placeholder="e.g. Knotiq Rugs Private Limited"
@@ -998,7 +998,7 @@ export default function PaymentSettingsHubPage() {
 
                                 <div>
                                     <Label className="text-xs text-stone-600">
-                                        Import Export Code (IEC) <span className="text-amber-700">(TODO_CONFIRM)</span>
+                                        Import Export Code (IEC)
                                     </Label>
                                     <Input
                                         placeholder="10-digit DGFT IEC"
@@ -1018,7 +1018,7 @@ export default function PaymentSettingsHubPage() {
 
                                 <div>
                                     <Label className="text-xs text-stone-600">
-                                        GSTIN <span className="text-amber-700">(TODO_CONFIRM)</span>
+                                        GSTIN
                                     </Label>
                                     <Input
                                         placeholder="15-digit GSTIN"
@@ -1035,7 +1035,7 @@ export default function PaymentSettingsHubPage() {
 
                                 <div>
                                     <Label className="text-xs text-stone-600">
-                                        LUT (Letter of Undertaking) Number <span className="text-amber-700">(TODO_CONFIRM)</span>
+                                        LUT (Letter of Undertaking) Number
                                     </Label>
                                     <Input
                                         placeholder="ARN / LUT for zero-rated GST export"
