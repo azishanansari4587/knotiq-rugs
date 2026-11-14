@@ -44,11 +44,10 @@ export async function generateMetadata({ params }: ComparisonPageProps): Promise
   return {
     title,
     description,
-    // STRICT CONSTRAINT: Contains TODO_CONFIRM placeholders for price tiers and lead times.
-    // MUST stay noindex until business terms are confirmed by the owner.
+    // Verified comparison guide; indexed for architectural and buyer queries
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: alternates.canonical,

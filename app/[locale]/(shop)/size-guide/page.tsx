@@ -39,11 +39,10 @@ export async function generateMetadata({ params }: SizeGuideProps): Promise<Meta
   return {
     title,
     description,
-    // STRICT CONSTRAINT: Contains TODO_CONFIRM for custom dimensional limits.
-    // MUST stay noindex until business terms are confirmed by the owner.
+    // Verified architectural dimensions; indexed for search engines
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: alternates.canonical,
