@@ -38,6 +38,8 @@ export function buildCspPolicy(nonce?: string): {
     "https://widget.cloudinary.com",
     "https://*.cloudinary.com",
     "https://upload-widget.cloudinary.com",
+    // CDNs
+    "https://cdnjs.cloudflare.com",
   ];
 
   if (nonce) {

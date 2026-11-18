@@ -74,7 +74,7 @@ export function renderQuotationDocumentHtml(
         : "";
 
       const imageHtml = item.imageUrl
-        ? `<div style="text-align: center;"><img src="${item.imageUrl}" alt="${item.productName}" style="width:64px; height:64px; object-fit:cover; border-radius:4px; border:1px solid #E2D9CB; display:block; margin:0 auto;" />${item.isCustom ? `<span style="font-size:7.5px; font-weight:700; color:#A88A4E; text-transform:uppercase; display:block; margin-top:2px;">Design Ref</span>` : ""}</div>`
+        ? `<div style="text-align: center;"><img src="${item.imageUrl}" alt="${item.productName}" crossorigin="anonymous" style="width:64px; height:64px; object-fit:cover; border-radius:4px; border:1px solid #E2D9CB; display:block; margin:0 auto;" />${item.isCustom ? `<span style="font-size:7.5px; font-weight:700; color:#A88A4E; text-transform:uppercase; display:block; margin-top:2px;">Design Ref</span>` : ""}</div>`
         : `<div style="width:64px; height:64px; background:#F2ECE2; border:1px solid #E2D9CB; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#A88A4E; font-weight:600; margin:0 auto;">RUG</div>`;
 
       const customSpecs = ((item as any).customSpecs || {}) as any;
@@ -334,19 +334,19 @@ export function renderQuotationDocumentHtml(
       <span class="action-buyer">&bull; ${quote.buyerName}${quote.buyerCompany ? ` (${quote.buyerCompany})` : ""}</span>
     </div>
     <div class="action-bar-right">
-      <button id="btn-download-pdf" class="btn-action btn-download-primary" onclick="downloadPdfFile()" title="Directly download PDF file">
+      <button id="btn-print-pdf" class="btn-action btn-download-primary" onclick="window.print()" title="Open print dialog to save as 100% vector high-resolution PDF">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        Download PDF File
+        Download / Save as PDF
       </button>
-      <button class="btn-action btn-print-secondary" onclick="window.print()" title="Open native print dialog to save as high-resolution PDF">
+      <button id="btn-direct-download" class="btn-action btn-print-secondary" onclick="downloadPdfFile()" title="Direct client-side file export">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-        Print / Save as PDF
+        Direct File (.pdf)
       </button>
     </div>
   </div>
   <div class="action-banner-tip no-print">
     <div>
-      💡 <strong>Official Quotation:</strong> Click <strong>"Download PDF File"</strong> to save directly to your computer/phone, or <strong>"Print / Save as PDF"</strong> for 100% crisp vector print resolution.
+      💡 <strong>How to Save as PDF:</strong> Click <strong>"Download / Save as PDF"</strong> — in the window that opens, select <strong>"Save as PDF"</strong> as Destination and click <strong>Save</strong> for crisp 100% vector resolution. Or click <strong>"Direct File (.pdf)"</strong> to export directly.
     </div>
     <div style="font-size: 10px; color: #A88A4E; font-weight: 600; text-transform: uppercase;">
       Bhadohi Atelier Export Document
@@ -522,7 +522,7 @@ export function renderQuotationDocumentHtml(
             .map(
               (ci, cIdx) => `
             <div style="display: flex; gap: 12px; background: #FFFFFF; border: 1px solid #E2D9CB; border-radius: 4px; padding: 10px; flex: 1 1 calc(50% - 12px); min-width: 250px; box-sizing: border-box;">
-              <img src="${ci.imageUrl}" alt="${ci.productName}" style="width: 88px; height: 88px; object-fit: cover; border-radius: 3px; border: 1px solid #D5CBBB; shrink: 0;" />
+              <img src="${ci.imageUrl}" alt="${ci.productName}" crossorigin="anonymous" style="width: 88px; height: 88px; object-fit: cover; border-radius: 3px; border: 1px solid #D5CBBB; shrink: 0;" />
               <div style="flex: 1; min-width: 0;">
                 <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 14px; font-weight: 700; color: #1B2A41; line-height: 1.25;">
                   ${ci.productName}
@@ -689,7 +689,7 @@ export function renderQuotationDocumentHtml(
 
   <script>
     function downloadPdfFile() {
-      var btn = document.getElementById('btn-download-pdf');
+      var btn = document.getElementById('btn-direct-download') || document.getElementById('btn-download-pdf');
       var originalHtml = btn ? btn.innerHTML : '';
       if (btn) {
         btn.disabled = true;
@@ -697,54 +697,107 @@ export function renderQuotationDocumentHtml(
         btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 0.9s linear infinite; display: inline-block; vertical-align: middle; margin-right: 6px;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg> Generating PDF...';
       }
 
-      var element = document.getElementById('quotation-document');
-      var safeName = '${quote.quoteNumber || "Knotiq-Quotation"}'.replace(/[^a-zA-Z0-9_-]/g, '_');
-      var opt = {
-        margin: [6, 6, 6, 6],
-        filename: 'Knotiq-Quotation-' + safeName + '.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      if (window.html2pdf) {
-        window.html2pdf().set(opt).from(element).save().then(function() {
-          if (btn) {
-            btn.disabled = false;
-            btn.style.opacity = '1';
-            btn.innerHTML = originalHtml;
-          }
-        }).catch(function(err) {
-          console.warn('html2pdf error, falling back to print dialog:', err);
+      var hasFinished = false;
+      var timeoutId = setTimeout(function() {
+        if (!hasFinished) {
+          hasFinished = true;
           if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.innerHTML = originalHtml;
           }
           window.print();
-        });
-      } else {
-        if (btn) {
-          btn.disabled = false;
-          btn.style.opacity = '1';
-          btn.innerHTML = originalHtml;
         }
-        window.print();
+      }, 3500);
+
+      try {
+        if (window.html2pdf) {
+          var element = document.getElementById('quotation-document');
+          var safeName = '${quote.quoteNumber || "Knotiq-Quotation"}'.replace(/[^a-zA-Z0-9_-]/g, '_');
+          var opt = {
+            margin: [6, 6, 6, 6],
+            filename: 'Knotiq-Quotation-' + safeName + '.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          };
+
+          window.html2pdf().set(opt).from(element).save().then(function() {
+            clearTimeout(timeoutId);
+            hasFinished = true;
+            if (btn) {
+              btn.disabled = false;
+              btn.style.opacity = '1';
+              btn.innerHTML = originalHtml;
+            }
+          }).catch(function(err) {
+            clearTimeout(timeoutId);
+            if (!hasFinished) {
+              hasFinished = true;
+              if (btn) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.innerHTML = originalHtml;
+              }
+              window.print();
+            }
+          });
+        } else {
+          clearTimeout(timeoutId);
+          hasFinished = true;
+          if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.innerHTML = originalHtml;
+          }
+          window.print();
+        }
+      } catch (e) {
+        clearTimeout(timeoutId);
+        if (!hasFinished) {
+          hasFinished = true;
+          if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.innerHTML = originalHtml;
+          }
+          window.print();
+        }
       }
     }
 
-    window.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function() {
+      var pBtn = document.getElementById('btn-print-pdf');
+      if (pBtn) {
+        pBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          window.print();
+        });
+      }
+      var dBtn = document.getElementById('btn-direct-download');
+      if (dBtn) {
+        dBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          downloadPdfFile();
+        });
+      }
+      var legacyBtn = document.getElementById('btn-download-pdf');
+      if (legacyBtn) {
+        legacyBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          window.print();
+        });
+      }
+
       try {
         var params = new URLSearchParams(window.location.search);
         var autoDownload = params.get('download') === 'true' || params.get('download') === '1' || ${options?.autoDownload ? "true" : "false"};
         var autoPrint = params.get('print') === 'true' || params.get('print') === '1' || params.get('auto') === 'true' || params.get('auto') === '1' || ${options?.autoPrint ? "true" : "false"};
 
-        if (autoDownload) {
-          setTimeout(downloadPdfFile, 700);
-        } else if (autoPrint) {
+        if (autoDownload || autoPrint) {
           setTimeout(function() {
             window.print();
-          }, 500);
+          }, 600);
         }
       } catch (e) {
         console.warn('Auto trigger error:', e);

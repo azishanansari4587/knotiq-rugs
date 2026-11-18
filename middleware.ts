@@ -142,10 +142,12 @@ export async function middleware(request: NextRequest) {
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
   const isReportOnly = process.env.CSP_REPORT_ONLY === 'true';
-  response.headers.set(
-    isReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
-    cspPolicy
-  );
+  if (!pathname.startsWith('/api/')) {
+    response.headers.set(
+      isReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
+      cspPolicy
+    );
+  }
 
   return response;
 }

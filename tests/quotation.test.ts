@@ -471,9 +471,9 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
     // Standard view includes action bar, download buttons, and html2pdf bundle
     const standardHtml = renderQuotationDocumentHtml(testQuote);
     assert.ok(standardHtml.includes("html2pdf.bundle.min.js"), "html2pdf library must be loaded");
-    assert.ok(standardHtml.includes("btn-download-pdf"), "Direct download button must be present");
-    assert.ok(standardHtml.includes("Download PDF File"), "Download label must be present");
-    assert.ok(standardHtml.includes("Print / Save as PDF"), "Print / Save PDF option must be present");
+    assert.ok(standardHtml.includes("btn-print-pdf"), "Print / Save PDF button must be present");
+    assert.ok(standardHtml.includes("Download / Save as PDF"), "Download label must be present");
+    assert.ok(standardHtml.includes("Direct File (.pdf)"), "Direct file download option must be present");
     assert.ok(standardHtml.includes("downloadPdfFile()"), "Client-side PDF generator function must be present");
     assert.ok(standardHtml.includes("quotation-document"), "Target document container ID must exist");
 
@@ -483,7 +483,7 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
 
     // Print-only mode suppresses action bar
     const printOnlyHtml = renderQuotationDocumentHtml(testQuote, { forPrint: true });
-    assert.ok(!printOnlyHtml.includes('id="btn-download-pdf"'), "Print-only mode must not include interactive action buttons");
+    assert.ok(!printOnlyHtml.includes('id="btn-print-pdf"'), "Print-only mode must not include interactive action buttons");
     assert.ok(!printOnlyHtml.includes('class="action-bar-wrap no-print"'), "Print-only mode must not render action bar markup");
   });
 });
