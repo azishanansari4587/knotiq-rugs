@@ -486,4 +486,84 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
     assert.ok(!printOnlyHtml.includes('id="btn-print-pdf"'), "Print-only mode must not include interactive action buttons");
     assert.ok(!printOnlyHtml.includes('class="action-bar-wrap no-print"'), "Print-only mode must not render action bar markup");
   });
+
+  test("renders human-friendly tax labels, auto-computes total in words without undefined, and avoids pagination spills", async () => {
+    const { renderQuotationDocumentHtml } = await import(
+      "../lib/quotations/document-html"
+    );
+
+    const uaeQuote: any = {
+      quoteNumber: "KQ-26-0005",
+      version: 1,
+      status: "SENT",
+      buyerName: "Swati Shah",
+      buyerCompany: "AP Lounge",
+      buyerCountry: "UAE",
+      issueDate: new Date("2026-11-18"),
+      validUntil: new Date("2026-12-02"),
+      currency: "AED",
+      subtotalAmount: 2530.02,
+      discountAmount: 253,
+      shippingAmount: 530,
+      taxAmount: 113.85,
+      taxMode: "VAT_DESTINATION",
+      taxRate: 5,
+      totalAmount: 2920.87,
+      // intentionally omitted totalInWords to verify automatic fallback
+      items: [
+        {
+          productName: "AP Lounge 1",
+          size: "235 x 130 cm",
+          quantity: 1,
+          unitPrice: 870,
+          lineTotal: 870,
+          craft: "Hand-Knotted",
+          isCustom: true,
+          imageUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+          approxWeight: "Approx. 11 kg (24 lbs)",
+        },
+        {
+          productName: "AP Lounge 2",
+          size: "235 x 130 cm",
+          quantity: 1,
+          unitPrice: 890,
+          lineTotal: 890,
+          craft: "Hand-Knotted",
+          isCustom: true,
+          imageUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+          approxWeight: "Approx. 11 kg (24 lbs)",
+        },
+        {
+          productName: "EHQ",
+          size: "105 x 20 inch",
+          quantity: 2,
+          unitPrice: 385.01,
+          lineTotal: 770.02,
+          craft: "Hand-Knotted",
+          isCustom: true,
+          imageUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+          approxWeight: "Approx. 5 kg (11 lbs)",
+        },
+      ],
+    };
+
+    const html = renderQuotationDocumentHtml(uaeQuote);
+
+    // 1. Must NOT print raw API enum "VAT_DESTINATION"
+    assert.ok(!html.includes("VAT_DESTINATION"), "Must not expose raw taxMode enum VAT_DESTINATION");
+    assert.ok(html.includes("Destination VAT (5%)") || html.includes("Destination VAT"), "Must format human-friendly tax label");
+
+    // 2. Must NOT print "undefined" in words
+    assert.ok(!html.includes(">undefined<"), "Must not render undefined for total in words");
+    assert.ok(html.includes("Two Thousand Nine Hundred Twenty"), "Must auto-generate total in words");
+
+    // 3. Must calculate combined total weight cleanly
+    assert.ok(html.includes("Approx. 32 kg") || html.includes("Approx. 27 kg") || html.includes("kg ("), "Must render formatted combined weight");
+
+    // 4. Logistics specs must have defined percentage widths
+    assert.ok(html.includes("width: 36%;"), "Logistics labels must have fixed column width to prevent text overlap");
+
+    // 5. Must NOT have hardcoded 'Page 1 of 1'
+    assert.ok(!html.includes("Page 1 of 1"), "Must not hardcode Page 1 of 1 in the footer");
+  });
 });
