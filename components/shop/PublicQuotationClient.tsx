@@ -231,7 +231,7 @@ export default function PublicQuotationClient({ quote }: PublicQuotationClientPr
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2">
             <a
-              href={`/api/q/${quote.publicToken}/pdf`}
+              href={`/api/q/${quote.publicToken}/pdf?download=true`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex"

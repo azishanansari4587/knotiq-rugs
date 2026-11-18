@@ -16,6 +16,8 @@ export function renderQuotationDocumentHtml(
     forPrint?: boolean;
     includeAcceptButton?: boolean;
     acceptUrl?: string;
+    autoPrint?: boolean;
+    autoDownload?: boolean;
   }
 ): string {
   const isPrint = Boolean(options?.forPrint);
@@ -172,6 +174,7 @@ export function renderQuotationDocumentHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     @page {
       size: A4 portrait;
@@ -187,18 +190,110 @@ export function renderQuotationDocumentHtml(
       padding: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #1F1B16;
-      background-color: ${isPrint ? "#FFFFFF" : "#FAF7F2"};
+      background-color: ${isPrint ? "#FFFFFF" : "#F4EFEA"};
       font-size: 12px;
       line-height: 1.5;
     }
+    .action-bar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #1B2A41;
+      color: #FFFFFF;
+      padding: 12px 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .action-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-badge {
+      background: #A88A4E;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .action-quote-num {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-family: monospace;
+      color: #FFFFFF;
+    }
+    .action-buyer {
+      font-size: 12px;
+      color: #E2D9CB;
+    }
+    .action-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .btn-download-primary {
+      background: #A88A4E;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(168,138,78,0.35);
+    }
+    .btn-download-primary:hover {
+      background: #93743C;
+    }
+    .btn-print-secondary {
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-print-secondary:hover {
+      background: rgba(255,255,255,0.22);
+    }
+    .action-banner-tip {
+      background: #FAF7F2;
+      border-bottom: 1px solid #E2D9CB;
+      padding: 9px 24px;
+      font-size: 11px;
+      color: #5F574D;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
     .doc-container {
       max-width: 820px;
-      margin: 0 auto;
+      margin: ${isPrint ? "0 auto" : "24px auto 48px auto"};
       background: #FFFFFF;
       padding: ${isPrint ? "0" : "36px 42px"};
       border: ${isPrint ? "none" : "1px solid #E2D9CB"};
       border-radius: ${isPrint ? "0" : "8px"};
-      box-shadow: ${isPrint ? "none" : "0 4px 20px rgba(0,0,0,0.04)"};
+      box-shadow: ${isPrint ? "none" : "0 4px 20px rgba(0,0,0,0.06)"};
     }
     .brand-heading {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -215,6 +310,7 @@ export function renderQuotationDocumentHtml(
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
+        margin: 0 !important;
         max-width: 100% !important;
       }
       thead {
@@ -227,7 +323,40 @@ export function renderQuotationDocumentHtml(
   </style>
 </head>
 <body>
-  <div class="doc-container">
+  ${
+    !isPrint
+      ? `
+  <!-- Top Action Toolbar -->
+  <div class="action-bar-wrap no-print">
+    <div class="action-bar-left">
+      <span class="action-badge">KNOTIQ RUGS</span>
+      <span class="action-quote-num">${quote.quoteNumber}${quote.version > 1 ? ` (Rev ${quote.version})` : ""}</span>
+      <span class="action-buyer">&bull; ${quote.buyerName}${quote.buyerCompany ? ` (${quote.buyerCompany})` : ""}</span>
+    </div>
+    <div class="action-bar-right">
+      <button id="btn-download-pdf" class="btn-action btn-download-primary" onclick="downloadPdfFile()" title="Directly download PDF file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Download PDF File
+      </button>
+      <button class="btn-action btn-print-secondary" onclick="window.print()" title="Open native print dialog to save as high-resolution PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Print / Save as PDF
+      </button>
+    </div>
+  </div>
+  <div class="action-banner-tip no-print">
+    <div>
+      💡 <strong>Official Quotation:</strong> Click <strong>"Download PDF File"</strong> to save directly to your computer/phone, or <strong>"Print / Save as PDF"</strong> for 100% crisp vector print resolution.
+    </div>
+    <div style="font-size: 10px; color: #A88A4E; font-weight: 600; text-transform: uppercase;">
+      Bhadohi Atelier Export Document
+    </div>
+  </div>
+  `
+      : ""
+  }
+
+  <div class="doc-container" id="quotation-document">
     <!-- Header Block -->
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border-bottom: 2px solid #1B2A41; padding-bottom: 16px;">
       <tr>
@@ -557,6 +686,71 @@ export function renderQuotationDocumentHtml(
       Knotiq Rugs &bull; This quotation is not a tax invoice &bull; Page 1 of 1
     </div>
   </div>
+
+  <script>
+    function downloadPdfFile() {
+      var btn = document.getElementById('btn-download-pdf');
+      var originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 0.9s linear infinite; display: inline-block; vertical-align: middle; margin-right: 6px;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg> Generating PDF...';
+      }
+
+      var element = document.getElementById('quotation-document');
+      var safeName = '${quote.quoteNumber || "Knotiq-Quotation"}'.replace(/[^a-zA-Z0-9_-]/g, '_');
+      var opt = {
+        margin: [6, 6, 6, 6],
+        filename: 'Knotiq-Quotation-' + safeName + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      if (window.html2pdf) {
+        window.html2pdf().set(opt).from(element).save().then(function() {
+          if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.innerHTML = originalHtml;
+          }
+        }).catch(function(err) {
+          console.warn('html2pdf error, falling back to print dialog:', err);
+          if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.innerHTML = originalHtml;
+          }
+          window.print();
+        });
+      } else {
+        if (btn) {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.innerHTML = originalHtml;
+        }
+        window.print();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var autoDownload = params.get('download') === 'true' || params.get('download') === '1' || ${options?.autoDownload ? "true" : "false"};
+        var autoPrint = params.get('print') === 'true' || params.get('print') === '1' || params.get('auto') === 'true' || params.get('auto') === '1' || ${options?.autoPrint ? "true" : "false"};
+
+        if (autoDownload) {
+          setTimeout(downloadPdfFile, 700);
+        } else if (autoPrint) {
+          setTimeout(function() {
+            window.print();
+          }, 500);
+        }
+      } catch (e) {
+        console.warn('Auto trigger error:', e);
+      }
+    });
+  </script>
 </body>
 </html>
   `;

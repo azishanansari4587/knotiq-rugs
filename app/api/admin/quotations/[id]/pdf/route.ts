@@ -11,8 +11,14 @@ export async function GET(
     await requireAdmin();
     const { id } = await params;
 
-    const quote = await (db as any).quote.findUnique({
-      where: { id },
+    const quote = await (db as any).quote.findFirst({
+      where: {
+        OR: [
+          { id },
+          { quoteNumber: id },
+          { publicToken: id },
+        ],
+      },
       include: {
         items: {
           orderBy: { sortOrder: "asc" },
@@ -27,7 +33,20 @@ export async function GET(
       return new NextResponse("Quotation not found", { status: 404 });
     }
 
-    const html = renderQuotationDocumentHtml(quote);
+    const url = req.nextUrl;
+    const autoDownload =
+      url.searchParams.get("download") === "true" ||
+      url.searchParams.get("download") === "1";
+    const autoPrint =
+      url.searchParams.get("print") === "true" ||
+      url.searchParams.get("print") === "1" ||
+      url.searchParams.get("auto") === "true" ||
+      url.searchParams.get("auto") === "1";
+
+    const html = renderQuotationDocumentHtml(quote, {
+      autoDownload,
+      autoPrint,
+    });
 
     return new NextResponse(html, {
       status: 200,

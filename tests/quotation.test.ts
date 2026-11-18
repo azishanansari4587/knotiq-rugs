@@ -443,4 +443,47 @@ describe("Quotation Module — Unit & Pricing Engine Tests", () => {
     assert.ok(docHtml.includes("40.00 / sq ft") || docHtml.includes("40 / sq ft"), "Unit area rate should be rendered");
     assert.ok(docHtml.includes("Approx. 28 kg (62 lbs)"), "Approx weight should be rendered");
   });
+
+  test("renders PDF download action bar, html2pdf bundle, and auto-trigger options", async () => {
+    const { renderQuotationDocumentHtml } = await import(
+      "../lib/quotations/document-html"
+    );
+
+    const testQuote: any = {
+      quoteNumber: "KQ-26-0001",
+      version: 1,
+      status: "DRAFT",
+      buyerName: "Azhar Khan",
+      buyerCompany: "Villa Bel Air",
+      buyerCountry: "UAE",
+      issueDate: new Date("2026-01-15"),
+      validUntil: new Date("2026-02-15"),
+      currency: "USD",
+      subtotalAmount: 12000,
+      discountAmount: 0,
+      taxAmount: 0,
+      taxMode: "EXPORT_ZERO_RATED",
+      shippingAmount: 0,
+      totalAmount: 12000,
+      items: [],
+    };
+
+    // Standard view includes action bar, download buttons, and html2pdf bundle
+    const standardHtml = renderQuotationDocumentHtml(testQuote);
+    assert.ok(standardHtml.includes("html2pdf.bundle.min.js"), "html2pdf library must be loaded");
+    assert.ok(standardHtml.includes("btn-download-pdf"), "Direct download button must be present");
+    assert.ok(standardHtml.includes("Download PDF File"), "Download label must be present");
+    assert.ok(standardHtml.includes("Print / Save as PDF"), "Print / Save PDF option must be present");
+    assert.ok(standardHtml.includes("downloadPdfFile()"), "Client-side PDF generator function must be present");
+    assert.ok(standardHtml.includes("quotation-document"), "Target document container ID must exist");
+
+    // Auto-download option
+    const autoDownloadHtml = renderQuotationDocumentHtml(testQuote, { autoDownload: true });
+    assert.ok(autoDownloadHtml.includes("autoDownload = params.get('download') === 'true' || params.get('download') === '1' || true"));
+
+    // Print-only mode suppresses action bar
+    const printOnlyHtml = renderQuotationDocumentHtml(testQuote, { forPrint: true });
+    assert.ok(!printOnlyHtml.includes('id="btn-download-pdf"'), "Print-only mode must not include interactive action buttons");
+    assert.ok(!printOnlyHtml.includes('class="action-bar-wrap no-print"'), "Print-only mode must not render action bar markup");
+  });
 });

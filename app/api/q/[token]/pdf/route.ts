@@ -10,7 +10,13 @@ export async function GET(
     const { token } = await params;
 
     const quote = await (db as any).quote.findFirst({
-      where: { publicToken: token },
+      where: {
+        OR: [
+          { publicToken: token },
+          { id: token },
+          { quoteNumber: token },
+        ],
+      },
       include: {
         items: {
           orderBy: { sortOrder: "asc" },
@@ -52,7 +58,20 @@ export async function GET(
       console.warn("Failed to update quotation view status:", e);
     }
 
-    const html = renderQuotationDocumentHtml(quote);
+    const url = req.nextUrl;
+    const autoDownload =
+      url.searchParams.get("download") === "true" ||
+      url.searchParams.get("download") === "1";
+    const autoPrint =
+      url.searchParams.get("print") === "true" ||
+      url.searchParams.get("print") === "1" ||
+      url.searchParams.get("auto") === "true" ||
+      url.searchParams.get("auto") === "1";
+
+    const html = renderQuotationDocumentHtml(quote, {
+      autoDownload,
+      autoPrint,
+    });
 
     return new NextResponse(html, {
       status: 200,
