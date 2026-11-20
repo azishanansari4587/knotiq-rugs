@@ -29,6 +29,9 @@ export function buildCspPolicy(nonce?: string): {
     "https://www.clarity.ms",
     "https://*.clarity.ms",
     "https://scripts.clarity.ms",
+    // Metricool Analytics Tracker
+    "https://tracker.metricool.com",
+    "https://*.metricool.com",
     // Payment Gateways
     "https://checkout.razorpay.com",
     "https://*.razorpay.com",
@@ -74,6 +77,9 @@ export function buildCspPolicy(nonce?: string): {
       // Microsoft Clarity & Bing telemetry
       "https://*.clarity.ms",
       "https://c.bing.com",
+      // Metricool tracking pixel / beacon
+      "https://tracker.metricool.com",
+      "https://*.metricool.com",
       // Payment providers
       "https://*.stripe.com",
       "https://*.razorpay.com",
@@ -89,6 +95,9 @@ export function buildCspPolicy(nonce?: string): {
       // Microsoft Clarity & Bing telemetry
       "https://*.clarity.ms",
       "https://c.bing.com",
+      // Metricool telemetry & tracking endpoints
+      "https://tracker.metricool.com",
+      "https://*.metricool.com",
       // Payment & backend APIs
       "https://api.razorpay.com",
       "https://*.razorpay.com",

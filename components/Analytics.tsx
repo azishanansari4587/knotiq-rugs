@@ -10,6 +10,9 @@ const CLARITY_PROJECT_ID =
     process.env.NEXT_PUBLIC_CLARITY_ID ||
     process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ||
     "z1lp1q9x3h";
+const METRICOOL_HASH =
+    process.env.NEXT_PUBLIC_METRICOOL_HASH ||
+    "d970f7ea55b9bb873f78fcc062d603ed";
 
 export default function Analytics({ nonce }: { nonce?: string } = {}) {
     return (
@@ -44,6 +47,15 @@ export default function Analytics({ nonce }: { nonce?: string } = {}) {
               t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
               y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
             })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
+          `}
+                </Script>
+            )}
+
+            {/* --- Metricool Tracker --- */}
+            {METRICOOL_HASH && (
+                <Script id="metricool-tracker" strategy="afterInteractive" nonce={nonce}>
+                    {`
+            function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"${METRICOOL_HASH}"})});
           `}
                 </Script>
             )}
