@@ -83,13 +83,16 @@ export async function middleware(request: NextRequest) {
   }
 
   // 4. GENERATE CRYPTOGRAPHIC NONCE & CSP HEADER
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const isAdminRoute = pathname.startsWith('/admin');
+  const nonce = isAdminRoute ? Buffer.from(crypto.randomUUID()).toString('base64') : undefined;
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-nonce', nonce);
+  if (nonce) {
+    requestHeaders.set('x-nonce', nonce);
+  }
   requestHeaders.set('x-pathname', pathname);
   requestHeaders.set('x-locale', locale);
 
-  // Build unified CSP policy
+  // Build unified CSP policy (nonce strictly scoped to admin; static allowed-origins for public/shop)
   const { policy: cspPolicy } = buildCspPolicy(nonce);
   requestHeaders.set('content-security-policy', cspPolicy);
 
