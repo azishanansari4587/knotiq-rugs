@@ -34,13 +34,25 @@ export default function LanguageSuggestionBanner() {
     const cookies = typeof document !== "undefined" ? document.cookie : "";
     const countryMatch = cookies.match(/(?:^|;\s*)user-country=([A-Z]{2})/);
     const userCountry = countryMatch ? countryMatch[1] : "";
-    const isGcc = ["AE", "SA", "QA", "KW", "BH", "OM"].includes(userCountry);
 
-    if (isArabicBrowser || isGcc) {
-      const timer = setTimeout(() => {
+    const checkAndShow = (country: string) => {
+      const isGcc = ["AE", "SA", "QA", "KW", "BH", "OM"].includes(country);
+      if (isArabicBrowser || isGcc) {
         setIsVisible(true);
-      }, 0);
-      return () => clearTimeout(timer);
+      }
+    };
+
+    if (userCountry || isArabicBrowser) {
+      checkAndShow(userCountry);
+    } else {
+      fetch("/api/geo")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.country) {
+            checkAndShow(data.country);
+          }
+        })
+        .catch(() => {});
     }
   }, [pathname]);
 

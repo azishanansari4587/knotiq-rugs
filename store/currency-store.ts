@@ -111,6 +111,19 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
           const cookieMatch = document.cookie.match(/(?:^|; )user-country=([^;]+)/);
           if (cookieMatch) {
             detectedCountry = decodeURIComponent(cookieMatch[1]);
+          } else {
+            // Client-side fallback: fetch /api/geo once if cookie is absent
+            try {
+              const geoRes = await fetch("/api/geo");
+              if (geoRes.ok) {
+                const geoData = await geoRes.json();
+                if (geoData?.country) {
+                  detectedCountry = geoData.country;
+                }
+              }
+            } catch {
+              // Ignore network failure and proceed with timezone fallback
+            }
           }
         }
 
