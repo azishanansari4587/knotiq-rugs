@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.knotiqrugs.com";
 
 /**
  * AI & Search Engine Crawler Access Policy Configuration
@@ -68,25 +69,100 @@ export const AI_TRAINING_BOTS = [
 ] as const;
 
 export const PRIVATE_DISALLOW = [
+  // Admin & Internal API
   "/admin/",
   "/api/",
-  "/checkout/",
-  "/profile/",
-  "/orders/",
-  "/account/",
+
+  // Private User & Transactional Routes (Root & Locale-Prefixed)
   "/cart",
   "/cart/",
+  "/*/cart",
+  "/*/cart/",
+  "/checkout",
+  "/checkout/",
+  "/*/checkout",
+  "/*/checkout/",
+  "/account",
+  "/account/",
+  "/*/account",
+  "/*/account/",
+  "/profile",
+  "/profile/",
+  "/*/profile",
+  "/*/profile/",
+  "/orders",
+  "/orders/",
+  "/*/orders",
+  "/*/orders/",
   "/wishlist",
   "/wishlist/",
+  "/*/wishlist",
+  "/*/wishlist/",
   "/login",
   "/login/",
+  "/*/login",
+  "/*/login/",
   "/register",
   "/register/",
+  "/*/register",
+  "/*/register/",
   "/trade/portal",
   "/trade/portal/",
+  "/*/trade/portal",
+  "/*/trade/portal/",
   "/showrooms",
   "/showrooms/",
-  "/*?*",
+  "/*/showrooms",
+  "/*/showrooms/",
+
+  // Internal Search Pages
+  "/search",
+  "/search/",
+  "/*/search",
+  "/*/search/",
+
+  // Selective Non-Indexable Query Parameter Wildcards (Exact two-form matching: ?param= and &param=)
+  // Internal search query params
+  "/*?q=",
+  "/*&q=",
+  "/*?search=",
+  "/*&search=",
+
+  // Sorting & Reordering params (duplicate content prevention)
+  "/*?sort=",
+  "/*&sort=",
+  "/*?sortBy=",
+  "/*&sortBy=",
+
+  // Tracking & Attribution params
+  "/*?utm_",
+  "/*&utm_",
+  "/*?gclid=",
+  "/*&gclid=",
+  "/*?gbraid=",
+  "/*&gbraid=",
+  "/*?wbraid=",
+  "/*&wbraid=",
+  "/*?fbclid=",
+  "/*&fbclid=",
+  "/*?msclkid=",
+  "/*&msclkid=",
+  "/*?mc_cid=",
+  "/*&mc_cid=",
+  "/*?mc_eid=",
+  "/*&mc_eid=",
+  "/*?ref=",
+  "/*&ref=",
+
+  // Auth, Session & Security Tokens
+  "/*?token=",
+  "/*&token=",
+  "/*?secret=",
+  "/*&secret=",
+  "/*?sessionid=",
+  "/*&sessionid=",
+  "/*?callbackUrl=",
+  "/*&callbackUrl=",
 ] as const;
 
 export default function robots(): MetadataRoute.Robots {

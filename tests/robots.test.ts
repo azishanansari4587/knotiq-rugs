@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import robots, {
   AI_CRAWLER_POLICY,
-} from "../app/robots";
+} from "../app/robots.ts";
 
 describe("PHASE 1 — Technical SEO: Robots.txt Rules & Bot Crawler Permissions", () => {
   const result = robots();
@@ -54,6 +54,9 @@ describe("PHASE 1 — Technical SEO: Robots.txt Rules & Bot Crawler Permissions"
       "/login",
       "/register",
       "/trade/portal",
+      "/*/cart",
+      "/*/checkout",
+      "/*/trade/portal",
     ];
 
     const general = getRule("*");
@@ -63,6 +66,84 @@ describe("PHASE 1 — Technical SEO: Robots.txt Rules & Bot Crawler Permissions"
       assert.ok(
         disallows.includes(route),
         `Private route '${route}' must be disallowed in robots.txt`
+      );
+    }
+  });
+
+  it("verifies /*?* is removed and selective query parameter rules are enforced", () => {
+    const general = getRule("*");
+    const disallows = Array.isArray(general?.disallow) ? (general?.disallow as string[]) : [(general?.disallow as string)];
+
+    // Must NOT contain broad blanket query string blocker
+    assert.strictEqual(
+      disallows.includes("/*?*"),
+      false,
+      "Broad wildcard /*?* must be removed to allow legitimate filter crawling"
+    );
+
+    // Must contain selective tracking & query rules with exact two forms (?param= and &param=)
+    const requiredQueryPatterns = [
+      "/*?q=",
+      "/*&q=",
+      "/*?search=",
+      "/*&search=",
+      "/*?sort=",
+      "/*&sort=",
+      "/*?sortBy=",
+      "/*&sortBy=",
+      "/*?utm_",
+      "/*&utm_",
+      "/*?gclid=",
+      "/*&gclid=",
+      "/*?fbclid=",
+      "/*&fbclid=",
+      "/*?ref=",
+      "/*&ref=",
+      "/*?token=",
+      "/*&token=",
+      "/*?secret=",
+      "/*&secret=",
+      "/*?sessionid=",
+      "/*&sessionid=",
+      "/*?callbackUrl=",
+      "/*&callbackUrl=",
+    ];
+
+    for (const pattern of requiredQueryPatterns) {
+      assert.ok(
+        disallows.includes(pattern),
+        `Selective rule '${pattern}' must be present in disallows`
+      );
+    }
+  });
+
+  it("confirms each allowed user-agent group has explicit complete disallow list", () => {
+    const allowedUserAgents = [
+      "*",
+      "Googlebot",
+      "Bingbot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "PerplexityBot",
+      "Claude-SearchBot",
+      "ClaudeBot",
+    ];
+
+    for (const ua of allowedUserAgents) {
+      const rule = getRule(ua);
+      assert.ok(rule, `Rule for '${ua}' must exist`);
+      const disallows = Array.isArray(rule?.disallow) ? (rule?.disallow as string[]) : [(rule?.disallow as string)];
+      assert.ok(
+        disallows.includes("/*?sort="),
+        `Crawler '${ua}' must explicitly disallow '/*?sort=' without relying on fallback`
+      );
+      assert.ok(
+        disallows.includes("/*/cart"),
+        `Crawler '${ua}' must explicitly disallow '/*/cart' without relying on fallback`
+      );
+      assert.ok(
+        disallows.includes("/*?utm_"),
+        `Crawler '${ua}' must explicitly disallow '/*?utm_' without relying on fallback`
       );
     }
   });
