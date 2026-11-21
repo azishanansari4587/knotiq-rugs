@@ -109,31 +109,21 @@ export async function middleware(request: NextRequest) {
         },
       });
 
-  // 6. VISITOR TRACKING COOKIE
-  const visitorId = request.cookies.get('visitor_id')?.value;
-  if (!visitorId) {
-    const newVisitorId = uuidv4();
-    response.cookies.set('visitor_id', newVisitorId, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365, // 1 Year
-      path: '/',
-    });
-  }
-
-  // 7. USER COUNTRY COOKIE (from x-vercel-ip-country or Cloudflare)
-  const userCountry = request.cookies.get('user-country')?.value;
-  if (!userCountry) {
-    const detectedCountry =
-      request.headers.get('x-vercel-ip-country') ||
-      request.headers.get('cf-ipcountry') ||
-      'IN';
-    response.cookies.set('user-country', detectedCountry, {
-      path: '/',
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      sameSite: 'lax',
-    });
+  // 6. USER COUNTRY COOKIE (Scoped strictly to cart & checkout; public pages remain Set-Cookie free)
+  const isCartOrCheckout = /^\/(?:[a-zA-Z]{2}(?:-[a-zA-Z]{2})?\/)?(cart|checkout)(?:\/|$)/.test(pathname);
+  if (isCartOrCheckout) {
+    const userCountry = request.cookies.get('user-country')?.value;
+    if (!userCountry) {
+      const detectedCountry =
+        request.headers.get('x-vercel-ip-country') ||
+        request.headers.get('cf-ipcountry') ||
+        'IN';
+      response.cookies.set('user-country', detectedCountry, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+        sameSite: 'lax',
+      });
+    }
   }
 
   // 8. CORE SECURITY HEADERS & CSP

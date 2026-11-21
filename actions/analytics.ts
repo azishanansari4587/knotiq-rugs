@@ -6,12 +6,25 @@ import { UAParser } from "ua-parser-js"; // npm install ua-parser-js
 
 export async function trackVisitor() {
   try {
-    const cookieStore = cookies();
-    const headersList = headers();
+    const cookieStore = await cookies();
+    const headersList = await headers();
 
-    // 1. Visitor ID nikalo
-    const visitorId = (await cookieStore).get("visitor_id")?.value;
-    if (!visitorId) return; // Middleware ne abhi tak set nahi kiya hoga shayad
+    // 1. Visitor ID nikalo ya generate karke cookie set karo (post-hydration, avoids SSR cache pollution)
+    let visitorId = cookieStore.get("visitor_id")?.value;
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      try {
+        cookieStore.set("visitor_id", visitorId, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: 60 * 60 * 24 * 365, // 1 Year
+          path: "/",
+        });
+      } catch {
+        // Safe fallback in readonly cookie environments
+      }
+    }
 
     // 2. IP Address nikalo
     const ip = (await headersList).get("x-forwarded-for") || "Unknown";
