@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import robots, {
   AI_CRAWLER_POLICY,
-} from "../app/robots.ts";
+} from "../app/robots";
 
 describe("PHASE 1 — Technical SEO: Robots.txt Rules & Bot Crawler Permissions", () => {
   const result = robots();
