@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useTransition } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,7 +36,6 @@ export default function LanguageSwitcher({
   align = "end",
 }: LanguageSwitcherProps) {
   const pathname = usePathname() || "/";
-  const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
   const { locale: currentLocale, cleanPath } = stripLocaleFromPath(pathname);
@@ -49,7 +48,7 @@ export default function LanguageSwitcher({
     setLocaleCookie(targetLocale);
 
     // Calculate target URL preserving query string
-    const query = searchParams?.toString();
+    const query = typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
     const fullCleanPath = query ? `${cleanPath}?${query}` : cleanPath;
     const targetUrl = getLocalizedPath(fullCleanPath, targetLocale);
 

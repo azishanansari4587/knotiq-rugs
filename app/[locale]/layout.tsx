@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -45,6 +45,9 @@ import AnalyticsTracker from "@/components/AnalyticsTracker";
 import Analytics from "@/components/Analytics";
 import ConsentInitScript from "@/components/consent/ConsentInitScript";
 import ConsentBannerWrapper from "@/components/consent/ConsentBannerWrapper";
+import { SITE_URL } from "@/lib/seo";
+import { getSameAsUrls } from "@/lib/site-links";
+import { getLocaleDirection, DEFAULT_LOCALE, isValidLocale, type Locale } from "@/lib/i18n/config";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.knotiqrugs.com'),
@@ -109,19 +112,22 @@ export const metadata: Metadata = {
   },
 };
 
-import { SITE_URL } from "@/lib/seo";
-import { getSameAsUrls } from "@/lib/site-links";
-import { headers } from "next/headers";
-import { getLocaleDirection, DEFAULT_LOCALE } from "@/lib/i18n/config";
+export async function generateStaticParams() {
+  return [
+    { locale: "en" },
+    { locale: "ar" },
+  ];
+}
 
-export default async function RootLayout({
+export default async function LocaleLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }>) {
-  const headersList = await headers();
-  const nonce = headersList.get("x-nonce") ?? undefined;
-  const locale = headersList.get("x-locale") || DEFAULT_LOCALE;
+  const { locale: rawLocale } = await params;
+  const locale: Locale = (rawLocale && isValidLocale(rawLocale)) ? (rawLocale as Locale) : DEFAULT_LOCALE;
   const dir = getLocaleDirection(locale);
 
   const orgWebsiteSchema = {
@@ -181,7 +187,7 @@ export default async function RootLayout({
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <meta name="facebook-domain-verification" content="xgwho38v4fe4kngxbav3djaw3fz9ka" />
-        <ConsentInitScript nonce={nonce} />
+        <ConsentInitScript />
       </head>
       <body
         className={`${cormorant.variable} ${inter.variable} ${playfair.variable} ${geistSans.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased`}
@@ -189,11 +195,10 @@ export default async function RootLayout({
       >
         <script
           type="application/ld+json"
-          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: schemaJsonString }}
         />
         <AnalyticsTracker />
-        <Analytics nonce={nonce} />
+        <Analytics />
         {children}
         <ConsentBannerWrapper />
       </body>

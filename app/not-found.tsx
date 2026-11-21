@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Home, Grid3x3, ArrowRight, Search, Compass,  } from "lucide-react";
+import { Home, Grid3x3, ArrowRight, Search, Compass } from "lucide-react";
 import { siteConfig } from "@/lib/siteConfig";
+import "./globals.css";
 
 const POPULAR_HUBS = [
   { name: "Hand-Knotted Rugs", href: "/category/hand-knotted-rugs", desc: "Heirloom pure wool & silk carpets" },
@@ -12,7 +13,9 @@ const POPULAR_HUBS = [
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full bg-[#fafaf9] flex items-center justify-center pt-28 pb-16 px-6">
+    <html lang="en">
+      <body className="font-sans antialiased bg-[#fafaf9]">
+        <div className="min-h-screen w-full bg-[#fafaf9] flex items-center justify-center pt-28 pb-16 px-6">
       <div className="max-w-5xl w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Side: 404 Headline & Search */}
@@ -119,5 +122,7 @@ export default function NotFound() {
         </div>
       </div>
     </div>
-  );
+  </body>
+</html>
+);
 }

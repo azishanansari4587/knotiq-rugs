@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { X, Languages, ArrowRight } from "lucide-react";
 import { stripLocaleFromPath, getLocalizedPath } from "@/lib/i18n/navigation";
 
@@ -15,7 +15,6 @@ function setLanguageCookie(locale: string) {
 
 export default function LanguageSuggestionBanner() {
   const pathname = usePathname() || "/";
-  const searchParams = useSearchParams();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -55,7 +54,7 @@ export default function LanguageSuggestionBanner() {
     localStorage.setItem(DISMISS_KEY, "true");
 
     const { cleanPath } = stripLocaleFromPath(pathname);
-    const query = searchParams?.toString();
+    const query = typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
     const fullPath = query ? `${cleanPath}?${query}` : cleanPath;
     window.location.href = getLocalizedPath(fullPath, "ar");
   };

@@ -85,7 +85,10 @@ import { I18nProvider } from "@/lib/i18n/context";
 import LanguageSuggestionBanner from "@/components/layout/LanguageSuggestionBanner";
 
 export async function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+  return [
+    { locale: "en" },
+    { locale: "ar" },
+  ];
 }
 
 export default async function ShopLayout({

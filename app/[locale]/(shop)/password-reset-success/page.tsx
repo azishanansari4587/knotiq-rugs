@@ -22,7 +22,7 @@ export default function PasswordResetSuccessPage() {
         title="Password Updated"
         subtitle="Your atelier credentials have been changed successfully. You can now sign in with your new password."
         badge="Security Confirmed"
-        icon={CheckCircle2}
+        icon={<CheckCircle2 className="w-4 h-4 text-stone-800" />}
       >
         <div className="space-y-6 text-center">
           <div className="w-16 h-16 mx-auto bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center text-emerald-600">

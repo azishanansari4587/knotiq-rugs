@@ -19,7 +19,7 @@ function UnauthorizedContent() {
       title="Sign-In Required"
       subtitle="This page contains privileged atelier features reserved for authenticated account holders"
       badge="Atelier Access"
-      icon={ShieldAlert}
+      icon={<ShieldAlert className="w-4 h-4 text-stone-800" />}
       backHref="/"
       backLabel="Return to Storefront"
     >
