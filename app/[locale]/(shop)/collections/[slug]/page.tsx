@@ -8,6 +8,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { getGlobalSettings } from "@/actions/global-settings";
+import { db } from "@/lib/db";
 
 const COMING_SOON_COLLECTIONS = new Set([
   "pillows",
@@ -29,13 +30,10 @@ import { getLocalizedCollection } from "@/lib/i18n/catalog";
 
 interface PageProps {
   params: Promise<{ slug: string; locale?: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug, locale = "en" } = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : {};
-  const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
   if (!slug) return {};
   const isAr = locale === "ar";
   const alternates = getLocalizedAlternates(`/collections/${slug}`, locale);
@@ -61,7 +59,6 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
   return {
     title,
-    ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
     description,
     keywords: [
       name,
@@ -91,6 +88,34 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       images: collection?.imageUrl ? [collection.imageUrl] : undefined,
     },
   };
+}
+
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const collections = await (db.collection as any).findMany({
+      select: { slug: true },
+    });
+    const comingSoonSlugs = Array.from(COMING_SOON_COLLECTIONS);
+    const allSlugs = new Set([
+      ...collections.map((c: any) => c.slug),
+      ...comingSoonSlugs,
+    ]);
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const slug of allSlugs) {
+        if (slug) {
+          params.push({ locale, slug });
+        }
+      }
+    }
+    return params;
+  } catch (e) {
+    console.error("Failed to generate static params for collections:", e);
+    return [];
+  }
 }
 
 export default async function CollectionPage({ params }: PageProps) {

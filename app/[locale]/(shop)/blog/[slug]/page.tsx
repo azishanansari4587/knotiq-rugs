@@ -117,6 +117,28 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
 export const revalidate = 86400; // 24h fallback ISR; on-demand on publish
 
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const posts = await db.blogPost.findMany({
+      where: { isPublished: true },
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const post of posts) {
+        if (post.slug) {
+          params.push({ locale, slug: post.slug });
+        }
+      }
+    }
+    return params;
+  } catch (e) {
+    console.error("Failed to generate static params for blog posts:", e);
+    return [];
+  }
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function SingleBlogPostPage({ params }: BlogPostPageProps) {

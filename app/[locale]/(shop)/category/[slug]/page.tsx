@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category";
 import { getCachedSettings } from "@/lib/cache-helpers";
@@ -13,10 +14,10 @@ import { SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import { buildSeoTitle, buildSeoDescription, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import { getLocalizedCategory } from "@/lib/i18n/catalog";
+import { db } from "@/lib/db";
 
 interface CategoryPageProps {
     params: Promise<{ slug: string; locale?: string }>;
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 const COMING_SOON_CATEGORIES: Record<string, { title: string; subtitle: string }> = {
@@ -58,7 +59,7 @@ const COMING_SOON_CATEGORIES: Record<string, { title: string; subtitle: string }
     },
 };
 
-export async function generateMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
     const { slug, locale = "en" } = await params;
     const normalized = slug.toLowerCase();
     const isAr = locale === "ar";
@@ -99,8 +100,6 @@ export async function generateMetadata({ params, searchParams }: CategoryPagePro
         ? arCategory.name
         : categoryData?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     const count = categoryData?.products?.length || 0;
-    const resolvedSearchParams = searchParams ? await searchParams : {};
-    const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
 
     const title = isAr && arCategory
         ? arCategory.metaTitle
@@ -112,7 +111,6 @@ export async function generateMetadata({ params, searchParams }: CategoryPagePro
     return {
         title,
         description,
-        ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
         keywords: [
             name,
             `${name} Rugs`,
@@ -142,14 +140,41 @@ export async function generateMetadata({ params, searchParams }: CategoryPagePro
     };
 }
 
-export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+    const locales = ["en", "ar"];
+    try {
+        const categories = await (db.category as any).findMany({
+            select: { slug: true },
+        });
+        const comingSoonSlugs = Object.keys(COMING_SOON_CATEGORIES);
+        const allSlugs = new Set([
+            ...categories.map((c: any) => c.slug),
+            ...comingSoonSlugs,
+        ]);
+        const params: { locale: string; slug: string }[] = [];
+        for (const locale of locales) {
+            for (const slug of allSlugs) {
+                if (slug && slug !== "rugs" && slug !== "all-rugs") {
+                    params.push({ locale, slug });
+                }
+            }
+        }
+        return params;
+    } catch (e) {
+        console.error("Failed to generate static params for category:", e);
+        return [];
+    }
+}
+
+export default async function CategoryPage({ params }: CategoryPageProps) {
     const { slug, locale = "en" } = await params;
     const normalizedSlug = slug.toLowerCase();
 
     if (normalizedSlug === "rugs" || normalizedSlug === "all-rugs") {
         permanentRedirect("/rugs");
     }
-    const resolvedSearchParams = await searchParams;
 
     // Check if this category is marked as Coming Soon
     const comingSoonInfo = COMING_SOON_CATEGORIES[normalizedSlug];
@@ -206,30 +231,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         );
     }
 
-    // Parse filters from URL search params
-    const filters = {
-        colors: resolvedSearchParams.color
-            ? (resolvedSearchParams.color as string).split(",")
-            : undefined,
-        sizes: resolvedSearchParams.size
-            ? (resolvedSearchParams.size as string).split(",")
-            : undefined,
-        isFeatured: resolvedSearchParams.isFeatured === 'true' ? true : undefined,
-        isNew: resolvedSearchParams.isNew === 'true' ? true : undefined,
-        inStock: resolvedSearchParams.inStock === 'true' ? true : undefined,
-        construction: resolvedSearchParams.construction
-            ? (resolvedSearchParams.construction as string).split(",")
-            : undefined,
-        style: resolvedSearchParams.style
-            ? (resolvedSearchParams.style as string).split(",")
-            : undefined,
-        material: resolvedSearchParams.material
-            ? (resolvedSearchParams.material as string).split(",")
-            : undefined,
-    };
-
-    // Fetch category with server-side filtering
-    const category = await getCategoryBySlug(slug, filters);
+    // Fetch category with all products (client handles interactive filtering)
+    const category = await getCategoryBySlug(slug);
     const settings = await getCachedSettings();
     const isPriceVisible = settings?.isPriceVisible ?? true;
 
@@ -254,7 +257,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     // For rug categories, load all rugs so sliding/switching categories works seamlessly in-place
     let allRugProducts = category.products;
     if (isRugCategory) {
-        const allRugsData = await getCategoryBySlug("rugs", filters);
+        const allRugsData = await getCategoryBySlug("rugs");
         if (allRugsData?.products && allRugsData.products.length > 0) {
             allRugProducts = allRugsData.products;
         }
@@ -378,14 +381,16 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             </div>
 
             {/* --- MAIN CONTENT & RUG CATEGORY TABS --- */}
-            <CategoryClientView
-                products={allRugProducts}
-                currentCategorySlug={slug}
-                currentCategoryName={category.name}
-                isPriceVisible={isPriceVisible}
-                clearFilterUrl={clearFilterUrl}
-                isRugCategory={isRugCategory}
-            />
+            <Suspense fallback={<div className="min-h-96" />}>
+                <CategoryClientView
+                    products={allRugProducts}
+                    currentCategorySlug={slug}
+                    currentCategoryName={category.name}
+                    isPriceVisible={isPriceVisible}
+                    clearFilterUrl={clearFilterUrl}
+                    isRugCategory={isRugCategory}
+                />
+            </Suspense>
 
             {/* --- CATEGORY FAQS --- */}
             {categoryFaqs.length > 0 && (

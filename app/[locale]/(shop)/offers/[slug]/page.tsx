@@ -56,6 +56,27 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
 
 export const revalidate = 3600;
 
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const offers = await (db as any).offer.findMany({
+      where: { isActive: true },
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const offer of offers) {
+        if (offer.slug) {
+          params.push({ locale, slug: offer.slug });
+        }
+      }
+    }
+    return params;
+  } catch {
+    return [];
+  }
+}
+
 export default async function SingleOfferPage({ params }: OfferPageProps) {
   const { slug } = await params;
   const offer = await (db as any).offer.findUnique({

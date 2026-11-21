@@ -1,8 +1,8 @@
 import { Metadata } from "next";
+import { Suspense } from "react";
 import { db } from "@/lib/db";
 import ProductView from "@/components/frontend/ProductView";
 import { notFound, permanentRedirect } from "next/navigation";
-import { isInWishlist } from "@/actions/wishlist";
 import { getGlobalSettings } from "@/actions/global-settings";
 import { getActiveOffersForProducts } from "@/actions/offer";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -168,6 +168,28 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export const revalidate = 3600;
 
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const products = await db.product.findMany({
+      where: { isArchived: false },
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const product of products) {
+        if (product.slug) {
+          params.push({ locale, slug: product.slug });
+        }
+      }
+    }
+    return params;
+  } catch (e) {
+    console.error("Failed to generate static params for products:", e);
+    return [];
+  }
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug, locale = "en" } = await params;
   const product = await resolveProductOrRedirect(slug);
@@ -276,7 +298,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     )
   );
 
-  const productInWishlist = await isInWishlist(product.id);
+  const productInWishlist = false;
   const guideLink = getCategoryGuideLink(product.category?.slug);
   const serverRelatedRugs = similarProducts.slice(0, 4);
 
@@ -312,15 +334,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
 
-      <ProductView
-        product={serializedProduct as any}
-        otherColors={serializedOtherColors as any}
-        similarProducts={serializedSimilarProducts as any}
-        isInWishlist={productInWishlist}
-        isPriceVisible={isPriceVisible}
-        supportPhone={settings.supportPhone}
-        activeOffer={activeOffer}
-      />
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <ProductView
+          product={serializedProduct as any}
+          otherColors={serializedOtherColors as any}
+          similarProducts={serializedSimilarProducts as any}
+          isInWishlist={productInWishlist}
+          isPriceVisible={isPriceVisible}
+          supportPhone={settings.supportPhone}
+          activeOffer={activeOffer}
+        />
+      </Suspense>
 
       {/* Semantic Server-Rendered SEO Content Section (Visible HTML with H2 heading hierarchy) */}
       <section className="bg-stone-50/60 border-t border-stone-200 py-16 px-4 sm:px-6 lg:px-8">

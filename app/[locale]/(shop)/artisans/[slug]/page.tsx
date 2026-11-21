@@ -7,6 +7,7 @@ import { getArtisanBySlug } from "@/actions/artisan";
 import ProductCard from "@/components/ProductCard";
 import { MapPin, Award, UserCheck, Sparkles, ArrowLeft, HeartHandshake } from "lucide-react";
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
+import { db } from "@/lib/db";
 
 interface ArtisanDetailPageProps {
   params: Promise<{ slug: string; locale?: string }>;
@@ -33,6 +34,30 @@ export async function generateMetadata({ params }: ArtisanDetailPageProps): Prom
     alternates: { canonical: alternates.canonical, languages: alternates.languages },
     openGraph: { title, description, url: alternates.canonical, ...ogLocales },
   };
+}
+
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const artisans = await db.artisan.findMany({
+      where: { isActive: true },
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const artisan of artisans) {
+        if (artisan.slug) {
+          params.push({ locale, slug: artisan.slug });
+        }
+      }
+    }
+    return params;
+  } catch (e) {
+    console.error("Failed to generate static params for artisans:", e);
+    return [];
+  }
 }
 
 export default async function ArtisanDetailPage({ params }: ArtisanDetailPageProps) {
