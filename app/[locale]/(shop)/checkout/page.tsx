@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getCurrentSession } from "@/lib/auth-session";
@@ -9,6 +10,14 @@ import { db } from "@/lib/db";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
 import { getCartPricing } from "@/actions/cart-pricing";
 import { verifyAndLoadSnapshot } from "@/lib/checkout/cart-snapshot";
+
+export const metadata: Metadata = {
+  title: "Secure Checkout | Knotiq Rugs",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function CheckoutPage({
     searchParams,
