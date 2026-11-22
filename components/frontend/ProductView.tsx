@@ -3,6 +3,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useSearchParams, useParams } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -43,6 +44,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
 import { ProductMilestoneBanner } from "@/components/frontend/ProductMilestoneBanner";
+
+// Lazy-loaded Room Size Guide (SSR enabled for zero layout shift & SEO crawlability)
+const RoomSizeGuide = dynamic(() => import("@/components/product/RoomSizeGuide"), {
+    ssr: true,
+    loading: () => (
+        <div className="w-full my-12 p-8 bg-surface border border-line rounded-xs animate-pulse">
+            <div className="h-6 bg-stone-200 rounded w-1/3 mb-4" />
+            <div className="h-4 bg-stone-100 rounded w-2/3 mb-8" />
+            <div className="h-64 bg-stone-100/60 rounded" />
+        </div>
+    ),
+});
 import { isSampleOrSwatchSize } from "@/lib/milestone-plan/eligibility";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
 import { useLocale } from "@/lib/i18n/context";
@@ -1028,17 +1041,19 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         <Separator className="bg-stone-200" />
 
                         {/* Standard Rug Size & Shape Selector */}
-                        <RugSizeSelector
-                            productId={product.id}
-                            productName={product.name}
-                            availableShapes={(product as any).availableShapes}
-                            selectedSize={selectedRugSize}
-                            onSizeSelect={setSelectedRugSize}
-                            basePrice={product.basePrice}
-                            variants={product.variants}
-                            selectedColor={selectedColor}
-                            isPriceVisible={isPriceVisible}
-                        />
+                        <div id="pdp-size-selector-anchor" className="scroll-mt-28">
+                            <RugSizeSelector
+                                productId={product.id}
+                                productName={product.name}
+                                availableShapes={(product as any).availableShapes}
+                                selectedSize={selectedRugSize}
+                                onSizeSelect={setSelectedRugSize}
+                                basePrice={product.basePrice}
+                                variants={product.variants}
+                                selectedColor={selectedColor}
+                                isPriceVisible={isPriceVisible}
+                            />
+                        </div>
 
                         {/* Quantity Selector */}
                         <div className="flex items-center justify-between p-3.5 bg-surface border border-line rounded-xs">
@@ -1463,6 +1478,21 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         </div>
                     </div>
                 )}
+
+                {/* =========================================================
+                    ROOM SIZE GUIDE & PLACEMENT VISUALIZER
+                    Placed below product details, above "You May Also Like"
+                   ========================================================= */}
+                <RoomSizeGuide
+                    productId={product.id}
+                    productName={product.name}
+                    productSlug={product.slug}
+                    productImageUrl={currentImages[0] || null}
+                    variants={product.variants}
+                    availableShapes={(product as any).availableShapes}
+                    selectedSize={selectedRugSize}
+                    onSelectSize={setSelectedRugSize}
+                />
 
                 {/* =========================================================
                     SECTION 3: SIMILAR PRODUCTS
