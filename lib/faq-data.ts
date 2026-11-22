@@ -29,7 +29,7 @@ export const FAQ_DATA: FaqItem[] = [
     category: "ordering",
     question: "How long does production and international freight take?",
     answer:
-      "Production timeline depends on construction density. Hand-tufted architectural rugs typically complete in 3 to 5 weeks. Hand-loom and flat-weave pieces require 4 to 6 weeks. Master hand-knotted heirlooms (300+ KPSI) require 8 to 14 weeks depending on knot count and square footage. All orders ship with insured door-to-door express air delivery (5–7 business days) with full tracking and customs clearance.",
+      "Production timeline depends on construction density. Hand-tufted and flat-weave architectural rugs typically complete in 2 to 4 weeks. Hand-loom pieces require 4 to 6 weeks. Master hand-knotted heirlooms (300+ KPSI) require 3 to 6 weeks depending on knot count and square footage. All orders ship with insured door-to-door express air delivery (5–7 business days) with full tracking and customs clearance.",
   },
   {
     id: "craft-types",

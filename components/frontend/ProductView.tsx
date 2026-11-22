@@ -968,7 +968,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         <span className="font-normal text-ink-muted">
                                             {product.fulfillmentType === "Ready to ship"
                                                 ? "5–7 Days Doorstep Express"
-                                                : `${product.deliveryProcess || "8–12 Weeks"} ${getLeadTimeProcess(constructionValue)}`}
+                                                : `${product.deliveryProcess || (constructionValue?.toLowerCase().includes("knotted") ? "3–6 Weeks" : "2–4 Weeks")} ${getLeadTimeProcess(constructionValue)}`}
                                         </span>
                                     </span>
                                     <span className="text-ink-muted">
@@ -1338,7 +1338,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                         <>
                                             <p>• <strong>100% Free Worldwide Express:</strong> Every order qualifies for fully insured door-to-door express delivery with zero handling fees.</p>
                                             <p>• <strong>Export Destinations:</strong> We ship directly to the USA, UAE (Dubai), UK, European Union, Australia, Canada, India, and 50+ countries worldwide.</p>
-                                            <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke made-to-order rugs are meticulously handwoven in 8–12 weeks before insured air express dispatch.</p>
+                                            <p>• <strong>Delivery Lead Times:</strong> Ready-to-ship stock rugs arrive in 5–7 business days via DHL / FedEx Express. Bespoke made-to-order rugs are meticulously handcrafted in 2–6 weeks (2–4 weeks for tufted/flat-weave, 3–6 weeks for knotted) before insured air express dispatch.</p>
                                             <p>• <strong>Door-to-Door Insurance:</strong> Full transit insurance and real-time tracking number provided upon dispatch.</p>
                                             <p>• <strong>Returns &amp; Guarantee:</strong> 7-day doorstep inspection window on standard catalog sizes in original condition. Bespoke and custom-sized rugs are crafted made-to-order and backed by our Atelier Quality Guarantee. Swatch order fees ({formattedSwatchPrice}) are 100% credited toward your full rug purchase.</p>
                                             <p className="pt-1 text-xs">

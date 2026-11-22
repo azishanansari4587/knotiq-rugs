@@ -58,7 +58,7 @@ async function runAudit() {
     const techSpec = specs.find((s: any) => /construction|technique|weave/i.test(s.name))?.value || p.category?.name || "Unknown";
     const matSpec = specs.find((s: any) => /material/i.test(s.name))?.value || "Unknown";
     const pileSpec = specs.find((s: any) => /pile|thickness/i.test(s.name))?.value || "Standard";
-    const leadTime = p.deliveryProcess || (p.fulfillmentType === "Ready to ship" ? "5–7 Days" : "3–5 Weeks");
+    const leadTime = p.deliveryProcess || (p.fulfillmentType === "Ready to ship" ? "5–7 Days" : "2–4 Weeks");
     const basePrice = Number(p.basePrice);
 
     const sampleVariant = p.variants?.find((v: any) => v.size && (v.size.includes('"') || /sample|swatch/i.test(v.shape || "")));
@@ -156,7 +156,7 @@ async function runAudit() {
         category: "Lead Time / Process Mismatch",
         severity: "HIGH",
         source: item.name,
-        claim: "3–5 Weeks Custom Loom Weaving on all bespoke products",
+        claim: "2–4 Weeks Custom Hand-Tufting on bespoke products",
         reality: "Hand-tufted rugs are crafted on vertical stretching frames with tufting guns, not looms.",
         recommendation: "Make lead-time phrasing dynamic based on technique ('Custom Hand-Tufting' for tufted, 'Custom Loom Weaving' for knotted/loomed).",
       });

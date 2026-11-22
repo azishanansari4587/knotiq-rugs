@@ -458,7 +458,7 @@ Delivery Destination: ${city ? `${city}, ` : ""}${country}
 Client Role: ${clientType}
 Budget Expectation: ${budgetRange}
 Target Delivery Date: ${requiredByDate || "Flexible Heirloom Timeline"}
-Commission Tier: ${timelinePriority === "priority" ? "Priority Allocation (6-8 wks, fee quoted separately)" : "Heirloom Standard (10-14 wks)"}
+Commission Tier: ${timelinePriority === "priority" ? "Priority Allocation (2-4 wks, fee quoted separately)" : "Heirloom Standard (3-6 wks)"}
 Attached Reference Files: ${uploadedFiles.map((f) => `${f.name} (${f.type})`).join(", ") || "None"}
 
 [DESIGNER & CLIENT SPECIFICATIONS]
@@ -544,7 +544,7 @@ ${designNotes || "No additional design notes provided."}
               <div><strong className="text-ink font-normal">Destination:</strong> {city ? `${city}, ` : ""}{country}</div>
               <div className="col-span-2">
                 <strong className="text-ink font-normal">Timeline Priority:</strong>{" "}
-                {timelinePriority === "priority" ? "Priority Allocation (6–8 weeks, separate allocation fee)" : "Heirloom Standard (10–14 weeks)"}
+                {timelinePriority === "priority" ? "Priority Allocation (2–4 weeks, separate allocation fee)" : "Heirloom Standard (3–6 weeks)"}
               </div>
             </div>
           </div>
@@ -1458,7 +1458,7 @@ ${designNotes || "No additional design notes provided."}
                   {timelinePriority === "heirloom" && <Check className="w-4 h-4 text-accent-navy" />}
                 </div>
                 <span className="text-[11px] text-accent-navy font-semibold block mb-2">
-                  10–14 Weeks Handcrafted Weaving
+                  3–6 Weeks Handcrafted Weaving
                 </span>
                 <p className="text-[11px] text-ink-muted leading-relaxed font-light">
                   Standard master loom pacing with unhurried traditional herbal washing, natural sun-drying, and meticulous hand-shearing in Bhadohi.
@@ -1478,7 +1478,7 @@ ${designNotes || "No additional design notes provided."}
                   {timelinePriority === "priority" && <Check className="w-4 h-4 text-accent-navy" />}
                 </div>
                 <span className="text-[11px] text-accent-terracotta font-semibold block mb-2">
-                  6–8 Weeks Expedited Loom Allocation (Quoted Separately)
+                  2–4 Weeks Expedited Loom Allocation (Quoted Separately)
                 </span>
                 <p className="text-[11px] text-ink-muted leading-relaxed font-light">
                   Dedicated master weaver team assigned exclusively to your loom. Expedited allocation fee is quoted separately upon atelier review.

@@ -254,7 +254,7 @@ export const tradeConfig: TradeProgramConfig = {
     moqPolicyText:
       "Standard retail catalog sizes have no strict minimums for approved trade partners; volume-discounted wholesale production orders are subject to craft-specific loom minimums.",
     leadTimePolicyText:
-      "Ready-to-ship stock items dispatch in 5–7 business days. Custom and bespoke batch production lead times range between 4 to 12 weeks depending on craft technique (Hand-Tufted vs. Hand-Knotted) and square footage.",
+      "Ready-to-ship stock items dispatch in 5–7 business days. Custom and bespoke batch production lead times range between 2 to 6 weeks depending on craft technique (Hand-Tufted vs. Hand-Knotted) and square footage.",
   },
 
   // Preferred trade currency defaults by billing country

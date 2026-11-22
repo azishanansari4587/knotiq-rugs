@@ -82,7 +82,7 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
     },
     {
       q: "What production lead times can trade buyers expect from Bhadohi looms?",
-      a: "In-stock pieces dispatch within 3–7 working days. Made-to-order hand-tufted orders require 2–4 weeks per standard production batch, while made-to-order hand-knotted pieces require 3–5 weeks per standard batch. Air express door transit takes 2–8 business days depending on destination.",
+      a: "In-stock pieces dispatch within 3–7 working days. Made-to-order hand-tufted orders require 2–4 weeks per standard production batch, while made-to-order hand-knotted pieces require 3–6 weeks per standard batch. Air express door transit takes 2–8 business days depending on destination.",
     },
     {
       q: "Which countries does Knotiq actively ship and export to?",

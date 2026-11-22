@@ -253,7 +253,7 @@ export const COMPANY_FACTS: CompanyFacts = {
     },
     leadTimes: {
       inStockDays: "3-7 working days",
-      handKnottedWeeks: "3-5 weeks per standard production batch",
+      handKnottedWeeks: "3-6 weeks per standard production batch",
       handTuftedWeeks: "2-4 weeks per standard production batch",
     },
     samplePolicy: {

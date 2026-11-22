@@ -117,7 +117,7 @@ export default async function WeaveComparisonPage({ params }: ComparisonPageProp
     },
     {
       feature: "Production Lead Time",
-      knotted: "3–5 weeks per standard production batch (scales with knot density and bespoke dimensions).",
+      knotted: "3–6 weeks per standard production batch (scales with knot density and bespoke dimensions).",
       tufted: "2–4 weeks per standard production batch.",
       flatweave: "2–4 weeks per standard production batch.",
     },

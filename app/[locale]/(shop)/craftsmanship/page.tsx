@@ -44,7 +44,7 @@ const CRAFT_DISCIPLINES = [
     origin: "Vertical Timber Looms • Bhadohi",
     knotDensity: "300+ KPSI (heirloom grade)",
     pileHeight: "8–12 mm (Low-to-Medium Architectural)",
-    leadTime: "12–16 weeks (Bespoke Heirloom)",
+    leadTime: "3–6 weeks (Bespoke Heirloom)",
     description:
       "Every individual knot is looped around warp threads and severed by hand with a weaver's knife. Requires up to four months of uninterrupted artisanal labor, yielding rugs that endure for generations.",
     materials: "100% New Zealand Wool • Pure Mulberry Silk • Organic Cotton Warp",
@@ -54,7 +54,7 @@ const CRAFT_DISCIPLINES = [
     origin: "Stretched Canvas Frames • Bhadohi",
     knotDensity: "High-Density Yarn Loops Secured with Natural Latex",
     pileHeight: "10–14 mm (Plush & Sculpted)",
-    leadTime: "6–8 weeks (Custom Residential)",
+    leadTime: "2–4 weeks (Custom Residential)",
     description:
       "Artisans use a handheld tufting tool to shoot wool yarn through primary cotton backing, carving multi-level pile depths and sculptural geometric silhouettes.",
     materials: "Pure New Zealand Wool • Organic Cotton Canvas • Odorless Natural Latex",
@@ -64,7 +64,7 @@ const CRAFT_DISCIPLINES = [
     origin: "Horizontal Pit & Frame Looms",
     knotDensity: "Interlaced Warp & Weft (Zero Pile)",
     pileHeight: "4–6 mm (Low-Profile Reversible)",
-    leadTime: "4–6 weeks",
+    leadTime: "2–4 weeks",
     description:
       "A pileless, tightly woven reversible surface where design patterns are formed purely by structural weft threads. Lightweight, naturally reversible, and exceptionally resilient in high-traffic corridors.",
     materials: "Hand-Spun Indigenous Highland Wool • Natural Jute • Organic Cotton",

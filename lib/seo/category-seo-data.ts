@@ -137,7 +137,7 @@ const DEFAULT_CATEGORY_FAQS: CategoryFaq[] = [
   {
     question: "How long does international delivery take?",
     answerHtml:
-      "In-stock artisan rugs dispatch within 2 business days and arrive within 5 to 7 business days worldwide via insured express transit (DHL/FedEx). Bespoke commissions typically take 6 to 12 weeks depending on weave complexity.",
+      "In-stock artisan rugs dispatch within 2 business days and arrive within 5 to 7 business days worldwide via insured express transit (DHL/FedEx). Bespoke commissions typically take 2 to 6 weeks depending on weave complexity.",
     answerPlain:
       "In-stock artisan rugs dispatch within 2 business days and arrive within 5 to 7 business days worldwide via insured express transit.",
   },
