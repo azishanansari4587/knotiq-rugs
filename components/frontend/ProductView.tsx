@@ -73,7 +73,6 @@ import 'lightgallery/css/lg-zoom.css';
 import 'lightgallery/css/lg-pager.css';
 
 // Custom Components
-import dynamic from "next/dynamic";
 const CustomSizeModal = dynamic(() => import("../admin/product/CustomSizeModal"), { ssr: false });
 const RugCustomizer = dynamic(() => import("@/components/customizer/RugCustomizer"), { ssr: false });
 import ArtisanCard from "@/components/frontend/ArtisanCard";
