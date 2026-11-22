@@ -50,6 +50,7 @@ export async function middleware(request: NextRequest) {
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname.startsWith('/llms.txt') ||
+    pathname.startsWith('/.well-known') ||
     pathname.startsWith('/admin');
 
   // 3. LOCALE RESOLUTION & ROUTE REWRITES
