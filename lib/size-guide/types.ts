@@ -1,4 +1,5 @@
-import { Shape } from "@/lib/rug-sizes";
+export type { Shape } from "@/lib/rug-sizes";
+import type { Shape } from "@/lib/rug-sizes";
 
 export type RoomType =
   | "living"
