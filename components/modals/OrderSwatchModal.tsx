@@ -109,9 +109,9 @@ function StripeSwatchPaymentForm({
         toast.success(isAr ? "تم استلام دفعة 45$ بنجاح!" : "Payment of $45.00 USD confirmed!");
         onSuccess();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Stripe confirmPayment error:", err);
-      toast.error(err.message || "Payment failed");
+      toast.error((err as Error).message || "Payment failed");
       setIsSubmitting(false);
     }
   };
@@ -234,11 +234,11 @@ export default function OrderSwatchModal({
         inquiryId: data.inquiryId,
         amount: data.amount || SWATCH_PRICE_USD,
         currency: data.currency || "USD",
-        formattedAmount: data.formattedAmount || "$25.00",
+        formattedAmount: data.formattedAmount || "$45.00",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Swatch Checkout Error:", err);
-      setErrorMessage(err.message || "Failed to initiate payment. Please try again.");
+      setErrorMessage((err as Error).message || "Failed to initiate payment. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -289,7 +289,7 @@ export default function OrderSwatchModal({
             </DialogDescription>
           </DialogHeader>
 
-          {/* Refundable Swatch Policy Callout */}
+          {/* Swatch Credit Policy Callout */}
           <div className="mb-6 p-4 rounded-xs bg-surface border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-full bg-ink text-bg flex items-center justify-center shrink-0 mt-0.5">
@@ -297,7 +297,7 @@ export default function OrderSwatchModal({
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink">
-                  {isAr ? `رسوم شحن ${formattedPrice} · مستردة بالكامل 100%` : `${formattedPrice} Flat Courier Fee · 100% Refundable`}
+                  {isAr ? `رسوم شحن ${formattedPrice} · تُخصم بالكامل 100% من طلب السجادة` : `${formattedPrice} Courier Fee · 100% Credited Toward Your Order`}
                 </p>
                 <p className="text-[11px] text-ink-muted mt-0.5">
                   {isAr
@@ -546,7 +546,7 @@ export default function OrderSwatchModal({
                 </span>
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-accent-navy" />
-                  {isAr ? `رسوم ${formattedPrice} مستردة كرصيد شراء 100%` : `${formattedPrice} Refundable as Purchase Credit`}
+                  {isAr ? `رسوم ${formattedPrice} تُخصم كرصيد شراء 100%` : `${formattedPrice} 100% Credited Toward Your Order`}
                 </span>
               </div>
 

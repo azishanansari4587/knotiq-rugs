@@ -28,6 +28,8 @@ import {
     RotateCcw,
     Ruler,
     Layers,
+    FileText,
+    ArrowRight,
 } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { toast } from "sonner";
@@ -82,6 +84,7 @@ const OrderSwatchModal = dynamic(() => import("@/components/modals/OrderSwatchMo
 // Server Actions
 import { addToCartAction } from "@/actions/cart";
 import { toggleWishlistAction } from "@/actions/wishlist";
+import { getUserProfile } from "@/actions/user";
 import { useCartStore } from "@/store/cart-store";
 import { GuestStorage } from "@/lib/guest-storage";
 
@@ -190,6 +193,27 @@ export default function ProductView({ product, otherColors = [], similarProducts
         window.addEventListener("knotiq_wishlist_updated", handler);
         return () => window.removeEventListener("knotiq_wishlist_updated", handler);
     }, [product.id]);
+
+    // shortcut: duplicates the UserNav request to detect approved B2B trade accounts without layout shift
+    const [isTradeApproved, setIsTradeApproved] = useState(false);
+
+    useEffect(() => {
+        let mounted = true;
+        async function checkTradeStatus() {
+            try {
+                const profile = await getUserProfile();
+                if (mounted && profile?.success && (profile.data as any)?.tradeStatus === "APPROVED") {
+                    setIsTradeApproved(true);
+                }
+            } catch {
+                // Guests safely stay on default D2C CTAs
+            }
+        }
+        checkTradeStatus();
+        return () => {
+            mounted = false;
+        };
+    }, []);
 
     // 1. Color Logic - Extract unique colors from variants
     const uniqueColors: ColorOption[] = Array.from(
@@ -576,6 +600,50 @@ export default function ProductView({ product, otherColors = [], similarProducts
         }
     };
 
+    const handleAddToRfq = () => {
+        if (!selectedRugSize) {
+            toast.error(isAr ? "يرجى اختيار المقاس أولاً" : "Please select a size first");
+            return;
+        }
+
+        if (selectedRugSize.isCustom && (!selectedRugSize.custom.width || !selectedRugSize.custom.length)) {
+            toast.error(isAr ? "يرجى إدخال المقاسات المخصصة" : "Please enter your custom width and length measurements");
+            return;
+        }
+
+        try {
+            const existingStr = sessionStorage.getItem("knotiq_trade_rfq_basket");
+            const existing = existingStr ? JSON.parse(existingStr) : [];
+            const chosenSize = selectedSizeDescription || "Standard";
+            const newItem = {
+                productId: product.id,
+                productName: product.name,
+                productSlug: product.slug,
+                productImage: currentImages[0] || product.images?.[0]?.url,
+                craft: (product as any).craft || (product as any).construction || "Custom Rug",
+                size: chosenSize,
+                quantity: quantity,
+                unitPrice: price > 0 ? Number(price) : undefined,
+            };
+
+            const existingIdx = existing.findIndex(
+                (i: any) => i.productId === product.id && i.size === chosenSize
+            );
+
+            if (existingIdx > -1) {
+                existing[existingIdx].quantity += quantity;
+            } else {
+                existing.push(newItem);
+            }
+
+            sessionStorage.setItem("knotiq_trade_rfq_basket", JSON.stringify(existing));
+            window.dispatchEvent(new Event("knotiq_rfq_updated"));
+            toast.success(isAr ? `تمت إضافة ${product.name} إلى سلة عروض الأسعار (RFQ)` : `Added ${product.name} to RFQ basket`);
+        } catch {
+            toast.error(isAr ? "فشل تحديث سلة RFQ. يرجى المحاولة مرة أخرى." : "Failed to update RFQ basket. Please try again.");
+        }
+    };
+
     const handleAddToWishlist = async () => {
         setIsTogglingWishlist(true);
 
@@ -833,30 +901,6 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             enableDrag={false}
                             enableSwipe={true}
                         />
-
-                        {/* Physical Swatch Strike-Off Banner */}
-                        <div className="mt-4 p-4 bg-surface border border-line rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                            <div className="flex items-start gap-3">
-                                <div className="w-8 h-8 rounded-full bg-accent-navy/10 text-accent-navy flex items-center justify-center shrink-0 mt-0.5">
-                                    <Sparkles className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-ink">
-                                        {isAr ? "عاين ملمس الصوف الطبيعي تحت إضاءة منزلك" : "Feel the natural wool texture in your room lighting"}
-                                    </p>
-                                    <p className="text-[11px] text-ink-muted mt-0.5">
-                                        {isAr ? `اطلب عينة قماش حقيقية 18″ × 18″ (${formattedSwatchPrice} · تُخصم بالكامل عند طلب السجادة)` : `Order an authentic 18″ × 18″ physical strike-off swatch (${formattedSwatchPrice} · 100% credited toward your rug)`}
-                                    </p>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setIsSwatchModalOpen(true)}
-                                className="px-4 py-2 bg-ink text-bg text-[11px] font-medium uppercase tracking-wider rounded-xs hover:bg-ink/90 transition-colors shrink-0 cursor-pointer shadow-xs self-start sm:self-auto"
-                            >
-                                {isAr ? "طلب عينة" : "Order Swatch"}
-                            </button>
-                        </div>
                     </div>
 
                     {/* --- RIGHT: PRODUCT INFO (40% Area -> col-span-2) --- */}
@@ -1074,18 +1118,38 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             <div className="text-xs text-amber-800 bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 rounded-lg flex items-center gap-2 font-medium">
                                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
                                 <span>
-                                    {isPriced
-                                        ? "Please select a size above to enable Add to Cart."
-                                        : "Select your desired dimensions above to prefill your bespoke quote."}
+                                    {isTradeApproved
+                                        ? (isAr ? "يرجى اختيار المقاس أعلاه لتمكين الإضافة إلى طلب الأسعار (RFQ)." : "Please select a size above to enable Add to RFQ.")
+                                        : isPriced
+                                            ? (isAr ? "يرجى اختيار المقاس أعلاه للإضافة إلى حقيبة التسوق." : "Please select a size above to enable Add to Cart.")
+                                            : (isAr ? "حدد الأبعاد المطلوبة أعلاه لطلب عرض السعر." : "Select your desired dimensions above to prefill your bespoke quote.")}
                                 </span>
                             </div>
                         )}
 
                         {/* Unified Action Suite */}
                         <div className="space-y-3 pt-1">
-                            {isPriced ? (
-                                <div className="grid grid-cols-4 gap-3">
-                                    {/* Add to Cart (Takes 3/4 space) */}
+                            <div className="grid grid-cols-4 gap-3">
+                                {/* Primary CTA (Takes 3/4 space) */}
+                                {isTradeApproved ? (
+                                    /* State 1: Approved Trade Account */
+                                    <Button
+                                        size="lg"
+                                        className="col-span-3 w-full h-14 text-xs sm:text-sm uppercase tracking-wider font-medium bg-ink hover:bg-ink/90 text-bg rounded-xs transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                                        onClick={handleAddToRfq}
+                                        disabled={!isSizeReady}
+                                    >
+                                        {!isSizeReady ? (
+                                            isAr ? "اختر مقاساً للإضافة إلى RFQ" : "Choose a size to add to RFQ"
+                                        ) : (
+                                            <>
+                                                <Layers className="h-5 w-5" />
+                                                {isAr ? "إضافة إلى طلب الأسعار (RFQ)" : "Add to RFQ"}
+                                            </>
+                                        )}
+                                    </Button>
+                                ) : isPriced ? (
+                                    /* State 2A: Public Visitor - Priced Catalog Item */
                                     <Button
                                         size="lg"
                                         className="col-span-3 w-full h-14 text-xs sm:text-sm uppercase tracking-wider font-medium bg-ink hover:bg-ink/90 text-bg rounded-xs transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer shadow-xs"
@@ -1108,65 +1172,53 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                             </>
                                         )}
                                     </Button>
-
-                                    {/* Wishlist */}
+                                ) : (
+                                    /* State 2B: Public Visitor - Unpriced / Quote Item */
                                     <Button
                                         size="lg"
-                                        variant="outline"
-                                        className={cn(
-                                            "col-span-1 w-full h-14 border-line bg-surface hover:bg-surface-elevated rounded-xs transition-all flex items-center justify-center cursor-pointer",
-                                            inWishlist
-                                                ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
-                                                : "text-ink hover:text-red-600 hover:border-red-200"
-                                        )}
-                                        onClick={handleAddToWishlist}
-                                        disabled={isTogglingWishlist}
-                                        title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                                        className="col-span-3 w-full h-14 text-xs sm:text-sm uppercase tracking-wider font-medium bg-ink hover:bg-ink/90 text-bg rounded-xs transition-all flex items-center justify-center gap-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                                        onClick={handleAddToCart}
+                                        disabled={!isSizeReady || isAddingToCart}
                                     >
-                                        {isTogglingWishlist ? (
-                                            <Loader2 className="h-5 w-5 animate-spin" />
+                                        {isAddingToCart ? (
+                                            <>
+                                                <Loader2 className="h-5 w-5 animate-spin" />
+                                                {isAr ? "جاري الإضافة..." : "Adding..."}
+                                            </>
+                                        ) : !isSizeReady ? (
+                                            isAr ? "اختر مقاساً لطلب عرض سعر" : "Choose a size to request quote"
                                         ) : (
-                                            <Heart className={cn("h-5 w-5", inWishlist && "fill-current text-red-600")} />
+                                            <>
+                                                <FileText className="h-5 w-5" />
+                                                {isAr ? "إضافة إلى قائمة عروض الأسعار" : "Add to quote list"}
+                                            </>
                                         )}
                                     </Button>
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-4 gap-3">
-                                    {/* Primary CTA: Request a Quote (WhatsApp) */}
-                                    <a
-                                        href={whatsAppQuoteUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="col-span-3 w-full h-14 text-xs sm:text-sm bg-ink hover:bg-ink/90 text-bg font-medium uppercase tracking-wider rounded-xs transition-all flex items-center justify-center gap-2.5 shadow-xs active:scale-[0.99] cursor-pointer"
-                                    >
-                                        <MessageSquare className="w-4 h-4 text-emerald-400" />
-                                        <span>{isAr ? "طلب عرض سعر" : "Request a quote"}</span>
-                                    </a>
+                                )}
 
-                                    {/* Wishlist */}
-                                    <Button
-                                        size="lg"
-                                        variant="outline"
-                                        className={cn(
-                                            "col-span-1 w-full h-14 border-line bg-surface hover:bg-surface-elevated rounded-xs transition-all flex items-center justify-center cursor-pointer",
-                                            inWishlist
-                                                ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
-                                                : "text-ink hover:text-red-600 hover:border-red-200"
-                                        )}
-                                        onClick={handleAddToWishlist}
-                                        disabled={isTogglingWishlist}
-                                        title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
-                                    >
-                                        {isTogglingWishlist ? (
-                                            <Loader2 className="h-5 w-5 animate-spin" />
-                                        ) : (
-                                            <Heart className={cn("h-5 w-5", inWishlist && "fill-current text-red-600")} />
-                                        )}
-                                    </Button>
-                                </div>
-                            )}
+                                {/* Wishlist */}
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    className={cn(
+                                        "col-span-1 w-full h-14 border-line bg-surface hover:bg-surface-elevated rounded-xs transition-all flex items-center justify-center cursor-pointer",
+                                        inWishlist
+                                            ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                            : "text-ink hover:text-red-600 hover:border-red-200"
+                                    )}
+                                    onClick={handleAddToWishlist}
+                                    disabled={isTogglingWishlist}
+                                    title={inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                                >
+                                    {isTogglingWishlist ? (
+                                        <Loader2 className="h-5 w-5 animate-spin" />
+                                    ) : (
+                                        <Heart className={cn("h-5 w-5", inWishlist && "fill-current text-red-600")} />
+                                    )}
+                                </Button>
+                            </div>
 
-                            {/* Secondary Actions: Order Swatch ($25 Refundable) + Bespoke Sizing Inquiry */}
+                            {/* Secondary Actions: Order Swatch (Credited) + Custom Sizing */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <button
                                     type="button"
@@ -1174,7 +1226,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                                 >
                                     <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                    <span>{isAr ? `طلب عينة ألوان (${formattedSwatchPrice}، مستردة)` : `Order a swatch (${formattedSwatchPrice}, refundable)`}</span>
+                                    <span>{isAr ? `طلب عينة ألوان (${formattedSwatchPrice} · تُخصم عند الطلب)` : `Order a swatch (${formattedSwatchPrice} · credited on order)`}</span>
                                 </button>
 
                                 <Link
@@ -1182,13 +1234,51 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                     className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 text-center shadow-2xs"
                                 >
                                     <Ruler className="w-3.5 h-3.5 text-ink-muted" />
-                                    <span>{isAr ? "طلب تفصيل بمقاسات خاصة" : "Inquire for bespoke sizing"}</span>
+                                    <span>{isAr ? "مقاسات خاصة" : "Custom sizing"}</span>
                                 </Link>
+                            </div>
+
+                            {/* Secondary WhatsApp Quote Link (Shown only for unpriced public visitors, never adjacent to SeeInRoom) */}
+                            {!isTradeApproved && !isPriced && (
+                                <div className="pt-1 text-center">
+                                    <a
+                                        href={whatsAppQuoteUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 text-xs text-stone-700 hover:text-stone-900 font-medium transition-colors underline decoration-stone-300 underline-offset-4"
+                                    >
+                                        <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+                                        <span>{isAr ? "أو اطلب عرض سعر فوري عبر واتساب" : "Or request an instant quote via WhatsApp"}</span>
+                                    </a>
+                                </div>
+                            )}
+
+                            {/* Quiet Audience Pathway Links */}
+                            <div className="text-center pt-1">
+                                {isTradeApproved ? (
+                                    <Link
+                                        href="/trade/portal/rfq"
+                                        className="text-xs text-ink-muted hover:text-ink underline decoration-stone-300 underline-offset-4 transition-colors inline-flex items-center gap-1"
+                                    >
+                                        <span>{isAr ? "عرض سلة عروض الأسعار في بوابة التجارة" : "View active RFQ basket in Trade Portal"}</span>
+                                        <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/trade"
+                                        className="text-xs text-ink-muted hover:text-ink underline decoration-stone-300 underline-offset-4 transition-colors inline-flex items-center gap-1"
+                                    >
+                                        <span>{isAr ? "مصمم ديكور أو مشتري تجاري؟ قدّم طلبك أو سجّل الدخول" : "Designer or trade? Apply or sign in"}</span>
+                                        <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+                                    </Link>
+                                )}
                             </div>
 
                             <div className="text-center pt-0.5">
                                 <p className="text-[11px] text-ink-muted">
-                                    Bespoke dimensions and custom palettes handcrafted to order in Bhadohi
+                                    {isAr
+                                        ? "أبعاد خاصة ولوحات ألوان حصرية تُحاك يدوياً حسب الطلب في بهادوهي"
+                                        : "Bespoke dimensions and custom palettes handcrafted to order in Bhadohi"}
                                 </p>
                             </div>
                         </div>
@@ -1552,7 +1642,11 @@ export default function ProductView({ product, otherColors = [], similarProducts
                     <span className="text-xs font-serif font-medium text-ink truncate">
                         {product.name}
                     </span>
-                    {isPriced ? (
+                    {isTradeApproved ? (
+                        <span className="text-xs font-medium text-accent-navy">
+                            {isAr ? "حساب تجاري نشط" : "Trade Account Active"}
+                        </span>
+                    ) : isPriced ? (
                         <ClientSafePrice
                             amount={price}
                             isPriceVisible={true}
@@ -1560,7 +1654,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         />
                     ) : (
                         <span className="text-xs font-medium text-ink-muted">
-                            Price on Request
+                            {isAr ? "السعر عند الطلب" : "Price on Request"}
                         </span>
                     )}
                 </div>
@@ -1571,32 +1665,50 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         onClick={() => setIsSwatchModalOpen(true)}
                         className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
                     >
-                        Order swatch
+                        {isAr ? "طلب عينة" : "Order swatch"}
                     </button>
 
-                    {isPriced ? (
+                    {isTradeApproved ? (
+                        <Button
+                            size="sm"
+                            className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs cursor-pointer"
+                            onClick={handleAddToRfq}
+                            disabled={!isSizeReady}
+                        >
+                            {isAr ? "إضافة لـ RFQ" : "Add to RFQ"}
+                        </Button>
+                    ) : isPriced ? (
                         <Button
                             size="sm"
                             className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs cursor-pointer"
                             onClick={handleAddToCart}
-                            disabled={isOutOfStock || isAddingToCart}
+                            disabled={!isSizeReady || isOutOfStock || isAddingToCart}
                         >
                             {isAddingToCart ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : !isSizeReady ? (
+                                isAr ? "اختر مقاساً" : "Select size"
+                            ) : isOutOfStock ? (
+                                isAr ? "غير متوفر" : "Out of stock"
                             ) : (
-                                isOutOfStock ? "Out of stock" : "Add to cart"
+                                isAr ? "إضافة للحقيبة" : "Add to cart"
                             )}
                         </Button>
                     ) : (
-                        <a
-                            href={whatsAppQuoteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        <Button
+                            size="sm"
+                            className="bg-ink hover:bg-ink/90 text-bg text-[11px] font-medium uppercase tracking-wider py-2 px-3.5 rounded-xs shrink-0 shadow-xs cursor-pointer"
+                            onClick={handleAddToCart}
+                            disabled={!isSizeReady || isAddingToCart}
                         >
-                            <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Request quote</span>
-                        </a>
+                            {isAddingToCart ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : !isSizeReady ? (
+                                isAr ? "اختر مقاساً" : "Select size"
+                            ) : (
+                                isAr ? "طلب عرض سعر" : "Add to quote"
+                            )}
+                        </Button>
                     )}
                 </div>
             </div>
