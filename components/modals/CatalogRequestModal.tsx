@@ -14,11 +14,17 @@ import { requestCatalogDownload } from "@/actions/contact";
 interface CatalogRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
+  source?: string;
+  title?: string;
+  description?: string;
 }
 
 export default function CatalogRequestModal({
   isOpen,
   onClose,
+  source = "direct",
+  title,
+  description,
 }: CatalogRequestModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,6 +46,7 @@ export default function CatalogRequestModal({
         email,
         country,
         phone,
+        source,
       });
 
       if (res.success) {
@@ -73,12 +80,12 @@ export default function CatalogRequestModal({
               Knotiq Rugs Atelier
             </span>
             <DialogTitle className="font-serif text-2xl sm:text-3xl font-medium text-ink tracking-tight">
-              {isSuccess ? "Your Lookbook Is Ready" : "Request The Lookbook"}
+              {isSuccess ? "Your Lookbook Is Ready" : (title || "Request The Lookbook")}
             </DialogTitle>
             <DialogDescription className="text-sm text-ink-muted leading-relaxed font-sans">
               {isSuccess
                 ? "Thank you for your interest. A copy has been dispatched to your email, and you can also explore the collection directly below."
-                : "Explore our complete portfolio of handcrafted New Zealand wool, hand-knotted, and bespoke commissioned rugs."}
+                : (description || "Explore our complete portfolio of handcrafted New Zealand wool, hand-knotted, and bespoke commissioned rugs.")}
             </DialogDescription>
           </DialogHeader>
 

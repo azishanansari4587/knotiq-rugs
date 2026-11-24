@@ -174,12 +174,14 @@ export async function requestCatalogDownload(data: {
     email: string;
     country: string;
     phone?: string;
+    source?: string;
 }) {
     try {
         const cleanName = sanitizeText(data.name, 100);
         const cleanEmail = sanitizeEmail(data.email);
         const cleanCountry = sanitizeText(data.country || "Global", 80);
         const cleanPhone = data.phone ? sanitizePhone(data.phone) : null;
+        const cleanSource = data.source ? sanitizeText(data.source, 50) : null;
 
         if (!cleanName || !cleanEmail) {
             return {
@@ -200,16 +202,22 @@ export async function requestCatalogDownload(data: {
         const firstName = names[0] || cleanName;
         const lastName = names.slice(1).join(" ") || "Client";
 
+        const message = cleanSource
+            ? `[Source: ${cleanSource}] Requested Knotiq Rugs Trade Catalogue & Spec Sheet.`
+            : "Requested Knotiq Rugs Atelier Digital Lookbook & Catalog.";
+
         await db.contactInquiry.create({
             data: {
                 firstName,
                 lastName,
                 email: cleanEmail,
+                companyName: cleanSource ? `Source: ${cleanSource}` : null,
                 phone: cleanPhone,
                 inquiryType: "CATALOG_REQUEST",
                 city: cleanCountry,
                 state: cleanCountry,
-                message: "Requested Knotiq Rugs Atelier Digital Lookbook & Catalog.",
+                message,
+                hearAboutUs: cleanSource || null,
                 status: "UNREAD",
             },
         });
