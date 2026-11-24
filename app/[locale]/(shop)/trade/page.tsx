@@ -19,6 +19,7 @@ import { tradeConfig } from "@/lib/tradeConfig";
 import { siteConfig } from "@/lib/siteConfig";
 import { TradeFaqSection } from "@/components/trade/TradeFaqSection";
 import { TradeCatalogRequestButton } from "@/components/trade/TradeCatalogRequestButton";
+import { IndicativePricingBlock } from "@/components/trade/IndicativePricingBlock";
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
 interface TradePageProps {
@@ -313,6 +314,9 @@ export default function TradeLandingPage() {
             </div>
           ))}
         </div>
+
+        {/* Indicative Pricing Slot (renders only when non-null) */}
+        <IndicativePricingBlock />
       </section>
 
       {/* =========================================================================

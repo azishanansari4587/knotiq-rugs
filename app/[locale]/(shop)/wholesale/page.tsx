@@ -4,6 +4,7 @@ import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WholesaleInquiryForm from "@/components/wholesale/WholesaleInquiryForm";
 import { TradeCatalogRequestButton } from "@/components/trade/TradeCatalogRequestButton";
+import { IndicativePricingBlock } from "@/components/trade/IndicativePricingBlock";
 import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { INCOTERMS_REGISTRY } from "@/lib/incoterms";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -296,6 +297,9 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
             </tbody>
           </table>
         </div>
+
+        {/* Indicative Pricing Slot (renders only when non-null) */}
+        <IndicativePricingBlock />
       </section>
 
       {/* 3. Original Workshop Photo / Media Slot */}

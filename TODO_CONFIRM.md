@@ -78,6 +78,10 @@ In accordance with strict brand integrity and technical SEO standards:
   4. Hand shearing, relief carving, and washing rituals.
 * *Status:* Inventory of all Unsplash placeholder images tracked for progressive replacement once studio assets arrive.
 
+### K. Indicative Wholesale & Trade Export Pricing per Sq Ft
+* **Indicative FOB/DAP Pricing per Sq Ft:** Indicative wholesale price ranges per square foot across primary constructions (Master Hand-Knotted, Architectural Hand-Tufted, Flat-Weave Dhurries) for international trade buyers.
+* *Status:* Pending business owner confirmation. The indicative pricing slot has been implemented in `lib/company-facts.ts:COMPANY_FACTS.wholesale.indicativePricing` and wired into `/trade` and `/wholesale` via `IndicativePricingBlock.tsx`. It ships with `indicativePricing: null` so zero unconfirmed numbers are rendered to public visitors until owner submission.
+
 ---
 
 ## 3. Code Reference Audit Trail
@@ -146,4 +150,5 @@ An exhaustive repository audit of `images.unsplash.com` across `app/`, `componen
 - [x] **WhatsApp Media Retention:** Confirmed as 30 days.
 - [x] **Knot Density (KPSI):** Confirmed as 300+ KPSI across all hand-knotted atelier collections and trade specifications.
 - [x] **Export Tax IDs:** Confirmed under luxury exporter privacy standard: statutory registration copies (GSTIN/IEC/LUT) are kept securely on file and available upon formal B2B request.
+- [ ] **Indicative Wholesale Pricing (FOB/DAP per sq ft):** Pending owner submission of indicative price ranges per sq ft for Hand-Knotted, Hand-Tufted, and Flat-Weave rugs (gated slot implemented in `COMPANY_FACTS.wholesale.indicativePricing` defaulting to `null`).
 
