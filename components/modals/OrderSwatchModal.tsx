@@ -297,12 +297,12 @@ export default function OrderSwatchModal({
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink">
-                  {isAr ? `رسوم شحن ${formattedPrice} · تُخصم بالكامل 100% من طلب السجادة` : `${formattedPrice} Courier Fee · 100% Credited Toward Your Order`}
+                  {isAr ? `${formattedPrice} · تُخصم بالكامل 100% من طلب السجادة` : `${formattedPrice} · 100% Credited Toward Your Order`}
                 </p>
                 <p className="text-[11px] text-ink-muted mt-0.5">
                   {isAr
-                    ? `تُخصم رسوم العينة (${formattedPrice}) بالكامل كرصيد عند طلب سجادتك ذات المقاس الكامل.`
-                    : `The ${formattedPrice} swatch fee is fully credited toward your full-size bespoke rug purchase.`}
+                    ? `تُخصم قيمة العينة (${formattedPrice}) بالكامل كرصيد عند طلب سجادتك ذات المقاس الكامل.`
+                    : `The ${formattedPrice} swatch cost is fully credited toward your full-size bespoke rug purchase.`}
                 </p>
               </div>
             </div>

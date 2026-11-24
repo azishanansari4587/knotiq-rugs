@@ -620,7 +620,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 productName: product.name,
                 productSlug: product.slug,
                 productImage: currentImages[0] || product.images?.[0]?.url,
-                craft: (product as any).craft || (product as any).construction || "Custom Rug",
+                craft: constructionValue || (product as any).craft || "Handcrafted",
                 size: chosenSize,
                 quantity: quantity,
                 unitPrice: price > 0 ? Number(price) : undefined,
@@ -1220,14 +1220,24 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                             {/* Secondary Actions: Order Swatch (Credited) + Custom Sizing */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsSwatchModalOpen(true)}
-                                    className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                                >
-                                    <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                    <span>{isAr ? `طلب عينة ألوان (${formattedSwatchPrice} · تُخصم عند الطلب)` : `Order a swatch (${formattedSwatchPrice} · credited on order)`}</span>
-                                </button>
+                                {isTradeApproved ? (
+                                    <Link
+                                        href="/trade/portal/samples"
+                                        className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs text-center"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
+                                        <span>{isAr ? "طلب عينات تجارية" : "Request trade swatches"}</span>
+                                    </Link>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsSwatchModalOpen(true)}
+                                        className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
+                                        <span>{isAr ? `طلب عينة ألوان (${formattedSwatchPrice} · تُخصم عند الطلب)` : `Order a swatch (${formattedSwatchPrice} · credited on order)`}</span>
+                                    </button>
+                                )}
 
                                 <Link
                                     href={customizeInquiryUrl}
@@ -1660,13 +1670,22 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setIsSwatchModalOpen(true)}
-                        className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
-                    >
-                        {isAr ? "طلب عينة" : "Order swatch"}
-                    </button>
+                    {isTradeApproved ? (
+                        <Link
+                            href="/trade/portal/samples"
+                            className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer text-center"
+                        >
+                            {isAr ? "طلب عينات تجارية" : "Request trade swatches"}
+                        </Link>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => setIsSwatchModalOpen(true)}
+                            className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider rounded-xs border border-line bg-surface text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+                        >
+                            {isAr ? "طلب عينة" : "Order swatch"}
+                        </button>
+                    )}
 
                     {isTradeApproved ? (
                         <Button
