@@ -113,7 +113,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                             <div className="relative w-full h-full">
                                 <Image
                                     src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=85&w=1000&auto=format&fit=crop"
-                                    alt="Interior Room in Situ featuring Knotiq handcrafted rug"
+                                    alt="Illustrative interior room styling"
                                     fill
                                     sizes="(max-width: 640px) 85vw, 384px"
                                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
@@ -122,14 +122,14 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
                                 <div className="absolute inset-0 p-6 sm:p-7 flex flex-col justify-between text-white z-10">
                                     <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent-gold">
-                                        Room in Situ &bull; 01
+                                        Room Inspiration
                                     </span>
                                     <div>
                                         <h3 className="font-serif text-2xl font-medium leading-tight mb-2 text-white">
-                                            The Modern Pavilion
+                                            Architectural Living
                                         </h3>
                                         <p className="text-xs text-stone-200 leading-relaxed font-light mb-4 line-clamp-3">
-                                            Custom hand-knotted New Zealand wool tailored to architectural dimensions, bringing grounded warmth to expansive living spaces.
+                                            Illustrative styling: architectural proportion and handcrafted natural wool tailored to expansive living spaces.
                                         </p>
                                         <Link
                                             href="/rugs"

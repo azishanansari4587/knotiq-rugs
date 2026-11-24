@@ -120,6 +120,15 @@ The following stock photography assets are scheduled for replacement with authen
 | Unsplash architecture (photo-160021049248...) | `app/[locale]/(shop)/projects/page.tsx` | Real architectural bespoke projects |
 | Unsplash rug texture (photo-160012184859...) | `actions/workshop-feed.ts` | Real atelier upright loom and hand-knotting photography |
 
+### D3 Stock-Photo Audit & Anti-Hallucination Remediations (Phase D3)
+An exhaustive repository audit of `images.unsplash.com` across `app/`, `components/`, and `lib/` identified 15 files. Misleading claims were remediated as follows:
+1. **Featured Products In Situ Tile (`components/home/FeaturedProducts.tsx`):** Removed false claim `"Interior Room in Situ featuring Knotiq handcrafted rug"` on Unsplash image `photo-1600210492486...`. Relabeled alt to `"Illustrative interior room styling"`, headline to `"Architectural Living"`, and eyebrow to `"Room Inspiration"`.
+2. **Homepage Hero Fallback (`components/home/HeroClient.tsx`):** Added conditional check on image source: if fallback Unsplash photo is used, alt text is set to `"Illustrative luxury interior styling with area rug"` instead of claiming to be an authentic Knotiq rug.
+3. **Artisan Navbar Dropdown (`components/layout/ArtisanNavDropdown.tsx`):** Excised placeholder artisan personas ("Mohammed Arif", "Rajesh Kumar", "Fatima Ansari") and Unsplash portraits. Replaced with honest guild curation notice until verified artisan consent is on file.
+4. **Rugs Navigation Dropdown (`components/layout/RugsNavDropdown.tsx`):** Relabeled banner alt to `"Illustrative hand-knotted interior styling"`.
+5. **Projects Portfolio (`app/[locale]/(shop)/projects/`):** Assigned `robots: { index: false, follow: false }` to `/projects`; updated copy and image alt tags to clarify that portfolio cards are illustrative architectural concepts pending formal client NDA clearance.
+6. **Unconfirmed Remaining Items:** Authentic installation photos for client projects (Oberoi, etc.) and authentic artisan loom portraits remain pending owner submission. All such slots remain unindexed or empty.
+
 ---
 
 ## 5. Owner Checklist Status (Updated November 2026)

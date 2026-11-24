@@ -80,7 +80,11 @@ export default function HeroClient({ data }: HeroClientProps) {
                 <div className="relative flex-[0_0_100%] min-w-0 h-full w-full" key={index}>
                   <Image
                     src={getOptimizedImageUrl(src, { width: 2000, quality: 85 })}
-                    alt={`Knotiq Rugs handcrafted luxury rug interior - slide ${index + 1}`}
+                    alt={
+                      src.includes("images.unsplash.com")
+                        ? "Illustrative luxury interior styling with area rug"
+                        : `Knotiq Rugs handcrafted rug interior - slide ${index + 1}`
+                    }
                     fill
                     sizes="100vw"
                     className="object-cover object-center"

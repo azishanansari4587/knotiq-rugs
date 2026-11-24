@@ -312,7 +312,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
                 <div className="relative w-full aspect-[16/10] rounded-xs overflow-hidden mb-3 bg-stone-200">
                   <Image
                     src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=700&auto=format&fit=crop"
-                    alt="Hand-Knotted Heirloom Rug Collection"
+                    alt="Illustrative hand-knotted interior styling"
                     fill
                     sizes="280px"
                     className="object-cover group-hover:scale-103 transition-transform duration-500"

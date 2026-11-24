@@ -32,7 +32,7 @@ export default function ProjectDetailPage() {
       <div className="relative h-[80vh] w-full">
         <Image 
             src={project.coverImage} 
-            alt={project.title} 
+            alt={`Illustrative architectural interior concept — ${project.title}`} 
             fill
             className="w-full h-full object-cover"
         />
@@ -105,7 +105,7 @@ export default function ProjectDetailPage() {
                  >
                      <img 
                         src={img} 
-                        alt={`Gallery ${idx}`} 
+                        alt={`Illustrative room styling detail ${idx + 1}`} 
                         className="w-full h-full object-cover hover:scale-[1.025] transition-transform duration-500 ease-out min-h-[400px] motion-reduce:transition-none"
                      />
                  </motion.div>

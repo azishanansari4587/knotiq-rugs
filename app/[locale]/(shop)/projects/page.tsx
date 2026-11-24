@@ -43,7 +43,7 @@ export default function ProjectsPage() {
           Selected Works
         </motion.h1>
         <p className="text-stone-500 max-w-xl text-lg font-light leading-relaxed">
-          A curation of bespoke rugs designed for the world&apos;s most exclusive residences and hotels.
+          Illustrative portfolio concepts &amp; room styling. Dedicated project case studies are published upon completion of formal client non-disclosure agreements.
         </p>
       </div>
 
@@ -68,7 +68,7 @@ export default function ProjectsPage() {
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.6 }}
                     src={project.image}
-                    alt={project.title}
+                    alt={`Illustrative interior design concept — ${project.title}`}
                     className="w-full h-[400px] md:h-[550px] object-cover"
                   />
                 </div>

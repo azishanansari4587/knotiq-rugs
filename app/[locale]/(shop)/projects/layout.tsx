@@ -18,6 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale?: 
   return {
     title,
     description,
+    robots: {
+      index: false,
+      follow: false,
+    },
     alternates: {
       canonical: alternates.canonical,
       languages: alternates.languages,
