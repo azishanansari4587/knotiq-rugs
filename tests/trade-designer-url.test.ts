@@ -1,6 +1,6 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { TradeApplicationSchema } from "../actions/trade-application";
+import { TradeApplicationSchema } from "../lib/validations/trade-application";
 
 describe("D1: Trade Application URL Safety & Document Optionality", () => {
   const baseValidPayload = {
