@@ -29,9 +29,10 @@ In accordance with strict brand integrity and technical SEO standards:
 * *Current Code Placeholder:* `[TODO_CONFIRM: founder name, bio, photo, LinkedIn]` in [`app/[locale]/(shop)/about/founder/page.tsx`](file:///f:/knotiq-rugs/app/[locale]/(shop)/about/founder/page.tsx) and [`lib/company-facts.ts:320`](file:///f:/knotiq-rugs/lib/company-facts.ts#L320).
 
 ### B. Heritage & Founding Year
-* **Founding / Inception Year:** Exact year the family carpet weaving atelier was initiated. (Note: Never confuse with "Knotique / 1970" which is an unrelated business).
-* *Current Standardized Copy:* `"Family in carpets since [TODO_CONFIRM: year]"` (rendered neutrally as `"Heritage carpet making family"` until confirmed).
-* *Code Locations:* [`app/[locale]/(shop)/journey/page.tsx:240, 275`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx#L240), [`app/[locale]/(shop)/company-profile/page.tsx:287`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx#L287), [`lib/company-facts.ts:165`](file:///f:/knotiq-rugs/lib/company-facts.ts#L165).
+* **Founding / Inception Year:** Confirmed as 2005 (initiated by family carpet weaving lineage in Bhadohi-Mirzapur).
+* *Confirmed Fact:* 2005 (`COMPANY_FACTS.identity.establishedYear: 2005`).
+* *Status:* Confirmed by owner (November 24, 2026). Note: Never confuse with "Knotique / 1970" which is an unrelated business.
+* *Code Locations:* [`app/[locale]/(shop)/journey/page.tsx:240, 275`](file:///f:/knotiq-rugs/app/[locale]/(shop)/journey/page.tsx#L240), [`app/[locale]/(shop)/company-profile/page.tsx:287`](file:///f:/knotiq-rugs/app/[locale]/(shop)/company-profile/page.tsx#L287), [`lib/company-facts.ts:169`](file:///f:/knotiq-rugs/lib/company-facts.ts#L169).
 
 ### C. Knot Density & KPSI Ranges
 * **Verified KPSI Range per Construction:** Exact Knots Per Square Inch ranges for authentic Hand-Knotted lines (e.g. 60–120 KPSI for village weaves, 150–240 KPSI for fine city weaves, 300+ KPSI for master silk heirlooms).
@@ -99,7 +100,7 @@ In accordance with strict brand integrity and technical SEO standards:
 | [`components/policies/PoliciesClient.tsx`](file:///f:/knotiq-rugs/components/policies/PoliciesClient.tsx) | L23 | `[TODO_CONFIRM: primary contact number]` | Confirmation of primary WhatsApp desk |
 | [`components/policies/PoliciesClient.tsx`](file:///f:/knotiq-rugs/components/policies/PoliciesClient.tsx) | L55 | `[TODO_CONFIRM: 300+ KPSI range per construction]` | Custom order knot density ranges |
 | [`lib/constructions.ts`](file:///f:/knotiq-rugs/lib/constructions.ts) | L23 | `[TODO_CONFIRM: finalized construction list with business owner]` | Final sign-off on 5 handmade traditions |
-| [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L165 | `establishedYear: null, // [TODO_CONFIRM: 2005 founding year with business owner]` | Year of business foundation |
+| [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L169 | `establishedYear: 2005` | Year of business foundation (Confirmed by owner Nov 2026) |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L175-176 | `[TODO_CONFIRM: primary contact number]` | Official support phone & WhatsApp |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L195-201 | `[TODO_CONFIRM: active looms, capacity, certifications]` | Atelier production capacity & audit metrics |
 | [`lib/company-facts.ts`](file:///f:/knotiq-rugs/lib/company-facts.ts) | L320 | `[TODO_CONFIRM: founder name, bio, photo, LinkedIn]` | Official founder bio and credentials |
@@ -124,8 +125,12 @@ The following stock photography assets are scheduled for replacement with authen
 ## 5. Owner Checklist Status (Updated November 2026)
 
 - [x] **Founder Information:** Mohammad Zishan Ansari, Founder & Principal, verified LinkedIn profile added, authentic biography published.
-- [x] **Founding Year:** Confirmed as 2005.
+- [x] **Founding Year:** Confirmed as 2005 (`COMPANY_FACTS.identity.establishedYear: 2005`).
+- [x] **Private-Label MOQ:** Confirmed as 50 rugs per design (`COMPANY_FACTS.privateLabel.moq`).
+- [x] **Hand-Knotted Lead Time:** Confirmed as 3–6 weeks per standard batch (`COMPANY_FACTS.wholesale.leadTimes.handKnottedWeeks`).
+- [x] **Active Looms:** Confirmed as 150+ active looms (`COMPANY_FACTS.factory.activeLooms: 150`, display: `"150+"`).
 - [x] **Atelier Capacity:** Confirmed as 150+ active looms, 450+ artisans, 50,000+ sq ft / month.
+- [x] **Swatch Credit Policy:** Confirmed that the $45 swatch fee is 100% credited toward full bespoke rug commissions.
 - [x] **Showroom Status:** Confirmed as private concierge appointment booking in Bhadohi & Dubai/Ajman.
 - [x] **Certificates:** Confirmed as CEPC, EPCH, GoodWeave, ISO 9001 compliant.
 - [x] **Shipping Threshold:** Confirmed as ₹50,000 INR for complimentary India domestic delivery.

@@ -197,7 +197,7 @@ export const COMPANY_FACTS: CompanyFacts = {
     clusters: "India (Bhadohi, Mirzapur, Varanasi, Agra)",
     location: "Devpurwa, Bhadohi-Mirzapur 231001, Uttar Pradesh, India",
     activeLooms: 150,
-    activeLoomsDisplay: "150+ active looms",
+    activeLoomsDisplay: "150+",
     artisanHeadcount: 450,
     artisanHeadcountDisplay: "450+ artisans & staff across Bhadohi",
     monthlyCapacitySqFt: 50000,
