@@ -176,6 +176,14 @@ export function TradeApplicationForm() {
   const [isUploadingDoc, setIsUploadingDoc] = useState<boolean>(false);
   const [selectedDocType, setSelectedDocType] = useState<UploadedDoc["documentType"]>("BUSINESS_REGISTRATION");
 
+  const isDesignerWithLink =
+    formData.track === "designer" &&
+    Boolean(
+      (formData.portfolioUrl && formData.portfolioUrl.trim()) ||
+      (formData.website && formData.website.trim()) ||
+      (formData.instagram && formData.instagram.trim())
+    );
+
   // Restore draft from sessionStorage on mount
   useEffect(() => {
     try {
@@ -1344,10 +1352,14 @@ export function TradeApplicationForm() {
           <div className="space-y-6">
             <div>
               <h2 className="font-serif text-2xl text-ink font-medium">
-                Step 4 &bull; Verification Documents &amp; Trade Terms
+                {isDesignerWithLink
+                  ? "Step 4 \u2022 Design Verification & Trade Terms"
+                  : "Step 4 \u2022 Verification Documents & Trade Terms"}
               </h2>
               <p className="text-xs sm:text-sm text-ink-muted mt-1">
-                Upload credential documents for expedited review and accept our trade terms.
+                {isDesignerWithLink
+                  ? "Verification documents are optional for interior designers with an active portfolio, website, or Instagram profile. You may attach sample project documentation or proceed directly to accept terms."
+                  : "Upload credential documents for expedited review and accept our trade terms."}
               </p>
             </div>
 
@@ -1357,10 +1369,16 @@ export function TradeApplicationForm() {
                 <div>
                   <h3 className="text-xs uppercase tracking-wider font-semibold text-ink flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-accent-terracotta" />
-                    <span>Upload Business Documents</span>
+                    <span>
+                      {isDesignerWithLink
+                        ? "Upload Business Documents (Optional for Designers)"
+                        : "Upload Business Documents"}
+                    </span>
                   </h3>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Attach Certificate of Incorporation, VAT/Tax ID, Resale Certificate, or Trade License. (PDF, JPG, PNG up to 10MB)
+                    {isDesignerWithLink
+                      ? "Attach Certificate of Incorporation, Tax ID, Resale Certificate, or Trade License, or skip if you provided design links in Step 1."
+                      : "Attach Certificate of Incorporation, VAT/Tax ID, Resale Certificate, or Trade License. (PDF, JPG, PNG up to 10MB)"}
                   </p>
                 </div>
               </div>

@@ -24,7 +24,138 @@ const UploadedDocSchema = z.object({
   mimeType: z.string(),
 });
 
-const TradeApplicationSchema = z.object({
+const safeWebUrlSchema = z
+  .string()
+  .max(250)
+  .optional()
+  .nullable()
+  .superRefine((val, ctx) => {
+    if (val === undefined || val === null || val === "") return;
+    if (val.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "URL cannot be whitespace only.",
+      });
+      return;
+    }
+    const trimmed = val.trim();
+    if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid URL protocol. Only http:// or https:// URLs are permitted.",
+      });
+      return;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Invalid URL protocol. Only http:// or https:// URLs are permitted.",
+        });
+      }
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a valid URL starting with http:// or https://",
+      });
+    }
+  })
+  .transform((val) => (val && val.trim() ? val.trim() : null))
+  .optional()
+  .nullable();
+
+const safeInstagramSchema = z
+  .string()
+  .max(150)
+  .optional()
+  .nullable()
+  .superRefine((val, ctx) => {
+    if (val === undefined || val === null || val === "") return;
+    if (val.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Instagram handle cannot be whitespace only.",
+      });
+      return;
+    }
+    const trimmed = val.trim();
+    if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid Instagram protocol.",
+      });
+      return;
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Invalid Instagram URL protocol.",
+          });
+          return;
+        }
+        const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+        if (host !== "instagram.com" && host !== "instagr.am") {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Instagram URL must be on instagram.com.",
+          });
+          return;
+        }
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        if (parts.length === 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Instagram URL must include a handle.",
+          });
+          return;
+        }
+        const handle = parts[0].replace(/^@/, "");
+        if (!/^[a-zA-Z0-9._]+$/.test(handle)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Invalid characters in Instagram handle.",
+          });
+        }
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid Instagram URL or handle.",
+        });
+      }
+      return;
+    }
+    const cleanHandle = trimmed.replace(/^@/, "");
+    if (!/^[a-zA-Z0-9._]+$/.test(cleanHandle)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid Instagram handle. Only letters, numbers, periods and underscores allowed.",
+      });
+    }
+  })
+  .transform((val) => {
+    if (!val || !val.trim()) return null;
+    const trimmed = val.trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        const handle = parts[0]?.replace(/^@/, "") || "";
+        return `https://instagram.com/${handle}`;
+      } catch {
+        return trimmed;
+      }
+    }
+    const cleanHandle = trimmed.replace(/^@/, "");
+    return `https://instagram.com/${cleanHandle}`;
+  })
+  .optional()
+  .nullable();
+
+export const TradeApplicationSchema = z.object({
   track: z.enum(["wholesale", "retail", "designer"]).default("wholesale"),
   // Company & Business Details
   companyName: z.string().min(2, "Company legal name must be at least 2 characters").max(150),
@@ -32,9 +163,9 @@ const TradeApplicationSchema = z.object({
   businessType: z.string().min(2, "Please select or enter your business type").max(100),
   registrationNumber: z.string().max(100).optional().nullable(),
   taxId: z.string().max(100).optional().nullable(), // VAT, GST, EIN, or Resale Certificate ID
-  website: z.string().max(250).optional().nullable(),
-  instagram: z.string().max(150).optional().nullable(),
-  portfolioUrl: z.string().max(250).optional().nullable(),
+  website: safeWebUrlSchema,
+  instagram: safeInstagramSchema,
+  portfolioUrl: safeWebUrlSchema,
   country: z.string().min(2, "Country is required").max(100),
   city: z.string().min(2, "City is required").max(100),
   streetAddress: z.string().max(250).optional().nullable(),
