@@ -291,6 +291,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const [emblaRef, emblaApi] = useEmblaCarousel({
         loop: false,
         align: "start",
+        direction: isAr ? "rtl" : "ltr",
     });
 
     const thumbsRef = useRef<HTMLDivElement>(null);
@@ -784,10 +785,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 emblaApi?.scrollPrev();
                                             }}
                                             disabled={selectedImageIndex === 0}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 lg:disabled:opacity-0"
+                                            className="absolute start-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 lg:disabled:opacity-0"
                                             aria-label="Previous image"
                                         >
-                                            <ChevronLeft className="w-5 h-5" />
+                                            <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                                         </button>
                                         <button
                                             type="button"
@@ -796,23 +797,23 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                                 emblaApi?.scrollNext();
                                             }}
                                             disabled={selectedImageIndex === currentImages.length - 1}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 lg:disabled:opacity-0"
+                                            className="absolute end-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-800 shadow-sm transition-all disabled:opacity-0 active:scale-95 cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 lg:disabled:opacity-0"
                                             aria-label="Next image"
                                         >
-                                            <ChevronRight className="w-5 h-5" />
+                                            <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                                         </button>
                                     </>
                                 )}
 
                                 {/* Exactly ONE Image Counter Badge (responsive placement & style) */}
                                 {currentImages.length > 1 && (
-                                    <div className="absolute bottom-3 right-3 lg:bottom-auto lg:top-4 lg:right-4 z-10 bg-stone-900/75 lg:bg-white/85 backdrop-blur-md text-white lg:text-stone-800 text-[11px] lg:text-xs font-medium px-2.5 lg:px-3 py-1 rounded-full shadow-sm lg:border lg:border-stone-200/50 select-none pointer-events-none">
+                                    <div className="absolute bottom-3 end-3 lg:bottom-auto lg:top-4 lg:end-4 z-10 bg-stone-900/75 lg:bg-white/85 backdrop-blur-md text-white lg:text-stone-800 text-[11px] lg:text-xs font-medium px-2.5 lg:px-3 py-1 rounded-full shadow-sm lg:border lg:border-stone-200/50 select-none pointer-events-none">
                                         {selectedImageIndex + 1} / {currentImages.length}
                                     </div>
                                 )}
 
                                 {/* Desktop Hover Zoom Icon Hint */}
-                                <div className="hidden lg:flex absolute bottom-4 right-4 bg-white/85 backdrop-blur-md p-2.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-stone-700 z-10">
+                                <div className="hidden lg:flex absolute bottom-4 end-4 bg-white/85 backdrop-blur-md p-2.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none text-stone-700 z-10">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /><path d="M11 8v6" /><path d="M8 11h6" /></svg>
                                 </div>
                             </div>
