@@ -65,7 +65,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
   const faqs = [
     {
       q: "What is your Minimum Order Quantity (MOQ) for wholesale orders?",
-      a: "Our MOQs depend on construction: Hand-Knotted pieces can be ordered starting from single bespoke units or small batches, while Hand-Tufted and Flat-Weave commercial orders start at accessible volume thresholds. Exact MOQ figures are tailored to client project requirements.",
+      a: `Our MOQs vary by order type and construction: Standard wholesale production runs start at ${COMPANY_FACTS.wholesale.moq.handKnotted} for Master Hand-Knotted, ${COMPANY_FACTS.wholesale.moq.handTufted} for Architectural Hand-Tufted, and ${COMPANY_FACTS.wholesale.moq.flatWeave} for Flat-Weave Dhurries. For licensed interior designers and bespoke commissions, there is no minimum order quantity (start from single pieces). For private-label brand collections, production starts at 50 rugs per design (${COMPANY_FACTS.privateLabel.moq}).`,
     },
     {
       q: "Do you supply physical strike-off samples before bulk loom production?",
@@ -281,7 +281,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
                   {COMPANY_FACTS.wholesale.moq.flatWeave}
                 </td>
                 <td className="p-4 sm:p-5">
-                  2–4 Weeks
+                  {COMPANY_FACTS.wholesale.leadTimes.handTuftedWeeks}
                 </td>
                 <td className="p-4 sm:p-5">
                   10–15 Years (Casual Luxury, Resort Suites, Dining Spaces)
@@ -303,7 +303,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
               Crafted in Bhadohi: The Carpet Capital of South Asia
             </h3>
             <p className="text-sm text-ink-muted font-light leading-relaxed mt-4">
-              Bhadohi-Mirzapur represents a centuries-old UNESCO-recognized geographical cluster for hand-knotted weaving. Our atelier integrates small-batch fiber carding, hand-spinning, yarn pot dyeing, vertical loom warping, and gentle river washing under one coordinated quality standard.
+              The Bhadohi-Mirzapur carpet-weaving cluster represents centuries of hand-knotted weaving heritage. Our atelier integrates small-batch fiber carding, hand-spinning, yarn pot dyeing, vertical loom warping, and gentle river washing under one coordinated quality standard.
             </p>
             <div className="mt-6 space-y-2.5 text-xs text-ink">
               <div className="flex items-center gap-2">
@@ -316,7 +316,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-accent-sage flex-shrink-0" />
-                <span>Comprehensive quality control inspection at all 5 crafting stages</span>
+                <span>Comprehensive quality control inspection across all {COMPANY_FACTS.factory.qualityControlStages.length} crafting stages</span>
               </div>
             </div>
           </div>
@@ -343,7 +343,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
               Standard Operating Protocol
             </span>
             <h3 className="font-serif text-xl sm:text-2xl text-ink font-medium tracking-tight mb-4">
-              5-Stage Quality Inspection
+              {COMPANY_FACTS.factory.qualityControlStages.length}-Stage Quality Inspection
             </h3>
             <div className="space-y-4">
               {COMPANY_FACTS.factory.qualityControlStages.map((stage, idx) => (

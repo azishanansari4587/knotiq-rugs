@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,6 +15,7 @@ import { SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import { buildSeoTitle, buildSeoDescription, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import { getLocalizedCategory } from "@/lib/i18n/catalog";
+import { siteConfig } from "@/lib/siteConfig";
 import { db } from "@/lib/db";
 
 interface CategoryPageProps {
@@ -21,14 +23,6 @@ interface CategoryPageProps {
 }
 
 const COMING_SOON_CATEGORIES: Record<string, { title: string; subtitle: string }> = {
-    pillows: {
-        title: "Pillows",
-        subtitle: "Luxury accent cushions & embroidered pillows crafted to complement our handcrafted rugs.",
-    },
-    pillow: {
-        title: "Pillows",
-        subtitle: "Luxury accent cushions & embroidered pillows crafted to complement our handcrafted rugs.",
-    },
     "wall-arts": {
         title: "Wall Arts",
         subtitle: "Textile tapestries and woven wall hangings designed to bring texture to your vertical spaces.",
@@ -114,8 +108,9 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         keywords: [
             name,
             `${name} Rugs`,
-            "Book a free home trial",
-            "free home trial rugs",
+            ...(siteConfig.homeTrial?.enabled
+                ? ["Book a free home trial", "free home trial rugs"]
+                : []),
             "handcrafted rugs",
             "luxury carpets",
             "Knotiq Rugs",

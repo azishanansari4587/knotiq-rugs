@@ -10,6 +10,8 @@
  * (e.g., "Terms shared after approval").
  */
 
+import { COMPANY_FACTS } from "@/lib/company-facts";
+
 export interface TradeTrackConfig {
   id: "wholesale" | "retail" | "designer";
   name: string;
@@ -310,7 +312,7 @@ export const tradeConfig: TradeProgramConfig = {
       category: "ordering",
       question: "What are the minimum order quantities (MOQ)?",
       answer:
-        "For approved boutique retailers sourcing catalog designs, orders can be placed with low or zero minimums. For container-load wholesale distribution and custom private-label runs, volume thresholds apply and are outlined in your approved trade agreement.",
+        `MOQs depend on partner track and construction: for licensed interior designers and bespoke commissions, there is no minimum order quantity (start from 1 piece). For approved boutique retailers sourcing catalog designs, orders can be placed with low or zero minimums. For volume wholesale production, craft-specific loom minimums apply (${COMPANY_FACTS.wholesale.moq.handKnotted} for Hand-Knotted, ${COMPANY_FACTS.wholesale.moq.handTufted} for Hand-Tufted, and ${COMPANY_FACTS.wholesale.moq.flatWeave} for Flat-Weave). For private-label brand collections, starting MOQ is 50 rugs per design.`,
     },
     {
       category: "ordering",

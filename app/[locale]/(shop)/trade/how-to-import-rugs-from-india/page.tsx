@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { INCOTERMS_REGISTRY, IncotermCode } from "@/lib/incoterms";
+import { COMPANY_FACTS } from "@/lib/company-facts";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 import {
   Globe,
@@ -70,7 +71,7 @@ export default async function HowToImportRugsPage({ params }: ImportGuideProps) 
   const commercialFaq = [
     {
       q: "What is the Minimum Order Quantity (MOQ) for importing rugs from Knotiq?",
-      a: "Commercial MOQs are structured by construction: Hand-Knotted rugs start at 15 pieces; Hand-Tufted at 20 pieces; Hand-Loomed / Flatweave at 25 pieces; Hand-Hooked at 20 pieces; and Power-Loomed at 50 pieces. Sample orders can be produced prior to bulk commitment.",
+      a: `Commercial MOQs are structured by construction: Hand-Knotted rugs start at ${COMPANY_FACTS.wholesale.moq.handKnotted}; Hand-Tufted at ${COMPANY_FACTS.wholesale.moq.handTufted}; Hand-Loomed / Flatweave at ${COMPANY_FACTS.wholesale.moq.flatWeave}; and Hand-Hooked at ${COMPANY_FACTS.wholesale.moq.handHooked}. Bespoke commissions for interior designers have no MOQ (start from single pieces). Sample strike-offs can be produced prior to bulk commitment.`,
     },
     {
       q: "What is the sample swatch and strike-off policy for interior designers and hospitality specifiers?",

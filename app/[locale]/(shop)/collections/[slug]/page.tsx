@@ -9,11 +9,9 @@ import { BookOpen } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { getGlobalSettings } from "@/actions/global-settings";
 import { db } from "@/lib/db";
+import { siteConfig } from "@/lib/siteConfig";
 
 const COMING_SOON_COLLECTIONS = new Set([
-  "pillows",
-  "pillow",
-  "pillows-new",
   "wall-arts",
   "wall-art",
   "throws",
@@ -63,8 +61,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: [
       name,
       `${name} Collection`,
-      "Book a free home trial",
-      "free home trial rugs",
+      ...(siteConfig.homeTrial?.enabled
+        ? ["Book a free home trial", "free home trial rugs"]
+        : []),
       "designer carpets",
       "handcrafted rugs",
       "Knotiq Rugs",

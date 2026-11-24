@@ -71,7 +71,7 @@ export default async function PrivateLabelPage({ params }: PrivateLabelPageProps
     },
     {
       q: "What is the Minimum Order Quantity (MOQ) for private-label branding?",
-      a: "Our private-label branding can be implemented starting from small curated capsules (5–10 rugs) up to full seasonal retail collections. Woven label and hangtag setup fees are nominal and absorbed on volume purchase orders.",
+      a: `${COMPANY_FACTS.privateLabel.moq}. Woven label and hangtag setup fees are nominal and absorbed on volume purchase orders.`,
     },
     {
       q: "Can you drop-ship directly to our retail clients or hospitality job sites?",

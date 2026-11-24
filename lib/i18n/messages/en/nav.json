@@ -76,5 +76,11 @@
   "privateLabel": "Private Label & OEM",
   "sizeGuide": "Rug Size Guide (ft + cm)",
   "shippingDelivery": "Shipping & Worldwide Delivery",
-  "returnPolicy": "Return & Refund Policy"
+  "returnPolicy": "Return & Refund Policy",
+  "topBar": {
+    "retailAnnouncement": "Complimentary Worldwide Delivery (DAP · Duties/VAT at Destination Paid by Recipient) · Direct Atelier Dispatch",
+    "tradeAnnouncement": "Trade terms per Incoterms: {terms}",
+    "theTradeProgram": "The Trade Program",
+    "signIn": "Sign In"
+  }
 }
