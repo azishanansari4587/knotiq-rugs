@@ -4,7 +4,39 @@
     "title": "Architectural Rugs Handcrafted for Discerning Living",
     "subtitle": "Generational hand-knotted and bespoke carpets woven from pristine New Zealand wool and pure Mulberry silk. Shipped fully insured worldwide.",
     "exploreCta": "Explore Rugs",
-    "bespokeCta": "Commission Custom Rug"
+    "bespokeCta": "Commission Custom Rug",
+    "tradeLink": "For trade professionals"
+  },
+  "audienceGateway": {
+    "eyebrow": "Four Sourcing Pathways",
+    "title": "Crafted for Every Space & Project Scale",
+    "subtitle": "Select your pathway for tailored trade pricing, custom specifications, or residential acquisitions.",
+    "cards": {
+      "homeBuyer": {
+        "audience": "Home Buyer",
+        "title": "Private Residences",
+        "copy": "Curated handmade rugs for private residences, ready to dispatch with worldwide door delivery.",
+        "cta": "Shop for My Home"
+      },
+      "designer": {
+        "audience": "Interior Designer",
+        "title": "Designers & Architects",
+        "copy": "Bespoke architectural sizing, custom color matching, physical strike-offs, and trade discounts.",
+        "cta": "Trade Program for Designers"
+      },
+      "retailer": {
+        "audience": "Retailer & Boutique",
+        "title": "Retailers & Showrooms",
+        "copy": "Curated catalog stock, low opening order minimums, and protected regional retail partnerships.",
+        "cta": "Stock Knotiq in Your Store"
+      },
+      "wholesaler": {
+        "audience": "Wholesaler & Importer",
+        "title": "Wholesalers & Importers",
+        "copy": "Direct loom production, FOB/CIF container freight, custom private label, and volume trade pricing.",
+        "cta": "Container and Bulk Orders"
+      }
+    }
   },
   "trust": {
     "heritageTitle": "Heritage Looms",

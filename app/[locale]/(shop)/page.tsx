@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use strict";
 import Hero from "@/components/home/Hero";
+import AudienceGateway from "@/components/home/AudienceGateway";
 import TrustIndicators from "@/components/home/TrustIndicators";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
@@ -252,7 +254,10 @@ export default async function Home() {
       {/* 1. Hero: Full-bleed interior photograph, refined H1 line, dual CTAs */}
       <Hero />
 
-      {/* 2. Trust Indicators: Slim quiet luxury strip */}
+      {/* 2. Audience Gateway: 4 distinct pathways for home buyers, designers, retailers, and wholesalers */}
+      <AudienceGateway locale={locale} />
+
+      {/* 3. Trust Indicators: Slim quiet luxury strip */}
       <TrustIndicators />
 
       {/* 3. Shop by Construction: 4 uniform 4:5 tiles */}

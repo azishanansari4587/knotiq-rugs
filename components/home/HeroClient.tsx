@@ -167,6 +167,17 @@ export default function HeroClient({ data }: HeroClientProps) {
               {tHome("hero.bespokeCta")}
             </Link>
           </div>
+
+          {/* Trade link below dual CTAs */}
+          <div className="pt-2">
+            <Link
+              href="/trade"
+              className="inline-flex items-center gap-1.5 text-xs text-stone-300 hover:text-white transition-colors underline underline-offset-4 decoration-stone-400/60 hover:decoration-white font-sans py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black/50 rounded-xs"
+            >
+              <span>{tHome("hero.tradeLink")}</span>
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
         </div>
       </div>
 
