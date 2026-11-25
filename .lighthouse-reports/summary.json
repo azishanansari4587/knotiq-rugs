@@ -1,0 +1,52 @@
+[
+  {
+    "url": "/en (homepage)",
+    "score": "ERR",
+    "lcp": "ERR",
+    "lcpElement": "Command failed: npx lighthouse \"http://127.0.0.1:3005/en\" --output=json --output-path=\"F:\\knotiq-rugs\\.lighthouse-reports\\home.json\" --only-categories=performance --chrome-flags=\"--headless=new --no-sandbox\" --quiet",
+    "tbt": "ERR",
+    "cls": "ERR",
+    "ttfb": "ERR",
+    "totalJs": "ERR"
+  },
+  {
+    "url": "/en/rugs (catalog)",
+    "score": "ERR",
+    "lcp": "ERR",
+    "lcpElement": "Command failed: npx lighthouse \"http://127.0.0.1:3005/en/rugs\" --output=json --output-path=\"F:\\knotiq-rugs\\.lighthouse-reports\\catalog.json\" --only-categories=performance --chrome-flags=\"--headless=new --no-sandbox\" --quiet",
+    "tbt": "ERR",
+    "cls": "ERR",
+    "ttfb": "ERR",
+    "totalJs": "ERR"
+  },
+  {
+    "url": "/en/product/lumen-abstract-organic-rug (PDP)",
+    "score": "ERR",
+    "lcp": "ERR",
+    "lcpElement": "Command failed: npx lighthouse \"http://127.0.0.1:3005/en/product/lumen-abstract-organic-rug\" --output=json --output-path=\"F:\\knotiq-rugs\\.lighthouse-reports\\pdp.json\" --only-categories=performance --chrome-flags=\"--headless=new --no-sandbox\" --quiet",
+    "tbt": "ERR",
+    "cls": "ERR",
+    "ttfb": "ERR",
+    "totalJs": "ERR"
+  },
+  {
+    "url": "/en/trade",
+    "score": "ERR",
+    "lcp": "ERR",
+    "lcpElement": "Command failed: npx lighthouse \"http://127.0.0.1:3005/en/trade\" --output=json --output-path=\"F:\\knotiq-rugs\\.lighthouse-reports\\trade.json\" --only-categories=performance --chrome-flags=\"--headless=new --no-sandbox\" --quiet",
+    "tbt": "ERR",
+    "cls": "ERR",
+    "ttfb": "ERR",
+    "totalJs": "ERR"
+  },
+  {
+    "url": "/en/wholesale",
+    "score": "ERR",
+    "lcp": "ERR",
+    "lcpElement": "Command failed: npx lighthouse \"http://127.0.0.1:3005/en/wholesale\" --output=json --output-path=\"F:\\knotiq-rugs\\.lighthouse-reports\\wholesale.json\" --only-categories=performance --chrome-flags=\"--headless=new --no-sandbox\" --quiet",
+    "tbt": "ERR",
+    "cls": "ERR",
+    "ttfb": "ERR",
+    "totalJs": "ERR"
+  }
+]

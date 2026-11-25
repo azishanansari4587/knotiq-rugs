@@ -640,7 +640,7 @@ export function TradeApplicationsAdminClient({
                   <a
                     href={selectedApp.website.startsWith("http") ? selectedApp.website : `https://${selectedApp.website}`}
                     target="_blank"
-                    rel="noopener noreferrer nofollow"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-stone-500" />
@@ -648,22 +648,16 @@ export function TradeApplicationsAdminClient({
                   </a>
                 )}
                 {selectedApp.instagram && (
-                  <a
-                    href={selectedApp.instagram.startsWith("http") ? selectedApp.instagram : `https://instagram.com/${selectedApp.instagram.replace(/^@/, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-stone-500" />
-                    <span>Instagram: {selectedApp.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@")}</span>
-                  </a>
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-stone-100 text-stone-700">
+                    Instagram: {selectedApp.instagram}
+                  </span>
                 )}
                 {selectedApp.portfolioUrl && (
                   <a
                     href={selectedApp.portfolioUrl}
                     target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800"
                   >
                     <FileText className="w-3.5 h-3.5 text-stone-500" />
                     <span>Portfolio</span>

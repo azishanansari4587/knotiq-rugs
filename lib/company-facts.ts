@@ -92,13 +92,6 @@ export interface CompanyFacts {
     };
     incotermsSupported: string[];
     displayPublicPrices: boolean;
-    indicativePricing?: {
-      handKnottedPerSqFt?: string;
-      handTuftedPerSqFt?: string;
-      flatWeavePerSqFt?: string;
-      currency?: string;
-      notes?: string;
-    } | null;
   };
   custom: {
     minDimensionFt: string;
@@ -277,7 +270,6 @@ export const COMPANY_FACTS: CompanyFacts = {
     },
     incotermsSupported: ["FOB", "FCA", "CFR", "CIF", "DAP", "DDP on request"],
     displayPublicPrices: false,
-    indicativePricing: null,
   },
   custom: {
     minDimensionFt: "1.5 x 1.5 ft (45 x 45 cm)",
@@ -377,23 +369,14 @@ export function hasUnconfirmedFacts(section?: keyof CompanyFacts): boolean {
     if (section === "artisans") {
       return !COMPANY_FACTS.artisans.consentVerified || COMPANY_FACTS.artisans.profiles.length === 0;
     }
-    const target = { ...COMPANY_FACTS[section] };
-    if (section === "wholesale") {
-      // indicativePricing is an optional feature slot; its absence (null) does not make core wholesale facts unconfirmed
-      delete (target as any).indicativePricing;
-    }
+    const target = COMPANY_FACTS[section];
     return JSON.stringify(target).includes("TODO_CONFIRM") || JSON.stringify(target).includes("null");
   }
-  const fullFacts = {
-    ...COMPANY_FACTS,
-    wholesale: { ...COMPANY_FACTS.wholesale },
-  };
-  delete (fullFacts.wholesale as any).indicativePricing;
   return (
     !COMPANY_FACTS.artisans.consentVerified ||
     COMPANY_FACTS.factory.certifications.length === 0 ||
-    JSON.stringify(fullFacts).includes("TODO_CONFIRM") ||
-    JSON.stringify(fullFacts).includes("null")
+    JSON.stringify(COMPANY_FACTS).includes("TODO_CONFIRM") ||
+    JSON.stringify(COMPANY_FACTS).includes("null")
   );
 }
 

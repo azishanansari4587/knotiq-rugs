@@ -18,8 +18,6 @@ import { WhatsApp } from "@/components/ui/brand-icons";
 import { tradeConfig } from "@/lib/tradeConfig";
 import { siteConfig } from "@/lib/siteConfig";
 import { TradeFaqSection } from "@/components/trade/TradeFaqSection";
-import { TradeCatalogRequestButton } from "@/components/trade/TradeCatalogRequestButton";
-import { IndicativePricingBlock } from "@/components/trade/IndicativePricingBlock";
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
 interface TradePageProps {
@@ -159,10 +157,6 @@ export default function TradeLandingPage() {
                 <span>Apply for Trade Access</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <TradeCatalogRequestButton
-                source="trade"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xs bg-surface border border-line text-ink hover:border-ink text-xs uppercase tracking-wider font-medium transition-colors"
-              />
               <a
                 href="#tracks"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xs bg-surface border border-line text-ink hover:border-ink text-xs uppercase tracking-wider font-medium transition-colors"
@@ -314,9 +308,6 @@ export default function TradeLandingPage() {
             </div>
           ))}
         </div>
-
-        {/* Indicative Pricing Slot (renders only when non-null) */}
-        <IndicativePricingBlock />
       </section>
 
       {/* =========================================================================

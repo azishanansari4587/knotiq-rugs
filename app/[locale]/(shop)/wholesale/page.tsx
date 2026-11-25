@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WholesaleInquiryForm from "@/components/wholesale/WholesaleInquiryForm";
-import { TradeCatalogRequestButton } from "@/components/trade/TradeCatalogRequestButton";
-import { IndicativePricingBlock } from "@/components/trade/IndicativePricingBlock";
 import { COMPANY_FACTS, getFactRobots } from "@/lib/company-facts";
 import { INCOTERMS_REGISTRY } from "@/lib/incoterms";
 import { SITE_URL, getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -190,11 +188,6 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
             >
               Request Wholesale Quote
             </a>
-            <TradeCatalogRequestButton
-              source="wholesale"
-              label={isAr ? "طلب كتالوج ومواصفات التجارة" : "Request trade catalogue and spec sheet"}
-              className="px-7 py-3 bg-surface border border-line text-ink font-sans text-xs uppercase tracking-widest hover:border-ink transition-colors duration-200 rounded-xs font-medium flex items-center gap-2"
-            />
             <Link
               href="/trade/apply"
               className="px-7 py-3 bg-surface border border-line text-ink font-sans text-xs uppercase tracking-widest hover:border-ink transition-colors duration-200 rounded-xs font-medium flex items-center gap-2"
@@ -297,9 +290,6 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
             </tbody>
           </table>
         </div>
-
-        {/* Indicative Pricing Slot (renders only when non-null) */}
-        <IndicativePricingBlock />
       </section>
 
       {/* 3. Original Workshop Photo / Media Slot */}

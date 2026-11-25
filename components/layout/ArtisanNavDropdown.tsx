@@ -10,8 +10,36 @@ interface ArtisanNavDropdownProps {
   onClose?: () => void;
 }
 
+// Fallback featured artisans if database call takes a moment
+const FEATURED_ARTISANS = [
+  {
+    name: "Mohammed Arif",
+    slug: "mohammed-arif",
+    title: "Master Silk & Wool Weaver",
+    experience: "22 Years",
+    location: "Bhadohi, India",
+    imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop",
+  },
+  {
+    name: "Rajesh Kumar",
+    slug: "rajesh-kumar",
+    title: "Senior Dye Master",
+    experience: "18 Years",
+    location: "Mirzapur, India",
+    imageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop",
+  },
+  {
+    name: "Fatima Ansari",
+    slug: "fatima-ansari",
+    title: "Vintage Pattern Specialist",
+    experience: "15 Years",
+    location: "Varanasi, India",
+    imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop",
+  },
+];
+
 export default function ArtisanNavDropdown({ onClose }: ArtisanNavDropdownProps) {
-  const [artisans, setArtisans] = useState<any[]>([]);
+  const [artisans, setArtisans] = useState<any[]>(FEATURED_ARTISANS);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -62,77 +90,60 @@ export default function ArtisanNavDropdown({ onClose }: ArtisanNavDropdownProps)
       </div>
 
       {/* Featured Artisans Grid */}
-      {artisans.length > 0 ? (
-        <div className="grid grid-cols-3 gap-4">
-          {artisans.map((artisan) => (
-            <Link
-              key={artisan.slug || artisan.name}
-              href={`/artisans/${artisan.slug}`}
-              onClick={onClose}
-              className="group relative bg-stone-900/60 hover:bg-stone-900 border border-stone-800/80 hover:border-amber-500/40 p-3.5 rounded-2xl transition-all duration-300 flex flex-col justify-between"
-            >
-              {/* Image / Portrait */}
-              <div>
-                <div className="relative w-full h-28 rounded-xl overflow-hidden mb-3 border border-stone-700/50 bg-stone-800">
-                  {artisan.imageUrl ? (
-                    <Image
-                      src={artisan.imageUrl}
-                      alt={artisan.name}
-                      fill
-                      className="object-cover group-hover:scale-[1.025] transition-transform duration-500 ease-out motion-reduce:transition-none"
-                      sizes="150px"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-amber-400 font-bold text-xl">
-                      {artisan.name.charAt(0)}
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-1.5 left-1.5 text-[10px] font-medium text-amber-300 bg-stone-950/80 px-2 py-0.5 rounded-md flex items-center gap-1 border border-stone-800">
-                    <Award className="w-3 h-3 text-amber-400" />
-                    {artisan.experience}
-                  </span>
-                </div>
-
-                {/* Name & Title */}
-                <h4 className="font-serif text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors line-clamp-1">
-                  {artisan.name}
-                </h4>
-                <p className="text-[11px] text-stone-400 font-light line-clamp-1 mt-0.5">
-                  {artisan.title || "Master Weaver"}
-                </p>
-              </div>
-
-              {/* Location footer */}
-              <div className="mt-3 pt-2 border-t border-stone-800/60 flex items-center justify-between text-[10px] text-stone-400">
-                <span className="flex items-center gap-1 text-stone-400">
-                  <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
-                  {artisan.location ? artisan.location.split(",")[0] : "Bhadohi"}
-                </span>
-                <span className="text-amber-400 font-semibold group-hover:translate-x-0.5 transition-transform">
-                  Read &rarr;
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="py-8 px-6 rounded-2xl bg-stone-900/60 border border-stone-800/80 text-center">
-          <p className="text-sm font-serif text-stone-200">Bhadohi Master Weaving Guild</p>
-          <p className="text-xs text-stone-400 font-light mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Individual weaver biographies and studio documentation are undergoing verified guild consent review.
-          </p>
+      <div className="grid grid-cols-3 gap-4">
+        {artisans.map((artisan) => (
           <Link
-            href="/journey"
+            key={artisan.slug || artisan.name}
+            href={`/artisans/${artisan.slug}`}
             onClick={onClose}
-            className="inline-flex items-center gap-1 mt-3 text-xs text-amber-400 hover:text-amber-300 font-medium underline"
+            className="group relative bg-stone-900/60 hover:bg-stone-900 border border-stone-800/80 hover:border-amber-500/40 p-3.5 rounded-2xl transition-all duration-300 flex flex-col justify-between"
           >
-            <span>Explore Our Atelier Story</span>
-            <ChevronRight className="w-3 h-3" />
+            {/* Image / Portrait */}
+            <div>
+              <div className="relative w-full h-28 rounded-xl overflow-hidden mb-3 border border-stone-700/50 bg-stone-800">
+                {artisan.imageUrl ? (
+                  <Image
+                    src={artisan.imageUrl}
+                    alt={artisan.name}
+                    fill
+                    className="object-cover group-hover:scale-[1.025] transition-transform duration-500 ease-out motion-reduce:transition-none"
+                    sizes="150px"
+                    unoptimized
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-amber-400 font-bold text-xl">
+                    {artisan.name.charAt(0)}
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
+                <span className="absolute bottom-1.5 left-1.5 text-[10px] font-medium text-amber-300 bg-stone-950/80 px-2 py-0.5 rounded-md flex items-center gap-1 border border-stone-800">
+                  <Award className="w-3 h-3 text-amber-400" />
+                  {artisan.experience}
+                </span>
+              </div>
+
+              {/* Name & Title */}
+              <h4 className="font-serif text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors line-clamp-1">
+                {artisan.name}
+              </h4>
+              <p className="text-[11px] text-stone-400 font-light line-clamp-1 mt-0.5">
+                {artisan.title || "Master Weaver"}
+              </p>
+            </div>
+
+            {/* Location footer */}
+            <div className="mt-3 pt-2 border-t border-stone-800/60 flex items-center justify-between text-[10px] text-stone-400">
+              <span className="flex items-center gap-1 text-stone-400">
+                <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
+                {artisan.location ? artisan.location.split(",")[0] : "Bhadohi"}
+              </span>
+              <span className="text-amber-400 font-semibold group-hover:translate-x-0.5 transition-transform">
+                Read &rarr;
+              </span>
+            </div>
           </Link>
-        </div>
-      )}
+        ))}
+      </div>
 
       {/* Footer Note */}
       <div className="mt-4 pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs text-stone-400 font-light">

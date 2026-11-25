@@ -78,10 +78,6 @@ In accordance with strict brand integrity and technical SEO standards:
   4. Hand shearing, relief carving, and washing rituals.
 * *Status:* Inventory of all Unsplash placeholder images tracked for progressive replacement once studio assets arrive.
 
-### K. Indicative Wholesale & Trade Export Pricing per Sq Ft
-* **Indicative FOB/DAP Pricing per Sq Ft:** Indicative wholesale price ranges per square foot across primary constructions (Master Hand-Knotted, Architectural Hand-Tufted, Flat-Weave Dhurries) for international trade buyers.
-* *Status:* Pending business owner confirmation. The indicative pricing slot has been implemented in `lib/company-facts.ts:COMPANY_FACTS.wholesale.indicativePricing` and wired into `/trade` and `/wholesale` via `IndicativePricingBlock.tsx`. It ships with `indicativePricing: null` so zero unconfirmed numbers are rendered to public visitors until owner submission.
-
 ---
 
 ## 3. Code Reference Audit Trail
@@ -124,15 +120,6 @@ The following stock photography assets are scheduled for replacement with authen
 | Unsplash architecture (photo-160021049248...) | `app/[locale]/(shop)/projects/page.tsx` | Real architectural bespoke projects |
 | Unsplash rug texture (photo-160012184859...) | `actions/workshop-feed.ts` | Real atelier upright loom and hand-knotting photography |
 
-### D3 Stock-Photo Audit & Anti-Hallucination Remediations (Phase D3)
-An exhaustive repository audit of `images.unsplash.com` across `app/`, `components/`, and `lib/` identified 15 files. Misleading claims were remediated as follows:
-1. **Featured Products In Situ Tile (`components/home/FeaturedProducts.tsx`):** Removed false claim `"Interior Room in Situ featuring Knotiq handcrafted rug"` on Unsplash image `photo-1600210492486...`. Relabeled alt to `"Illustrative interior room styling"`, headline to `"Architectural Living"`, and eyebrow to `"Room Inspiration"`.
-2. **Homepage Hero Fallback (`components/home/HeroClient.tsx`):** Added conditional check on image source: if fallback Unsplash photo is used, alt text is set to `"Illustrative luxury interior styling with area rug"` instead of claiming to be an authentic Knotiq rug.
-3. **Artisan Navbar Dropdown (`components/layout/ArtisanNavDropdown.tsx`):** Excised placeholder artisan personas ("Mohammed Arif", "Rajesh Kumar", "Fatima Ansari") and Unsplash portraits. Replaced with honest guild curation notice until verified artisan consent is on file.
-4. **Rugs Navigation Dropdown (`components/layout/RugsNavDropdown.tsx`):** Relabeled banner alt to `"Illustrative hand-knotted interior styling"`.
-5. **Projects Portfolio (`app/[locale]/(shop)/projects/`):** Assigned `robots: { index: false, follow: false }` to `/projects`; updated copy and image alt tags to clarify that portfolio cards are illustrative architectural concepts pending formal client NDA clearance.
-6. **Unconfirmed Remaining Items:** Authentic installation photos for client projects (Oberoi, etc.) and authentic artisan loom portraits remain pending owner submission. All such slots remain unindexed or empty.
-
 ---
 
 ## 5. Owner Checklist Status (Updated November 2026)
@@ -150,5 +137,4 @@ An exhaustive repository audit of `images.unsplash.com` across `app/`, `componen
 - [x] **WhatsApp Media Retention:** Confirmed as 30 days.
 - [x] **Knot Density (KPSI):** Confirmed as 300+ KPSI across all hand-knotted atelier collections and trade specifications.
 - [x] **Export Tax IDs:** Confirmed under luxury exporter privacy standard: statutory registration copies (GSTIN/IEC/LUT) are kept securely on file and available upon formal B2B request.
-- [ ] **Indicative Wholesale Pricing (FOB/DAP per sq ft):** Pending owner submission of indicative price ranges per sq ft for Hand-Knotted, Hand-Tufted, and Flat-Weave rugs (gated slot implemented in `COMPANY_FACTS.wholesale.indicativePricing` defaulting to `null`).
 

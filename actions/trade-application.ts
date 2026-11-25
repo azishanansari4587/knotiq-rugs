@@ -7,13 +7,72 @@ import { sanitizeEmail, sanitizeText, sanitizePhone } from "@/lib/sanitize";
 import { sendTradeApplicationSubmittedEmails } from "@/lib/mail";
 import { headers } from "next/headers";
 import crypto from "crypto";
-import {
-  TradeApplicationSchema,
-  type UploadedDoc,
-  type TradeApplicationInput,
-} from "@/lib/validations/trade-application";
+import { z } from "zod";
 
-export type { UploadedDoc, TradeApplicationInput };
+const UploadedDocSchema = z.object({
+  documentType: z.enum([
+    "BUSINESS_REGISTRATION",
+    "TAX_CERTIFICATE",
+    "RESALE_CERTIFICATE",
+    "TRADE_LICENSE",
+    "PORTFOLIO",
+    "OTHER",
+  ]),
+  fileName: z.string(),
+  fileReference: z.string(),
+  fileSize: z.number(),
+  mimeType: z.string(),
+});
+
+const TradeApplicationSchema = z.object({
+  track: z.enum(["wholesale", "retail", "designer"]).default("wholesale"),
+  // Company & Business Details
+  companyName: z.string().min(2, "Company legal name must be at least 2 characters").max(150),
+  tradingName: z.string().max(150).optional().nullable(),
+  businessType: z.string().min(2, "Please select or enter your business type").max(100),
+  registrationNumber: z.string().max(100).optional().nullable(),
+  taxId: z.string().max(100).optional().nullable(), // VAT, GST, EIN, or Resale Certificate ID
+  website: z.string().max(250).optional().nullable(),
+  instagram: z.string().max(150).optional().nullable(),
+  portfolioUrl: z.string().max(250).optional().nullable(),
+  country: z.string().min(2, "Country is required").max(100),
+  city: z.string().min(2, "City is required").max(100),
+  streetAddress: z.string().max(250).optional().nullable(),
+  postalCode: z.string().max(50).optional().nullable(),
+  yearsInBusiness: z.string().max(50).optional().nullable(),
+
+  // Primary Contact & Email Verification
+  contactName: z.string().min(2, "Primary contact name is required").max(100),
+  contactRole: z.string().min(2, "Job title / role is required").max(100),
+  contactEmail: z.string().email("Please enter a valid business email address"),
+  contactPhone: z.string().min(6, "Valid phone number with country code is required").max(35),
+  verificationToken: z.string().min(20, "Email verification is required before submitting your application."),
+
+  // Sourcing & Trade Terms
+  categoriesOfInterest: z.array(z.string()).min(1, "Please select at least one product category"),
+  estimatedVolume: z.string().min(2, "Please select your projected volume"),
+  preferredStyles: z.array(z.string()).optional().default([]),
+  customNeeds: z.boolean().default(false),
+  targetMarkets: z.string().max(200).optional().nullable(),
+  hearAboutUs: z.string().max(100).optional().nullable(),
+  notes: z.string().max(2500).optional().nullable(),
+
+  // Trade Terms & Privacy Consent
+  acceptTradeTerms: z.boolean().refine((val) => val === true, {
+    message: "You must accept the Trade Agreement terms to submit.",
+  }),
+  acceptPrivacyPolicy: z.boolean().refine((val) => val === true, {
+    message: "You must accept the Privacy Policy to submit.",
+  }),
+
+  // Uploaded Verification Documents
+  documents: z.array(UploadedDocSchema).optional().default([]),
+
+  honeypot: z.string().optional().nullable(),
+});
+
+export type UploadedDoc = z.infer<typeof UploadedDocSchema>;
+export type TradeApplicationInput = z.infer<typeof TradeApplicationSchema>;
 
 export interface TradeApplicationResult {
   success: boolean;
