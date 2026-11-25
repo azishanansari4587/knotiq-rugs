@@ -180,7 +180,7 @@ export async function submitTradeApplication(
     // Consume the verification token so it cannot be reused
     await prisma.verificationToken.delete({
       where: { id: validVerification.id },
-    }).catch(() => {});
+    }).catch(() => { });
 
     // 5. Duplicate Detection by Email or Tax ID
     const existingActiveApplication = await prisma.tradeApplication.findFirst({
@@ -244,8 +244,8 @@ export async function submitTradeApplication(
       data.track === "retail"
         ? "RETAIL"
         : data.track === "designer"
-        ? "DESIGNER"
-        : "WHOLESALE";
+          ? "DESIGNER"
+          : "WHOLESALE";
 
     const session = await getCurrentSession();
     const loggedInUserId = session?.userId || null;
@@ -336,7 +336,7 @@ export async function submitTradeApplication(
             tradeStatus: "PENDING",
             tradeTrack: trackEnum,
           },
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       return app;

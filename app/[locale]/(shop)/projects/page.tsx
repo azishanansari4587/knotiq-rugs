@@ -32,10 +32,10 @@ const projects = [
 export default function ProjectsPage() {
   return (
     <div className="bg-[#fafaf9] min-h-screen pb-20">
-      
+
       {/* Header */}
       <div className="pt-32 pb-16 px-6 md:px-12 max-w-7xl mx-auto">
-        <motion.h1 
+        <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="font-serif text-5xl md:text-7xl text-stone-900 mb-6"
@@ -56,13 +56,12 @@ export default function ProjectsPage() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             key={project.slug}
-            className={`flex flex-col md:flex-row gap-8 md:gap-16 items-center ${
-              index % 2 === 1 ? "md:flex-row-reverse" : ""
-            }`}
+            className={`flex flex-col md:flex-row gap-8 md:gap-16 items-center ${index % 2 === 1 ? "md:flex-row-reverse" : ""
+              }`}
           >
             {/* Image Side */}
             <div className="w-full md:w-3/5 overflow-hidden group cursor-pointer relative">
-               <Link href={`/projects/${project.slug}`}>
+              <Link href={`/projects/${project.slug}`}>
                 <div className="overflow-hidden">
                   <motion.img
                     whileHover={{ scale: 1.05 }}
@@ -74,7 +73,7 @@ export default function ProjectsPage() {
                 </div>
                 {/* Overlay Button */}
                 <div className="absolute top-4 right-4 bg-white/90 backdrop-blur p-3 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <ArrowUpRight className="w-5 h-5 text-stone-900" />
+                  <ArrowUpRight className="w-5 h-5 text-stone-900" />
                 </div>
               </Link>
             </div>
@@ -90,7 +89,7 @@ export default function ProjectsPage() {
               <p className="text-stone-500 font-light leading-relaxed">
                 Experience the harmony of hand-knotted luxury tailored for this specific space.
               </p>
-              <Link 
+              <Link
                 href={`/projects/${project.slug}`}
                 className="inline-block mt-4 text-xs font-bold uppercase tracking-widest text-stone-900 border-b border-stone-900 pb-1 hover:text-stone-600 hover:border-stone-400 transition-all"
               >

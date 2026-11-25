@@ -159,7 +159,7 @@ export default async function WholesalePage({ params }: WholesalePageProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </div>
 
-      
+
 
       {/* 1. Answer-First Hero Header */}
       <section className="max-w-6xl mx-auto px-6 pb-12 sm:pb-16">

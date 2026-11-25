@@ -121,8 +121,8 @@ export function TradeApplicationForm() {
         initialTrackParam === "retail"
           ? "retail"
           : initialTrackParam === "designer"
-          ? "designer"
-          : "wholesale",
+            ? "designer"
+            : "wholesale",
       companyName: "",
       tradingName: "",
       businessType: "",
@@ -190,8 +190,8 @@ export function TradeApplicationForm() {
               initialTrackParam === "retail"
                 ? "retail"
                 : initialTrackParam === "designer"
-                ? "designer"
-                : parsed.track || prev.track,
+                  ? "designer"
+                  : parsed.track || prev.track,
           }));
           if (parsed.verificationToken) {
             setIsEmailVerified(true);
@@ -269,7 +269,7 @@ export function TradeApplicationForm() {
   const clearDraft = () => {
     try {
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {}
+    } catch { }
     setFormData({
       track: "wholesale",
       companyName: "",
@@ -502,7 +502,7 @@ export function TradeApplicationForm() {
       if (result.success && result.applicationNumber) {
         try {
           sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-        } catch {}
+        } catch { }
         setSubmittedAppNumber(result.applicationNumber);
         setSubmittedTrackingToken(result.trackingToken || "");
         setSubmissionSuccess(true);
@@ -659,20 +659,18 @@ export function TradeApplicationForm() {
             return (
               <div key={s.num} className="flex flex-col items-center relative z-10">
                 <div
-                  className={`w-10 h-10 rounded-xs flex items-center justify-center transition-all ${
-                    isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : isCurrent
+                  className={`w-10 h-10 rounded-xs flex items-center justify-center transition-all ${isCompleted
+                    ? "bg-emerald-600 text-white"
+                    : isCurrent
                       ? "bg-accent-navy text-bg ring-4 ring-accent-navy/10"
                       : "bg-surface text-ink-muted border border-line"
-                  }`}
+                    }`}
                 >
                   {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-4 h-4" />}
                 </div>
                 <span
-                  className={`mt-2 text-[11px] uppercase tracking-wider font-semibold ${
-                    isCurrent ? "text-ink" : "text-ink-muted"
-                  }`}
+                  className={`mt-2 text-[11px] uppercase tracking-wider font-semibold ${isCurrent ? "text-ink" : "text-ink-muted"
+                    }`}
                 >
                   {s.label}
                 </span>
@@ -733,11 +731,10 @@ export function TradeApplicationForm() {
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, track: "wholesale" }))}
-                  className={`p-4 rounded-xs text-left border transition-all ${
-                    formData.track === "wholesale"
-                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
-                      : "border-line hover:border-ink/40"
-                  }`}
+                  className={`p-4 rounded-xs text-left border transition-all ${formData.track === "wholesale"
+                    ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                    : "border-line hover:border-ink/40"
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-serif font-medium text-ink text-sm">Wholesale</span>
@@ -753,11 +750,10 @@ export function TradeApplicationForm() {
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, track: "retail" }))}
-                  className={`p-4 rounded-xs text-left border transition-all ${
-                    formData.track === "retail"
-                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
-                      : "border-line hover:border-ink/40"
-                  }`}
+                  className={`p-4 rounded-xs text-left border transition-all ${formData.track === "retail"
+                    ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                    : "border-line hover:border-ink/40"
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-serif font-medium text-ink text-sm">Retail Boutique</span>
@@ -773,11 +769,10 @@ export function TradeApplicationForm() {
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, track: "designer" }))}
-                  className={`p-4 rounded-xs text-left border transition-all ${
-                    formData.track === "designer"
-                      ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
-                      : "border-line hover:border-ink/40"
-                  }`}
+                  className={`p-4 rounded-xs text-left border transition-all ${formData.track === "designer"
+                    ? "border-accent-terracotta bg-surface ring-2 ring-accent-terracotta/20"
+                    : "border-line hover:border-ink/40"
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-serif font-medium text-ink text-sm">Designer & Architect</span>
@@ -808,9 +803,8 @@ export function TradeApplicationForm() {
                   value={formData.companyName}
                   onChange={handleChange}
                   placeholder="e.g. Atelier Noir Design LLC"
-                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink transition-colors ${
-                    errors.companyName ? "border-red-500" : "border-line"
-                  }`}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink transition-colors ${errors.companyName ? "border-red-500" : "border-line"
+                    }`}
                 />
                 {errors.companyName && <p className="text-xs text-red-500 mt-1">{errors.companyName}</p>}
               </div>
@@ -848,9 +842,8 @@ export function TradeApplicationForm() {
                   name="businessType"
                   value={formData.businessType}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
-                    errors.businessType ? "border-red-500" : "border-line"
-                  }`}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${errors.businessType ? "border-red-500" : "border-line"
+                    }`}
                 >
                   <option value="">Select organization classification</option>
                   {BUSINESS_TYPE_OPTIONS.map((opt) => (
@@ -938,9 +931,8 @@ export function TradeApplicationForm() {
                   value={formData.city}
                   onChange={handleChange}
                   placeholder="e.g. Dubai / London / New York"
-                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
-                    errors.city ? "border-red-500" : "border-line"
-                  }`}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${errors.city ? "border-red-500" : "border-line"
+                    }`}
                 />
                 {errors.city && <p className="text-xs text-red-500 mt-1">{errors.city}</p>}
               </div>
@@ -1074,9 +1066,8 @@ export function TradeApplicationForm() {
                   value={formData.contactName}
                   onChange={handleChange}
                   placeholder="e.g. Elena Rostova"
-                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
-                    errors.contactName ? "border-red-500" : "border-line"
-                  }`}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${errors.contactName ? "border-red-500" : "border-line"
+                    }`}
                 />
                 {errors.contactName && <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>}
               </div>
@@ -1095,9 +1086,8 @@ export function TradeApplicationForm() {
                   value={formData.contactRole}
                   onChange={handleChange}
                   placeholder="e.g. Managing Director / Principal Designer"
-                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
-                    errors.contactRole ? "border-red-500" : "border-line"
-                  }`}
+                  className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${errors.contactRole ? "border-red-500" : "border-line"
+                    }`}
                 />
                 {errors.contactRole && <p className="text-xs text-red-500 mt-1">{errors.contactRole}</p>}
               </div>
@@ -1126,9 +1116,8 @@ export function TradeApplicationForm() {
                     value={formData.contactEmail}
                     onChange={handleChange}
                     placeholder="elena@company.com"
-                    className={`flex-1 px-4 py-3 rounded-xs border bg-surface text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink disabled:opacity-75 ${
-                      errors.contactEmail ? "border-red-500" : "border-line"
-                    }`}
+                    className={`flex-1 px-4 py-3 rounded-xs border bg-surface text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink disabled:opacity-75 ${errors.contactEmail ? "border-red-500" : "border-line"
+                      }`}
                   />
                   {!isEmailVerified && (
                     <button
@@ -1205,9 +1194,8 @@ export function TradeApplicationForm() {
                 value={formData.contactPhone}
                 onChange={handleChange}
                 placeholder="+1 555 123 4567 or +971 50 123 4567"
-                className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${
-                  errors.contactPhone ? "border-red-500" : "border-line"
-                }`}
+                className={`w-full px-4 py-3 rounded-xs border bg-bg text-ink text-sm focus:outline-none focus:ring-1 focus:ring-ink ${errors.contactPhone ? "border-red-500" : "border-line"
+                  }`}
               />
               {errors.contactPhone && <p className="text-xs text-red-500 mt-1">{errors.contactPhone}</p>}
             </div>
@@ -1241,16 +1229,14 @@ export function TradeApplicationForm() {
                       type="button"
                       key={cat}
                       onClick={() => handleArrayToggle("categoriesOfInterest", cat)}
-                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${
-                        isChecked
-                          ? "border-accent-terracotta bg-surface font-medium text-ink"
-                          : "border-line text-ink-muted hover:border-ink/40"
-                      }`}
+                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${isChecked
+                        ? "border-accent-terracotta bg-surface font-medium text-ink"
+                        : "border-line text-ink-muted hover:border-ink/40"
+                        }`}
                     >
                       <div
-                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${
-                          isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
-                        }`}
+                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
+                          }`}
                       >
                         {isChecked && <CheckCircle2 className="w-3 h-3" />}
                       </div>
@@ -1300,16 +1286,14 @@ export function TradeApplicationForm() {
                       type="button"
                       key={style}
                       onClick={() => handleArrayToggle("preferredStyles", style)}
-                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${
-                        isChecked
-                          ? "border-accent-terracotta bg-surface font-medium text-ink"
-                          : "border-line text-ink-muted hover:border-ink/40"
-                      }`}
+                      className={`p-3 rounded-xs text-left text-xs border transition-all flex items-start gap-2.5 ${isChecked
+                        ? "border-accent-terracotta bg-surface font-medium text-ink"
+                        : "border-line text-ink-muted hover:border-ink/40"
+                        }`}
                     >
                       <div
-                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${
-                          isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
-                        }`}
+                        className={`w-4 h-4 rounded-xs shrink-0 mt-0.5 border flex items-center justify-center ${isChecked ? "bg-accent-terracotta border-accent-terracotta text-white" : "border-line"
+                          }`}
                       >
                         {isChecked && <CheckCircle2 className="w-3 h-3" />}
                       </div>

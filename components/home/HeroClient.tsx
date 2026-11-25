@@ -134,7 +134,7 @@ export default function HeroClient({ data }: HeroClientProps) {
       {/* BRAND CONTENT LAYER (Always rendered, center-aligned editorial) */}
       <div className="relative h-full flex flex-col items-center justify-end pb-24 sm:pb-28 md:justify-center md:pb-0 text-center px-6 z-10">
         <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
-          
+
           {/* Eyebrow */}
           <span className="text-eyebrow text-accent-gold tracking-[0.2em] block drop-shadow-sm font-sans">
             {tHome("hero.eyebrow")}

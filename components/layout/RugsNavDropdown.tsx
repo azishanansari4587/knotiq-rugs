@@ -122,7 +122,7 @@ export default function RugsNavDropdown({ onClose }: RugsNavDropdownProps) {
       {/* Main Mega Menu Columns */}
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-8">
         <div className="grid grid-cols-12 gap-6 lg:gap-8">
-          
+
           {/* Column 1: CONSTRUCTION / WEAVE */}
           <div className="col-span-2">
             <div className="pb-2.5 mb-3.5 border-b border-line flex items-center justify-between">

@@ -55,7 +55,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
     };
 
     const handleQuickView = (e: React.MouseEvent, product: Product) => {
-        e.preventDefault(); 
+        e.preventDefault();
         e.stopPropagation();
         setSelectedProduct(product);
     };
@@ -72,7 +72,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                         <span className="text-eyebrow text-ink-muted block mb-2 font-sans">
                             {tHome("featured.eyebrow")}
                         </span>
-                       
+
                         <h2 className="text-display-2 font-serif text-ink font-medium leading-tight">
                             {tHome("featured.title")}
                         </h2>
@@ -145,10 +145,10 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
 
                         {/* Product Cards */}
                         {products.map((product) => {
-                             const rawUrl = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url;
-                             const mainImage = getOptimizedImageUrl(rawUrl, { width: 800 });
+                            const rawUrl = product.images?.find((img: any) => img.isMain)?.url || product.images?.[0]?.url;
+                            const mainImage = getOptimizedImageUrl(rawUrl, { width: 800 });
 
-                             return (
+                            return (
                                 <div
                                     key={product.id}
                                     className="group relative shrink-0 snap-start w-[80vw] sm:w-[50vw] md:w-80 lg:w-87.5 cursor-pointer rounded-xs overflow-hidden border border-line bg-surface flex flex-col justify-between"
@@ -172,7 +172,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                             />
 
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-70 group-hover:opacity-80 transition-opacity duration-300" />
-                                            
+
                                             {product.category && (
                                                 <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-ink text-[10px] font-medium px-2 py-0.5 rounded-xs uppercase tracking-wider shadow-xs">
                                                     {product.category.name.replace(/ Rugs?$/i, "")}
@@ -190,7 +190,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                                     {product.name}
                                                 </h3>
                                             </Link>
-                                            
+
                                             {/* 1-Line Clean Spec */}
                                             <p className="text-stone-200 text-xs line-clamp-1 font-normal">
                                                 {getProductSpecSummary(product)}
@@ -200,9 +200,9 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
 
                                     {/* 2. Action Bar on Bottom Strip (Dark High-Contrast Text on Cream Surface) */}
                                     <div className="flex-1 min-h-[46px] flex items-center justify-between px-5 py-3 border-t border-line bg-surface pointer-events-auto gap-3">
-                                        <button 
+                                        <button
                                             type="button"
-                                            onClick={(e) => handleQuickView(e, product)} 
+                                            onClick={(e) => handleQuickView(e, product)}
                                             aria-label={`Quick view ${product.name}`}
                                             className="flex items-center gap-1.5 text-stone-700 hover:text-stone-950 transition-colors cursor-pointer text-[11px] font-semibold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-900 rounded-xs"
                                         >
@@ -220,7 +220,7 @@ export default function FeaturedProducts({ products, isPriceVisible }: FeaturedP
                                         </Link>
                                     </div>
                                 </div>
-                             );
+                            );
                         })}
                     </div>
                 </div>
