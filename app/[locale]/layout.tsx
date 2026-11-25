@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "../globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -34,9 +35,8 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+const notoSansArabic = localFont({
+  src: "../fonts/NotoSansArabic.woff2",
   variable: "--font-arabic-sans",
   display: "swap",
 });

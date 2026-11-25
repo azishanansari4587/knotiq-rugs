@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
+    cpus: 1,
     inlineCss: true,
     optimizePackageImports: [
       "lucide-react",
