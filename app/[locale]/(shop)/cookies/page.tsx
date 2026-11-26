@@ -147,6 +147,20 @@ export default function CookiePolicyPage() {
                 </thead>
                 <tbody className="divide-y divide-stone-200 text-stone-600 font-sans">
                   <tr>
+                    <td className="py-3 px-4 font-mono text-stone-900">knotiq_visitor_id</td>
+                    <td className="py-3 px-4">Knotiq Rugs</td>
+                    <td className="py-3 px-4">Analytics (First-Party)</td>
+                    <td className="py-3 px-4">12 Months (13-mo purge)</td>
+                    <td className="py-3 px-4">Anonymous first-party visitor identifier generated ONLY after analytics consent. Zero raw IP persistence; deleted upon request via /data-deletion.</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-mono text-stone-900">knotiq_recently_viewed</td>
+                    <td className="py-3 px-4">Knotiq Rugs</td>
+                    <td className="py-3 px-4">Functional / Preference</td>
+                    <td className="py-3 px-4">Persistent (localStorage)</td>
+                    <td className="py-3 px-4">Stores up to 12 recently viewed rug IDs for personal browsing continuity. Kept in session memory only if functional storage declined.</td>
+                  </tr>
+                  <tr>
                     <td className="py-3 px-4 font-mono text-stone-900">knotiq_consent_v1</td>
                     <td className="py-3 px-4">Knotiq Rugs</td>
                     <td className="py-3 px-4">Preference</td>

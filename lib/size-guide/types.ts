@@ -13,15 +13,68 @@ export type MeasurementUnit = "ft" | "cm" | "m";
 
 export type LivingLayout = "front-legs" | "all-on" | "coffee-table";
 
-export type BedroomBedSize = "king" | "queen" | "single";
-export type BedroomPlacement = "under-bed" | "beside-bed";
+export type BedroomBedSize =
+  | "single"
+  | "double"
+  | "queen"
+  | "king"
+  | "us-king"
+  | "super-king";
 
-export type DiningSeats = 4 | 6 | 8;
+export type BedroomPlacement = "under-bed" | "under-two-thirds" | "beside-bed";
+
+export type DiningSeats = 4 | 6 | 8 | 10;
+export type DiningTableShape = "rectangle" | "round";
 
 export type OfficeLayout = "desk-and-chair";
 export type KidsLayout = "play-center";
 
 export type RugFitTier = "best" | "cozy" | "statement";
+
+export type RecommendationGrade =
+  | "Perfect"
+  | "Good"
+  | "Tight"
+  | "Not recommended";
+
+export type MarginBand = "Excellent" | "Good" | "Tight" | "Fail";
+
+export interface RuleChecklistItem {
+  id: string;
+  label: string;
+  target: string;
+  actual: string;
+  status: "pass" | "warn" | "fail";
+  description?: string;
+}
+
+export interface CustomFurnitureSizes {
+  // Living
+  sofaWidth?: number; // default 220 cm
+  sofaDepth?: number; // default 95 cm
+  coffeeTableWidth?: number; // default 120 cm
+  coffeeTableDepth?: number; // default 60 cm
+  sofaToTableGap?: number; // default 45 cm
+  includeSideChairs?: boolean; // add 100cm each side (+200cm total width)
+
+  // Bedroom
+  bedWidth?: number; // defaults based on BedSize
+  bedLength?: number;
+  nightstandWidth?: number; // default 50 cm each side
+
+  // Dining
+  tableWidth?: number; // defaults based on seats
+  tableLength?: number;
+  tableDiameter?: number;
+  tableShape?: DiningTableShape;
+
+  // Office
+  deskWidth?: number; // default 140 cm
+  deskDepth?: number; // default 70 cm
+
+  // Kids
+  playCoveragePercent?: number; // 35 - 60%
+}
 
 export interface ParsedRugSize {
   size_ft: string;
@@ -44,8 +97,10 @@ export interface RoomRecommendationInput {
   bedSize?: BedroomBedSize;
   bedroomPlacement?: BedroomPlacement;
   diningSeats?: DiningSeats;
+  diningTableShape?: DiningTableShape;
   availableSizes: ParsedRugSize[];
   preferredShape?: Shape;
+  customFurniture?: CustomFurnitureSizes;
 }
 
 export interface SizeRecommendation {
@@ -55,17 +110,28 @@ export interface SizeRecommendation {
   tier: RugFitTier;
   tierLabel: string; // "Best fit" | "Cozy" | "Statement"
   tierDescription: string;
+  grade: RecommendationGrade;
   widthCm: number;
   lengthCm: number;
+  isRotated: boolean; // true if oriented length along room width
   roomWidthCm: number;
   roomLengthCm: number;
   clearanceWidthCm: number; // Bare floor margin on each side (width)
   clearanceLengthCm: number; // Bare floor margin on each end (length)
+  marginBandWidth: MarginBand;
+  marginBandLength: MarginBand;
+  marginBandOverall: MarginBand;
   fitsInRoom: boolean;
+  meetsMinNeed: boolean;
+  meetsIdealNeed: boolean;
   clearanceWidthFt: string;
   clearanceLengthFt: string;
-  matchScore: number;
+  summarySentence: string;
+  whyThisSize: string;
+  checklist: RuleChecklistItem[];
   placementNote: string;
+  pileNote?: string;
+  doorWarning?: string;
 }
 
 export interface CustomSizeSuggestion {
@@ -87,6 +153,7 @@ export interface RecommendationResult {
   noFit: boolean;
   noFitReason?: string;
   customSuggestion?: CustomSizeSuggestion;
+  validationError?: string;
 }
 
 export interface StoredRoomPreferences {
@@ -98,4 +165,6 @@ export interface StoredRoomPreferences {
   bedSize: BedroomBedSize;
   bedroomPlacement: BedroomPlacement;
   diningSeats: DiningSeats;
+  diningTableShape?: DiningTableShape;
+  customFurniture?: CustomFurnitureSizes;
 }

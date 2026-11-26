@@ -2569,3 +2569,4 @@ model ReferralNotification {
   @@index([referrerId, createdAt])
   @@index([status, retryCount])
 }
+

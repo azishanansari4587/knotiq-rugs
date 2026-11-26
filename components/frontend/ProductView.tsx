@@ -63,6 +63,7 @@ import { getOptimizedImageUrl } from "@/lib/image-utils";
 import { useLocale } from "@/lib/i18n/context";
 import { useCurrencyStore } from "@/store/currency-store";
 import { convertUsdToCurrency, formatMoney } from "@/lib/currency/fx";
+import RecentlyViewedSection from "@/components/product/RecentlyViewedSection";
 
 // LightGallery Imports
 import LightGallery from 'lightgallery/react';
@@ -1631,6 +1632,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
                         </div>
                     </div>
                 )}
+
+                {/* =========================================================
+                    SECTION 4: RECENTLY VIEWED PRODUCTS
+                   ========================================================= */}
+                <RecentlyViewedSection
+                    currentProductId={product.id}
+                    currentProductSlug={product.slug}
+                    variant="pdp"
+                    minItems={2}
+                />
             </div>
 
             {/* Order Swatch Modal */}

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use strict";
 import Hero from "@/components/home/Hero";
+import RecentlyViewedSection from "@/components/product/RecentlyViewedSection";
 import AudienceGateway from "@/components/home/AudienceGateway";
 import TrustIndicators from "@/components/home/TrustIndicators";
 import CategoryGrid from "@/components/home/CategoryGrid";
@@ -76,6 +77,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 
 export default async function Home({ params }: HomePageProps) {
   const { locale = "en" } = (await params) || {};
+  const isAr = locale === "ar";
   const settings = await getGlobalSettings();
   const isPriceVisible = settings?.isPriceVisible ?? true;
 
@@ -254,6 +256,13 @@ export default async function Home({ params }: HomePageProps) {
     <main className="bg-bg">
       {/* 1. Hero: Full-bleed interior photograph, refined H1 line, dual CTAs */}
       <Hero />
+
+      {/* Pick up where you left off */}
+      <RecentlyViewedSection
+        variant="home"
+        minItems={3}
+        title={isAr ? "تابع من حيث توقفت" : "Pick Up Where You Left Off"}
+      />
 
       {/* 2. Audience Gateway: 4 distinct pathways for home buyers, designers, retailers, and wholesalers */}
       <AudienceGateway locale={locale} />

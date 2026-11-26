@@ -4,8 +4,10 @@
  *
  * Implements strict, structured CSP Level 3 with:
  * - Dynamic request nonce ('nonce-<base64>') + 'strict-dynamic'
- * - Complete origins for Google Tag Manager, GA4 (G-8757704NY1, GT-NM2G44SD), DoubleClick
- * - Complete origins for Microsoft Clarity (clarity.ms, scripts.clarity.ms, c.bing.com)
+ * - Complete origins for Google Tag Manager, GA4 (G-8757704NY1, GT-NM2G44SD), DoubleClick, Ads
+ * - Complete origins for Microsoft Clarity (clarity.ms, scripts.clarity.ms, c.bing.com, bat.bing.com)
+ * - Metricool Analytics Tracker (HTTPS + WebSockets)
+ * - Web Workers & Child iframes (worker-src / child-src 'self' blob:)
  * - Retains all existing origins for Cloudinary, Stripe, Razorpay, Unsplash, Google Fonts
  */
 
@@ -17,21 +19,28 @@ export function buildCspPolicy(nonce?: string): {
   policy: string;
   directives: CspDirectives;
 } {
+  const isDev = process.env.NODE_ENV === "development";
+
   const scriptSources = [
     "'self'",
     "'unsafe-eval'",
-    // Google Tag Manager & GA4
+    // Google Tag Manager, GA4 & Google Ads/DoubleClick
     "https://*.googletagmanager.com",
     "https://www.googletagmanager.com",
     "https://*.google-analytics.com",
     "https://www.google-analytics.com",
-    // Microsoft Clarity
+    "https://pagead2.googlesyndication.com",
+    "https://adservice.google.com",
+    // Microsoft Clarity & Bing Ads telemetry
     "https://www.clarity.ms",
     "https://*.clarity.ms",
     "https://scripts.clarity.ms",
+    "https://bat.bing.com",
     // Metricool Analytics Tracker
     "https://tracker.metricool.com",
     "https://*.metricool.com",
+    // Meta / Facebook Pixel (if loaded via GTM)
+    "https://connect.facebook.net",
     // Payment Gateways
     "https://checkout.razorpay.com",
     "https://*.razorpay.com",
@@ -69,35 +78,54 @@ export function buildCspPolicy(nonce?: string): {
       "https://*.cloudinary.com",
       "https://images.unsplash.com",
       "https://images.pexels.com",
-      // Google Analytics & Tag Manager & DoubleClick
+      // Google Analytics & Tag Manager & DoubleClick & Google Ads
       "https://*.google-analytics.com",
       "https://*.googletagmanager.com",
       "https://*.g.doubleclick.net",
       "https://*.google.com",
+      "https://pagead2.googlesyndication.com",
+      "https://adservice.google.com",
+      "https://googleads.g.doubleclick.net",
       // Microsoft Clarity & Bing telemetry
       "https://*.clarity.ms",
       "https://c.bing.com",
+      "https://*.bing.com",
+      "https://bat.bing.com",
       // Metricool tracking pixel / beacon
       "https://tracker.metricool.com",
       "https://*.metricool.com",
+      // Meta / Facebook Pixel
+      "https://www.facebook.com",
+      "https://*.facebook.com",
       // Payment providers
       "https://*.stripe.com",
       "https://*.razorpay.com",
     ],
     "connect-src": [
       "'self'",
-      // Google Analytics (region1, telemetry, endpoints)
+      "blob:",
+      // Google Analytics (region1, telemetry, endpoints, Ads signals)
       "https://*.google-analytics.com",
       "https://*.analytics.google.com",
       "https://*.googletagmanager.com",
       "https://*.g.doubleclick.net",
       "https://*.google.com",
+      "https://pagead2.googlesyndication.com",
+      "https://adservice.google.com",
+      "https://googleads.g.doubleclick.net",
       // Microsoft Clarity & Bing telemetry
       "https://*.clarity.ms",
       "https://c.bing.com",
-      // Metricool telemetry & tracking endpoints
+      "https://*.bing.com",
+      "https://bat.bing.com",
+      // Metricool telemetry & live WebSockets
       "https://tracker.metricool.com",
       "https://*.metricool.com",
+      "wss://tracker.metricool.com",
+      "wss://*.metricool.com",
+      // Meta / Facebook Pixel telemetry
+      "https://connect.facebook.net",
+      "https://*.facebook.com",
       // Payment & backend APIs
       "https://api.razorpay.com",
       "https://*.razorpay.com",
@@ -111,12 +139,22 @@ export function buildCspPolicy(nonce?: string): {
       "https://*.cloudinary.com",
       "https://widget.cloudinary.com",
       "https://upload-widget.cloudinary.com",
+      // Local development HMR & WebSockets
+      ...(isDev
+        ? ["ws://localhost:*", "http://localhost:*", "ws://127.0.0.1:*", "http://127.0.0.1:*"]
+        : []),
     ],
+    "worker-src": ["'self'", "blob:"],
+    "child-src": ["'self'", "blob:"],
     "frame-src": [
       "'self'",
       // Google Tag Manager preview & DoubleClick
       "https://www.googletagmanager.com",
       "https://td.doubleclick.net",
+      "https://bid.g.doubleclick.net",
+      // Meta / Facebook
+      "https://www.facebook.com",
+      "https://*.facebook.com",
       // Payment Gateways
       "https://checkout.razorpay.com",
       "https://api.razorpay.com",
@@ -133,7 +171,7 @@ export function buildCspPolicy(nonce?: string): {
     "media-src": ["'self'", "https://res.cloudinary.com", "https://*.cloudinary.com"],
     "frame-ancestors": ["'self'"],
     "base-uri": ["'self'"],
-    "form-action": ["'self'"],
+    "form-action": ["'self'", "https://checkout.stripe.com", "https://api.razorpay.com"],
     "object-src": ["'none'"],
   };
 

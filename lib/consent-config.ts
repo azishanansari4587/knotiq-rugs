@@ -66,8 +66,8 @@ export function clearClarityCookies() {
   if (typeof document === "undefined" || typeof window === "undefined") return;
 
   const cookiesToClear = ["_clck", "_clsk", "CLID", "MUID", "MR", "ANONCHK"];
-  const hostname = window.location.hostname;
-  const domainParts = hostname.split(".");
+  const hostname = window.location?.hostname || "";
+  const domainParts = hostname ? hostname.split(".") : [];
 
   cookiesToClear.forEach((name) => {
     // Current path
@@ -144,9 +144,12 @@ export function applyConsent({
     analytics_Storage: analytics ? "granted" : "denied",
   });
 
-  // 3. --- Clear Clarity Cookies on Reject / Analytics Denied ---
+  // 3. --- Clear Clarity & First-Party Visitor Cookies on Reject / Analytics Denied ---
   if (!analytics) {
     clearClarityCookies();
+    if (typeof document !== "undefined") {
+      document.cookie = "knotiq_visitor_id=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;";
+    }
   }
 
   // 4. --- GTM / Custom Analytics event push ---
@@ -156,6 +159,12 @@ export function applyConsent({
     consent_analytics: analytics,
     consent_marketing: marketing,
   });
+
+  window.dispatchEvent(
+    new CustomEvent(CONSENT_EVENT_NAME, {
+      detail: { analytics, marketing },
+    })
+  );
 }
 
 /**

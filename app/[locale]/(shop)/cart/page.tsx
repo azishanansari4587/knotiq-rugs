@@ -4,6 +4,7 @@ import { getCartWithItems } from "@/actions/cart";
 import { getCurrentSession } from "@/lib/auth-session";
 import { COMPANY_FACTS } from "@/lib/company-facts";
 import CartClient from "@/components/cart/CartClient";
+import RecentlyViewedSection from "@/components/product/RecentlyViewedSection";
 import { CartItemData } from "@/components/cart/CartItem";
 import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 
@@ -102,6 +103,10 @@ export default async function CartPage({
         supportPhone={COMPANY_FACTS.identity.supportPhone}
         whatsappNumber={COMPANY_FACTS.identity.whatsappNumber}
       />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <RecentlyViewedSection variant="cart" minItems={2} />
+      </div>
     </div>
   );
 }

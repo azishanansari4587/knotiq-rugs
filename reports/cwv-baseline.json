@@ -2,133 +2,133 @@
   {
     "label": "Home",
     "url": "https://www.knotiqrugs.com/",
-    "lcpSec": 4.63,
+    "lcpSec": 1.21,
     "lcpElement": {
-      "tagName": "IMG",
-      "selector": "img.object-cover.object-center",
-      "outerHtmlSnippet": "<img alt=\"Knotiq Rugs handcrafted luxury rug interior in Bhadohi\" fetchpriority=\"high\" loading=\"eager\" decoding=\"async\" data-nimg=\"fill\" class=\"object-cover object-center\" style=\"position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent\" src=\"https://res.cloudinary.com",
-      "src": "https://res.cloudinary.com/ibqqiajv/image/upload/f_auto,q_85,w_2000,c_limit/v1792486509/KnotiqRugs/general/jo5eyysnrcipptjm12c2.png"
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$218954981$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
+      "src": ""
     },
     "cls": 0,
-    "tbtMs": 2421,
-    "pageWeightKb": 1934.7,
+    "tbtMs": 551,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.4,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 1418.9,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   },
   {
     "label": "Category",
     "url": "https://www.knotiqrugs.com/category/flat-weave-rugs",
-    "lcpSec": 17.25,
+    "lcpSec": 1.38,
     "lcpElement": {
-      "tagName": "IMG",
-      "selector": "img.object-cover.transition-transform.duration-500",
-      "outerHtmlSnippet": "<img alt=\"\" loading=\"lazy\" decoding=\"async\" data-nimg=\"fill\" class=\"object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none\" style=\"position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent\" src=\"https://res.cloud",
-      "src": "https://res.cloudinary.com/ibqqiajv/image/upload/f_auto,q_auto:good,w_700,c_limit/v1792486328/KnotiqRugs/products/y3k432yazteifr01440k.jpg"
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$851761747$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
+      "src": ""
     },
-    "cls": 0.0035,
-    "tbtMs": 2601,
-    "pageWeightKb": 7134.6,
+    "cls": 0,
+    "tbtMs": 165,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.4,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 6618.8,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   },
   {
     "label": "Product",
     "url": "https://www.knotiqrugs.com/product/verdana-medallion-botanical-rug",
-    "lcpSec": 8.12,
+    "lcpSec": 1.73,
     "lcpElement": {
-      "tagName": "IMG",
-      "selector": "img.object-cover.select-none",
-      "outerHtmlSnippet": "<img alt=\"Verdana Medallion Botanical Rug - Hand-Tufted 100% Wool New Zealand rug\" draggable=\"false\" loading=\"eager\" decoding=\"async\" data-nimg=\"fill\" class=\"object-cover select-none\" style=\"position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent\" src=\"https://res.cl",
-      "src": "https://res.cloudinary.com/ibqqiajv/image/upload/f_auto,q_auto:good,w_1000,c_limit/v1792486115/KnotiqRugs/products/m57f88fkc8vdxx7er7lq.png"
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$470152339$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
+      "src": ""
     },
-    "cls": 0.0018,
-    "tbtMs": 3202,
-    "pageWeightKb": 19689.5,
+    "cls": 0,
+    "tbtMs": 226,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.8,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 19173.2,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   },
   {
     "label": "Blog Post",
     "url": "https://www.knotiqrugs.com/blog/master-guide-hand-knotted-wool-silk-rugs",
-    "lcpSec": 5.48,
+    "lcpSec": 1.38,
     "lcpElement": {
-      "tagName": "IMG",
-      "selector": "img.object-cover",
-      "outerHtmlSnippet": "<img alt=\"Artisan tying hand knots on vertical loom\" decoding=\"async\" data-nimg=\"fill\" class=\"object-cover\" style=\"position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent\" src=\"https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&amp;fit=crop&amp;",
-      "src": "https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1200&q=80"
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$245047214$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
+      "src": ""
     },
     "cls": 0,
-    "tbtMs": 1805,
-    "pageWeightKb": 735.7,
+    "tbtMs": 355,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.4,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 219.9,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   },
   {
     "label": "Cart",
     "url": "https://www.knotiqrugs.com/cart",
-    "lcpSec": 1.52,
+    "lcpSec": 1.34,
     "lcpElement": {
-      "tagName": "P",
-      "selector": "p.text-sm.text-stone-600.leading-relaxed",
-      "outerHtmlSnippet": "<p class=\"text-sm text-stone-600 leading-relaxed\">Knotiq Rugs operates on a Price on Request basis. Add rugs to your quote list as you browse, specify custom sizes, and submit a single consolidated inquiry.</p>",
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$669030409$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
       "src": ""
     },
-    "cls": 0.0087,
-    "tbtMs": 1871,
-    "pageWeightKb": 627.8,
+    "cls": 0,
+    "tbtMs": 795,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.4,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 112,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   },
   {
     "label": "Checkout",
     "url": "https://www.knotiqrugs.com/checkout",
-    "lcpSec": 3.04,
+    "lcpSec": 2.02,
     "lcpElement": {
-      "tagName": "P",
-      "selector": "p.text-sm.text-stone-600.leading-relaxed",
-      "outerHtmlSnippet": "<p class=\"text-sm text-stone-600 leading-relaxed\">Knotiq Rugs operates on a Price on Request basis. Add rugs to your quote list as you browse, specify custom sizes, and submit a single consolidated inquiry.</p>",
+      "tagName": "DIV",
+      "selector": "div#main-message",
+      "outerHtmlSnippet": "<div id=\"main-message\">\n          <h1>\n            <span>This site can’t be reached</span>\n          </h1>\n          <!--?lit$388318060$-->\n            <p><strong>www.knotiqrugs.com</strong>’s <abbr id=\"dnsDefinition\">DNS address</abbr> could not be found. Diagnosing the problem.</p>\n          \n\n   ",
       "src": ""
     },
     "cls": 0,
-    "tbtMs": 1835,
-    "pageWeightKb": 628,
+    "tbtMs": 1367,
+    "pageWeightKb": 0,
     "breakdown": {
-      "jsKb": 180.6,
+      "jsKb": 0,
       "cssKb": 0,
-      "imgKb": 112,
-      "fontKb": 335.2,
+      "imgKb": 0,
+      "fontKb": 0,
       "htmlKb": 0,
-      "otherKb": 0.2
+      "otherKb": 0
     }
   }
 ]

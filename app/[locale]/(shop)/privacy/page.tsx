@@ -102,6 +102,7 @@ export default function PrivacyPage() {
                 <li><strong>Order &amp; Delivery Details:</strong> Full name, doorstep shipping address, and phone number (solely for courier dispatch and delivery verification).</li>
                 <li><strong>Communications:</strong> Email address for dispatch tracking, order confirmations, and bespoke design approvals.</li>
                 <li><strong>Customization Vision:</strong> Rug dimensions, room orientation images, and color swatches provided voluntarily through custom commissions.</li>
+                <li><strong>First-Party Analytics &amp; Browsing Journey:</strong> Subject to your prior opt-in consent, an anonymous first-party identifier (<code>knotiq_visitor_id</code>), session duration, room sizing guide inputs, and acquisition channels are collected. Raw IP addresses are never retained (salted and hashed with rotating keys). Retention is strictly capped at 13 months, and data may be erased anytime via our <a href="/data-deletion" className="text-amber-800 underline font-medium">Data Deletion page</a>.</li>
                 <li><strong>Account Credentials:</strong> Hashed passwords and session tokens if you register a personal trade account.</li>
               </ul>
               <p className="text-xs text-stone-500 pt-1">
