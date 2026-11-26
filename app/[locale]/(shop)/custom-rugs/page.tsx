@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getFactRobots } from "@/lib/company-facts";
@@ -10,7 +11,6 @@ import {
   Clock,
   HelpCircle,
   ArrowRight,
-  Eye,
   SlidersHorizontal,
   AlertTriangle,
 } from "lucide-react";
@@ -129,6 +129,42 @@ export default async function CustomRugsPage({ params }: CustomRugsPageProps) {
     {
       q: "How much deposit is required to start a custom rug order?",
       a: "We require a standard 50% deposit upon digital design approval to commence loom setup and strike-off weaving. The remaining 50% balance is payable upon pre-dispatch inspection photography approval prior to DHL/FedEx export.",
+    },
+  ];
+
+  const portfolioCommissions = [
+    {
+      num: "01",
+      title: isAr ? "مشاية رواق ملكية بزخارف أرابيسك مخصصة" : "Royal Arabesque Gallery Runner",
+      craft: isAr ? "صوف نيوزيلندي وحرير نقي منسوج يدوياً" : "Hand-Knotted New Zealand Wool & Pure Silk",
+      palette: isAr ? "كحلي داكن وأزرق سماوي على أرضية عاجية" : "Midnight & Sky Blue on Ivory Field",
+      dimensions: isAr ? "تفصيل خاص برواق فيلا سكنية" : "Custom Long Gallery Scale",
+      image: "/images/custom-commissions/bespoke-commission-01.jpg",
+      alt: isAr
+        ? "مشاية رواق كبرى منسوجة يدوياً بتصميم أرابيسك كحلي وعاجي"
+        : "Handcrafted bespoke royal arabesque gallery runner rug in navy blue and ivory",
+    },
+    {
+      num: "02",
+      title: isAr ? "سجادة قصور كلاسيكية بميدالية باروكية فاخرة" : "Grand Baroque Palatial Medallion Rug",
+      craft: isAr ? "نسيج يدوي عالي الكثافة من الصوف والحرير" : "High-Density Master Hand-Knotted Wool & Silk",
+      palette: isAr ? "ذهبي فرنسي وأزرق سماوي ناعم على كريمي" : "French Antique Gold & Azure on Luster Cream",
+      dimensions: isAr ? "تفصيل خاص لصالونات الاستقبال الكبرى" : "Palatial Scale Grand Salon Piece",
+      image: "/images/custom-commissions/bespoke-commission-02.jpg",
+      alt: isAr
+        ? "سجادة قصور فاخرة بميدالية باروكية وزخارف كلاسيكية من الصوف والحرير"
+        : "Handcrafted grand palatial baroque acanthus medallion bespoke custom rug",
+    },
+    {
+      num: "03",
+      title: isAr ? "سجادة صالون معمارية كبرى بزخارف زهرية نباتية" : "Architectural Grand Floral Room Rug",
+      craft: isAr ? "صوف جبلي فاخر مع حواف كحلية محبوكة بدقة" : "Master Artisan Botanical Wool Weave",
+      palette: isAr ? "إطار كحلي ملكي وزخارف كرمة نباتية على عاجي" : "Navy Architectural Border on Heritage Ivory",
+      dimensions: isAr ? "تفصيل خاص لمساحات البنتهاوس والمجالس" : "Architectural Living Envelope Scale",
+      image: "/images/custom-commissions/bespoke-commission-03.jpg",
+      alt: isAr
+        ? "سجادة صالون كبرى مخصصة بإطار كحلي وزخارف نباتية متقنة"
+        : "Large-scale architectural custom room rug with navy border and ornate floral field",
     },
   ];
 
@@ -356,29 +392,60 @@ export default async function CustomRugsPage({ params }: CustomRugsPageProps) {
       <section className="max-w-6xl mx-auto px-6 py-12 border-t border-line">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-eyebrow text-accent-terracotta block mb-1">
-            Atelier Portfolio
+            {isAr ? "معرض المشغل" : "Atelier Portfolio"}
           </span>
-          <h2 className="text-heading-2 font-serif text-ink tracking-tight">
-            Recent Bespoke Commissions
+          <h2 className="text-heading-2 font-serif text-ink tracking-tight font-medium">
+            {isAr ? "أحدث القطع المنسوجة حسب الطلب" : "Recent Bespoke Commissions"}
           </h2>
           <p className="text-sm text-ink-muted mt-2 font-light">
-            Real architectural custom pieces woven for residential residences, penthouses, and executive suites worldwide.
+            {isAr
+              ? "قطع معمارية فريدة منسوجة خصيصاً للقصور والفلل السكنية والأجنحة التنفيذية حول العالم."
+              : "Real architectural custom pieces woven for residential residences, penthouses, and executive suites worldwide."}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {[1, 2, 3].map((slot) => (
+          {portfolioCommissions.map((comm) => (
             <div
-              key={slot}
-              className="bg-surface border border-line border-dashed rounded-xs aspect-4/3 flex flex-col items-center justify-center p-6 text-center text-ink-muted"
+              key={comm.num}
+              className="group bg-surface border border-line rounded-xs overflow-hidden flex flex-col transition-all duration-300 hover:shadow-md hover:border-ink/20"
             >
-              <Eye className="w-8 h-8 mb-2 text-ink-muted/50" />
-              <span className="text-xs uppercase tracking-wider font-medium text-ink">
-                Custom Commission #{slot}
-              </span>
-              <span className="text-[11px] text-ink-muted/70 mt-1 font-light">
-                Bespoke Commission Archive #{slot}
-              </span>
+              {/* Image Container */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-raised">
+                <Image
+                  src={comm.image}
+                  alt={comm.alt}
+                  fill
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+                <div className="absolute top-3 start-3 bg-bg/90 backdrop-blur-xs px-2.5 py-1 rounded-xs border border-line/60">
+                  <span className="text-[10px] uppercase tracking-wider text-accent-terracotta font-sans font-medium">
+                    {isAr ? `قطعة خاصة #${comm.num}` : `Commission #${comm.num}`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Card Details */}
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-serif text-base sm:text-lg text-ink font-medium leading-snug">
+                    {comm.title}
+                  </h3>
+                  <p className="text-xs text-accent-terracotta font-sans mt-1">
+                    {comm.craft}
+                  </p>
+                  <p className="text-xs text-ink-muted font-light mt-1.5 leading-relaxed">
+                    {comm.palette}
+                  </p>
+                </div>
+                <div className="pt-3 mt-4 border-t border-line/60 flex items-center justify-between text-[11px] text-ink-muted font-light">
+                  <span>{comm.dimensions}</span>
+                  <span className="text-ink font-medium">
+                    {isAr ? "مشغل بهدوهي" : "Bhadohi Atelier"}
+                  </span>
+                </div>
+              </div>
             </div>
           ))}
         </div>
