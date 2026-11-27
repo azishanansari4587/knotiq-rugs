@@ -21,7 +21,9 @@ export default function ProductLoading() {
 
                     {/* Product Info Skeleton */}
                     <div className="space-y-6">
-                        <div className="h-8 bg-stone-200 rounded w-3/4 animate-pulse"></div>
+                        <h1 className="h-8 bg-stone-200 rounded w-3/4 animate-pulse">
+                            <span className="sr-only">Handcrafted Artisan Rug | Knotiq Rugs</span>
+                        </h1>
                         <div className="h-6 bg-stone-200 rounded w-1/4 animate-pulse"></div>
                         <div className="space-y-2">
                             <div className="h-4 bg-stone-200 rounded animate-pulse"></div>

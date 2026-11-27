@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useSearchParams, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Link } from "@/lib/i18n/navigation";
 import {
@@ -76,7 +76,6 @@ import 'lightgallery/css/lg-zoom.css';
 import 'lightgallery/css/lg-pager.css';
 
 // Custom Components
-const CustomSizeModal = dynamic(() => import("../admin/product/CustomSizeModal"), { ssr: false });
 const RugCustomizer = dynamic(() => import("@/components/customizer/RugCustomizer"), { ssr: false });
 import ArtisanCard from "@/components/frontend/ArtisanCard";
 import SeeInRoomCard from "@/components/frontend/SeeInRoomCard";
@@ -167,11 +166,8 @@ export default function ProductView({ product, otherColors = [], similarProducts
     const convertedSwatchPrice = convertUsdToCurrency(45.0, currency, rates);
     const formattedSwatchPrice = formatMoney(convertedSwatchPrice, currency);
 
-    // Get URL search params
-    const searchParams = useSearchParams();
     const params = useParams();
     const currentLocale = (params?.locale as string) || "en";
-    const urlSelectedColor = searchParams.get('selectedColor');
 
     const lightGalleryRef = useRef<any>(null);
 
@@ -230,20 +226,21 @@ export default function ProductView({ product, otherColors = [], similarProducts
         ).values()
     ).filter(c => c.name);
 
-    // Initialize selectedColor with URL param if valid, otherwise use first color
-    const getInitialColor = (): string | null => {
-        if (uniqueColors.length === 0) return null;
+    // Initialize selectedColor with first available color for clean, deterministic SSR
+    const [selectedColor, setSelectedColor] = useState<string | null>(
+        uniqueColors.length > 0 ? uniqueColors[0].name : null
+    );
 
-        // Check if URL param exists and is valid
-        if (urlSelectedColor && uniqueColors.some(c => c.name === urlSelectedColor)) {
-            return urlSelectedColor;
+    // Sync with optional ?selectedColor= URL query on client mount without triggering SSR bailout
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const sp = new URLSearchParams(window.location.search);
+            const urlColor = sp.get("selectedColor");
+            if (urlColor && uniqueColors.some((c) => c.name === urlColor)) {
+                setSelectedColor(urlColor);
+            }
         }
-
-        // Fallback to first color
-        return uniqueColors[0].name;
-    };
-
-    const [selectedColor, setSelectedColor] = useState<string | null>(getInitialColor());
+    }, [uniqueColors]);
 
     // 2. Size Logic - Get sizes based on selected color
     const getSizesForColor = (color: string | null): SizeOption[] => {
@@ -1100,19 +1097,21 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </div>
                         </div>
 
-                        {/* Rug Color Customizer Modal */}
-                        <RugCustomizer
-                            isOpen={isCustomizerOpen}
-                            onClose={() => setIsCustomizerOpen(false)}
-                            product={{
-                                id: product.id,
-                                name: product.name,
-                                basePrice: Number(product.basePrice),
-                                images: product.images,
-                                dominantColors: (product as any).dominantColors,
-                            }}
-                            isPriceVisible={isPriceVisible}
-                        />
+                        {/* Rug Color Customizer Modal (only mounted when opened to preserve clean SSR) */}
+                        {isCustomizerOpen && (
+                            <RugCustomizer
+                                isOpen={isCustomizerOpen}
+                                onClose={() => setIsCustomizerOpen(false)}
+                                product={{
+                                    id: product.id,
+                                    name: product.name,
+                                    basePrice: Number(product.basePrice),
+                                    images: product.images,
+                                    dominantColors: (product as any).dominantColors,
+                                }}
+                                isPriceVisible={isPriceVisible}
+                            />
+                        )}
 
                         {/* Disabled Notice */}
                         {!isSizeReady && (
@@ -1644,18 +1643,20 @@ export default function ProductView({ product, otherColors = [], similarProducts
                 />
             </div>
 
-            {/* Order Swatch Modal */}
-            <OrderSwatchModal
-                isOpen={isSwatchModalOpen}
-                onClose={() => setIsSwatchModalOpen(false)}
-                product={{
-                    id: product.id,
-                    name: product.name,
-                    category: product.category,
-                    specs: product.specs,
-                }}
-                selectedColor={selectedColor}
-            />
+            {/* Order Swatch Modal (only mounted when opened to preserve clean SSR) */}
+            {isSwatchModalOpen && (
+                <OrderSwatchModal
+                    isOpen={isSwatchModalOpen}
+                    onClose={() => setIsSwatchModalOpen(false)}
+                    product={{
+                        id: product.id,
+                        name: product.name,
+                        category: product.category,
+                        specs: product.specs,
+                    }}
+                    selectedColor={selectedColor}
+                />
+            )}
 
             {/* Sticky Mobile Bar */}
             <div className="fixed bottom-16 left-0 right-0 z-40 bg-bg/95 backdrop-blur-md border-t border-line px-4 py-3 flex items-center justify-between gap-3 shadow-md md:hidden">

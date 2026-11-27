@@ -334,7 +334,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
 
-      <Suspense fallback={<div className="min-h-screen" />}>
+      <Suspense
+        fallback={
+          <div className="min-h-screen">
+            <h1 className="sr-only">{product.name}</h1>
+          </div>
+        }
+      >
         <ProductView
           product={serializedProduct as any}
           otherColors={serializedOtherColors as any}
