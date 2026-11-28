@@ -90,10 +90,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = await resolveProductOrRedirect(slug);
 
   if (!product) {
-    return {
-      title: "Product Not Found | Knotiq Rugs",
-      description: "The requested artisan rug could not be found.",
-    };
+    return notFound();
   }
 
   const isAr = locale === "ar";
@@ -166,7 +163,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on product updates
+export const dynamicParams = false; // Fast 404 for unknown slugs without creating ISR entries
 
 export async function generateStaticParams() {
   const locales = ["en", "ar"];

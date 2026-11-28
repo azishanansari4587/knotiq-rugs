@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 import { escapeXmlUrl } from "@/lib/seo/xml-escape";
 import { hasUnconfirmedFacts } from "@/lib/company-facts";
 
-export const revalidate = 3600; // 1 hour revalidation
+export const revalidate = 86400; // 24-hour revalidation
 
 export { escapeXmlUrl };
 

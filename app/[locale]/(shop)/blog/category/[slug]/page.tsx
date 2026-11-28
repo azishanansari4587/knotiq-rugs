@@ -36,7 +36,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24-hour ISR cache
+export const dynamicParams = false; // Fast 404 for unknown categories
+
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const categories = await db.blogCategory.findMany({
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const cat of categories) {
+        if (cat.slug) {
+          params.push({ locale, slug: cat.slug });
+        }
+      }
+    }
+    return params;
+  } catch {
+    return [];
+  }
+}
 
 export default async function CategoryArchivePage({ params, searchParams }: Props) {
   const { slug, locale = "en" } = (await params) as any;

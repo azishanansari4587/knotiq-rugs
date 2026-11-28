@@ -2,7 +2,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth-session";
 import { pingIndexNow } from "@/lib/seo/indexnow";
 import { parseJsonArray } from "@/lib/seo/product-seo";
@@ -66,6 +66,10 @@ export const deleteProduct = async (id: string) => {
     });
 
     revalidatePath("/admin/products");
+    revalidatePath("/rugs");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    try { (revalidateTag as any)("products", "default"); } catch {}
   } catch (error) {
     console.error("Error deleting product:", error);
     throw new Error("Failed to delete product");
@@ -226,6 +230,10 @@ export async function createProduct(data: ProductData) {
     }
 
     revalidatePath("/admin/products");
+    revalidatePath("/rugs");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    try { (revalidateTag as any)("products", "default"); } catch {}
     revalidatePath("/sitemap.xml");
     revalidatePath("/sitemap");
     revalidatePath(`/product/${slug}`);
@@ -407,6 +415,10 @@ export async function updateProduct(id: string, data: ProductData) {
     }
 
     revalidatePath("/admin/products");
+    revalidatePath("/rugs");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    try { (revalidateTag as any)("products", "default"); } catch {}
     revalidatePath(`/admin/products/${id}`);
     revalidatePath("/sitemap.xml");
     revalidatePath("/sitemap");
@@ -519,6 +531,10 @@ export async function updateProductsOrder(items: { id: string; sortOrder: number
     );
 
     revalidatePath("/admin/products");
+    revalidatePath("/rugs");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    try { (revalidateTag as any)("products", "default"); } catch {}
     revalidatePath("/");
     revalidatePath("/rugs");
     return { success: true };
@@ -597,6 +613,10 @@ export async function toggleNewArrival(id: string, isNewArrival: boolean) {
     );
 
     revalidatePath("/admin/products");
+    revalidatePath("/rugs");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    try { (revalidateTag as any)("products", "default"); } catch {}
     revalidatePath("/");
     revalidatePath("/rugs");
     return { success: true, isNewArrival };

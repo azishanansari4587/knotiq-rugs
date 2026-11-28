@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPostsByAuthor } from "@/actions/blog-public";
 import { getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
+import { db } from "@/lib/db";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogPagination } from "@/components/blog/BlogControls";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -38,7 +39,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24-hour ISR cache
+export const dynamicParams = false; // Fast 404 for unknown authors
+
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const authors = await db.blogAuthor.findMany({
+      where: { isPublic: true },
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const author of authors) {
+        if (author.slug) {
+          params.push({ locale, slug: author.slug });
+        }
+      }
+    }
+    return params;
+  } catch {
+    return [];
+  }
+}
 
 export default async function AuthorArchivePage({ params, searchParams }: Props) {
   const { slug, locale = "en" } = (await params) as any;

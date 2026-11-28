@@ -10,13 +10,12 @@ import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
 interface RugsPageProps {
   params: Promise<{ locale?: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params, searchParams }: RugsPageProps): Promise<Metadata> {
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on product changes
+
+export async function generateMetadata({ params }: RugsPageProps): Promise<Metadata> {
   const { locale = "en" } = (await params) || {};
-  const resolvedSearchParams = searchParams ? await searchParams : {};
-  const hasFacetedFilters = Object.keys(resolvedSearchParams).some((k) => k !== "locale");
   const isAr = locale === "ar";
   const alternates = getLocalizedAlternates("/rugs", locale);
   const ogLocales = getOpenGraphLocales(locale);
@@ -31,7 +30,6 @@ export async function generateMetadata({ params, searchParams }: RugsPageProps):
 
   return {
     title,
-    ...(hasFacetedFilters ? { robots: { index: false, follow: true } } : {}),
     description,
     alternates: {
       canonical: alternates.canonical,
@@ -45,8 +43,6 @@ export async function generateMetadata({ params, searchParams }: RugsPageProps):
     },
   };
 }
-
-export const dynamic = 'force-dynamic';
 
 export default async function ShopPage() {
 

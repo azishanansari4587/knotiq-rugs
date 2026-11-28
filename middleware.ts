@@ -150,11 +150,11 @@ export const config = {
   matcher: [
     /*
      * Match all paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon)
-     * - static image/asset extensions
+     * - _next/static (static chunks)
+     * - _next/image (image optimization)
+     * - favicon.ico, robots.txt, sitemap.xml, llms.txt (root SEO & metadata files)
+     * - static image/font/doc/asset extensions
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|pdf)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|pdf|txt|xml|woff|woff2|ttf|eot|css|js|map)$).*)',
   ],
 };

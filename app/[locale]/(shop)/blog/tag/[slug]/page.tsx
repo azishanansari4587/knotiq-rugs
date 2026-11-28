@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Tag } from "lucide-react";
 import { getPostsByTag } from "@/actions/blog-public";
 import { getCanonicalUrl, getLocalizedAlternates, SITE_URL } from "@/lib/seo";
+import { db } from "@/lib/db";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogPagination } from "@/components/blog/BlogControls";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -31,7 +32,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24-hour ISR cache
+export const dynamicParams = false; // Fast 404 for unknown tags
+
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  try {
+    const tags = await db.blogTag.findMany({
+      select: { slug: true },
+    });
+    const params: { locale: string; slug: string }[] = [];
+    for (const locale of locales) {
+      for (const tag of tags) {
+        if (tag.slug) {
+          params.push({ locale, slug: tag.slug });
+        }
+      }
+    }
+    return params;
+  } catch {
+    return [];
+  }
+}
 
 export default async function TagArchivePage({ params, searchParams }: Props) {
   const { slug, locale = "en" } = (await params) as any;

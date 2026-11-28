@@ -31,20 +31,27 @@ export async function GET(
       return NextResponse.json({ error: "Rug product not found" }, { status: 404 });
     }
 
-    return NextResponse.json({
-      success: true,
-      rug: {
-        id: product.id,
-        name: product.name,
-        slug: product.slug,
-        basePrice: product.basePrice,
-        dominantColors: product.dominantColors || ["#F5EAD7", "#D8C2A5", "#1D3557", "#C76B3C"],
-        images: product.images,
-        variants: product.variants,
-        specs: product.specs,
-        category: product.category,
+    return NextResponse.json(
+      {
+        success: true,
+        rug: {
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          basePrice: product.basePrice,
+          dominantColors: product.dominantColors || ["#F5EAD7", "#D8C2A5", "#1D3557", "#C76B3C"],
+          images: product.images,
+          variants: product.variants,
+          specs: product.specs,
+          category: product.category,
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        },
+      }
+    );
   } catch (error) {
     console.error("API GET /api/rug/[id] error:", error);
     return NextResponse.json({ error: "Failed to fetch rug data" }, { status: 500 });

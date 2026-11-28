@@ -50,14 +50,14 @@ export const getCachedSettings = unstable_cache(
     },
     ["global-settings"],
     {
-        revalidate: 3600, // 1 hour
+        revalidate: 86400, // 24 hours ISR (refreshed on-demand via tag 'settings')
         tags: ["settings"],
     }
 );
 
 /**
  * Cached helper to fetch all categories (for navigation)
- * Revalidates every hour
+ * Revalidates every 24 hours (refreshed on-demand via tag 'categories')
  */
 export const getCachedCategories = unstable_cache(
     async () => {
@@ -82,7 +82,7 @@ export const getCachedCategories = unstable_cache(
     },
     ["all-categories"],
     {
-        revalidate: 3600,
+        revalidate: 86400,
         tags: ["categories"],
     }
 );

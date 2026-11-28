@@ -160,6 +160,8 @@ export async function createOffer(rawInput: unknown) {
 
     revalidatePath("/admin/marketing/offers");
     revalidatePath("/offers");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     return { success: true, data: created, message: `Offer '${data.title}' created successfully.` };
 }
 
@@ -214,6 +216,8 @@ export async function updateOffer(id: string, rawInput: unknown) {
     revalidatePath("/admin/marketing/offers");
     revalidatePath(`/offers/${updated.slug}`);
     revalidatePath("/offers");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     return { success: true, data: updated, message: `Offer '${data.title}' updated successfully.` };
 }
 
@@ -231,6 +235,8 @@ export async function toggleOfferActive(id: string, isActive: boolean) {
 
     revalidatePath("/admin/marketing/offers");
     revalidatePath("/offers");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     return {
         success: true,
         message: `Offer '${updated.title}' is now ${isActive ? "Active" : "Inactive"}.`,
@@ -250,6 +256,8 @@ export async function deleteOffer(id: string) {
 
     revalidatePath("/admin/marketing/offers");
     revalidatePath("/offers");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     return { success: true, message: `Offer '${deleted.title}' deleted successfully.` };
 }
 

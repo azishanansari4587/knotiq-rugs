@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: ArtisanDetailPageProps): Prom
 }
 
 export const revalidate = 86400;
+export const dynamicParams = false; // Fast 404 for unknown slugs without creating ISR entries
 
 export async function generateStaticParams() {
   const locales = ["en", "ar"];

@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: CollectionsPageProps): Promis
   };
 }
 
-export const revalidate = 60;
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on collection updates
 
 export default async function CollectionsPage({ params }: CollectionsPageProps) {
   const { locale = "en" } = (await params) || {};

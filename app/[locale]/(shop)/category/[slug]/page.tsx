@@ -135,7 +135,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on category updates
+export const dynamicParams = false; // Fast 404 for unknown slugs without creating ISR entries
 
 export async function generateStaticParams() {
     const locales = ["en", "ar"];

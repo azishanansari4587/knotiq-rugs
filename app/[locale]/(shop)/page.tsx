@@ -28,6 +28,8 @@ interface HomePageProps {
   params: Promise<{ locale?: string }>;
 }
 
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on product/settings updates
+
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const { locale = "en" } = (await params) || {};
   const isAr = locale === "ar";
@@ -107,7 +109,7 @@ export default async function Home({ params }: HomePageProps) {
       }
     },
     ['homepage-categories'],
-    { revalidate: 3600, tags: ['categories'] }
+    { revalidate: 86400, tags: ['categories'] }
   )();
 
   const categories = (dbCategories || [])
@@ -147,7 +149,7 @@ export default async function Home({ params }: HomePageProps) {
       }
     },
     ['homepage-featured-products-v3'],
-    { revalidate: 60, tags: ['products', 'featured'] }
+    { revalidate: 86400, tags: ['products', 'featured'] }
   )();
 
   // Extract featured IDs to guarantee 100% deduplication against New Arrivals
@@ -226,7 +228,7 @@ export default async function Home({ params }: HomePageProps) {
       }
     },
     [`homepage-new-arrivals-deduped-${featuredIds.slice(0, 4).join('-')}`],
-    { revalidate: 300, tags: ['products', 'new-arrivals'] }
+    { revalidate: 86400, tags: ['products', 'new-arrivals'] }
   )();
 
   // Transform new arrivals

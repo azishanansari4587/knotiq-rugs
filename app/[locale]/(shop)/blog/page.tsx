@@ -16,7 +16,7 @@ import TrackedProductLink from "@/components/blog/TrackedProductLink";
 import Newsletter from "@/components/layout/Newsletter";
 import { db } from "@/lib/db";
 
-export const revalidate = 3600; // 1h fallback; on-demand revalidation on publish
+export const revalidate = 86400; // 24h fallback; on-demand revalidation on publish
 
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
 
@@ -25,18 +25,13 @@ interface BlogPageProps {
   searchParams: Promise<{ page?: string; q?: string }>;
 }
 
-export async function generateMetadata({ params, searchParams }: BlogPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale?: string }> }): Promise<Metadata> {
   const { locale = "en" } = (await params) || {};
-  const { page, q } = await searchParams;
-  const pageNum = parseInt(page || "1") || 1;
-  const basePath = pageNum > 1 ? `/blog?page=${pageNum}` : "/blog";
   const isAr = locale === "ar";
-  const alternates = getLocalizedAlternates(basePath, locale);
+  const alternates = getLocalizedAlternates("/blog", locale);
   const ogLocales = getOpenGraphLocales(locale);
   const title = isAr ? "مدونة نوتيك راجز | مقالات السجاد اليدوي وتصاميم الديكور المعماري | Knotiq Rugs" : "The Knotiq Journal | Artisan Rug Guides, Craft & Design";
   const description = isAr ? "مقالات متخصصة في كثافة العقد، خامات الصوف والحرير، إرشادات اختيار مقاسات السجاد، ورعاية التحف المنسوجة يدوياً." : "Master weaver insights, hand-knotted carpet guides, luxury wool care rituals, and interior styling inspirations — from Bhadohi to your home.";
-
-  const hasFilterOrSearch = Boolean(q || pageNum > 1);
 
   return {
     title,
@@ -57,7 +52,6 @@ export async function generateMetadata({ params, searchParams }: BlogPageProps):
       ...ogLocales,
       type: "website",
     },
-    ...(hasFilterOrSearch && { robots: { index: false, follow: true } }),
   };
 }
 

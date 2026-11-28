@@ -54,7 +54,8 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
   };
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24 hours ISR; on-demand revalidation on offer updates
+export const dynamicParams = false; // Fast 404 for unknown slugs without creating ISR entries
 
 export async function generateStaticParams() {
   const locales = ["en", "ar"];

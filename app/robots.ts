@@ -68,6 +68,15 @@ export const AI_TRAINING_BOTS = [
   "Diffbot",
 ] as const;
 
+export const AGGRESSIVE_SCRAPERS = [
+  "AhrefsBot",
+  "SemrushBot",
+  "MJ12bot",
+  "DotBot",
+  "PetalBot",
+  "Bytespider",
+] as const;
+
 export const PRIVATE_DISALLOW = [
   // Admin & Internal API
   "/admin/",
@@ -120,6 +129,14 @@ export const PRIVATE_DISALLOW = [
   "/search/",
   "/*/search",
   "/*/search/",
+
+  // Parameter Wildcards (Prevents crawl budget waste and duplicate ISR generation)
+  "/*?*sort=",
+  "/*?*filter=",
+  "/*?*page=",
+  "/*?*utm_",
+  "/*?*variant=",
+  "/*?*currency=",
 
   // Selective Non-Indexable Query Parameter Wildcards (Exact two-form matching: ?param= and &param=)
   // Internal search query params
@@ -204,8 +221,15 @@ export default function robots(): MetadataRoute.Robots {
     }
   }
 
+  // Build aggressive scraper block rules
+  const scraperRules: MetadataRoute.Robots["rules"] = AGGRESSIVE_SCRAPERS.map((scraper) => ({
+    userAgent: scraper,
+    disallow: ["/"],
+  }));
+
   return {
     rules: [
+      ...scraperRules,
       {
         userAgent: "*",
         allow: "/",

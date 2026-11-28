@@ -43,7 +43,7 @@ export const getGlobalSettings = unstable_cache(
     },
     ["global-settings"], // Cache key
     {
-        revalidate: 60, // Revalidate every 60 seconds
+        revalidate: 86400, // Revalidate every 24 hours (on-demand revalidated via 'settings' tag)
         tags: ["settings"], // Tag for manual revalidation
     }
 );

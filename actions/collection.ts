@@ -32,6 +32,9 @@ export async function createCollection(formData: FormData) {
         });
 
         revalidatePath("/admin/collections");
+        revalidatePath("/collections");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
         return { success: true };
     } catch (error) {
         console.error("Failed to create collection:", error);
@@ -116,6 +119,9 @@ export async function deleteCollection(id: string) {
             where: { id },
         });
         revalidatePath("/admin/collections");
+        revalidatePath("/collections");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
         return { success: true };
     } catch (error) {
         console.error("Failed to delete collection:", error);
@@ -145,6 +151,9 @@ export async function updateCollection(id: string, formData: FormData) {
 
         revalidatePath("/admin/collections");
         revalidatePath(`/admin/collections/${id}`);
+        revalidatePath("/collections");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
         return { success: true };
     } catch (error) {
         console.error("Failed to update collection:", error);

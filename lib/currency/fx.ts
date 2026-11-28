@@ -21,12 +21,12 @@ interface CacheEntry {
   fetchedAt: number;
 }
 
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 let inMemoryCache: CacheEntry | null = null;
 
 /**
  * Fetches real-time exchange rates against INR (base store currency).
- * Caches in-memory for 15 minutes to guarantee consistency and sub-millisecond response.
+ * Caches in-memory for 24 hours to guarantee consistency and sub-millisecond response.
  */
 export async function getLiveFxRates(): Promise<Record<string, number>> {
   if (process.env.NODE_ENV === "test") {
@@ -43,7 +43,7 @@ export async function getLiveFxRates(): Promise<Record<string, number>> {
     const timeoutId = setTimeout(() => controller.abort(), 4000);
 
     const res = await fetch("https://open.er-api.com/v6/latest/INR", {
-      next: { revalidate: 900 }, // 15 minutes Next.js ISR
+      next: { revalidate: 86400, tags: ["fx-rates"] }, // 24 hours Next.js ISR
       signal: controller.signal,
     });
     clearTimeout(timeoutId);

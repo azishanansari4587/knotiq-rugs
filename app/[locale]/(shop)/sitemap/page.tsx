@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: SitemapProps): Promise<Metada
 
 import { SITE_LINKS, getActiveSocialLinks, getActiveMarketplaceLinks } from "@/lib/site-links";
 
-export const revalidate = 3600; // 1 hour revalidation in sync with sitemap.xml
+export const revalidate = 86400; // 24-hour revalidation in sync with sitemap.xml
 
 export default async function SitemapPage() {
   const now = new Date();

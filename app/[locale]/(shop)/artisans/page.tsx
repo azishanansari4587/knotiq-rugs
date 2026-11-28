@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: ArtisansProps): Promise<Metad
   };
 }
 
-export const revalidate = 60;
+export const revalidate = 86400; // 24-hour ISR cache; on-demand revalidation on artisan updates
 
 export default async function ArtisansDirectoryPage() {
   const artisans = await getActiveArtisans();

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: OffersProps): Promise<Metadat
   };
 }
 
-export const revalidate = 3600; // 1 hour
+export const revalidate = 86400; // 24 hours ISR; on-demand revalidation on offer updates
 
 interface OfferItem {
   id: string;

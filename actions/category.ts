@@ -2,7 +2,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { unstable_cache } from "next/cache";
 import { requireAdmin } from "@/lib/auth-session";
 import { pingIndexNow } from "@/lib/seo/indexnow";
@@ -35,6 +35,9 @@ export async function createCategory(formData: FormData) {
 
         revalidatePath("/admin/categories");
         revalidatePath("/rugs");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
+        try { (revalidateTag as any)("categories", "default"); } catch {}
         await pingIndexNow([`/category/${slug}`, "/rugs"]);
         return { success: true };
     } catch (error) {
@@ -87,6 +90,10 @@ export async function deleteCategory(id: string) {
             where: { id },
         });
         revalidatePath("/admin/categories");
+        revalidatePath("/rugs");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
+        try { (revalidateTag as any)("categories", "default"); } catch {}
         return { success: true };
     } catch (error) {
         console.error("Failed to delete category:", error);
@@ -116,6 +123,10 @@ export async function updateCategory(id: string, formData: FormData) {
 
         revalidatePath("/admin/categories");
         revalidatePath(`/admin/categories/${id}`);
+        revalidatePath("/rugs");
+        revalidatePath("/");
+        revalidatePath("/sitemap.xml");
+        try { (revalidateTag as any)("categories", "default"); } catch {}
         return { success: true };
     } catch (error) {
         console.error("Failed to update category:", error);

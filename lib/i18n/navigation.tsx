@@ -37,7 +37,7 @@ export interface LocalizedLinkProps
  * Automatically prepends the current locale if non-default and not already prefixed.
  */
 export const Link = React.forwardRef<HTMLAnchorElement, LocalizedLinkProps>(function Link(
-  { href, locale: explicitLocale, ...props },
+  { href, locale: explicitLocale, prefetch = false, ...props },
   ref
 ) {
   const currentLocale = usePathLocale();
@@ -61,7 +61,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LocalizedLinkProps>(func
     hrefString = String(href);
   }
 
-  return <NextLink ref={ref} href={hrefString} {...props} />;
+  return <NextLink ref={ref} href={hrefString} prefetch={prefetch} {...props} />;
 });
 
 /**

@@ -116,6 +116,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 }
 
 export const revalidate = 86400; // 24h fallback ISR; on-demand on publish
+export const dynamicParams = false; // Fast 404 for unknown slugs without creating ISR entries
 
 export async function generateStaticParams() {
   const locales = ["en", "ar"];
