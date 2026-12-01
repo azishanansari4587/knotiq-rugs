@@ -120,6 +120,58 @@ export function getCanonicalUrl(path: string): string {
 
 import { stripLocaleFromPath } from "@/lib/i18n/paths";
 import type { Locale } from "@/lib/i18n/config";
+import {
+  getLiveStores,
+  getStoreBySubdomain,
+  STORE_CONFIGS,
+  type StoreSubdomain,
+} from "@/lib/geo-config";
+
+/**
+ * Builds self-referencing canonical URL and complete reciprocal hreflang map
+ * across all LIVE country subdomains (plus x-default -> www).
+ */
+export function buildAlternates(
+  path: string,
+  currentLocale: Locale | string = "en",
+  currentSubdomain: StoreSubdomain = "www"
+): {
+  canonical: string;
+  languages: Record<string, string>;
+} {
+  const { cleanPath } = stripLocaleFromPath(path);
+  const normalized =
+    cleanPath === "/" || cleanPath === ""
+      ? ""
+      : cleanPath.startsWith("/")
+      ? cleanPath
+      : `/${cleanPath}`;
+
+  const enSuffix = normalized;
+  const arSuffix = `/ar${normalized}`;
+
+  const currentStore = getStoreBySubdomain(currentSubdomain);
+  const canonical =
+    currentLocale === "ar"
+      ? `${currentStore.origin}${arSuffix}`
+      : `${currentStore.origin}${enSuffix}`;
+
+  const languages: Record<string, string> = {};
+  for (const store of getLiveStores()) {
+    for (const entry of store.hreflangEntries) {
+      languages[entry.code] = `${store.origin}${
+        entry.locale === "ar" ? arSuffix : enSuffix
+      }`;
+    }
+  }
+
+  languages["x-default"] = `${STORE_CONFIGS.www.origin}${enSuffix}`;
+
+  return {
+    canonical,
+    languages,
+  };
+}
 
 /**
  * Returns canonical and hreflang language alternates for Google / Bing multilingual indexing.
