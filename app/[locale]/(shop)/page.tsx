@@ -1,17 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use strict";
 import Hero from "@/components/home/Hero";
-import RecentlyViewedSection from "@/components/product/RecentlyViewedSection";
 import AudienceGateway from "@/components/home/AudienceGateway";
-import TrustIndicators from "@/components/home/TrustIndicators";
-import CategoryGrid from "@/components/home/CategoryGrid";
-import FeaturedProducts from "@/components/home/FeaturedProducts";
-import ShopByRoom from "@/components/home/ShopByRoom";
-import NewArrivals from "@/components/home/NewArrival";
-import CollectionsShowcase from "@/components/home/CollectionsShowcase";
-import CustomRugCtaBand from "@/components/home/CustomRugCtaBand";
-import AtelierProcessBand from "@/components/home/AtelierProcessBand";
 import dynamic from "next/dynamic";
+const TrustIndicators = dynamic(() => import("@/components/home/TrustIndicators"));
+const CategoryGrid = dynamic(() => import("@/components/home/CategoryGrid"));
+const FeaturedProducts = dynamic(() => import("@/components/home/FeaturedProducts"));
+const ShopByRoom = dynamic(() => import("@/components/home/ShopByRoom"));
+const NewArrivals = dynamic(() => import("@/components/home/NewArrival"));
+const CollectionsShowcase = dynamic(() => import("@/components/home/CollectionsShowcase"));
+const CustomRugCtaBand = dynamic(() => import("@/components/home/CustomRugCtaBand"));
+const AtelierProcessBand = dynamic(() => import("@/components/home/AtelierProcessBand"));
+const RecentlyViewedSection = dynamic(() => import("@/components/product/RecentlyViewedSection"));
 
 const CraftVideoShowcase = dynamic(() => import("@/components/home/CraftVideoShowcase"), {
   loading: () => <div className="w-full bg-[#0E0C0A] min-h-[480px] md:min-h-[640px]" />,

@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/seo";
 
-export const DEFAULT_INDEXNOW_KEY = "700d5f61935e69dd22821b3a622c808d";
+export const DEFAULT_INDEXNOW_KEY = "c1ad6607310e4ee29646201a0025256d";
 
 export interface IndexNowPayload {
   host: string;

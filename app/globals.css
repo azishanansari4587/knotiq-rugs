@@ -485,3 +485,53 @@ html[dir="rtl"] .knotiq-callout {
   border-right: 3px solid var(--accent-gold, #A88A4E);
 }
 
+/* ==========================================================================
+   TOP BAR RUNNING MARQUEE (CONTINUOUS INFINITE TICKER)
+   ========================================================================== */
+
+@keyframes topbar-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes topbar-marquee-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-topbar-marquee {
+  display: flex;
+  width: max-content;
+  animation: topbar-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+html[dir="rtl"] .animate-topbar-marquee {
+  animation: topbar-marquee-rtl 38s linear infinite;
+}
+
+.pause-marquee-on-hover:hover .animate-topbar-marquee,
+.animate-topbar-marquee:hover {
+  animation-play-state: paused;
+}
+
+.mask-marquee {
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-topbar-marquee {
+    animation-play-state: paused;
+  }
+}
+
+

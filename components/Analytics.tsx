@@ -22,10 +22,10 @@ export default function Analytics({ nonce }: { nonce?: string } = {}) {
                 <>
                     <Script
                         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-                        strategy="afterInteractive"
+                        strategy="lazyOnload"
                         nonce={nonce}
                     />
-                    <Script id="google-analytics" strategy="afterInteractive" nonce={nonce}>
+                    <Script id="google-analytics" strategy="lazyOnload" nonce={nonce}>
                         {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
@@ -53,7 +53,7 @@ export default function Analytics({ nonce }: { nonce?: string } = {}) {
 
             {/* --- Metricool Tracker --- */}
             {METRICOOL_HASH && (
-                <Script id="metricool-tracker" strategy="afterInteractive" nonce={nonce}>
+                <Script id="metricool-tracker" strategy="lazyOnload" nonce={nonce}>
                     {`
             function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"${METRICOOL_HASH}"})});
           `}

@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { getCachedSettings } from "@/lib/cache-helpers";
 import NavigationProgress from "@/components/providers/NavigationProgress";
 import dynamic from "next/dynamic";
+
+const MobileBottomNav = dynamic(
+  () => import("@/components/layout/MobileBottomNav")
+);
+
+const LanguageSuggestionBanner = dynamic(
+  () => import("@/components/layout/LanguageSuggestionBanner")
+);
 
 const WhatsAppFloatingButton = dynamic(
   () => import("@/components/layout/WhatsAppFloatingButton")
@@ -82,7 +89,6 @@ import { notFound } from "next/navigation";
 import { isValidLocale, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { I18nProvider } from "@/lib/i18n/context";
-import LanguageSuggestionBanner from "@/components/layout/LanguageSuggestionBanner";
 
 export async function generateStaticParams() {
   return [

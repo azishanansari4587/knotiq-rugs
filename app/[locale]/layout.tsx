@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Playfair_Display, Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "../globals.css";
 
@@ -14,24 +14,6 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -183,14 +165,20 @@ export default async function LocaleLayout({
 
   const schemaJsonString = JSON.stringify(orgWebsiteSchema).replace(/</g, "\\u003c");
 
+  const fontVariables = dir === "rtl"
+    ? `${cormorant.variable} ${inter.variable} ${notoSansArabic.variable}`
+    : `${cormorant.variable} ${inter.variable}`;
+
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <meta name="facebook-domain-verification" content="xgwho38v4fe4kngxbav3djaw3fz9ka" />
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <ConsentInitScript />
       </head>
       <body
-        className={`${cormorant.variable} ${inter.variable} ${playfair.variable} ${geistSans.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased`}
+        className={`${fontVariables} font-sans antialiased`}
         suppressHydrationWarning
       >
         <script

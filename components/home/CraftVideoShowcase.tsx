@@ -205,7 +205,7 @@ export default function CraftVideoShowcase() {
             <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed mb-4">
               Step inside our Bhadohi atelier. Every strand of New Zealand wool, organic cotton, and hand-spun jute is knotted by master weavers honoring living generational weaving heritage.
             </p>
-            <div className="flex items-center gap-6 text-xs tracking-wider uppercase text-stone-400">
+            <div className="flex items-center gap-6 text-xs tracking-wider uppercase text-stone-300">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-accent-gold" /> 100% Handcrafted
               </span>

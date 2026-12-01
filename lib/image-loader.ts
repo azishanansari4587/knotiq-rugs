@@ -23,7 +23,7 @@ export default function imageLoader({ src, width, quality }: ImageLoaderProps): 
     const prefix = src.slice(0, uploadIndex + marker.length);
     const rest = src.slice(uploadIndex + marker.length);
 
-    const q = quality || 'auto';
+    const q = quality || 'auto:good';
     const transforms = `f_auto,q_${q},w_${width},c_limit`;
 
     // Strip legacy query params

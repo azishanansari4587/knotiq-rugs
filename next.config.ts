@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     cpus: 1,
-    inlineCss: true,
     optimizePackageImports: [
       "lucide-react",
       "date-fns",
@@ -152,6 +151,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:file(favicon.ico|icon.png|apple-icon.png|logo.png|og-image.jpg)",
         headers: [
           {
             key: "Cache-Control",

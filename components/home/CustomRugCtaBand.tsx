@@ -62,7 +62,7 @@ export default function CustomRugCtaBand() {
                   <h3 className="text-white font-serif text-lg font-medium mb-1">
                     {tHome("customCta.pillar1Title")}
                   </h3>
-                  <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
+                  <p className="text-stone-300 text-xs sm:text-sm font-light leading-relaxed">
                     {tHome("customCta.pillar1Desc")}
                   </p>
                 </div>
@@ -78,7 +78,7 @@ export default function CustomRugCtaBand() {
                   <h3 className="text-white font-serif text-lg font-medium mb-1">
                     {tHome("customCta.pillar2Title")}
                   </h3>
-                  <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
+                  <p className="text-stone-300 text-xs sm:text-sm font-light leading-relaxed">
                     {tHome("customCta.pillar2Desc")}
                   </p>
                 </div>
@@ -94,7 +94,7 @@ export default function CustomRugCtaBand() {
                   <h3 className="text-white font-serif text-lg font-medium mb-1">
                     Studio Strike-Off Sample Approval
                   </h3>
-                  <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
+                  <p className="text-stone-300 text-xs sm:text-sm font-light leading-relaxed">
                     Receive a physical hand-knotted 1 &times; 1 ft strike-off swatch for touch, pile density, and lighting verification before loom warping.
                   </p>
                 </div>

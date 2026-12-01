@@ -52,6 +52,9 @@ export function buildCspPolicy(nonce?: string): {
     "https://upload-widget.cloudinary.com",
     // CDNs
     "https://cdnjs.cloudflare.com",
+    // Cloudflare Web Analytics
+    "https://static.cloudflareinsights.com",
+    "https://cloudflareinsights.com",
   ];
 
   if (nonce) {
@@ -139,6 +142,9 @@ export function buildCspPolicy(nonce?: string): {
       "https://*.cloudinary.com",
       "https://widget.cloudinary.com",
       "https://upload-widget.cloudinary.com",
+      // Cloudflare Web Analytics beacon
+      "https://cloudflareinsights.com",
+      "https://*.cloudflareinsights.com",
       // Local development HMR & WebSockets
       ...(isDev
         ? ["ws://localhost:*", "http://localhost:*", "ws://127.0.0.1:*", "http://127.0.0.1:*"]

@@ -79,10 +79,10 @@ export default function HeroClient({ data }: HeroClientProps) {
               {displayImages.map((src, index) => (
                 <div className="relative flex-[0_0_100%] min-w-0 h-full w-full" key={index}>
                   <Image
-                    src={getOptimizedImageUrl(src, { width: 2000, quality: 85 })}
+                    src={src}
                     alt={`Knotiq Rugs handcrafted luxury rug interior - slide ${index + 1}`}
                     fill
-                    sizes="100vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
                     className="object-cover object-center"
                     priority={index === 0}
                     fetchPriority={index === 0 ? "high" : "auto"}
@@ -97,10 +97,10 @@ export default function HeroClient({ data }: HeroClientProps) {
         ) : (
           <div className="relative h-full w-full">
             <Image
-              src={getOptimizedImageUrl(displayImages[0], { width: 2000, quality: 85 })}
+              src={displayImages[0]}
               alt="Knotiq Rugs handcrafted luxury rug interior in Bhadohi"
               fill
-              sizes="100vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
               className="object-cover object-center"
               priority
               fetchPriority="high"

@@ -105,32 +105,40 @@ export default function Header({ settings }: HeaderProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
-  // Single Slim Announcement Line (No Emojis, Quiet Luxury, 3 Messages)
+  // Top Bar Announcements (Continuous Marquee Ticker)
   const announcements = useMemo(() => {
-    const list = [
+    const defaultList = [
       tNav("announcements.0"),
       tNav("announcements.1"),
       tNav("announcements.2"),
     ];
+
     if (settings?.announcementEnabled && settings?.announcementText?.trim()) {
       const custom = settings.announcementText.trim();
-      if (!list.includes(custom)) {
-        return [custom, list[1], list[2]];
+      // Support pipe or newline-separated custom announcements from Admin
+      const customItems = custom
+        .split(/[|\n]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      if (customItems.length > 0) {
+        return [...customItems, ...defaultList.filter((item) => !customItems.includes(item))];
       }
     }
-    return list;
+    return defaultList;
   }, [settings?.announcementEnabled, settings?.announcementText, tNav]);
 
-  const [announcementIdx, setAnnouncementIdx] = useState(0);
-  const [isAnnouncementPaused, setIsAnnouncementPaused] = useState(false);
-
-  useEffect(() => {
-    if (announcements.length <= 1 || isAnnouncementPaused) return;
-    const interval = setInterval(() => {
-      setAnnouncementIdx((prev) => (prev + 1) % announcements.length);
-    }, 4800);
-    return () => clearInterval(interval);
-  }, [announcements.length, isAnnouncementPaused]);
+  // Ensure ample items in the track so marquee never leaves empty space on any screen size
+  const marqueeItems = useMemo(() => {
+    if (announcements.length === 0) return [];
+    if (announcements.length === 1) {
+      return [announcements[0], announcements[0], announcements[0], announcements[0]];
+    }
+    if (announcements.length === 2) {
+      return [...announcements, ...announcements];
+    }
+    return announcements;
+  }, [announcements]);
 
   // Search logic
   const [searchQuery, setSearchQuery] = useState("");
@@ -183,29 +191,63 @@ export default function Header({ settings }: HeaderProps) {
         isVisible ? "translate-y-0" : "-translate-y-full"
       } ${headerContainerClass}`}
     >
-      {/* 1. SINGLE SLIM ANNOUNCEMENT BAR (ROTATING, NO EMOJIS, QUIET LUXURY) */}
+      {/* 1. TOP BAR ANNOUNCEMENT MARQUEE (CONTINUOUS RUNNING TICKER, PAUSE ON HOVER) */}
       <div
-        className={`w-full py-1.5 px-4 sm:px-8 lg:px-12 border-b transition-colors select-none overflow-hidden ${
+        className={`w-full py-1.5 px-4 sm:px-8 lg:px-12 border-b transition-colors select-none overflow-hidden pause-marquee-on-hover ${
           isTransparent
             ? "border-white/10 bg-black/25 text-white/90"
             : "border-line bg-surface text-ink-muted"
         }`}
-        onMouseEnter={() => setIsAnnouncementPaused(true)}
-        onMouseLeave={() => setIsAnnouncementPaused(false)}
+        aria-label="Announcements"
       >
         <div className="max-w-[1280px] mx-auto flex items-center justify-between min-h-[24px]">
-          {/* Left spacer for visual balance with right switchers */}
+          {/* Left spacer for visual balance with right switchers on desktop */}
           <div className="hidden lg:block w-48 shrink-0" />
 
-          {/* Center Announcement */}
-          <div className="flex-1 text-center overflow-hidden px-2">
-            <p className="text-[11px] sm:text-xs font-normal tracking-wide transition-opacity duration-300 font-sans truncate">
-              {announcements[announcementIdx]}
-            </p>
+          {/* Center Announcement Marquee */}
+          <div className="flex-1 overflow-hidden px-2 relative mask-marquee">
+            <div className="flex w-max items-center">
+              {/* Primary Sequence (Accessible to Screen Readers) */}
+              <div className="flex shrink-0 items-center animate-topbar-marquee">
+                {marqueeItems.map((text, idx) => (
+                  <div key={`ann-primary-${idx}`} className="flex items-center shrink-0">
+                    <span className="text-[11px] sm:text-xs font-normal tracking-wider font-sans whitespace-nowrap">
+                      {text}
+                    </span>
+                    <span
+                      className="mx-4 sm:mx-6 text-accent-terracotta/75 text-[10px] select-none"
+                      aria-hidden="true"
+                    >
+                      ✦
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Duplicate Sequence (Seamless Infinite Loop, Hidden from Screen Readers) */}
+              <div
+                className="flex shrink-0 items-center animate-topbar-marquee"
+                aria-hidden="true"
+              >
+                {marqueeItems.map((text, idx) => (
+                  <div key={`ann-dup-${idx}`} className="flex items-center shrink-0">
+                    <span className="text-[11px] sm:text-xs font-normal tracking-wider font-sans whitespace-nowrap">
+                      {text}
+                    </span>
+                    <span
+                      className="mx-4 sm:mx-6 text-accent-terracotta/75 text-[10px] select-none"
+                      aria-hidden="true"
+                    >
+                      ✦
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Right: Currency & Language Switchers (Desktop/Tablet TopBar) */}
-          <div className="hidden sm:flex items-center justify-end gap-2 w-auto lg:w-48 shrink-0">
+          <div className="hidden sm:flex items-center justify-end gap-2 w-auto lg:w-48 shrink-0 z-10">
             <LanguageSwitcher
               textColor={isTransparent ? "text-white" : "text-ink"}
               className={`py-0.5 px-2 text-[11px] h-6 border-current/20 ${
