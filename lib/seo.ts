@@ -174,34 +174,6 @@ export function buildAlternates(
 }
 
 /**
- * Returns canonical and hreflang language alternates for Google / Bing multilingual indexing.
- * English is default root (/path), non-default locales are prefixed (e.g. /ar/path).
- */
-export function getLocalizedAlternates(path: string, currentLocale: Locale | string = "en"): {
-  canonical: string;
-  languages: {
-    en: string;
-    ar: string;
-    "x-default": string;
-  };
-} {
-  const { cleanPath } = stripLocaleFromPath(path);
-  const normalized = cleanPath === "/" || cleanPath === "" ? "" : cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
-
-  const enUrl = `${SITE_URL}${normalized}`;
-  const arUrl = `${SITE_URL}/ar${normalized}`;
-
-  return {
-    canonical: currentLocale === "ar" ? arUrl : enUrl,
-    languages: {
-      en: enUrl,
-      ar: arUrl,
-      "x-default": enUrl,
-    },
-  };
-}
-
-/**
  * Returns standard OpenGraph locale and alternate locale tags.
  */
 export function getOpenGraphLocales(currentLocale: Locale | string = "en"): {

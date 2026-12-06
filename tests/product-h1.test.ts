@@ -57,7 +57,7 @@ describe("Product Page SEO & H1 Tag Assurance", () => {
 
   test("Product Page Suspense fallback contains semantic h1 tag", () => {
     const pageSrc = fs.readFileSync(
-      path.join(__dirname, "../app/[locale]/(shop)/product/[slug]/page.tsx"),
+      path.join(__dirname, "../app/[store]/[locale]/(shop)/product/[slug]/page.tsx"),
       "utf8"
     );
     assert.match(
@@ -69,7 +69,7 @@ describe("Product Page SEO & H1 Tag Assurance", () => {
 
   test("Product loading skeleton contains semantic h1 tag for early crawling", () => {
     const loadingSrc = fs.readFileSync(
-      path.join(__dirname, "../app/[locale]/(shop)/product/[slug]/loading.tsx"),
+      path.join(__dirname, "../app/[store]/[locale]/(shop)/product/[slug]/loading.tsx"),
       "utf8"
     );
     assert.match(

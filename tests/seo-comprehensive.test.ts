@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { SITE_URL, getCanonicalUrl, getLocalizedAlternates } from "../lib/seo";
+import { SITE_URL, getCanonicalUrl, buildAlternates } from "../lib/seo";
 import { resolveProductSpecs, buildProductJsonLd, generateProductMetaTitle, generateProductMetaDescription } from "../lib/seo/product-seo";
 import { parseKeyTakeaways, serializeKeyTakeaways, countWords, extractQuickAnswerFromHtml } from "../lib/blog-quick-answer";
 import sitemap from "../app/sitemap";
@@ -24,27 +24,29 @@ describe("PHASE 4 — Technical SEO: Canonical & Hreflang Integrity", () => {
     assert.equal(canonicalProduct, "https://www.knotiqrugs.com/product/verdana-rug");
   });
 
-  it("produces reciprocal bidirectional hreflang alternates (en, ar, and x-default)", () => {
-    // English page alternates
-    const enAlternates = getLocalizedAlternates("/rugs", "en");
-    assert.equal(enAlternates.canonical, "https://www.knotiqrugs.com/rugs");
-    assert.equal(enAlternates.languages.en, "https://www.knotiqrugs.com/rugs");
-    assert.equal(enAlternates.languages.ar, "https://www.knotiqrugs.com/ar/rugs");
-    assert.equal(enAlternates.languages["x-default"], "https://www.knotiqrugs.com/rugs");
+  it("produces reciprocal bidirectional hreflang alternates across live stores and x-default", () => {
+    // English page alternates on ae subdomain
+    const aeEnAlternates = buildAlternates("/rugs", "en", "ae");
+    assert.equal(aeEnAlternates.canonical, "https://ae.knotiqrugs.com/rugs");
+    assert.equal(aeEnAlternates.languages["en-AE"], "https://ae.knotiqrugs.com/rugs");
+    assert.equal(aeEnAlternates.languages["ar-AE"], "https://ae.knotiqrugs.com/ar/rugs");
+    assert.equal(aeEnAlternates.languages["en-IN"], "https://in.knotiqrugs.com/rugs");
+    assert.equal(aeEnAlternates.languages["x-default"], "https://www.knotiqrugs.com/rugs");
 
-    // Arabic page alternates (canonical must point to /ar/rugs, but hreflang mappings are identical)
-    const arAlternates = getLocalizedAlternates("/rugs", "ar");
-    assert.equal(arAlternates.canonical, "https://www.knotiqrugs.com/ar/rugs");
-    assert.equal(arAlternates.languages.en, "https://www.knotiqrugs.com/rugs");
-    assert.equal(arAlternates.languages.ar, "https://www.knotiqrugs.com/ar/rugs");
-    assert.equal(arAlternates.languages["x-default"], "https://www.knotiqrugs.com/rugs");
+    // Arabic page alternates (canonical must point to /ar/rugs, hreflang mappings are identical)
+    const aeArAlternates = buildAlternates("/rugs", "ar", "ae");
+    assert.equal(aeArAlternates.canonical, "https://ae.knotiqrugs.com/ar/rugs");
+    assert.equal(aeArAlternates.languages["en-AE"], "https://ae.knotiqrugs.com/rugs");
+    assert.equal(aeArAlternates.languages["ar-AE"], "https://ae.knotiqrugs.com/ar/rugs");
+    assert.equal(aeArAlternates.languages["x-default"], "https://www.knotiqrugs.com/rugs");
   });
 
   it("ensures localized alternates on homepage point to root and /ar", () => {
-    const homeAlternates = getLocalizedAlternates("/", "en");
+    const homeAlternates = buildAlternates("/", "en", "www");
     assert.equal(homeAlternates.canonical, "https://www.knotiqrugs.com");
-    assert.equal(homeAlternates.languages.en, "https://www.knotiqrugs.com");
-    assert.equal(homeAlternates.languages.ar, "https://www.knotiqrugs.com/ar");
+    assert.equal(homeAlternates.languages["en-AE"], "https://ae.knotiqrugs.com");
+    assert.equal(homeAlternates.languages["ar-AE"], "https://ae.knotiqrugs.com/ar");
+    assert.equal(homeAlternates.languages["en-IN"], "https://in.knotiqrugs.com");
     assert.equal(homeAlternates.languages["x-default"], "https://www.knotiqrugs.com");
   });
 });
@@ -223,10 +225,10 @@ describe("PHASE 4 — Mixed-Content & Transport Security Defense", () => {
     const canonical = getCanonicalUrl("/collections");
     assert.ok(!canonical.startsWith("http://"), "Canonical must never be http://");
 
-    const alternates = getLocalizedAlternates("/collections", "en");
+    const alternates = buildAlternates("/collections", "en", "www");
     assert.ok(!alternates.canonical.startsWith("http://"), "Alternates canonical must be https://");
-    assert.ok(!alternates.languages.en.startsWith("http://"), "Alternate en must be https://");
-    assert.ok(!alternates.languages.ar.startsWith("http://"), "Alternate ar must be https://");
-    assert.ok(!alternates.languages["x-default"].startsWith("http://"), "Alternate x-default must be https://");
+    for (const url of Object.values(alternates.languages)) {
+      assert.ok(!url.startsWith("http://"), `Alternate ${url} must be https://`);
+    }
   });
 });

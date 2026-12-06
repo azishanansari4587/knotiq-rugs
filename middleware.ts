@@ -141,17 +141,10 @@ export async function middleware(request: NextRequest) {
       cleanPath = pathname;
     }
 
-    // Homepage SPIKE: route "/" and "/ar" through internal /[store]/[locale] for static/ISR per store
-    if (cleanPath === '/' && (locale === 'en' || locale === 'ar')) {
-      isRewrite = true;
-      rewriteUrl = request.nextUrl.clone();
-      rewriteUrl.pathname = `/${storeSubdomain}/${locale}`;
-    } else if (!firstSegment || !isValidLocale(firstSegment)) {
-      // Non-homepage paths without locale prefix -> rewrite to /en/...
-      isRewrite = true;
-      rewriteUrl = request.nextUrl.clone();
-      rewriteUrl.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`;
-    }
+    // Route all public/shop/cart/checkout/auth paths through internal /[store]/[locale]/...
+    isRewrite = true;
+    rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = `/${storeSubdomain}/${locale}${cleanPath === '/' ? '' : cleanPath}`;
   }
 
   // 4. GENERATE CRYPTOGRAPHIC NONCE & CSP HEADER
@@ -163,6 +156,8 @@ export async function middleware(request: NextRequest) {
   }
   requestHeaders.set('x-pathname', pathname);
   requestHeaders.set('x-locale', locale);
+  // Anti-spoofing: always delete any client-supplied x-store-subdomain before setting
+  requestHeaders.delete('x-store-subdomain');
   requestHeaders.set('x-store-subdomain', storeSubdomain);
 
   // Build unified CSP policy (nonce strictly scoped to admin; static allowed-origins for public/shop)
@@ -213,6 +208,15 @@ export async function middleware(request: NextRequest) {
       isReportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
       cspPolicy
     );
+  }
+
+  // 9. PREVIEW & OPTIONAL SUBDOMAIN NOINDEX GUARD
+  const isPreviewHost =
+    hostname.endsWith('.vercel.app') || process.env.VERCEL_ENV === 'preview';
+  const isSubdomainNoindex =
+    process.env.GEO_SUBDOMAINS_NOINDEX === 'true' && storeSubdomain !== 'www';
+  if (isPreviewHost || isSubdomainNoindex) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
   return response;

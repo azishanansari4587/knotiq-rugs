@@ -12,12 +12,18 @@ import { buildAlternates } from "../lib/seo";
 import { middleware } from "../middleware";
 
 const ORIGINAL_GEO_FLAG = process.env.GEO_REDIRECT_ENABLED;
+const ORIGINAL_SUBDOMAIN_NOINDEX = process.env.GEO_SUBDOMAINS_NOINDEX;
 
 afterEach(() => {
   if (ORIGINAL_GEO_FLAG === undefined) {
     delete process.env.GEO_REDIRECT_ENABLED;
   } else {
     process.env.GEO_REDIRECT_ENABLED = ORIGINAL_GEO_FLAG;
+  }
+  if (ORIGINAL_SUBDOMAIN_NOINDEX === undefined) {
+    delete process.env.GEO_SUBDOMAINS_NOINDEX;
+  } else {
+    process.env.GEO_SUBDOMAINS_NOINDEX = ORIGINAL_SUBDOMAIN_NOINDEX;
   }
 });
 
@@ -40,11 +46,37 @@ describe("Geo Routing Config", () => {
     assert.equal(getTargetSubdomainForCountry(null), null);
   });
 
-  it("identifies search engine and AI bots accurately", () => {
-    assert.equal(isBotUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"), true);
-    assert.equal(isBotUserAgent("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"), true);
-    assert.equal(isBotUserAgent("GPTBot/1.0"), true);
-    assert.equal(isBotUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0"), false);
+  it("identifies search engine, social, and audit bots while ignoring normal in-app browsers", () => {
+    const bots = [
+      "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+      "Twitterbot/1.0",
+      "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+      "Pinterest/0.2 (+https://www.pinterest.com/bot.html)",
+      "WhatsApp/2.23.20.0 A",
+      "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)",
+      "AdsBot-Google (+http://www.google.com/adsbot.html)",
+      "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 PageSpeed/1.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1)",
+      "DuckDuckBot/1.0; (+http://duckduckgo.com/duckduckbot.html)",
+      "GPTBot/1.0",
+    ];
+    for (const ua of bots) {
+      assert.equal(isBotUserAgent(ua), true, `Expected bot UA to match: ${ua}`);
+    }
+
+    const normalBrowsers = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+      "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21A329 [FBAN/FBIOS;FBAV/440.0.0.0;FBBV/123456;FBMD/iPhone;FBSN/iOS;FBSV/17.0]",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21A329 Instagram 305.0.0.0",
+    ];
+    for (const ua of normalBrowsers) {
+      assert.equal(isBotUserAgent(ua), false, `Expected normal browser UA NOT to match: ${ua}`);
+    }
   });
 
   it("bypasses localhost and Vercel preview domains", () => {
@@ -76,6 +108,25 @@ describe("Geo Routing Config", () => {
     // Non-live stores excluded from hreflang
     assert.equal(alt.languages["en-US"], undefined);
     assert.equal(alt.languages["en-GB"], undefined);
+  });
+
+  it("guarantees full hreflang reciprocity across all live stores and x-default on www", () => {
+    const baseline = buildAlternates("/rugs", "en", "www");
+    assert.ok(baseline.languages["en-AE"]);
+    assert.ok(baseline.languages["ar-AE"]);
+    assert.ok(baseline.languages["en-IN"]);
+    assert.equal(baseline.languages["x-default"], "https://www.knotiqrugs.com/rugs");
+
+    for (const store of LIVE_STORE_SUBDOMAINS) {
+      for (const locale of ["en", "ar"] as const) {
+        const current = buildAlternates("/rugs", locale, store);
+        assert.deepEqual(
+          current.languages,
+          baseline.languages,
+          `Hreflang map on ${store}/${locale} must match www reciprocally`
+        );
+      }
+    }
   });
 });
 
@@ -203,5 +254,67 @@ describe("Middleware Geo Redirect & Rewrites", () => {
     assert.equal(resAr.status, 200);
     assert.equal(resAr.headers.get("x-middleware-rewrite"), "https://ae.knotiqrugs.com/ae/ar");
     assert.equal(resAr.headers.get("set-cookie"), null);
+  });
+
+  it("rewrites /x and /ar/x to /[store]/[locale]/x and preserves /en/x -> /x 301", async () => {
+    const enStripReq = new NextRequest("https://ae.knotiqrugs.com/en/rugs?size=8x10", {
+      headers: { host: "ae.knotiqrugs.com", "x-forwarded-proto": "https" },
+    });
+    const enStripRes = await middleware(enStripReq);
+    assert.equal(enStripRes.status, 301);
+    assert.equal(enStripRes.headers.get("location"), "https://ae.knotiqrugs.com/rugs?size=8x10");
+
+    const arReq = new NextRequest("https://in.knotiqrugs.com/ar/rugs", {
+      headers: { host: "in.knotiqrugs.com", "x-forwarded-proto": "https" },
+    });
+    const arRes = await middleware(arReq);
+    assert.equal(arRes.status, 200);
+    assert.equal(arRes.headers.get("x-middleware-rewrite"), "https://in.knotiqrugs.com/in/ar/rugs");
+
+    const defaultReq = new NextRequest("https://www.knotiqrugs.com/product/sample-rug", {
+      headers: { host: "www.knotiqrugs.com", "x-forwarded-proto": "https" },
+    });
+    const defaultRes = await middleware(defaultReq);
+    assert.equal(defaultRes.status, 200);
+    assert.equal(defaultRes.headers.get("x-middleware-rewrite"), "https://www.knotiqrugs.com/www/en/product/sample-rug");
+  });
+
+  it("overwrites spoofed incoming x-store-subdomain header", async () => {
+    const spoofReq = new NextRequest("https://www.knotiqrugs.com/rugs", {
+      headers: {
+        host: "www.knotiqrugs.com",
+        "x-forwarded-proto": "https",
+        "x-store-subdomain": "ae",
+      },
+    });
+    const spoofRes = await middleware(spoofReq);
+    assert.equal(spoofRes.status, 200);
+    assert.equal(spoofRes.headers.get("x-middleware-rewrite"), "https://www.knotiqrugs.com/www/en/rugs");
+    // Verify forwarded request header override set by NextResponse.rewrite
+    assert.equal(spoofRes.headers.get("x-middleware-request-x-store-subdomain"), "www");
+  });
+
+  it("sets X-Robots-Tag noindex on Vercel preview hosts and when GEO_SUBDOMAINS_NOINDEX is enabled", async () => {
+    const previewReq = new NextRequest("https://knotiq-git-feat.vercel.app/", {
+      headers: { host: "knotiq-git-feat.vercel.app", "x-forwarded-proto": "https" },
+    });
+    const previewRes = await middleware(previewReq);
+    assert.equal(previewRes.headers.get("x-robots-tag"), "noindex, nofollow");
+
+    const prodWwwReq = new NextRequest("https://www.knotiqrugs.com/", {
+      headers: { host: "www.knotiqrugs.com", "x-forwarded-proto": "https" },
+    });
+    const prodWwwRes = await middleware(prodWwwReq);
+    assert.equal(prodWwwRes.headers.get("x-robots-tag"), null);
+
+    process.env.GEO_SUBDOMAINS_NOINDEX = "true";
+    const aeNoindexReq = new NextRequest("https://ae.knotiqrugs.com/", {
+      headers: { host: "ae.knotiqrugs.com", "x-forwarded-proto": "https" },
+    });
+    const aeNoindexRes = await middleware(aeNoindexReq);
+    assert.equal(aeNoindexRes.headers.get("x-robots-tag"), "noindex, nofollow");
+
+    const wwwStillIndexableRes = await middleware(prodWwwReq);
+    assert.equal(wwwStillIndexableRes.headers.get("x-robots-tag"), null);
   });
 });

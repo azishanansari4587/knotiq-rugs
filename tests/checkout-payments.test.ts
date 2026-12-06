@@ -282,7 +282,7 @@ describe("Checkout Rebuild & Payment Lifecycle Test Suite", () => {
 
   it("verifies checkout SSR page resolves user-currency cookie and recalculates in patron currency", () => {
     const checkoutPageContent = fs.readFileSync(
-      path.join(process.cwd(), "app/[locale]/(shop)/checkout/page.tsx"),
+      path.join(process.cwd(), "app/[store]/[locale]/(shop)/checkout/page.tsx"),
       "utf8"
     );
     assert.ok(
@@ -356,7 +356,7 @@ describe("Checkout Rebuild & Payment Lifecycle Test Suite", () => {
 
     // 2. CheckoutPage reads user-coupon cookie and resolvedParams.coupon
     const checkoutPageContent = fs.readFileSync(
-      path.join(process.cwd(), "app/[locale]/(shop)/checkout/page.tsx"),
+      path.join(process.cwd(), "app/[store]/[locale]/(shop)/checkout/page.tsx"),
       "utf8"
     );
     assert.ok(

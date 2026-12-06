@@ -111,7 +111,7 @@ export const COUNTRY_TO_SUBDOMAIN: Record<string, StoreSubdomain> = {
 };
 
 const BOT_USER_AGENT_REGEX =
-  /googlebot|adsbot-google|mediapartners-google|apis-google|google-inspectiontool|bingbot|msnbot|bingpreview|adidxbot|slurp|duckduckbot|baiduspider|yandexbot|sogou|exabot|facebot|ia_archiver|applebot|twitterbot|linkedinbot|whatsapp|telegrambot|pinterest|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|oai-searchbot|chatgpt-user|perplexitybot|claudebot|claude-searchbot|google-extended|ccbot|diffbot|crawler|spider|bot\b/i;
+  /googlebot|adsbot|mediapartners-google|apis-google|google-inspectiontool|chrome-lighthouse|pagespeed|bingbot|msnbot|bingpreview|adidxbot|slurp|duckduckbot|baiduspider|yandexbot|sogou|exabot|facebookexternalhit|facebot|twitterbot|linkedinbot|pinterest|whatsapp|slackbot|applebot|ia_archiver|telegrambot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|oai-searchbot|chatgpt-user|perplexitybot|claudebot|claude-searchbot|google-extended|ccbot|diffbot|crawler|spider|bot\b/i;
 
 export function isBotUserAgent(userAgent: string | null | undefined): boolean {
   if (!userAgent) return false;

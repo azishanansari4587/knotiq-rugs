@@ -80,7 +80,7 @@ describe("Cart and Checkout Connection & Single Pricing Authority Suite", () => 
 
     // CheckoutPage reads user-coupon cookie and searchParams
     const checkoutPageSource = fs.readFileSync(
-      path.join(process.cwd(), "app/[locale]/(shop)/checkout/page.tsx"),
+      path.join(process.cwd(), "app/[store]/[locale]/(shop)/checkout/page.tsx"),
       "utf8"
     );
     assert.ok(
@@ -350,7 +350,7 @@ describe("Cart and Checkout Connection & Single Pricing Authority Suite", () => 
   // -------------------------------------------------------------------------
   it("verifies ShopLayout loads the 'checkout' namespace to prevent raw translation keys", () => {
     const layoutCode = fs.readFileSync(
-      path.join(process.cwd(), "app/[locale]/(shop)/layout.tsx"),
+      path.join(process.cwd(), "app/[store]/[locale]/(shop)/layout.tsx"),
       "utf8"
     );
     assert.ok(
