@@ -80,11 +80,12 @@ export default function RugSizeSelector({
 
   // Determine initial active shape (from URL if valid, else a shape that has DB sizes, preferring Rectangle)
   const getInitialShape = (): Shape => {
-    if (urlShapeParam && shapes.includes(urlShapeParam as Shape)) {
-      return urlShapeParam as Shape;
-    }
     const withSizes = shapes.filter((s) => sizesFor(s).length > 0);
     const pool = withSizes.length > 0 ? withSizes : shapes;
+    // URL shape is honoured only if it actually has DB sizes (stale ?shape=Round must not hide everything)
+    if (urlShapeParam && pool.includes(urlShapeParam as Shape)) {
+      return urlShapeParam as Shape;
+    }
     if (pool.includes("Rectangle")) {
       return "Rectangle";
     }
@@ -106,17 +107,6 @@ export default function RugSizeSelector({
 
   // Current sizes for the selected shape (DB only)
   const variants = sizesFor(activeShape);
-
-  // TEMP-DEBUG: remove once the size dropdown is confirmed working
-  if (process.env.NODE_ENV !== "production") {
-    console.debug("[RugSizeSelector]", {
-      activeShape,
-      selectedColor,
-      shapes,
-      rows: productVariants.map((v) => [v.color, v.shape, v.size]),
-      shown: variants.map((v) => v.size_ft),
-    });
-  }
 
   // Restore selection from URL on initial mount
   useEffect(() => {
