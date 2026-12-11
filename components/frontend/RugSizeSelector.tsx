@@ -112,18 +112,6 @@ export default function RugSizeSelector({
   // Current sizes for the selected shape (DB only)
   const variants = sizesFor(activeShape);
 
-  // TEMP-DEBUG: remove once the size dropdown is confirmed working
-  if (process.env.NODE_ENV !== "production") {
-    console.log("[RugSizeSelector]", JSON.stringify({
-      activeShape,
-      selectedColor,
-      adminShapes,
-      tabs: shapes,
-      rows: productVariants.map((v) => [v.color, v.shape, v.size]),
-      shown: variants.map((v) => v.size_ft),
-    }));
-  }
-
   // Restore selection from URL on initial mount
   useEffect(() => {
     if (urlSizeParam) {
@@ -184,7 +172,9 @@ export default function RugSizeSelector({
       url.searchParams.delete("l");
       url.searchParams.delete("unit");
     }
-    window.history.replaceState({}, "", url.toString());
+    // Native call (not Next's patched one) so the router doesn't re-render the page and jump to top on every click;
+    // keep the existing history.state so Next's internal state stays intact.
+    History.prototype.replaceState.call(window.history, window.history.state, "", url.toString());
   };
 
   // Handle shape change
