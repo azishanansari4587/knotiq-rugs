@@ -151,7 +151,7 @@ export function getDbSizesForShape(
 
   for (const v of variants || []) {
     const raw = (v.size || "").toLowerCase();
-    if (!raw || /sample|swatch|custom|"/.test(raw)) continue;
+    if (!raw || /sample|swatch|custom/.test(raw)) continue;
     if (color && (v.color || "").trim().toLowerCase() !== color.trim().toLowerCase()) continue;
 
     // Mixed strings like "90 × 150 CM / 3 x 5 ft" or "2 x 3 ft (60 x 90 cm)": prefer the ft pair, else the cm pair.

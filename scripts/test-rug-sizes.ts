@@ -25,12 +25,15 @@ const mixed = [
   { size: "90 × 150 CM / 3 x 5 ft", shape: "Rectangle", color: "A" },
   { size: "150x240 cm", shape: "Rectangle", color: "A" },
   { size: "6'x9'", shape: "Rectangle", color: "A" },
+  { size: '120 × 180 CM / 47" × 71"', shape: "Rectangle", color: "A" },
+  { size: '18" x 18"', shape: "Sample", color: "A" },
 ];
 assert.deepStrictEqual(getDbSizesForShape(mixed, "Irregular", "A"), [{ size_ft: "2 x 3", size_cm: "60 x 90" }]);
 assert.deepStrictEqual(
   getDbSizesForShape(mixed, "Rectangle", "A"),
   [
     { size_ft: "3 x 5", size_cm: "90 x 150" },
+    { size_ft: "4 x 6", size_cm: "120 x 180" },
     { size_ft: "5 x 8", size_cm: "150 x 240" },
     { size_ft: "6 x 9", size_cm: "180 x 270" },
   ]
