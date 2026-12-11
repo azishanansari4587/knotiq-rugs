@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Ruler, Check, ArrowRight, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  ALL_SHAPES,
   Shape,
   SelectedRugSize,
   getDbSizesForShape,
@@ -65,8 +66,8 @@ export default function RugSizeSelector({
   const searchParams = useSearchParams();
   const componentId = useId();
 
-  // Normalize available shapes
-  const shapes: Shape[] = normalizeAvailableShapes(rawAvailableShapes);
+  // Shapes enabled by admin for this product
+  const adminShapes: Shape[] = normalizeAvailableShapes(rawAvailableShapes);
 
   // URL search params reading for restoration
   const urlShapeParam = searchParams.get("shape");
@@ -77,6 +78,9 @@ export default function RugSizeSelector({
 
   // Sizes come only from this product's DB variants (for the selected color)
   const sizesFor = (shape: Shape) => getDbSizesForShape(productVariants, shape, selectedColor);
+
+  // Tabs = admin-enabled shapes + any shape that has DB sizes, so a saved DB size is never hidden
+  const shapes: Shape[] = ALL_SHAPES.filter((s) => adminShapes.includes(s) || sizesFor(s).length > 0);
 
   // Determine initial active shape (from URL if valid, else a shape that has DB sizes, preferring Rectangle)
   const getInitialShape = (): Shape => {
@@ -107,6 +111,18 @@ export default function RugSizeSelector({
 
   // Current sizes for the selected shape (DB only)
   const variants = sizesFor(activeShape);
+
+  // TEMP-DEBUG: remove once the size dropdown is confirmed working
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[RugSizeSelector]", JSON.stringify({
+      activeShape,
+      selectedColor,
+      adminShapes,
+      tabs: shapes,
+      rows: productVariants.map((v) => [v.color, v.shape, v.size]),
+      shown: variants.map((v) => v.size_ft),
+    }));
+  }
 
   // Restore selection from URL on initial mount
   useEffect(() => {
