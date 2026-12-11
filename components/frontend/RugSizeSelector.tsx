@@ -107,6 +107,17 @@ export default function RugSizeSelector({
   // Current sizes for the selected shape (DB only)
   const variants = sizesFor(activeShape);
 
+  // TEMP-DEBUG: remove once the size dropdown is confirmed working
+  if (process.env.NODE_ENV !== "production") {
+    console.debug("[RugSizeSelector]", {
+      activeShape,
+      selectedColor,
+      shapes,
+      rows: productVariants.map((v) => [v.color, v.shape, v.size]),
+      shown: variants.map((v) => v.size_ft),
+    });
+  }
+
   // Restore selection from URL on initial mount
   useEffect(() => {
     if (urlSizeParam) {
