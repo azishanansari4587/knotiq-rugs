@@ -137,6 +137,51 @@ export function getVariantsForShape(shape: Shape) {
 }
 
 /**
+ * Standard sizes for a shape taken ONLY from the product's own DB variants
+ * (optionally limited to one color). Deduped, sorted small to large.
+ * Sample/swatch and admin "custom" rows are skipped.
+ */
+export function getDbSizesForShape(
+  variants: { size?: string | null; shape?: string | null; color?: string | null }[] | undefined,
+  shape: Shape,
+  color: string | null = null
+): StandardRugVariant[] {
+  const target = shape.toLowerCase();
+  const found = new Map<string, StandardRugVariant & { area: number; width: number }>();
+
+  for (const v of variants || []) {
+    const raw = (v.size || "").toLowerCase();
+    if (!raw || /sample|swatch|custom|"/.test(raw)) continue;
+    if (color && (v.color || "").trim().toLowerCase() !== color.trim().toLowerCase()) continue;
+
+    const m = raw.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/);
+    if (!m) continue;
+
+    // Admin may type "Rectangular"/"Runners"; empty shape falls back to the size text.
+    const s = (v.shape || "").toLowerCase().trim();
+    const vShape = s.startsWith("rect")
+      ? "rectangle"
+      : s.startsWith("runner")
+        ? "runner"
+        : s || (raw.includes("round") ? "round" : raw.includes("runner") ? "runner" : "rectangle");
+    if (vShape !== target) continue;
+
+    const isCm = raw.includes("cm") && !/ft|feet/.test(raw);
+    const w = parseFloat(m[1]) / (isCm ? 30 : 1);
+    const l = parseFloat(m[2]) / (isCm ? 30 : 1);
+    const fmt = (n: number) => String(Math.round(n * 100) / 100);
+    const size_ft = `${fmt(w)} x ${fmt(l)}`;
+    if (!found.has(size_ft)) {
+      found.set(size_ft, { size_ft, size_cm: `${Math.round(w * 30)} x ${Math.round(l * 30)}`, area: w * l, width: w });
+    }
+  }
+
+  return [...found.values()]
+    .sort((a, b) => a.area - b.area || a.width - b.width)
+    .map(({ size_ft, size_cm }) => ({ size_ft, size_cm }));
+}
+
+/**
  * Finds a specific standard variant by shape and size_ft
  */
 export function findStandardVariant(shape: Shape, size_ft: string) {

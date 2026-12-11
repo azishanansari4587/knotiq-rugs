@@ -6,10 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Ruler, Check, ArrowRight, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  RUG_SIZES,
   Shape,
   SelectedRugSize,
-  getVariantsForShape,
+  getDbSizesForShape,
   normalizeAvailableShapes,
   formatRugSizeDescription,
   findStandardVariant,
@@ -76,15 +75,20 @@ export default function RugSizeSelector({
   const urlWidthParam = searchParams.get("w") || searchParams.get("width");
   const urlLengthParam = searchParams.get("l") || searchParams.get("length");
 
-  // Determine initial active shape (from URL if valid, else Rectangle if available, else first)
+  // Sizes come only from this product's DB variants (for the selected color)
+  const sizesFor = (shape: Shape) => getDbSizesForShape(productVariants, shape, selectedColor);
+
+  // Determine initial active shape (from URL if valid, else a shape that has DB sizes, preferring Rectangle)
   const getInitialShape = (): Shape => {
     if (urlShapeParam && shapes.includes(urlShapeParam as Shape)) {
       return urlShapeParam as Shape;
     }
-    if (shapes.includes("Rectangle")) {
+    const withSizes = shapes.filter((s) => sizesFor(s).length > 0);
+    const pool = withSizes.length > 0 ? withSizes : shapes;
+    if (pool.includes("Rectangle")) {
       return "Rectangle";
     }
-    return shapes[0] || "Rectangle";
+    return pool[0] || "Rectangle";
   };
 
   const [activeShape, setActiveShape] = useState<Shape>(getInitialShape());
@@ -100,8 +104,8 @@ export default function RugSizeSelector({
   // Keyboard navigation focus ref array
   const radioItemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Current variants for the selected shape
-  const variants = getVariantsForShape(activeShape);
+  // Current sizes for the selected shape (DB only)
+  const variants = sizesFor(activeShape);
 
   // Restore selection from URL on initial mount
   useEffect(() => {
@@ -462,6 +466,14 @@ export default function RugSizeSelector({
               <span className="text-center">CM</span>
               <span className="text-right pr-2">{showPriceCol ? "PRICE" : "SHAPE"}</span>
             </div>
+
+            {variants.length === 0 && (
+              <div className="px-3 py-3 text-xs text-stone-500">
+                {isAr
+                  ? "لا توجد مقاسات قياسية لهذا الشكل. اختر مقاسًا مخصصًا."
+                  : "No standard sizes listed for this shape. Choose a custom size below."}
+              </div>
+            )}
 
             {/* Standard Sizes */}
             {variants.map((v) => {
