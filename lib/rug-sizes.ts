@@ -154,7 +154,11 @@ export function getDbSizesForShape(
     if (!raw || /sample|swatch|custom|"/.test(raw)) continue;
     if (color && (v.color || "").trim().toLowerCase() !== color.trim().toLowerCase()) continue;
 
-    const m = raw.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/);
+    // Mixed strings like "90 × 150 CM / 3 x 5 ft" or "2 x 3 ft (60 x 90 cm)": prefer the ft pair, else the cm pair.
+    const pair = String.raw`(\d+(?:\.\d+)?)\s*(?:ft|feet|cm|['′])?\s*[x×*]\s*(\d+(?:\.\d+)?)`;
+    const ftMatch = raw.match(new RegExp(pair + String.raw`\s*(?:ft|feet|['′])`));
+    const cmMatch = ftMatch ? null : raw.match(new RegExp(pair + String.raw`\s*cm`));
+    const m = ftMatch || cmMatch || raw.match(new RegExp(pair));
     if (!m) continue;
 
     // Admin may type "Rectangular"/"Runners"; empty shape falls back to the size text.
@@ -166,7 +170,7 @@ export function getDbSizesForShape(
         : s || (raw.includes("round") ? "round" : raw.includes("runner") ? "runner" : "rectangle");
     if (vShape !== target) continue;
 
-    const isCm = raw.includes("cm") && !/ft|feet/.test(raw);
+    const isCm = !!cmMatch;
     const w = parseFloat(m[1]) / (isCm ? 30 : 1);
     const l = parseFloat(m[2]) / (isCm ? 30 : 1);
     const fmt = (n: number) => String(Math.round(n * 100) / 100);

@@ -19,6 +19,22 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(getDbSizesForShape(db, "Rectangle").map((v) => v.size_ft), ["5 x 8", "8 x 10", "9 x 12"]);
 assert.deepStrictEqual(getDbSizesForShape(db, "Round", "Ivory").map((v) => v.size_cm), ["180 x 180"]);
 assert.deepStrictEqual(getDbSizesForShape(db, "Runner", "Ivory").map((v) => v.size_ft), ["2.5 x 10"]);
+// Real admin-typed formats
+const mixed = [
+  { size: "2 x 3 ft (60 x 90 cm)", shape: "Irregular", color: "A" },
+  { size: "90 × 150 CM / 3 x 5 ft", shape: "Rectangle", color: "A" },
+  { size: "150x240 cm", shape: "Rectangle", color: "A" },
+  { size: "6'x9'", shape: "Rectangle", color: "A" },
+];
+assert.deepStrictEqual(getDbSizesForShape(mixed, "Irregular", "A"), [{ size_ft: "2 x 3", size_cm: "60 x 90" }]);
+assert.deepStrictEqual(
+  getDbSizesForShape(mixed, "Rectangle", "A"),
+  [
+    { size_ft: "3 x 5", size_cm: "90 x 150" },
+    { size_ft: "5 x 8", size_cm: "150 x 240" },
+    { size_ft: "6 x 9", size_cm: "180 x 270" },
+  ]
+);
 assert.deepStrictEqual(getDbSizesForShape([], "Rectangle"), []);
 assert.deepStrictEqual(getDbSizesForShape(undefined, "Round"), []);
 
