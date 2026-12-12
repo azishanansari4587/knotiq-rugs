@@ -422,16 +422,6 @@ export default function ProductView({ product, otherColors = [], similarProducts
         });
     }, [product.name, selectedSizeDescription, selectedRugSize?.shape, selectedColor]);
 
-    // Secondary inquiry link to /customize-inquiry
-    const customizeInquiryUrl = useMemo(() => {
-        return getCustomizeInquiryUrl({
-            productName: product.name,
-            sizeDescription: selectedSizeDescription,
-            shape: selectedRugSize?.shape,
-            color: selectedColor,
-        });
-    }, [product.name, selectedSizeDescription, selectedRugSize?.shape, selectedColor]);
-
     // Specifications with old single sample/swatch size relabeled to "Sample size"
     const displaySpecs = useMemo(() => {
         const rawSpecs = [...(product.specs || [])];
@@ -1218,34 +1208,31 @@ export default function ProductView({ product, otherColors = [], similarProducts
                                 </Button>
                             </div>
 
-                            {/* Secondary Actions: Order Swatch (Credited) + Custom Sizing */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            {/* Secondary Action: Order Swatch (Credited) */}
+                            <div className="pt-1">
                                 {isTradeApproved ? (
-                                    <Link
-                                        href="/trade/portal/samples"
-                                        className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs text-center"
-                                    >
-                                        <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                        <span>{isAr ? "طلب عينات تجارية" : "Request trade swatches"}</span>
+                                    <Link href="/trade/portal/samples" className="group w-full flex items-center gap-4 border border-line bg-surface hover:border-ink hover:bg-surface-elevated rounded-xs px-4 py-3.5 text-start transition-colors cursor-pointer">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-elevated">
+                                    <Sparkles className="w-4 h-4 text-accent-navy" />
+                                </span>
+                                <span className="flex-1 min-w-0">
+                                    <span className="block text-xs font-semibold uppercase tracking-wider text-ink">{isAr ? "طلب عينات تجارية" : "Request trade swatches"}</span>
+                                    <span className="block mt-0.5 text-xs text-ink-muted">{isAr ? "عينات مخصصة لحسابك التجاري" : "Sent to your trade account"}</span>
+                                </span>
+                                <ArrowRight className="w-4 h-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                                     </Link>
                                 ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsSwatchModalOpen(true)}
-                                        className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                                    >
-                                        <Sparkles className="w-3.5 h-3.5 text-accent-navy" />
-                                        <span>{isAr ? `طلب عينة ألوان (${formattedSwatchPrice} · تُخصم عند الطلب)` : `Order a swatch (${formattedSwatchPrice} · credited on order)`}</span>
+                                    <button type="button" onClick={() => setIsSwatchModalOpen(true)} className="group w-full flex items-center gap-4 border border-line bg-surface hover:border-ink hover:bg-surface-elevated rounded-xs px-4 py-3.5 text-start transition-colors cursor-pointer">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-elevated">
+                                    <Sparkles className="w-4 h-4 text-accent-navy" />
+                                </span>
+                                <span className="flex-1 min-w-0">
+                                    <span className="block text-xs font-semibold uppercase tracking-wider text-ink">{isAr ? "اطلب عينة ألوان" : "Order a swatch"}</span>
+                                    <span className="block mt-0.5 text-xs text-ink-muted">{isAr ? `${formattedSwatchPrice} · تُخصم من طلبك` : `${formattedSwatchPrice} · credited on your order`}</span>
+                                </span>
+                                <ArrowRight className="w-4 h-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                                     </button>
                                 )}
-
-                                <Link
-                                    href={customizeInquiryUrl}
-                                    className="w-full h-12 border border-line bg-surface hover:bg-surface-elevated text-ink text-xs font-medium uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 text-center shadow-2xs"
-                                >
-                                    <Ruler className="w-3.5 h-3.5 text-ink-muted" />
-                                    <span>{isAr ? "مقاسات خاصة" : "Custom sizing"}</span>
-                                </Link>
                             </div>
 
                             {/* Secondary WhatsApp Quote Link (Shown only for unpriced public visitors, never adjacent to SeeInRoom) */}
