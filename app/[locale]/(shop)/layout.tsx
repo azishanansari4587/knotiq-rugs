@@ -18,6 +18,8 @@ const WhatsAppFloatingButton = dynamic(
   () => import("@/components/layout/WhatsAppFloatingButton")
 );
 
+const ChatWidget = dynamic(() => import("@/components/chat/ChatWidget"));
+
 const NewsletterPopup = dynamic(
   () => import("@/components/newsletter/NewsletterPopup")
 );
@@ -140,6 +142,7 @@ export default async function ShopLayout({
       <main id="main-content" className="min-h-screen pb-16 lg:pb-0 w-full max-w-full overflow-x-clip" tabIndex={-1}>{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} />
+      <ChatWidget />
       <MobileBottomNav />
       <LanguageSuggestionBanner />
       <NewsletterPopup locale={locale} />

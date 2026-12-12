@@ -1,38 +1,44 @@
-import { continueConversation } from "@/app/actions/chat";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { google } from "@ai-sdk/google";
+import { streamText, convertToModelMessages, stepCountIs, type UIMessage } from "ai";
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { getCachedSettings } from "@/lib/cache-helpers";
+import { buildSystemPrompt } from "@/lib/chat/system-prompt";
+import { buildChatTools } from "@/lib/chat/tools";
+
+export const maxDuration = 30;
 
 export async function POST(req: Request) {
-  try {
-    // 1. IP-based rate limiting (max 15 chat messages per minute per IP)
-    const ip = getClientIp(req.headers);
-    const rateLimit = await checkRateLimit(`chat_${ip}`, { maxRequests: 15, windowSeconds: 60 });
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return NextResponse.json({ error: "Chat is not configured." }, { status: 503 });
+  }
 
-    if (!rateLimit.success) {
-      return NextResponse.json(
-        { error: `Too many chat requests. Please wait ${rateLimit.resetSeconds} seconds.` },
-        { status: 429, headers: { "Retry-After": String(rateLimit.resetSeconds) } }
-      );
-    }
-
-    // 2. Validate request body
-    const body = await req.json().catch(() => null);
-    if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
-      return NextResponse.json(
-        { error: "Invalid request payload. 'messages' array is required." },
-        { status: 400 }
-      );
-    }
-
-    // Limit conversation history depth to prevent massive token payloads
-    const sanitizedMessages = body.messages.slice(-10);
-
-    return continueConversation(sanitizedMessages);
-  } catch (error) {
-    console.error("API /api/chat error:", error);
+  const ip = getClientIp(req.headers);
+  const limit = await checkRateLimit(`chat_${ip}`, { maxRequests: 15, windowSeconds: 60 });
+  if (!limit.success) {
     return NextResponse.json(
-      { error: "Failed to process chat conversation." },
-      { status: 500 }
+      { error: `Too many messages. Please wait ${limit.resetSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(limit.resetSeconds) } }
     );
   }
+
+  const body = await req.json().catch(() => null);
+  if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
+    return NextResponse.json({ error: "messages required" }, { status: 400 });
+  }
+
+  const messages = (body.messages as UIMessage[]).slice(-12); // cap tokens
+  const locale = body.locale === "ar" ? "ar" : "en";
+  const settings = await getCachedSettings();
+
+  const result = streamText({
+    model: google("gemini-2.5-flash"),
+    system: buildSystemPrompt(locale),
+    messages: await convertToModelMessages(messages),
+    tools: buildChatTools(settings?.isPriceVisible ?? true),
+    stopWhen: stepCountIs(5),
+    maxOutputTokens: 700,
+  });
+
+  return result.toUIMessageStreamResponse();
 }
