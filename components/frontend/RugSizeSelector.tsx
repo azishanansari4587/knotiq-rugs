@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useId } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Ruler, Check, ArrowRight, AlertCircle } from "lucide-react";
+import { Ruler, Shapes, Check, ArrowRight, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   ALL_SHAPES,
@@ -298,12 +298,25 @@ export default function RugSizeSelector({
     }
   };
 
+  // Inquiry form shape ids differ from the selector's (e.g. Rectangle -> Rectangular)
+  const inquiryShape = (shape: Shape) =>
+    shape === "Rectangle" ? "Rectangular" : shape === "Irregular" ? "Organic / Irregular" : shape;
+
+  // Custom shape request: open the inquiry form with an organic/freeform shape preselected
+  const buildCustomShapeUrl = () => {
+    const params = new URLSearchParams();
+    params.set("productId", productId);
+    params.set("productName", productName);
+    params.set("shape", "Organic / Irregular");
+    return `/customize-inquiry?${params.toString()}`;
+  };
+
   // Build the target URL for /customize-inquiry
   const buildCustomizeInquiryUrl = () => {
     const params = new URLSearchParams();
     params.set("productId", productId);
     params.set("productName", productName);
-    params.set("shape", activeShape);
+    params.set("shape", inquiryShape(activeShape));
     params.set("dimensionType", "custom");
 
     const isRound = activeShape === "Round";
@@ -318,7 +331,7 @@ export default function RugSizeSelector({
   };
 
   // Keyboard navigation for role="radiogroup"
-  const totalItems = variants.length + 1; // standard rows + 1 custom row
+  const totalItems = variants.length;
 
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (e.key === "ArrowDown" || e.key === "ArrowRight") {
@@ -338,11 +351,7 @@ export default function RugSizeSelector({
   };
 
   const triggerSelectByIndex = (index: number) => {
-    if (index < variants.length) {
-      handleSelectStandardVariant(variants[index]);
-    } else {
-      handleSelectCustomRow();
-    }
+    if (variants[index]) handleSelectStandardVariant(variants[index]);
   };
 
   const isCustomSelected = Boolean(selectedSize?.isCustom && selectedSize.shape === activeShape);
@@ -419,6 +428,18 @@ export default function RugSizeSelector({
                 })}
               </span>
             )}
+            {selectedSize && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSizeSelect(null);
+                  updateUrl(activeShape, null);
+                }}
+                className="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer"
+              >
+                {isAr ? "إعادة تعيين" : "Reset"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -483,51 +504,48 @@ export default function RugSizeSelector({
             );
           })}
 
-          {/* Custom size card */}
-          <div
-            ref={(el) => { radioItemRefs.current[variants.length] = el; }}
-            role="radio"
-            aria-checked={isCustomSelected}
-            tabIndex={isCustomSelected ? 0 : -1}
-            onClick={handleSelectCustomRow}
-            onKeyDown={(e) => handleKeyDown(e, variants.length)}
-            className={cn(
-              "flex flex-col gap-0.5 rounded-xl border border-dashed px-3.5 py-3 cursor-pointer select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1",
-              isCustomSelected
-                ? "border-amber-800 bg-amber-50 ring-1 ring-amber-800"
-                : "border-amber-400 bg-amber-50/50 hover:bg-amber-50"
-            )}
-          >
-            <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 leading-tight">
-              <Ruler className="h-3.5 w-3.5" />
-              {isAr ? "مقاس مخصص" : "Custom size"}
-            </span>
-            <span className="text-xs text-amber-800">{isAr ? "حسب الطلب" : "Made to measure"}</span>
-          </div>
         </div>
 
-        {/* Quick Helper Links below dropdown */}
-        <div className="flex items-center justify-between pt-1.5 px-0.5">
+        {/* Made-to-order options */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3">
           <button
             type="button"
             onClick={handleSelectCustomRow}
-            className="text-xs text-amber-800 hover:text-amber-950 font-medium underline inline-flex items-center gap-1 cursor-pointer"
+            aria-pressed={isCustomSelected}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1",
+              isCustomSelected
+                ? "border-stone-900 bg-stone-50 ring-1 ring-stone-900"
+                : "border-stone-300 bg-white hover:border-stone-500"
+            )}
           >
-            <Ruler className="w-3.5 h-3.5" />
-            Need a custom size? Enter bespoke measurements
+            <Ruler className="h-5 w-5 shrink-0 text-stone-700" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-semibold text-stone-900 leading-tight">
+                {isAr ? "مقاس مخصص" : "Custom size"}
+              </span>
+              <span className="block text-xs text-stone-500 mt-0.5">
+                {isAr ? "أي أبعاد، منسوج حسب الطلب" : "Any dimensions, handmade to order"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
           </button>
-          {selectedSize && (
-            <button
-              type="button"
-              onClick={() => {
-                onSizeSelect(null);
-                updateUrl(activeShape, null);
-              }}
-              className="text-xs text-stone-500 hover:text-stone-700 underline cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
+
+          <Link
+            href={buildCustomShapeUrl()}
+            className="group flex items-center gap-3 rounded-xl border border-stone-300 bg-white px-3.5 py-3 transition-all hover:border-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1"
+          >
+            <Shapes className="h-5 w-5 shrink-0 text-stone-700" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-semibold text-stone-900 leading-tight">
+                {isAr ? "شكل مخصص" : "Custom shape"}
+              </span>
+              <span className="block text-xs text-stone-500 mt-0.5">
+                {isAr ? "بيضاوي أو حر أو تصميمك الخاص" : "Oval, organic or your own design"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+          </Link>
         </div>
       </div>
 
@@ -684,20 +702,6 @@ export default function RugSizeSelector({
           </div>
         </div>
       )}
-
-      {/* Existing "Need a custom size? Click Here" link pointing to the same /customize-inquiry flow */}
-      <div className="pt-1">
-        <Link
-          href={buildCustomizeInquiryUrl()}
-          className="text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors inline-flex items-center gap-1.5 group"
-        >
-          <Ruler className="w-3.5 h-3.5 text-stone-500 group-hover:text-stone-900" />
-          <span>Need a custom size?</span>
-          <span className="text-stone-900 underline underline-offset-4 font-semibold group-hover:text-stone-950">
-            Click Here
-          </span>
-        </Link>
-      </div>
     </div>
   );
 }
