@@ -17,13 +17,6 @@ import {
 } from "@/lib/rug-sizes";
 import { Button } from "@/components/ui/button";
 import { SafePrice } from "@/components/ui/SafePrice";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useLocale } from "@/lib/i18n/context";
 
 const SHAPE_ARABIC_NAMES: Record<string, string> = {
@@ -33,6 +26,8 @@ const SHAPE_ARABIC_NAMES: Record<string, string> = {
   "Square": "مربع",
   "Oval": "بيضاوي",
 };
+
+const ftLabel = (size: string) => size.split(/\s*x\s*/i).map((n) => `${n}′`).join(" × ");
 
 interface RugSizeSelectorProps {
   productId: string;
@@ -427,124 +422,89 @@ export default function RugSizeSelector({
           </div>
         </div>
 
-        <Select
-          value={
-            selectedSize
-              ? selectedSize.isCustom
-                ? "custom"
-                : selectedSize.size_ft
-              : ""
-          }
-          onValueChange={(val) => {
-            if (val === "custom") {
-              handleSelectCustomRow();
-            } else {
-              const matched = variants.find((v) => v.size_ft === val);
-              if (matched) {
-                handleSelectStandardVariant(matched);
-              }
-            }
-          }}
+        <div
+          role="radiogroup"
+          aria-labelledby={`${componentId}-sizes-label`}
+          className="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
         >
-          <SelectTrigger className="w-full h-12 bg-white border border-stone-300 hover:border-stone-400 rounded-xl px-3.5 text-stone-900 shadow-2xs font-medium focus:ring-2 focus:ring-stone-900 focus:outline-none transition-all">
-            <SelectValue placeholder={isAr ? "اختر المقاس المناسب (مثال: 5 × 8 قدم / 150 × 240 سم)..." : "Choose a size (e.g. 5 x 8 ft / 150 x 240 cm)..."}>
-              {selectedSize ? (
-                selectedSize.isCustom ? (
-                  <span className="flex items-center gap-2 text-stone-900 font-medium">
-                    <span className="text-amber-800 font-semibold">Custom Size:</span>{" "}
-                    {selectedSize.custom.width} × {selectedSize.custom.length} {selectedSize.custom.unit}
-                  </span>
-                ) : (
-                  <span className="flex items-center justify-between w-full pr-2 text-stone-900">
-                    <span className="font-semibold">{selectedSize.size_ft} ft</span>
-                    <span className="text-stone-500 font-normal text-xs sm:text-sm">
-                      {selectedSize.size_cm} cm
-                    </span>
-                  </span>
-                )
-              ) : undefined}
-            </SelectValue>
-          </SelectTrigger>
+          {variants.length === 0 && (
+            <p className="col-span-full text-xs text-stone-500">
+              {isAr
+                ? "لا توجد مقاسات قياسية لهذا الشكل. اختر مقاسًا مخصصًا."
+                : "No standard sizes listed for this shape. Choose a custom size."}
+            </p>
+          )}
 
-          <SelectContent className="max-h-80 bg-white border border-stone-200 rounded-xl shadow-2xl overflow-y-auto">
-            {/* Header inside dropdown */}
-            <div className="grid grid-cols-3 gap-2 px-3 py-2 bg-stone-100/90 border-b border-stone-200 text-[10px] sm:text-[11px] font-bold text-stone-600 uppercase tracking-wider select-none">
-              <span className="pl-6">FT</span>
-              <span className="text-center">CM</span>
-              <span className="text-right pr-2">{showPriceCol ? "PRICE" : "SHAPE"}</span>
-            </div>
+          {variants.map((v, i) => {
+            const price = showPriceCol
+              ? resolveEffectivePrice({
+                basePrice: basePrice || 0,
+                variants: productVariants,
+                color: selectedColor || null,
+                selectedSize: { isCustom: false, shape: activeShape, size_ft: v.size_ft, size_cm: v.size_cm },
+                availableShapes: rawAvailableShapes,
+              }).price
+              : null;
+            const isSelected = Boolean(
+              selectedSize && !selectedSize.isCustom && selectedSize.shape === activeShape && selectedSize.size_ft === v.size_ft
+            );
 
-            {variants.length === 0 && (
-              <div className="px-3 py-3 text-xs text-stone-500">
-                {isAr
-                  ? "لا توجد مقاسات قياسية لهذا الشكل. اختر مقاسًا مخصصًا."
-                  : "No standard sizes listed for this shape. Choose a custom size below."}
+            return (
+              <div
+                key={v.size_ft}
+                ref={(el) => { radioItemRefs.current[i] = el; }}
+                role="radio"
+                aria-checked={isSelected}
+                tabIndex={isSelected || (!selectedSize && i === 0) ? 0 : -1}
+                onClick={() => handleSelectStandardVariant(v)}
+                onKeyDown={(e) => handleKeyDown(e, i)}
+                className={cn(
+                  "relative flex flex-col gap-0.5 rounded-xl border bg-white px-3.5 py-3 cursor-pointer select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1",
+                  isSelected
+                    ? "border-stone-900 ring-1 ring-stone-900 shadow-xs"
+                    : "border-stone-300 hover:border-stone-500"
+                )}
+              >
+                {isSelected && (
+                  <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-stone-900 text-white">
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                )}
+                <span className="text-base font-semibold text-stone-900 leading-tight">{ftLabel(v.size_ft)}</span>
+                <span className="text-xs text-stone-500">{v.size_cm} cm</span>
+                {price ? (
+                  <SafePrice
+                    amount={price}
+                    isPriceVisible={isPriceVisible}
+                    className="mt-1 text-sm font-semibold text-stone-900"
+                  />
+                ) : null}
               </div>
+            );
+          })}
+
+          {/* Custom size card */}
+          <div
+            ref={(el) => { radioItemRefs.current[variants.length] = el; }}
+            role="radio"
+            aria-checked={isCustomSelected}
+            tabIndex={isCustomSelected ? 0 : -1}
+            onClick={handleSelectCustomRow}
+            onKeyDown={(e) => handleKeyDown(e, variants.length)}
+            className={cn(
+              "flex flex-col gap-0.5 rounded-xl border border-dashed px-3.5 py-3 cursor-pointer select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-1",
+              isCustomSelected
+                ? "border-amber-800 bg-amber-50 ring-1 ring-amber-800"
+                : "border-amber-400 bg-amber-50/50 hover:bg-amber-50"
             )}
-
-            {/* Standard Sizes */}
-            {variants.map((v) => {
-              const rowPrice = showPriceCol
-                ? resolveEffectivePrice({
-                  basePrice: basePrice || 0,
-                  variants: productVariants,
-                  color: selectedColor || null,
-                  selectedSize: {
-                    isCustom: false,
-                    shape: activeShape,
-                    size_ft: v.size_ft,
-                    size_cm: v.size_cm,
-                  },
-                  availableShapes: rawAvailableShapes,
-                }).price
-                : null;
-
-              return (
-                <SelectItem
-                  key={v.size_ft}
-                  value={v.size_ft}
-                  className="py-2.5 px-3 cursor-pointer text-xs sm:text-sm border-b border-stone-100 last:border-0 hover:bg-stone-50 focus:bg-stone-100"
-                >
-                  <div className="grid grid-cols-3 gap-2 items-center w-full">
-                    <span className="font-semibold text-stone-900 text-left">
-                      {v.size_ft} ft
-                    </span>
-                    <span className="text-stone-500 font-normal text-center">
-                      {v.size_cm} cm
-                    </span>
-                    <span className="text-right font-bold text-stone-900 pr-1">
-                      {showPriceCol && rowPrice ? (
-                        <SafePrice
-                          amount={rowPrice}
-                          isPriceVisible={isPriceVisible}
-                          className="font-semibold text-stone-900"
-                        />
-                      ) : (
-                        <span className="text-stone-500 font-normal">{activeShape}</span>
-                      )}
-                    </span>
-                  </div>
-                </SelectItem>
-              );
-            })}
-
-            {/* Custom Size Item in Dropdown */}
-            <SelectItem
-              value="custom"
-              className="py-3 px-3 cursor-pointer text-xs sm:text-sm bg-amber-50/70 hover:bg-amber-100/70 focus:bg-amber-100 border-t border-stone-200 text-amber-950 font-medium"
-            >
-              <div className="flex items-center justify-between w-full gap-2">
-                <span className="font-bold text-amber-900 flex items-center gap-1.5">
-                  <Ruler className="w-3.5 h-3.5" />
-                  Custom Size (Bespoke Loom)
-                </span>
-                <span className="text-xs text-amber-800 font-normal">
-                  Enter dimensions →
-                </span>
-              </div>
-            </SelectItem>
-          </SelectContent>
-        </Select>
+          >
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 leading-tight">
+              <Ruler className="h-3.5 w-3.5" />
+              {isAr ? "مقاس مخصص" : "Custom size"}
+            </span>
+            <span className="text-xs text-amber-800">{isAr ? "حسب الطلب" : "Made to measure"}</span>
+          </div>
+        </div>
 
         {/* Quick Helper Links below dropdown */}
         <div className="flex items-center justify-between pt-1.5 px-0.5">
