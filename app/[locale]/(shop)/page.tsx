@@ -8,6 +8,7 @@ const CategoryGrid = dynamic(() => import("@/components/home/CategoryGrid"));
 const FeaturedProducts = dynamic(() => import("@/components/home/FeaturedProducts"));
 const ShopByRoom = dynamic(() => import("@/components/home/ShopByRoom"));
 const NewArrivals = dynamic(() => import("@/components/home/NewArrival"));
+const CarpetTilesShowcase = dynamic(() => import("@/components/home/CarpetTilesShowcase"));
 const CollectionsShowcase = dynamic(() => import("@/components/home/CollectionsShowcase"));
 const CustomRugCtaBand = dynamic(() => import("@/components/home/CustomRugCtaBand"));
 const AtelierProcessBand = dynamic(() => import("@/components/home/AtelierProcessBand"));
@@ -246,6 +247,31 @@ export default async function Home({ params }: HomePageProps) {
     };
   });
 
+  // 5. Carpet tiles (category slug "carpet-tiles"); the section hides itself when empty
+  const carpetTiles = await unstable_cache(
+    async () => {
+      try {
+        const rows = await db.product.findMany({
+          where: { isArchived: false, category: { slug: "carpet-tiles" } },
+          take: 4,
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            images: { select: { url: true }, orderBy: { isMain: "desc" }, take: 1 },
+          },
+        });
+        return rows.map((p) => ({ id: p.id, name: p.name, slug: p.slug, image: p.images[0]?.url ?? null }));
+      } catch (err) {
+        console.error("Failed to query carpet tiles from database:", err);
+        return [];
+      }
+    },
+    ["homepage-carpet-tiles-v1"],
+    { revalidate: 86400, tags: ["products", "carpet-tiles"] }
+  )();
+
   // Serialize featured products
   const serializedFeatured = (rawFeatured as any[]).map((p: any) => ({
     ...p,
@@ -283,6 +309,9 @@ export default async function Home({ params }: HomePageProps) {
 
       {/* 5. New Arrivals: 8 fresh rugs strictly deduplicated from Featured */}
       <NewArrivals items={newArrivals} />
+
+      {/* 5b. Carpet Tiles */}
+      <CarpetTilesShowcase products={carpetTiles} />
 
       {/* 6. Craftsmanship Film Section: Atelier process, truth in materials */}
       <CraftVideoShowcase />

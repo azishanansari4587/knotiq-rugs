@@ -46,6 +46,7 @@ export default function Header({ settings }: HeaderProps) {
   const primaryNav = [
     { text: tNav("rugs"), href: "/rugs", hasMegaMenu: true },
     { text: tNav("collections"), href: "/collections" },
+    { text: tNav("carpetTiles"), href: "/carpet-tiles" },
     { text: tNav("custom"), href: "/custom-rugs" },
     { text: tNav("wholesale"), href: "/wholesale" },
     { text: tNav("trade"), href: "/trade", badge: tNav("tradeBadge") },
