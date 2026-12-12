@@ -1,4 +1,5 @@
 import { google } from "@ai-sdk/google";
+import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, convertToModelMessages, stepCountIs, type UIMessage } from "ai";
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
@@ -8,9 +9,25 @@ import { buildChatTools } from "@/lib/chat/tools";
 
 export const maxDuration = 30;
 
+// Gemini if its key is set, else the OpenAI-compatible (Groq/Ollama) key the old chatbot used.
+function pickModel() {
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return google("gemini-2.5-flash");
+  if (process.env.OLLAMA_CLOUD_API_KEY) {
+    return createOpenAI({
+      baseURL: process.env.OLLAMA_BASE_URL || "https://api.groq.com/openai/v1",
+      apiKey: process.env.OLLAMA_CLOUD_API_KEY,
+    }).chat(process.env.CHAT_MODEL || "llama-3.3-70b-versatile");
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return NextResponse.json({ error: "Chat is not configured." }, { status: 503 });
+  const model = pickModel();
+  if (!model) {
+    return NextResponse.json(
+      { error: "No AI key set. Add GOOGLE_GENERATIVE_AI_API_KEY to .env and restart." },
+      { status: 503 }
+    );
   }
 
   const ip = getClientIp(req.headers);
@@ -32,7 +49,7 @@ export async function POST(req: Request) {
   const settings = await getCachedSettings();
 
   const result = streamText({
-    model: google("gemini-2.5-flash"),
+    model,
     system: buildSystemPrompt(locale),
     messages: await convertToModelMessages(messages),
     tools: buildChatTools(settings?.isPriceVisible ?? true),
@@ -40,5 +57,10 @@ export async function POST(req: Request) {
     maxOutputTokens: 700,
   });
 
-  return result.toUIMessageStreamResponse();
+  return result.toUIMessageStreamResponse({
+    onError: (e) => {
+      console.error("[chat] stream error:", e);
+      return e instanceof Error ? e.message : "Chat failed";
+    },
+  });
 }

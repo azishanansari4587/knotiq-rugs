@@ -171,6 +171,7 @@ export default function ChatWidget() {
             {error && (
               <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
                 {t.error}{" "}
+                {process.env.NODE_ENV === "development" && <code className="mt-1 block break-words text-[10px] opacity-80">{error.message.slice(0, 300)}</code>}
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium underline"><MessageSquare className="h-3 w-3" />{t.wa}</a>
               </div>
             )}
