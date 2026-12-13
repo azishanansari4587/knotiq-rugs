@@ -11,7 +11,7 @@ export const maxDuration = 30;
 
 // Gemini if its key is set, else the OpenAI-compatible (Groq/Ollama) key the old chatbot used.
 function pickModel() {
-  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return google("gemini-2.5-flash");
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return google("gemini-3.5-flash-lite");
   if (process.env.OLLAMA_CLOUD_API_KEY) {
     return createOpenAI({
       baseURL: process.env.OLLAMA_BASE_URL || "https://api.groq.com/openai/v1",
