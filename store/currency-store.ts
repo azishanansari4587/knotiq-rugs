@@ -100,10 +100,11 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
       // Keep static fallback rates
     }
 
-    // 3. Country detection via server-set cookie 'user-country' (from x-vercel-ip-country)
+    // 3. Country detection: server cookie/geo header -> browser locale region -> timezone.
+    //    Unknown countries get USD (international default); only India gets INR.
     let detectedCountry: string | null = null;
     let detectedCountryName: string | null = null;
-    let detectedCurr = "INR";
+    let detectedCurr = "USD";
 
     if (!isManual || !savedCurrency) {
       try {
@@ -112,68 +113,41 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
           if (cookieMatch) {
             detectedCountry = decodeURIComponent(cookieMatch[1]);
           } else {
-            // Client-side fallback: fetch /api/geo once if cookie is absent
             try {
               const geoRes = await fetch("/api/geo");
-              if (geoRes.ok) {
-                const geoData = await geoRes.json();
-                if (geoData?.country) {
-                  detectedCountry = geoData.country;
-                }
-              }
+              if (geoRes.ok) detectedCountry = (await geoRes.json())?.country || null;
             } catch {
-              // Ignore network failure and proceed with timezone fallback
+              // fall through to locale/timezone
             }
           }
         }
 
-        const countryToCurr: Record<string, { curr: string; name: string }> = {
-          IN: { curr: "INR", name: "India" },
-          US: { curr: "USD", name: "United States" },
-          GB: { curr: "GBP", name: "United Kingdom" },
-          AE: { curr: "AED", name: "United Arab Emirates" },
-          CA: { curr: "CAD", name: "Canada" },
-          AU: { curr: "AUD", name: "Australia" },
-          DE: { curr: "EUR", name: "Germany" },
-          FR: { curr: "EUR", name: "France" },
-          IT: { curr: "EUR", name: "Italy" },
-          ES: { curr: "EUR", name: "Spain" },
-          NL: { curr: "EUR", name: "Netherlands" },
-          BE: { curr: "EUR", name: "Belgium" },
-          AT: { curr: "EUR", name: "Austria" },
-          IE: { curr: "EUR", name: "Ireland" },
-          PT: { curr: "EUR", name: "Portugal" },
-          FI: { curr: "EUR", name: "Finland" },
-          GR: { curr: "EUR", name: "Greece" },
-        };
+        if (!detectedCountry && typeof navigator !== "undefined") {
+          const region = (navigator.languages?.[0] || navigator.language || "").split("-")[1];
+          if (region && /^[A-Za-z]{2}$/.test(region)) detectedCountry = region.toUpperCase();
+        }
 
-        if (detectedCountry && countryToCurr[detectedCountry]) {
-          detectedCurr = countryToCurr[detectedCountry].curr;
-          detectedCountryName = countryToCurr[detectedCountry].name;
-        } else if (typeof Intl !== "undefined") {
+        if (!detectedCountry && typeof Intl !== "undefined") {
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-          if (tz.includes("Asia/Kolkata") || tz.includes("India")) {
-            detectedCurr = "INR";
-            detectedCountry = "IN";
-            detectedCountryName = "India";
-          } else if (tz.includes("Europe/London")) {
-            detectedCurr = "GBP";
-            detectedCountry = "GB";
-            detectedCountryName = "United Kingdom";
-          } else if (tz.includes("Dubai") || tz.includes("Asia/Dubai")) {
-            detectedCurr = "AED";
-            detectedCountry = "AE";
-            detectedCountryName = "United Arab Emirates";
-          } else if (tz.includes("Europe")) {
-            detectedCurr = "EUR";
-          } else if (tz.includes("America")) {
-            detectedCurr = "USD";
-            detectedCountry = "US";
-            detectedCountryName = "United States";
-          }
+          if (/Kolkata|Calcutta/.test(tz)) detectedCountry = "IN";
+          else if (/Dubai/.test(tz)) detectedCountry = "AE";
+          else if (tz === "Europe/London") detectedCountry = "GB";
+          else if (/^Australia\//.test(tz)) detectedCountry = "AU";
+          else if (/Toronto|Vancouver|Edmonton|Winnipeg|Halifax/.test(tz)) detectedCountry = "CA";
+          else if (/^America\//.test(tz)) detectedCountry = "US";
+        }
+
+        const EUR = ["DE", "FR", "IT", "ES", "NL", "BE", "AT", "IE", "PT", "FI", "GR", "LU", "SK", "SI", "EE", "LV", "LT", "MT", "CY", "HR"];
+        const code = (detectedCountry || "").toUpperCase();
+        const direct: Record<string, string> = { IN: "INR", US: "USD", GB: "GBP", AE: "AED", CA: "CAD", AU: "AUD" };
+        detectedCurr = direct[code] || (EUR.includes(code) ? "EUR" : "USD");
+        try {
+          detectedCountryName = code ? new Intl.DisplayNames(["en"], { type: "region" }).of(code) || null : null;
+        } catch {
+          detectedCountryName = null;
         }
       } catch {
-        detectedCurr = "INR";
+        detectedCurr = "USD";
       }
     }
 

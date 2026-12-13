@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const country =
     request.headers.get("x-vercel-ip-country") ||
     request.headers.get("cf-ipcountry") ||
-    "IN";
+    null; // null lets the client fall back to browser locale/timezone instead of assuming India
 
   const response = NextResponse.json(
     { country },
@@ -16,11 +16,13 @@ export async function GET(request: NextRequest) {
     }
   );
 
-  response.cookies.set("user-country", country, {
-    path: "/",
-    maxAge: 604800, // 7 days (as requested)
-    sameSite: "lax",
-  });
+  if (country) {
+    response.cookies.set("user-country", country, {
+      path: "/",
+      maxAge: 604800, // 7 days (as requested)
+      sameSite: "lax",
+    });
+  }
 
   return response;
 }
