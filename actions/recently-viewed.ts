@@ -75,11 +75,6 @@ export async function hydrateRecentlyViewedAction(
         }
       }
 
-      const priceDisplay =
-        minPrice !== null && minPrice > 0
-          ? `From AED ${minPrice.toLocaleString()}`
-          : "Price on request";
-
       let shapeDisplay: string | null = null;
       if (p.availableShapes) {
         try {
@@ -102,7 +97,6 @@ export async function hydrateRecentlyViewedAction(
         hoverImage: hoverImg?.url || null,
         construction: p.construction || null,
         shape: shapeDisplay,
-        priceDisplay,
         numericPrice: minPrice,
         isAvailable: true,
         category: p.category?.name || null,

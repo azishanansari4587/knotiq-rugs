@@ -12,6 +12,8 @@ import { GuestStorage } from "@/lib/guest-storage";
 import { toast } from "sonner";
 import { useLocale } from "@/lib/i18n/context";
 import { track } from "@/lib/tracking/client";
+import { hasPrice } from "@/lib/pricing";
+import { ClientSafePrice } from "@/components/ui/SafePrice";
 
 interface RecentlyViewedSectionProps {
   currentProductId?: string;
@@ -278,7 +280,11 @@ export default function RecentlyViewedSection({
 
                     <div className="mt-1.5 flex items-baseline justify-between">
                       <span className="text-[11px] font-sans font-medium text-ink">
-                        {card.priceDisplay}
+                        {hasPrice(card.numericPrice) ? (
+                          <>{isAr ? "من" : "From"} <ClientSafePrice amount={card.numericPrice as number} isPriceVisible /></>
+                        ) : (
+                          isAr ? "السعر عند الطلب" : "Price on request"
+                        )}
                       </span>
                     </div>
                   </div>

@@ -16,7 +16,6 @@ export interface HydratedRecentlyViewedCard {
   hoverImage?: string | null;
   construction?: string | null;
   shape?: string | null;
-  priceDisplay: string;
   numericPrice: number | null;
   isAvailable: boolean;
   category?: string | null;
