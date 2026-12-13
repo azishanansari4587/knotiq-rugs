@@ -50,3 +50,10 @@ if (!result.valid) {
   console.log("Self-check passed successfully! All", RUG_SIZES.reduce((acc, g) => acc + g.variants.length, 0), "variants verified.");
   process.exit(0);
 }
+
+// Round rugs show diameter, other shapes keep W x L
+{
+  const { formatRugSizeDescription } = require("../lib/rug-sizes");
+  assert.equal(formatRugSizeDescription({ shape: "Round", size_ft: "2 x 2", size_cm: "60 x 60" }), "Round - 2 ft diameter (60 cm)");
+  assert.equal(formatRugSizeDescription({ shape: "Rectangle", size_ft: "5 x 8", size_cm: "150 x 240" }), "Rectangle - 5 x 8 ft (150 x 240 cm)");
+}

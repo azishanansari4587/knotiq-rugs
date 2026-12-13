@@ -198,6 +198,12 @@ export function findStandardVariant(shape: Shape, size_ft: string) {
  * Formats a standard or custom size into a unified display string:
  * e.g. "Rectangle - 5 x 8 ft (150 x 240 cm)" or "Round - Custom 7 x 7 ft"
  */
+/** "2 x 2" -> "2" (equal sides only); anything else -> null. */
+export function diameterOf(size: string): string | null {
+  const m = size.replace(/ft|cm/gi, "").split(/\s*[x×]\s*/i).map((n) => n.trim());
+  return m.length === 2 && m[0] && m[0] === m[1] ? m[0] : null;
+}
+
 export function formatRugSizeDescription(params: {
   shape: Shape | string;
   size_ft?: string | null;
@@ -212,6 +218,13 @@ export function formatRugSizeDescription(params: {
   if (params.custom && params.custom.width && params.custom.length) {
     const dim = `${params.custom.width} x ${params.custom.length} ${params.custom.unit}`;
     return `${shape} - Custom ${dim}`;
+  }
+
+  if (params.size_ft && String(shape).toLowerCase() === "round") {
+    // Round rugs are sold by diameter: "2 ft diameter (60 cm)", not "2 x 2 ft".
+    const ft = diameterOf(params.size_ft);
+    const cm = params.size_cm ? diameterOf(params.size_cm) : null;
+    if (ft) return `${shape} - ${ft} ft diameter${cm ? ` (${cm} cm)` : ""}`;
   }
 
   if (params.size_ft) {

@@ -12,6 +12,7 @@ import {
   getDbSizesForShape,
   normalizeAvailableShapes,
   formatRugSizeDescription,
+  diameterOf,
   findStandardVariant,
   resolveEffectivePrice,
 } from "@/lib/rug-sizes";
@@ -491,8 +492,12 @@ export default function RugSizeSelector({
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 )}
-                <span className="text-base font-semibold text-stone-900 leading-tight">{ftLabel(v.size_ft)}</span>
-                <span className="text-xs text-stone-500">{v.size_cm} cm</span>
+                <span className="text-base font-semibold text-stone-900 leading-tight">
+                  {activeShape === "Round" && diameterOf(v.size_ft) ? `${diameterOf(v.size_ft)} ft` : ftLabel(v.size_ft)}
+                </span>
+                <span className="text-xs text-stone-500">
+                  {activeShape === "Round" && diameterOf(v.size_cm) ? `${diameterOf(v.size_cm)} cm` : `${v.size_cm} cm`}
+                </span>
                 {price ? (
                   <SafePrice
                     amount={price}
