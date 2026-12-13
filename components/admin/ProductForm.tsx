@@ -290,11 +290,18 @@ export default function ProductForm({
         specs: data.specs || [],
       };
 
+      const result = initialData
+        ? await updateProduct(initialData.id, payload as any)
+        : await createProduct(payload as any);
+
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+
       if (initialData) {
-        await updateProduct(initialData.id, payload as any);
         toast.success(`Product "${data.name}" updated successfully.`);
       } else {
-        await createProduct(payload as any);
         toast.success(`Product "${data.name}" created successfully.`);
       }
 

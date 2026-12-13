@@ -76,28 +76,60 @@ export const deleteProduct = async (id: string) => {
   }
 };
 
-export async function createProduct(data: ProductData) {
-  await requireAdmin();
-  // Basic validation
-  if (!data.name || !data.categoryId || !data.basePrice) {
-    return { error: "Missing required fields" };
-  }
+/**
+ * Normalizes a SKU segment: uppercase, spaces to "-", strip special characters.
+ */
+function normalizeSkuSegment(value: string | null | undefined, fallback = ""): string {
+  const cleaned = (value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return cleaned || fallback;
+}
 
-  const slug = data.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
+/**
+ * Generates a deterministic, product-scoped, shape-aware SKU.
+ */
+function makeSku(
+  productSlugOrId: string,
+  color: string,
+  size: string,
+  shape?: string | null
+): string {
+  const productPart = normalizeSkuSegment(productSlugOrId, "PROD").slice(0, 6);
+  const colorPart = normalizeSkuSegment(color, "DEFAULT");
+  const shapePart = normalizeSkuSegment(shape || "STD", "STD");
+  const sizePart = normalizeSkuSegment(size, "SIZE");
+  return [productPart, colorPart, shapePart, sizePart].filter(Boolean).join("-");
+}
 
-  // 1. Flatten Data for DB
+function variantLookupKey(color: string, size: string, shape?: string | null): string {
+  return `${(color || "").trim().toLowerCase()}||${(size || "").trim().toLowerCase()}||${(shape || "").trim().toLowerCase()}`;
+}
+
+function buildVariantsAndOptions(
+  data: ProductData,
+  productSlugOrId: string,
+  existingSkuByKey?: Map<string, string>
+): {
+  flatVariants: any[];
+  flatImages: any[];
+  optionsJson: { colors: string[]; sizes: string[] };
+  duplicateSkuError: string | null;
+} {
   const flatVariants: any[] = [];
   const flatImages: any[] = [];
   const distinctColors: string[] = [];
   const distinctSizes: string[] = [];
+  const seenSkus = new Set<string>();
+  let duplicateSkuError: string | null = null;
 
   data.variantGroups.forEach((group) => {
     if (!distinctColors.includes(group.color)) distinctColors.push(group.color);
 
-    // Images for this color
     if (group.images) {
       group.images.forEach((img: any) => {
         const url = typeof img === "string" ? img : img?.url;
@@ -114,9 +146,20 @@ export async function createProduct(data: ProductData) {
       });
     }
 
-    // Variants for this color
     group.variants.forEach((v) => {
       if (!distinctSizes.includes(v.size)) distinctSizes.push(v.size);
+
+      const manualSku = v.sku?.trim();
+      const matchedOldSku = existingSkuByKey?.get(
+        variantLookupKey(group.color, v.size, v.shape)
+      );
+      const sku = manualSku || matchedOldSku || makeSku(productSlugOrId, group.color, v.size, v.shape);
+
+      const skuKey = sku.toUpperCase();
+      if (seenSkus.has(skuKey) && !duplicateSkuError) {
+        duplicateSkuError = `Duplicate SKU: ${sku}`;
+      }
+      seenSkus.add(skuKey);
 
       flatVariants.push({
         size: v.size,
@@ -126,16 +169,72 @@ export async function createProduct(data: ProductData) {
         stock: v.stock,
         fulfillmentType: v.fulfillmentType || data.fulfillmentType || "Ready to ship",
         deliveryProcess: v.deliveryProcess || data.deliveryProcess || null,
-        sku: v.sku || `${slug}-${group.color}-${v.size}`.toUpperCase(),
+        sku,
       });
     });
   });
 
-  // 2. Construct Options JSON
-  const optionsJson = {
-    colors: distinctColors,
-    sizes: distinctSizes,
+  return {
+    flatVariants,
+    flatImages,
+    optionsJson: {
+      colors: distinctColors,
+      sizes: distinctSizes,
+    },
+    duplicateSkuError,
   };
+}
+
+async function formatProductMutationError(
+  action: "create" | "update",
+  error: any,
+  flatVariants: Array<{ sku: string }>,
+  excludeProductId?: string
+): Promise<string> {
+  if (error?.code === "P2002") {
+    const skus = flatVariants.map((v) => v.sku).filter(Boolean);
+    if (skus.length > 0) {
+      try {
+        const existing = await db.productVariant.findFirst({
+          where: {
+            sku: { in: skus },
+            ...(excludeProductId ? { productId: { not: excludeProductId } } : {}),
+          },
+          select: { sku: true },
+        });
+        if (existing?.sku) {
+          return `Duplicate SKU: ${existing.sku}`;
+        }
+      } catch {
+        // Fallback below if DB lookup fails
+      }
+    }
+    return "Duplicate SKU: One of the variant SKUs already exists on another product.";
+  }
+
+  const base = action === "create" ? "Failed to create product" : "Failed to update product";
+  return error?.message ? `${base}: ${error.message}` : base;
+}
+
+export async function createProduct(data: ProductData) {
+  await requireAdmin();
+  // Basic validation
+  if (!data.name || !data.categoryId || !data.basePrice) {
+    return { error: "Missing required fields" };
+  }
+
+  const slug = data.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
+
+  // 1. Flatten Data for DB using shared SKU helper
+  const { flatVariants, flatImages, optionsJson, duplicateSkuError } =
+    buildVariantsAndOptions(data, slug);
+
+  if (duplicateSkuError) {
+    return { error: duplicateSkuError };
+  }
 
   try {
     const parsedTags = data.tags
@@ -242,7 +341,7 @@ export async function createProduct(data: ProductData) {
     return { success: true };
   } catch (error: any) {
     console.error("Failed to create product:", error);
-    return { error: `Failed to create product: ${error.message}` };
+    return { error: await formatProductMutationError("create", error, flatVariants) };
   }
 }
 
@@ -252,56 +351,44 @@ export async function updateProduct(id: string, data: ProductData) {
     return { error: "Missing ID or Name" };
   }
 
-  // 1. Flatten Data (Identical logic to create)
-  const flatVariants: any[] = [];
-  const flatImages: any[] = [];
-  const distinctColors: string[] = [];
-  const distinctSizes: string[] = [];
-
-  data.variantGroups.forEach((group) => {
-    if (!distinctColors.includes(group.color)) distinctColors.push(group.color);
-
-    if (group.images) {
-      group.images.forEach((img: any) => {
-        const url = typeof img === "string" ? img : img?.url;
-        const altText = typeof img === "object" ? (img?.altText || null) : null;
-        const isMain = typeof img === "object" ? Boolean(img?.isMain) : false;
-        if (url) {
-          flatImages.push({
-            url,
-            color: group.color,
-            isMain,
-            altText,
-          });
-        }
-      });
-    }
-
-    group.variants.forEach((v) => {
-      if (!distinctSizes.includes(v.size)) distinctSizes.push(v.size);
-      flatVariants.push({
-        size: v.size,
-        shape: v.shape || null,
-        color: group.color,
-        price: v.price,
-        stock: v.stock,
-        fulfillmentType: v.fulfillmentType || data.fulfillmentType || "Ready to ship",
-        deliveryProcess: v.deliveryProcess || data.deliveryProcess || null,
-        sku: v.sku || `${data.name.substring(0, 3)}-${group.color}-${v.size}`.toUpperCase(),
-      });
-    });
-  });
-
-  const optionsJson = {
-    colors: distinctColors,
-    sizes: distinctSizes,
-  };
-
+  let flatVariants: any[] = [];
   try {
     const currentProduct = await (db.product as any).findUnique({
       where: { id },
-      select: { slug: true, slugHistory: true },
+      select: {
+        slug: true,
+        slugHistory: true,
+        variants: {
+          select: {
+            sku: true,
+            color: true,
+            size: true,
+            shape: true,
+          },
+        },
+      },
     });
+
+    const existingSkuByKey = new Map<string, string>();
+    for (const ev of currentProduct?.variants || []) {
+      const key = variantLookupKey(ev.color, ev.size, ev.shape);
+      if (ev.sku && !existingSkuByKey.has(key)) {
+        existingSkuByKey.set(key, ev.sku);
+      }
+    }
+
+    const built = buildVariantsAndOptions(
+      data,
+      currentProduct?.slug || id,
+      existingSkuByKey
+    );
+    flatVariants = built.flatVariants;
+    const flatImages = built.flatImages;
+    const optionsJson = built.optionsJson;
+
+    if (built.duplicateSkuError) {
+      return { error: built.duplicateSkuError };
+    }
 
     const parsedTags = data.tags
       ? data.tags.split(",").map((t) => t.trim()).filter(Boolean)
@@ -428,9 +515,9 @@ export async function updateProduct(id: string, data: ProductData) {
     }
     revalidatePath("/rugs");
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Failed to update product:", error);
-    return { error: "Failed to update product" };
+    return { error: await formatProductMutationError("update", error, flatVariants, id) };
   }
 }
 
