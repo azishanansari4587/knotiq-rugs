@@ -167,7 +167,11 @@ export function getDbSizesForShape(
       ? "rectangle"
       : s.startsWith("runner")
         ? "runner"
-        : s || (raw.includes("round") ? "round" : raw.includes("runner") ? "runner" : "rectangle");
+        : s.startsWith("round") || s.startsWith("circ")
+          ? "round"
+          : /^(organic|irregular|free|custom shape)/.test(s)
+            ? "irregular"
+            : s || (raw.includes("round") ? "round" : raw.includes("runner") ? "runner" : "rectangle");
     if (vShape !== target) continue;
 
     const isCm = !!cmMatch;

@@ -50,3 +50,13 @@ if (!result.valid) {
   console.log("Self-check passed successfully! All", RUG_SIZES.reduce((acc, g) => acc + g.variants.length, 0), "variants verified.");
   process.exit(0);
 }
+
+// shape synonyms typed by admin must still land in a tab
+{
+  const v = [
+    { size: "5x8 ft", shape: "Organic", color: "Ivory" },
+    { size: "6x6 ft", shape: "Rounded", color: "Ivory" },
+  ];
+  assert.equal(getDbSizesForShape(v, "Irregular", null).length, 1, "organic -> Irregular");
+  assert.equal(getDbSizesForShape(v, "Round", null).length, 1, "rounded -> Round");
+}
