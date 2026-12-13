@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from "ai";
-import { MessageCircle, X, ArrowUp, Sparkles, MessageSquare } from "lucide-react";
+import { MessageCircle, X, ArrowUp, MessageSquare } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
 import { useLocale } from "@/lib/i18n/context";
 import { ClientSafePrice } from "@/components/ui/SafePrice";
@@ -143,7 +143,7 @@ export default function ChatWidget() {
         >
           <header className="flex items-center gap-3 bg-stone-900 px-4 py-3.5 text-white">
             <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-stone-700">
-              <Sparkles className="h-5 w-5 text-amber-400" />
+              <Image src="/icon.png" alt="Knotiq Rugs" width={28} height={28} className="h-7 w-7 rounded-full object-contain" />
               <span className="absolute bottom-0 end-0 h-2.5 w-2.5 rounded-full border-2 border-stone-900 bg-emerald-500" />
             </div>
             <div className="min-w-0 flex-1">
