@@ -669,3 +669,19 @@ export function getProductCardSpec(product: any): string {
 }
 
 
+
+/** Area in sq ft of a size string like "2 × 3 FT", "1.5 x 1.5 ft", "150x240 cm". Infinity when unparseable. */
+export function sizeArea(size: string): number {
+  const m = String(size || "").match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|cm|['′])?\s*[x×*]\s*(\d+(?:\.\d+)?)/i);
+  if (!m) return Infinity;
+  const k = /cm/i.test(size) && !/ft|feet|['′]/i.test(size) ? 1 / 30.48 : 1;
+  return Number(m[1]) * k * Number(m[2]) * k;
+}
+
+/** Stable small-to-large sort (Sample first, rows with no parseable size stay last, in order). */
+export function sortVariantsBySize<T extends { size: string }>(rows: T[]): T[] {
+  return rows
+    .map((r, i) => ({ r, i, a: sizeArea(r.size) }))
+    .sort((x, y) => (x.a === y.a ? x.i - y.i : x.a < y.a ? -1 : 1))
+    .map((x) => x.r);
+}

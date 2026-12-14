@@ -57,3 +57,12 @@ if (!result.valid) {
   assert.equal(formatRugSizeDescription({ shape: "Round", size_ft: "2 x 2", size_cm: "60 x 60" }), "Round - 2 ft diameter (60 cm)");
   assert.equal(formatRugSizeDescription({ shape: "Rectangle", size_ft: "5 x 8", size_cm: "150 x 240" }), "Rectangle - 5 x 8 ft (150 x 240 cm)");
 }
+
+// admin matrix order: small -> large, Sample first, junk last
+{
+  const { sortVariantsBySize } = require("../lib/rug-sizes");
+  const out = sortVariantsBySize([
+    { size: "10 × 14 FT" }, { size: "2 × 3 FT" }, { size: "" }, { size: "1.5 x 1.5 FT" }, { size: "7 × 9 FT" }, { size: "150x240 cm" },
+  ]).map((r: { size: string }) => r.size);
+  assert.deepEqual(out, ["1.5 x 1.5 FT", "2 × 3 FT", "150x240 cm", "7 × 9 FT", "10 × 14 FT", ""]);
+}

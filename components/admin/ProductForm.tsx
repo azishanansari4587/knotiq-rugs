@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { sortVariantsBySize } from "@/lib/rug-sizes";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -110,7 +111,7 @@ export default function ProductForm({
         groups.push({
           color,
           images: colorImages,
-          variants: colorVariants.map((cv: any) => ({
+          variants: sortVariantsBySize(colorVariants).map((cv: any) => ({
             size: cv.size,
             shape: cv.shape || "",
             price: parseFloat(cv.price || 0),

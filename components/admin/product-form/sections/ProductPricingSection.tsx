@@ -1,5 +1,6 @@
 "use client";
 
+import { sortVariantsBySize } from "@/lib/rug-sizes";
 import { UseFormReturn, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, X, DollarSign, Sparkles, Layers } from "lucide-react";
 import {
@@ -222,12 +223,20 @@ function ColorGroupCard({
     fields: variantFields,
     append: appendVariant,
     remove: removeVariant,
+    replace: replaceVariants,
   } = useFieldArray({
     control,
     name: `variantGroups.${groupIndex}.variants`,
   });
 
   const currentColor = form.watch(`variantGroups.${groupIndex}.color`) || "";
+
+  // Keep rows small -> large. Run after a size is typed/added, not on every keystroke.
+  const sortRows = () => {
+    const rows = form.getValues(`variantGroups.${groupIndex}.variants`) || [];
+    const sorted = sortVariantsBySize(rows as { size: string }[]);
+    if (sorted.some((r, i) => r !== rows[i])) replaceVariants(sorted as typeof rows);
+  };
 
   // Pre-fill standard sizes
   const handleAddStandardSizes = () => {
@@ -247,6 +256,7 @@ function ColorGroupCard({
         });
       }
     });
+    setTimeout(sortRows, 0);
   };
 
   return (
@@ -375,6 +385,10 @@ function ColorGroupCard({
                             {...field}
                             disabled={loading}
                             placeholder="e.g. 8x10 ft"
+                            onBlur={() => {
+                              field.onBlur();
+                              sortRows();
+                            }}
                             className="h-8 text-xs font-medium"
                           />
                         )}
