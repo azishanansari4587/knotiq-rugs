@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { getCurrentSession } from "@/lib/auth-session";
-import { resolveEffectivePrice, parseSelectedRugSizeFromDescription } from "@/lib/rug-sizes";
+import { resolveEffectivePrice, parseSelectedRugSizeFromDescription, matchVariantBySize } from "@/lib/rug-sizes";
 import { hasPrice } from "@/lib/pricing";
 
 /**
@@ -62,13 +62,9 @@ export async function addToCartAction(data: {
         let itemPrice = Number(product.basePrice);
 
         if (data.color && data.size) {
-            variant = await db.productVariant.findFirst({
-                where: {
-                    productId: data.productId,
-                    color: data.color,
-                    size: data.size,
-                },
-            });
+            // Match the admin-defined variant by dimensions: the selection arrives as a
+            // description ("Rectangle - 2 x 3 ft (60 x 90 cm)"), never equal to variant.size.
+            variant = matchVariantBySize(product.variants, data.color, data.size, data.shape);
 
             if (variant) {
                 itemPrice = Number(variant.price);
@@ -688,11 +684,7 @@ export async function mergeGuestCartAction(
             }
 
             if (!variant && gItem.color && gItem.size) {
-                variant = product.variants.find(
-                    (v) =>
-                        v.color.toLowerCase() === gItem.color?.toLowerCase() &&
-                        v.size.toLowerCase() === gItem.size?.toLowerCase()
-                ) || null;
+                variant = matchVariantBySize(product.variants, gItem.color, gItem.size);
 
                 if (!variant) {
                     const parsedSize = parseSelectedRugSizeFromDescription(gItem.size);

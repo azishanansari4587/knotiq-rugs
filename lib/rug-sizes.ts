@@ -685,3 +685,36 @@ export function sortVariantsBySize<T extends { size: string }>(rows: T[]): T[] {
     .sort((x, y) => (x.a === y.a ? x.i - y.i : x.a < y.a ? -1 : 1))
     .map((x) => x.r);
 }
+
+/** First "W x L" pair in a size string, in ft (cm converted). null when unparseable. */
+export function sizePair(size: string): [number, number] | null {
+  const m = String(size || "").match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|cm|['′])?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(ft|feet|cm|['′])?/i);
+  if (!m) return null;
+  const k = /cm/i.test(m[3] || "") ? 1 / 30.48 : 1;
+  return [Number(m[1]) * k, Number(m[2]) * k];
+}
+
+/**
+ * Find the admin-defined variant that a cart/quote size selection refers to.
+ * The selection arrives as a description ("Rectangle - 2 x 3 ft (60 x 90 cm)"),
+ * the variant stores "2 × 3 FT", so compare dimensions, not strings.
+ */
+export function matchVariantBySize<T extends { color: string; size: string; shape?: string | null }>(
+  variants: T[],
+  color: string,
+  size: string,
+  shape?: string | null
+): T | null {
+  const want = sizePair(size);
+  const wantShape = (shape || (size.match(/^(\w+)\s*-/)?.[1] ?? "")).toLowerCase().slice(0, 4);
+  return (
+    variants.find((v) => {
+      if (v.color.toLowerCase() !== color.toLowerCase()) return false;
+      if (v.size.toLowerCase() === size.toLowerCase()) return true;
+      const have = sizePair(v.size);
+      if (!want || !have || Math.abs(want[0] - have[0]) > 0.05 || Math.abs(want[1] - have[1]) > 0.05) return false;
+      const haveShape = (v.shape || "rectangle").toLowerCase().slice(0, 4);
+      return !wantShape || haveShape === wantShape;
+    }) || null
+  );
+}

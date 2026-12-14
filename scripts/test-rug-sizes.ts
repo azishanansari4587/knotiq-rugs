@@ -66,3 +66,18 @@ if (!result.valid) {
   ]).map((r: { size: string }) => r.size);
   assert.deepEqual(out, ["1.5 x 1.5 FT", "2 × 3 FT", "150x240 cm", "7 × 9 FT", "10 × 14 FT", ""]);
 }
+
+// cart selection (description string) must hit the existing admin variant, not create a new one
+{
+  const { matchVariantBySize } = require("../lib/rug-sizes");
+  const vs = [
+    { color: "Ivory", size: "2 × 3 FT", shape: "Rectangle" },
+    { color: "Ivory", size: "2 × 3 FT", shape: "Round" },
+    { color: "Ivory", size: "7 × 9 FT", shape: "Rectangle" },
+  ];
+  assert.equal(matchVariantBySize(vs, "Ivory", "Rectangle - 2 x 3 ft (60 x 90 cm)", "Rectangle"), vs[0]);
+  assert.equal(matchVariantBySize(vs, "ivory", "Round - 2 x 3 ft (60 x 90 cm)", "Round"), vs[1]);
+  assert.equal(matchVariantBySize(vs, "Ivory", "7x9 ft", null), vs[2]);
+  assert.equal(matchVariantBySize(vs, "Navy", "Rectangle - 2 x 3 ft", "Rectangle"), null);
+  assert.equal(matchVariantBySize(vs, "Ivory", "Rectangle - 3 x 5 ft (90 x 150 cm)", "Rectangle"), null);
+}
