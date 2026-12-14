@@ -50,7 +50,7 @@ export default function Header({ settings }: HeaderProps) {
     { text: tNav("custom"), href: "/custom-rugs" },
     { text: tNav("wholesale"), href: "/wholesale" },
     { text: tNav("trade"), href: "/trade", badge: tNav("tradeBadge") },
-    { text: tNav("about"), href: "/about" },
+    // { text: tNav("about"), href: "/about" },
     { text: tNav("contact"), href: "/contact" },
   ];
 
@@ -573,7 +573,7 @@ export default function Header({ settings }: HeaderProps) {
               aria-label={tCommon("aria.search")}
             >
               <Search className="w-4 h-4" />
-              <span className="hidden xl:inline text-xs tracking-wide">{tCommon("search")}</span>
+              {/* <span className="hidden xl:inline text-xs tracking-wide">{tCommon("search")}</span> */}
             </button>
 
             {/* Wishlist Link */}
