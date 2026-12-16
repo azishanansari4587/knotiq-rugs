@@ -316,222 +316,27 @@ async function main() {
   console.log("✅ 2 Collections seeded.");
 
   // --------------------------------------------------------------------------
-  // 7. PRODUCTS (8-10 with variants, price-on-request, out-of-stock, archived)
+  // 7. PRODUCTS: the seed no longer adds products. Remove the old dummy ones from earlier seeds.
   // --------------------------------------------------------------------------
-  const productsData = [
-    {
-      name: "Agra Royal Silk Rug",
-      slug: "agra-royal-silk",
-      categoryId: catTraditional.id,
-      collectionId: colSilk.id,
-      basePrice: 85000,
-      isFeatured: true,
-      isNewArrival: true,
-      isArchived: false,
-      material: "Pure Mulberry Silk & Wool",
-      construction: "Hand-Knotted (400 KPSI)",
-      variants: [
-        { sku: "AGRA-SLK-5X8", size: "5x8 ft", color: "Imperial Ruby", price: 85000, stock: 4 },
-        { sku: "AGRA-SLK-8X10", size: "8x10 ft", color: "Imperial Ruby", price: 145000, stock: 2 },
-      ],
-    },
-    {
-      name: "Jaipur Geometric Wool Rug",
-      slug: "jaipur-geometric-wool",
-      categoryId: catModern.id,
-      collectionId: colHeritage.id,
-      basePrice: 42000,
-      isFeatured: true,
-      isNewArrival: false,
-      isArchived: false,
-      material: "100% New Zealand Hand-Spun Wool",
-      construction: "Hand-Tufted High-Low Pile",
-      variants: [
-        { sku: "JPR-GEO-6X9", size: "6x9 ft", color: "Oatmeal Slate", price: 42000, stock: 8 },
-        { sku: "JPR-GEO-8X10", size: "8x10 ft", color: "Oatmeal Slate", price: 68000, stock: 5 },
-      ],
-    },
-    {
-      name: "Kashmir Paisley Loom Rug",
-      slug: "kashmir-paisley-loom",
-      categoryId: catTraditional.id,
-      collectionId: colHeritage.id,
-      basePrice: 65000,
-      isFeatured: false,
-      isNewArrival: true,
-      isArchived: false,
-      material: "Bikaner Virgin Wool",
-      construction: "Hand-Knotted",
-      variants: [
-        { sku: "KSH-PSL-5X8", size: "5x8 ft", color: "Antique Indigo", price: 65000, stock: 3 },
-      ],
-    },
-    {
-      name: "Persian Medallion Runner",
-      slug: "persian-medallion-runner",
-      categoryId: catTraditional.id,
-      collectionId: colHeritage.id,
-      basePrice: 28000,
-      isFeatured: false,
-      isNewArrival: false,
-      isArchived: false,
-      material: "Wool on Cotton Warp",
-      construction: "Hand-Knotted Runner",
-      variants: [
-        { sku: "PER-RUN-2X8", size: "2.5x8 ft", color: "Crimson Gold", price: 28000, stock: 6 },
-        { sku: "PER-RUN-2X12", size: "2.5x12 ft", color: "Crimson Gold", price: 39000, stock: 3 },
-      ],
-    },
-    {
-      name: "Minimalist Ivory Wool Rug",
-      slug: "minimalist-ivory-wool",
-      categoryId: catModern.id,
-      collectionId: colHeritage.id,
-      basePrice: 35000,
-      isFeatured: true,
-      isNewArrival: false,
-      isArchived: false,
-      material: "Unbleached Natural Wool",
-      construction: "Flatweave Dhurrie",
-      variants: [
-        { sku: "MIN-IVR-5X8", size: "5x8 ft", color: "Natural Ivory", price: 35000, stock: 10 },
-        { sku: "MIN-IVR-8X10", size: "8x10 ft", color: "Natural Ivory", price: 58000, stock: 4 },
-      ],
-    },
-    {
-      name: "Ziegler Sultanabad Heritage Rug",
-      slug: "ziegler-sultanabad-rug",
-      categoryId: catVintage.id,
-      collectionId: colHeritage.id,
-      basePrice: 92000,
-      isFeatured: false,
-      isNewArrival: false,
-      isArchived: false,
-      material: "Stonewashed Gazni Wool",
-      construction: "Hand-Knotted Antique Wash",
-      variants: [
-        { sku: "ZGL-SLT-8X10", size: "8x10 ft", color: "Faded Terracotta", price: 92000, stock: 3 },
-      ],
-    },
-    // TEST CASE: Price on Request (basePrice: 0 & variant.price: 0)
-    {
-      name: "Bespoke Sovereign Palace Carpet",
-      slug: "bespoke-sovereign-carpet",
-      categoryId: catTraditional.id,
-      collectionId: colSilk.id,
-      basePrice: 0,
-      isFeatured: true,
-      isNewArrival: false,
-      isArchived: false,
-      material: "Fine Real Gold Zari & Mulberry Silk",
-      construction: "Couture Commission Only",
-      variants: [
-        { sku: "BSPK-SOV-CUSTOM", size: "Custom Dimensions", color: "Palace Gold", price: 0, stock: 1 },
-      ],
-    },
-    // TEST CASE: Out of Stock Variant (stock: 0)
-    {
-      name: "Tribal Nomadic Kilim",
-      slug: "tribal-nomadic-kilim",
-      categoryId: catVintage.id,
-      collectionId: colHeritage.id,
-      basePrice: 19500,
-      isFeatured: false,
-      isNewArrival: false,
-      isArchived: false,
-      material: "Organic Mountain Wool",
-      construction: "Handwoven Slit Kilim",
-      variants: [
-        { sku: "TRB-KLM-4X6", size: "4x6 ft", color: "Rust Ochre", price: 19500, stock: 0 },
-      ],
-    },
-    // TEST CASE: Archived Product
-    {
-      name: "Vintage Oushak Reserve Rug",
-      slug: "vintage-oushak-reserve",
-      categoryId: catVintage.id,
-      collectionId: colHeritage.id,
-      basePrice: 110000,
-      isFeatured: false,
-      isNewArrival: false,
-      isArchived: true,
-      material: "Vintage Anatolian Wool",
-      construction: "Hand-Knotted 1960s",
-      variants: [
-        { sku: "VNT-OSH-9X12", size: "9x12 ft", color: "Muted Sage", price: 110000, stock: 1 },
-      ],
-    },
-  ];
-
-  for (const p of productsData) {
-    const product = await db.product.upsert({
-      where: { slug: p.slug },
-      update: {
-        name: p.name,
-        basePrice: p.basePrice,
-        isFeatured: p.isFeatured,
-        isNewArrival: p.isNewArrival,
-        isArchived: p.isArchived,
-        categoryId: p.categoryId,
-        collectionId: p.collectionId,
-        artisanId: artisan.id,
-        material: p.material,
-        construction: p.construction,
-        description: `Handcrafted ${p.name} created by master weavers in Bhadohi. Exceptional craftsmanship and premium fibers.`,
-      },
-      create: {
-        name: p.name,
-        slug: p.slug,
-        basePrice: p.basePrice,
-        isFeatured: p.isFeatured,
-        isNewArrival: p.isNewArrival,
-        isArchived: p.isArchived,
-        categoryId: p.categoryId,
-        collectionId: p.collectionId,
-        artisanId: artisan.id,
-        material: p.material,
-        construction: p.construction,
-        description: `Handcrafted ${p.name} created by master weavers in Bhadohi. Exceptional craftsmanship and premium fibers.`,
-      },
+  try {
+    const removed = await db.product.deleteMany({
+      where: { slug: { in: [
+        "agra-royal-silk",
+        "jaipur-geometric-wool",
+        "kashmir-paisley-loom",
+        "persian-medallion-runner",
+        "minimalist-ivory-wool",
+        "ziegler-sultanabad-rug",
+        "bespoke-sovereign-carpet",
+        "tribal-nomadic-kilim",
+        "vintage-oushak-reserve",
+      ] } },
     });
-
-    // Seed product image
-    const existingImg = await db.productImage.findFirst({
-      where: { productId: product.id },
-    });
-    if (!existingImg) {
-      await db.productImage.create({
-        data: {
-          productId: product.id,
-          url: "https://images.unsplash.com/photo-1600121848594-d8644e57abab?q=80&w=1200",
-          altText: `${p.name} handcrafted rug view`,
-          isMain: true,
-        },
-      });
-    }
-
-    // Seed variants
-    for (const v of p.variants) {
-      await db.productVariant.upsert({
-        where: { sku: v.sku },
-        update: {
-          size: v.size,
-          color: v.color,
-          price: v.price,
-          stock: v.stock,
-        },
-        create: {
-          productId: product.id,
-          sku: v.sku,
-          size: v.size,
-          color: v.color,
-          price: v.price,
-          stock: v.stock,
-        },
-      });
-    }
+    console.log(`✅ ${removed.count} old seeded products removed (variants, images, reviews go with them).`);
+  } catch (e) {
+    // shortcut: a product still in a cart/order/custom request blocks the delete, remove it in the admin instead.
+    console.warn("⚠️ Old seeded products not removed:", (e as Error).message);
   }
-  console.log(`✅ ${productsData.length} Products & Variants seeded.`);
 
   // --------------------------------------------------------------------------
   // 8. PROMOTIONAL OFFERS & COUPONS (1 active, 1 expired)
@@ -814,30 +619,7 @@ async function main() {
     });
   }
 
-  const sampleProduct = await db.product.findUnique({
-    where: { slug: "agra-royal-silk" },
-  });
-  if (sampleProduct) {
-    await db.review.upsert({
-      where: {
-        userId_productId: {
-          userId: customerUser.id,
-          productId: sampleProduct.id,
-        },
-      },
-      update: {
-        rating: 5,
-        comment: "Exquisite luster and softness! The craftsmanship exceeded all expectations.",
-      },
-      create: {
-        userId: customerUser.id,
-        productId: sampleProduct.id,
-        rating: 5,
-        comment: "Exquisite luster and softness! The craftsmanship exceeded all expectations.",
-      },
-    });
-  }
-  console.log("✅ Banner & Reviews seeded.");
+  console.log("✅ Banner seeded.");
 
   console.log("\n========================================================");
   console.log("🎉 SEED COMPLETED SUCCESSFULLY!");
