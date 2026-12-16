@@ -1,6 +1,7 @@
 "use client";
 
 import { sortVariantsBySize } from "@/lib/rug-sizes";
+import { HAND_TUFTED_PRICE_LIST, isHandTufted } from "@/lib/hand-tufted-price-list";
 import { UseFormReturn, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, X, DollarSign, Sparkles, Layers } from "lucide-react";
 import {
@@ -61,6 +62,31 @@ export function ProductPricingSection({
   });
 
   const basePrice = form.watch("basePrice") || 0;
+  const handTufted = isHandTufted(form.watch("construction"));
+
+  // Hand-tufted products start with the full size/price list; others keep the single 5x8 row.
+  const newGroupVariants = (price: number, stock: number) =>
+    handTufted
+      ? HAND_TUFTED_PRICE_LIST.map((r) => ({
+          size: r.size,
+          shape: r.shape,
+          price: r.price,
+          stock: 2,
+          fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
+          deliveryProcess: form.getValues("deliveryProcess") || "",
+          sku: "",
+        }))
+      : [
+          {
+            size: "5x8 ft",
+            shape: "Rectangle",
+            price,
+            stock,
+            fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
+            deliveryProcess: form.getValues("deliveryProcess") || "",
+            sku: "",
+          },
+        ];
 
   return (
     <div className="space-y-6">
@@ -131,17 +157,7 @@ export function ProductPricingSection({
               appendGroup({
                 color: "",
                 images: [],
-                variants: [
-                  {
-                    size: "5x8 ft",
-                    shape: "Rectangle",
-                    price: basePrice || 0,
-                    stock: 5,
-                    fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
-                    deliveryProcess: form.getValues("deliveryProcess") || "",
-                    sku: "",
-                  },
-                ],
+                variants: newGroupVariants(basePrice || 0, 5),
               })
             }
             disabled={loading}
@@ -166,17 +182,7 @@ export function ProductPricingSection({
                 appendGroup({
                   color: "Natural Wool",
                   images: [],
-                  variants: [
-                    {
-                      size: "5x8 ft",
-                      shape: "Rectangle",
-                      price: basePrice || 25000,
-                      stock: 3,
-                      fulfillmentType: "Ready to ship",
-                      deliveryProcess: "",
-                      sku: "",
-                    },
-                  ],
+                  variants: newGroupVariants(basePrice || 25000, 3),
                 })
               }
             >
@@ -239,7 +245,30 @@ function ColorGroupCard({
   };
 
   // Pre-fill standard sizes
+  const handTufted = isHandTufted(form.watch("construction"));
+
   const handleAddStandardSizes = () => {
+    if (handTufted) {
+      const rows = [...(form.getValues(`variantGroups.${groupIndex}.variants`) || [])];
+      const key = (size: string, shape?: string | null) =>
+        `${(shape || "Rectangle").toLowerCase()}|${size.replace(/\s+/g, "").toLowerCase()}`;
+      HAND_TUFTED_PRICE_LIST.forEach((r) => {
+        const hit = rows.find((v) => key(v.size, v.shape) === key(r.size, r.shape));
+        if (hit) hit.price = r.price;
+        else
+          rows.push({
+            size: r.size,
+            shape: r.shape,
+            price: r.price,
+            stock: 2,
+            fulfillmentType: form.getValues("fulfillmentType") || "Ready to ship",
+            deliveryProcess: form.getValues("deliveryProcess") || "",
+            sku: "",
+          });
+      });
+      replaceVariants(sortVariantsBySize(rows) as typeof rows);
+      return;
+    }
     STANDARD_RUG_SIZES.forEach((preset) => {
       const exists = variantFields.some(
         (v) => (v as any).size?.toLowerCase() === preset.size.toLowerCase()
@@ -333,7 +362,7 @@ function ColorGroupCard({
                 className="h-8 text-xs border-stone-300 text-stone-700 hover:bg-stone-50"
               >
                 <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                Fill Standard Sizes
+                {handTufted ? "Fill Hand-Tufted Price List" : "Fill Standard Sizes"}
               </Button>
               <Button
                 type="button"
