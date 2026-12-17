@@ -38,6 +38,8 @@ interface ProductPricingSectionProps {
   loading?: boolean;
   /** Product number for SKUs like AOMR-101 (new products only; undefined keeps SKUs untouched). */
   skuSerial?: number;
+  /** Selected category is Hand-Tufted (the construction field may still be empty on older products). */
+  tuftedCategory?: boolean;
 }
 
 const STANDARD_RUG_SIZES = [
@@ -55,6 +57,7 @@ export function ProductPricingSection({
   form,
   loading = false,
   skuSerial,
+  tuftedCategory = false,
 }: ProductPricingSectionProps) {
   const {
     fields: groupFields,
@@ -66,7 +69,7 @@ export function ProductPricingSection({
   });
 
   const basePrice = form.watch("basePrice") || 0;
-  const handTufted = isHandTufted(form.watch("construction"));
+  const handTufted = tuftedCategory || isHandTufted(form.watch("construction"));
 
   // Hand-tufted: a new colour group gets the list for the selected shapes (with SKUs), others keep the single 5x8 row.
   const newGroupVariants = (price: number, stock: number) =>
@@ -197,6 +200,7 @@ export function ProductPricingSection({
                 loading={loading}
                 basePrice={Number(basePrice) || 20000}
                 skuSerial={skuSerial}
+                handTufted={handTufted}
               />
             ))}
           </div>
@@ -214,6 +218,7 @@ function ColorGroupCard({
   loading,
   basePrice,
   skuSerial,
+  handTufted,
 }: {
   groupIndex: number;
   form: UseFormReturn<ProductFormValues>;
@@ -221,6 +226,7 @@ function ColorGroupCard({
   loading: boolean;
   basePrice: number;
   skuSerial?: number;
+  handTufted: boolean;
 }) {
   const { control } = form;
 
@@ -244,8 +250,6 @@ function ColorGroupCard({
   };
 
   // Pre-fill standard sizes
-  const handTufted = isHandTufted(form.watch("construction"));
-
   const handleAddStandardSizes = () => {
     if (handTufted) {
       applyTuftedToForm(form, "fill", skuSerial);

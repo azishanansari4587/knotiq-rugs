@@ -429,7 +429,12 @@ export default function ProductForm({
             )}
 
             {activeSection === "pricing" && (
-              <ProductPricingSection form={form} loading={loading} skuSerial={initialData ? undefined : nextSerial} />
+              <ProductPricingSection
+                form={form}
+                loading={loading}
+                skuSerial={initialData ? undefined : nextSerial}
+                tuftedCategory={isHandTufted(categories.find((c) => c.id === form.watch("categoryId"))?.name)}
+              />
             )}
 
             {activeSection === "specifications" && (

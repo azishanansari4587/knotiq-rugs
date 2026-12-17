@@ -36,6 +36,7 @@ async function main() {
   let updated = 0, created = 0, same = 0;
 
   for (const p of targets as any[]) {
+    console.log(`FOUND ${p.name} (category: ${p.category?.name}, construction: ${p.construction || "-"}, ${p.variants.length} variants)`);
     const colors: { color: string; colorCode: string | null }[] = [];
     for (const v of p.variants) if (!colors.some((c) => c.color === v.color)) colors.push({ color: v.color, colorCode: v.colorCode });
     if (!colors.length) { console.log(`SKIP ${p.name}: no colour variants yet (add one colour in the admin first)`); continue; }
