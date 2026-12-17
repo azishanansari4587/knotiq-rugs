@@ -3,11 +3,11 @@
  *   Dry run (default): npx tsx scripts/apply-hand-tufted-prices.ts
  *   Write changes:     npx tsx scripts/apply-hand-tufted-prices.ts --apply
  * Per product and per colour: a variant with the same size+shape gets the list price;
- * a missing size is created. Nothing is deleted, other sizes (sample, custom) are untouched.
+ * a missing size is created, for the shapes the product offers. Nothing is deleted, other sizes (sample, custom) are untouched.
  */
 import { db } from "../lib/db";
 import { HAND_TUFTED_PRICE_LIST, isHandTufted } from "../lib/hand-tufted-price-list";
-import { sizePair } from "../lib/rug-sizes";
+import { normalizeAvailableShapes, sizePair } from "../lib/rug-sizes";
 
 const APPLY = process.argv.includes("--apply");
 const NEW_STOCK = 2; // same default as the admin form's price-list fill
@@ -40,8 +40,9 @@ async function main() {
     for (const v of p.variants) if (!colors.some((c) => c.color === v.color)) colors.push({ color: v.color, colorCode: v.colorCode });
     if (!colors.length) { console.log(`SKIP ${p.name}: no colour variants yet (add one colour in the admin first)`); continue; }
 
+    const shapes: string[] = normalizeAvailableShapes(p.availableShapes); // only the shapes this product offers
     for (const { color, colorCode } of colors) {
-      for (const r of HAND_TUFTED_PRICE_LIST) {
+      for (const r of HAND_TUFTED_PRICE_LIST.filter((x) => shapes.includes(x.shape))) {
         const hit = findVariant(p.variants, color, r.size, r.shape);
         if (hit) {
           if (Number(hit.price) === r.price) { same++; continue; }

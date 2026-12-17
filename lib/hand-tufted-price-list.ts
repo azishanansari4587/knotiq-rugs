@@ -1,6 +1,8 @@
+import { sizeArea } from "./rug-sizes";
+
 /**
  * Hand-tufted New Zealand wool price list (INR, "PRICE (INR)" column).
- * Single source for the admin "Add Product" size/price prefill.
+ * Single source for the admin "Add Product" size/price/SKU prefill.
  * Rows: [shape, width cm, length cm, price INR]. Square rugs are Rectangle shape.
  */
 const ROWS: [string, number, number, number][] = [
@@ -58,11 +60,87 @@ const ROWS: [string, number, number, number][] = [
 
 const ft = (cm: number) => String(Math.round((cm / 30) * 100) / 100);
 
-/** Same size text style the form already uses ("5 × 8 ft (150 × 240 cm)"), which the size parsers understand. */
+/** Same size text the form already uses ("5x8 ft"), feet only so the mixed-units warning stays quiet. */
 export const HAND_TUFTED_PRICE_LIST = ROWS.map(([shape, w, l, price]) => ({
   shape,
-  size: `${ft(w)} × ${ft(l)} ft (${w} × ${l} cm)`,
+  size: `${ft(w)}x${ft(l)} ft`,
   price,
 }));
 
+export const HAND_TUFTED_SHAPES = ["Rectangle", "Round", "Runner"];
+
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
+
+export interface VariantRow {
+  size: string;
+  shape?: string | null;
+  price: number;
+  stock: number;
+  fulfillmentType: string;
+  deliveryProcess?: string | null;
+  sku?: string;
+}
+
+const rowKey = (size: string, shape?: string | null) =>
+  `${(shape || "Rectangle").toLowerCase()}|${size.replace(/\s+/g, "").toLowerCase()}`;
+const LIST_KEYS = new Set(HAND_TUFTED_PRICE_LIST.map((r) => rowKey(r.size, r.shape)));
+
+/**
+ * Rows for the selected shapes only, small to large inside each shape.
+ * "auto" (new product): keeps prices already edited, drops list rows of shapes that are no longer selected.
+ * "fill" (button): list prices overwrite, rows of other shapes stay.
+ * Custom rows (sizes not in the list) always stay. Returns `existing` untouched when no listed shape is selected.
+ */
+export function mergeHandTufted(
+  existing: VariantRow[],
+  opts: { shapes: string[]; fulfillmentType: string; deliveryProcess?: string | null; mode: "auto" | "fill" }
+): VariantRow[] {
+  const selected = HAND_TUFTED_SHAPES.filter((s) => opts.shapes.includes(s));
+  if (!selected.length) return existing;
+  const old = new Map(existing.map((r) => [rowKey(r.size, r.shape), r]));
+  const out: VariantRow[] = [];
+  for (const shape of selected) {
+    const rows = HAND_TUFTED_PRICE_LIST.filter((r) => r.shape === shape).sort((a, b) => sizeArea(a.size) - sizeArea(b.size));
+    for (const r of rows) {
+      const o = old.get(rowKey(r.size, r.shape));
+      out.push({
+        size: r.size,
+        shape: r.shape,
+        price: opts.mode === "auto" && o && o.price > 0 ? o.price : r.price,
+        stock: o && o.stock > 0 ? o.stock : 2,
+        fulfillmentType: opts.mode === "fill" && o ? o.fulfillmentType : opts.fulfillmentType,
+        deliveryProcess: o?.deliveryProcess || opts.deliveryProcess || "",
+        sku: o?.sku || "",
+      });
+    }
+  }
+  const done = new Set(out.map((r) => rowKey(r.size, r.shape)));
+  for (const r of existing) {
+    const k = rowKey(r.size, r.shape);
+    if (!done.has(k) && (opts.mode === "fill" || !LIST_KEYS.has(k))) out.push(r);
+  }
+  return out;
+}
+
+/** "Aurelia Organic Mosaic Rug" -> "AOMR" */
+export const skuPrefix = (name: string) =>
+  name.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase()).join("").slice(0, 8);
+
+const AUTO_SKU = /^[A-Z0-9]{1,8}-\d{3,}$/;
+
+/**
+ * SKUs "AOMR-101, AOMR-102, ..." running across all colour groups. Product number 1 starts at 101,
+ * product 2 at 201. Blank or earlier auto SKUs are (re)numbered, hand-typed SKUs are kept.
+ */
+export function assignSkus<G extends { variants: VariantRow[] }>(groups: G[], name: string, serial: number): G[] {
+  const prefix = skuPrefix(name);
+  if (!prefix) return groups;
+  let n = serial * 100 + 1;
+  return groups.map((g) => ({
+    ...g,
+    variants: g.variants.map((v) => {
+      const s = (v.sku || "").trim();
+      return s && !AUTO_SKU.test(s.toUpperCase()) ? v : { ...v, sku: `${prefix}-${n++}` };
+    }),
+  }));
+}
