@@ -15,6 +15,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
     const collections = await db.collection.findMany();
 
     const isNew = resolvedParams.productId === "new";
+    // Product number for new SKUs (AOMR-101 for product 1, AOMR-201 for product 2, ...)
+    const nextSerial = isNew ? (await db.product.count()) + 1 : undefined;
     let product = null;
 
     if (!isNew) {
@@ -70,6 +72,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     initialData={product}
                     categories={categories}
                     collections={collections}
+                    nextSerial={nextSerial}
                 />
             </div>
         </div>

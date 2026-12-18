@@ -28,6 +28,8 @@ import {
 import { createProduct, updateProduct, deleteProduct } from "@/actions/product";
 import { ProductFormValues, productFormSchema } from "@/schemas/product";
 import { normalizeAvailableShapes } from "@/lib/rug-sizes";
+import { isHandTufted } from "@/lib/hand-tufted-price-list";
+import { applyTuftedToForm } from "./product-form/handTuftedAutofill";
 
 // Modular section components
 import { SectionNav } from "./product-form/SectionNav";
@@ -46,12 +48,15 @@ interface ProductFormProps {
   initialData: any | null;
   categories: { id: string; name: string }[];
   collections: { id: string; name: string }[];
+  /** Product number of a new product, used for SKUs like AOMR-101. */
+  nextSerial?: number;
 }
 
 export default function ProductForm({
   initialData,
   categories,
   collections,
+  nextSerial,
 }: ProductFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -242,6 +247,26 @@ export default function ProductForm({
     defaultValues,
   });
 
+  // New hand-tufted product: category, shapes, production model and name drive construction, sizes, prices and SKUs.
+  // Only on user changes of those fields, and never when editing an existing product.
+  useEffect(() => {
+    if (initialData) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sub = form.watch((_v, { name }) => {
+      if (!name || !["categoryId", "availableShapes", "fulfillmentType", "deliveryProcess", "name"].includes(name)) return;
+      const category = categories.find((c) => c.id === form.getValues("categoryId"));
+      if (!isHandTufted(category?.name)) return;
+      if (name === "categoryId") form.setValue("construction", "Hand-Tufted", { shouldDirty: true });
+      clearTimeout(timer);
+      // typing the name renumbers SKUs, wait for a pause
+      timer = setTimeout(() => applyTuftedToForm(form, "auto", nextSerial), name === "name" ? 400 : 0);
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.unsubscribe();
+    };
+  }, [form, categories, initialData, nextSerial]);
+
   // Unsaved changes browser prompt
   const isDirty = form.formState.isDirty;
   useEffect(() => {
@@ -404,7 +429,12 @@ export default function ProductForm({
             )}
 
             {activeSection === "pricing" && (
-              <ProductPricingSection form={form} loading={loading} />
+              <ProductPricingSection
+                form={form}
+                loading={loading}
+                skuSerial={initialData ? undefined : nextSerial}
+                tuftedCategory={isHandTufted(categories.find((c) => c.id === form.watch("categoryId"))?.name)}
+              />
             )}
 
             {activeSection === "specifications" && (
