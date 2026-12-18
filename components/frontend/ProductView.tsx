@@ -129,6 +129,8 @@ interface ProductViewProps {
     activeOffer?: {
         title: string;
         badgeText: string;
+        discountType: "PERCENTAGE" | "FIXED";
+        discountValue: number;
         salePrice: number;
         originalPrice: number;
         offerUrl: string;
@@ -406,6 +408,16 @@ export default function ProductView({ product, otherColors = [], similarProducts
     }, [product.basePrice, product.variants, selectedColor, selectedRugSize, (product as any).availableShapes]);
 
     const isOutOfStock = currentVariant ? currentVariant.stock <= 0 : false;
+
+    // Offer price for the *selected* size/colour (offer.salePrice is based on the cheapest basePrice only)
+    const offerPrice = useMemo(() => {
+        if (!activeOffer || !(price > 0)) return null;
+        const v = activeOffer.discountValue;
+        const sale = activeOffer.discountType === "PERCENTAGE"
+            ? Math.round(price * (1 - v / 100))
+            : Math.round(price - v);
+        return Math.max(0, sale) < price ? Math.max(0, sale) : null;
+    }, [activeOffer, price]);
 
     // Single source of truth: does this product have an active, purchasable price?
     const isPriced = useMemo(() => {
@@ -919,10 +931,10 @@ export default function ProductView({ product, otherColors = [], similarProducts
                             </h1>
                             <div className="mt-3 flex items-baseline gap-3">
                                 {isPriced ? (
-                                    activeOffer && activeOffer.salePrice < price ? (
+                                    offerPrice !== null ? (
                                         <>
                                             <ClientSafePrice
-                                                amount={activeOffer.salePrice}
+                                                amount={offerPrice}
                                                 isPriceVisible={true}
                                                 className="text-2xl font-serif font-semibold text-emerald-800"
                                             />
@@ -961,7 +973,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
 
                             {/* Milestone 3-Stage Payment Banner */}
                             <ProductMilestoneBanner
-                                price={activeOffer && activeOffer.salePrice < price ? activeOffer.salePrice : price}
+                                price={offerPrice ?? price}
                                 isPriced={isPriced}
                                 isCustomSize={Boolean(selectedRugSize?.isCustom || selectedSizeDescription?.toLowerCase().includes("custom"))}
                                 isSampleSize={Boolean(
