@@ -239,6 +239,24 @@ describe("Pricing Engine — Pure Calculations", () => {
         assert.equal(res.discountTotal.toString(), "15000"); // 15% of 100,000
     });
 
+    it("splits an auto-offer only across eligible lines (lineOfferDiscount)", () => {
+        const autoOffers: OfferModelLike[] = [{
+            id: "o1", title: "20% on A", slug: "a-20", discountType: "PERCENTAGE", discountValue: 20,
+            validFrom: new Date("2026-01-01"), validUntil: new Date("2026-12-31"),
+            isActive: true, autoApply: true, stackable: false, priority: 1,
+            productIds: ["prod_a"],
+        }];
+        const res = calculatePricingPure({
+            lines: [
+                { ...sampleLineItem, id: "la", productId: "prod_a", unitPrice: 1000, quantity: 1 },
+                { ...sampleLineItem, id: "lb", productId: "prod_b", unitPrice: 1000, quantity: 1 },
+            ],
+            destinationCountry: "IN", currency: "INR",
+        }, { autoOffers, now: NOW });
+        assert.equal(res.lines[0].lineOfferDiscount.toString(), "200");
+        assert.equal(res.lines[1].lineOfferDiscount.toString(), "0");
+    });
+
     it("rejects non-stackable coupon if non-stackable auto-offer is applied", () => {
         const autoOffers: OfferModelLike[] = [{
             id: "offer_exclusive",

@@ -235,6 +235,7 @@ export interface CalculatedLinePrice {
     unitPriceBase: Prisma.Decimal; // in base currency (INR)
     lineSubtotal: Prisma.Decimal;
     lineDiscount: Prisma.Decimal;
+    lineOfferDiscount: Prisma.Decimal; // auto-offer share only (excludes coupon), for strike-through display
     lineTotal: Prisma.Decimal;
 }
 
@@ -389,6 +390,7 @@ export function calculatePricingPure(
             unitPriceBase: unitBase,
             lineSubtotal: lineSubtotalPresentment,
             lineDiscount: new Prisma.Decimal(0),
+            lineOfferDiscount: new Prisma.Decimal(0),
             lineTotal: lineSubtotalPresentment,
         };
     });
@@ -436,16 +438,18 @@ export function calculatePricingPure(
 
         // Determine eligible base amount for this offer
         let eligibleBase = new Prisma.Decimal(0);
+        const eligible: Array<{ idx: number; base: Prisma.Decimal }> = [];
         const productIds = Array.isArray(offer.productIds) ? (offer.productIds as string[]) : null;
         const collectionIds = Array.isArray(offer.collectionIds) ? (offer.collectionIds as string[]) : null;
 
-        for (const line of input.lines) {
+        for (const [idx, line] of validLines.entries()) {
             const matchesProduct = !productIds || productIds.length === 0 || productIds.includes(line.productId);
             const matchesCollection = !collectionIds || collectionIds.length === 0 || (line.collectionId && collectionIds.includes(line.collectionId));
 
             if (matchesProduct && matchesCollection) {
                 const lineBase = new Prisma.Decimal(line.unitPrice ?? (line as any).price ?? 0).mul(line.quantity);
                 eligibleBase = eligibleBase.add(lineBase);
+                eligible.push({ idx, base: lineBase });
             }
         }
 
@@ -465,6 +469,17 @@ export function calculatePricingPure(
         discountBase = Prisma.Decimal.min(discountBase, remainingBase);
 
         if (discountBase.greaterThan(0)) {
+            // Split this offer's discount across the lines it applies to (last one takes rounding residue)
+            const offerPresentment = toPresentment(discountBase);
+            let allocated = new Prisma.Decimal(0);
+            eligible.forEach((e, i) => {
+                const share = i === eligible.length - 1
+                    ? offerPresentment.sub(allocated)
+                    : offerPresentment.mul(e.base).div(eligibleBase).toDecimalPlaces(decimals, roundMode);
+                allocated = allocated.add(share);
+                const cl = calculatedLines[e.idx];
+                cl.lineOfferDiscount = Prisma.Decimal.min(cl.lineSubtotal, cl.lineOfferDiscount.add(share));
+            });
             autoOfferDiscountBase = autoOfferDiscountBase.add(discountBase);
             appliedAutoOffers.push({
                 id: offer.id,

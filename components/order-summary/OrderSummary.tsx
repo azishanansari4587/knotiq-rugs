@@ -199,7 +199,12 @@ export default function OrderSummary({
                     {line.color && <span>{line.color}</span>}
                   </div>
                   <div className="mt-1 flex items-baseline gap-1.5 text-xs font-mono font-medium text-ink">
-                    <span>{formatMoney(line.lineTotal, currency)}</span>
+                    {(line.originalLineTotal ?? line.lineTotal) > (line.offerLineTotal ?? line.lineTotal) && (
+                      <span className="text-[10px] text-ink-muted font-normal line-through decoration-ink-muted/70">
+                        {formatMoney(line.originalLineTotal!, currency)}
+                      </span>
+                    )}
+                    <span>{formatMoney(line.offerLineTotal ?? line.lineTotal, currency)}</span>
                     {line.quantity > 1 && (
                       <span className="text-[10px] text-ink-muted font-normal">
                         ({formatMoney(line.unitPrice, currency)} ea)
