@@ -45,6 +45,8 @@ export interface NormalizedPricingLine {
   unitPrice: number;       // in presentment currency
   unitPriceBase: number;   // in base INR
   lineTotal: number;       // in presentment currency
+  originalLineTotal?: number; // before auto-offer discount (for strike-through)
+  offerLineTotal?: number;    // after auto-offer discount, before coupon
   stock?: number;
   isMadeToOrder?: boolean;
 }
@@ -399,6 +401,10 @@ export async function getCartPricing(input: CartPricingInput): Promise<Normalize
         unitPrice: unitPricePresentment,
         unitPriceBase: raw.unitPriceBase,
         lineTotal: lineTotalPresentment,
+        originalLineTotal: calcLine ? calcLine.lineSubtotal.toNumber() : lineTotalPresentment,
+        offerLineTotal: calcLine
+          ? calcLine.lineSubtotal.sub(calcLine.lineOfferDiscount).toNumber()
+          : lineTotalPresentment,
         stock: raw.stock,
         isMadeToOrder: raw.isMadeToOrder,
       };

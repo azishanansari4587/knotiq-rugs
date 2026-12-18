@@ -28,6 +28,8 @@ export interface CartItemData {
 interface CartItemProps {
   item: CartItemData;
   isPriceVisible?: boolean;
+  /** offer line total / original line total (0-1) from the pricing engine; <1 shows the original struck through. */
+  offerFactor?: number;
   onUpdateQuantity: (id: string, newQty: number) => Promise<void> | void;
   onRemove: (id: string) => Promise<void> | void;
   isUpdating?: boolean;
@@ -37,6 +39,7 @@ interface CartItemProps {
 export default function CartItem({
   item,
   isPriceVisible = true,
+  offerFactor,
   onUpdateQuantity,
   onRemove,
   isUpdating = false,
@@ -45,6 +48,9 @@ export default function CartItem({
   const t = useTranslations("cart");
 
   const itemTotal = (item.price || 0) * (item.quantity || 1);
+  const hasOffer = offerFactor !== undefined && offerFactor < 1 && itemTotal > 0;
+  const offerTotal = hasOffer ? itemTotal * offerFactor! : itemTotal;
+  const offerPct = hasOffer ? Math.round((1 - offerFactor!) * 100) : 0;
   const productImage = getOptimizedImageUrl(item.image, {
     width: 240,
     height: 240,
@@ -170,9 +176,21 @@ export default function CartItem({
           {/* Pricing & Mobile Remove Button */}
           <div className="flex items-center gap-3">
             <div className="text-right">
+              {hasOffer && (
+                <div className="flex items-center justify-end gap-2 text-sm text-ink-muted">
+                  <span className="line-through decoration-ink-muted/70">
+                    <SafePrice amount={itemTotal} isPriceVisible={isPriceVisible} />
+                  </span>
+                  {offerPct > 0 && (
+                    <span className="text-[10px] font-medium tracking-wide uppercase text-accent-terracotta">
+                      {offerPct}% off
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="font-serif text-lg sm:text-xl font-semibold text-ink">
                 <SafePrice
-                  amount={itemTotal}
+                  amount={offerTotal}
                   isPriceVisible={isPriceVisible}
                 />
               </div>

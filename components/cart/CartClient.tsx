@@ -615,6 +615,12 @@ export default function CartClient({
             <CartItem
               key={item.id}
               item={item}
+              offerFactor={(() => {
+                const l = pricing?.lines.find((x) => x.id === item.id);
+                return l?.originalLineTotal && l.offerLineTotal !== undefined
+                  ? l.offerLineTotal / l.originalLineTotal
+                  : undefined;
+              })()}
               onUpdateQuantity={handleUpdateQuantity}
               onRemove={handleRemove}
               isUpdating={updatingId === item.id}
