@@ -3,6 +3,7 @@
 import { sortVariantsBySize } from "@/lib/rug-sizes";
 import { isHandTufted } from "@/lib/hand-tufted-price-list";
 import { applyTuftedToForm, tuftedGroups } from "../handTuftedAutofill";
+import { AdjustPricesDialog } from "../AdjustPricesDialog";
 import { UseFormReturn, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, X, DollarSign, Sparkles, Layers } from "lucide-react";
 import {
@@ -148,23 +149,26 @@ export function ProductPricingSection({
               Configure each distinct color variant with its size grid, stock, fulfillment model, and pricing.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={() =>
-              appendGroup({
-                color: "",
-                images: [],
-                variants: newGroupVariants(basePrice || 0, 5),
-              })
-            }
-            disabled={loading}
-            className="bg-stone-900 text-white hover:bg-stone-800"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add Color Group
-          </Button>
+          <div className="flex items-center gap-2">
+            <AdjustPricesDialog form={form} disabled={loading || groupFields.length === 0} />
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={() =>
+                appendGroup({
+                  color: "",
+                  images: [],
+                  variants: newGroupVariants(basePrice || 0, 5),
+                })
+              }
+              disabled={loading}
+              className="bg-stone-900 text-white hover:bg-stone-800"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Color Group
+            </Button>
+          </div>
         </div>
 
         {groupFields.length === 0 ? (
