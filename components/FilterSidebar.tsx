@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { Check, ChevronDown, Filter, Zap } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { RUG_FILTER_SHAPE_SIZES } from "@/lib/rug-sizes";
+import type { RugFacets } from "@/lib/rug-facets";
 import { useLocale } from "@/lib/i18n/context";
+import { useCurrencyStore } from "@/store/currency-store";
 
 const AR_COLORS: Record<string, string> = {
   "Ivory": "عاجي وبيج فاتح",
@@ -35,6 +36,10 @@ const AR_STYLES: Record<string, string> = {
   "Minimalist": "مينيمال بسيط",
   "Traditional": "تراثي وكلاسيكي",
   "Textured": "محكم البروز والتضاريس",
+};
+
+const AR_SHAPES: Record<string, string> = {
+  Rectangle: "مستطيل", Square: "مربع", Round: "دائري", Runner: "ممرات", Oval: "بيضاوي", Irregular: "غير منتظم",
 };
 
 const AR_MATERIALS: Record<string, string> = {
@@ -67,26 +72,6 @@ const filterOptions = {
     { name: "Black", label: "Pure Obsidian", hex: "#111111" },
     { name: "Multi", label: "Multi & Accent", hex: "linear-gradient(135deg, #1F1B16 50%, #FAF7F2 50%)", border: true },
   ],
-  shapeSizes: RUG_FILTER_SHAPE_SIZES,
-  construction: [
-    "Hand-Knotted",
-    "Hand-Tufted",
-    "Hand-Loom",
-    "Flat-Weave",
-  ],
-  styles: [
-    "Contemporary",
-    "Abstract",
-    "Minimalist",
-    "Traditional",
-    "Textured",
-  ],
-  materials: [
-    "New Zealand Wool",
-    "Wool & Botanical Blend",
-    "Organic Cotton",
-    "Hand-Spun Jute",
-  ],
 };
 
 const statusFilters = [
@@ -95,7 +80,96 @@ const statusFilters = [
     { id: "isFeatured", label: "Featured" },
 ];
 
-export default function FilterSidebar({ className }: { className?: string }) {
+/** Price range in the shopper's currency; the URL stores INR base amounts (minPrice / maxPrice). */
+function PriceRange({ range, isAr }: { range: { min: number; max: number }; isAr: boolean }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currency = useCurrencyStore((s) => s.currency);
+  const rate = useCurrencyStore((s) => s.rates[s.currency] || 1);
+  const format = useCurrencyStore((s) => s.formatConvertedPrice);
+  const urlMin = searchParams.get("minPrice");
+  const urlMax = searchParams.get("maxPrice");
+  const show = (inr: string | null) => (inr ? String(Math.round(Number(inr) * rate)) : "");
+  const [lo, setLo] = useState(show(urlMin));
+  const [hi, setHi] = useState(show(urlMax));
+  React.useEffect(() => { setLo(show(urlMin)); setHi(show(urlMax)); }, [urlMin, urlMax, currency]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const apply = (loInr?: number, hiInr?: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    loInr && loInr > 0 ? params.set("minPrice", String(Math.round(loInr))) : params.delete("minPrice");
+    hiInr && hiInr > 0 ? params.set("maxPrice", String(Math.round(hiInr))) : params.delete("maxPrice");
+    router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
+  };
+  const commit = () => {
+    let a = lo ? Number(lo) / rate : undefined;
+    let b = hi ? Number(hi) / rate : undefined;
+    if (a !== undefined && b !== undefined && a > b) [a, b] = [b, a];
+    apply(a, b);
+  };
+
+  // four round steps across the real price span
+  const step = (range.max - range.min) / 4;
+  const nice = (n: number) => { const m = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(n, 1))) - 1); return Math.round(n / m) * m; };
+  const cuts = [0, 1, 2, 3, 4].map((i) => (i === 0 ? 0 : i === 4 ? 0 : nice(range.min + step * i)));
+  const buckets = [[undefined, cuts[1]], [cuts[1], cuts[2]], [cuts[2], cuts[3]], [cuts[3], undefined]] as const;
+
+  return (
+    <div className="mt-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <input aria-label="Minimum price" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
+          placeholder={String(Math.round(range.min * rate))} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-stone-900" />
+        <span className="text-stone-400">–</span>
+        <input aria-label="Maximum price" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
+          placeholder={String(Math.round(range.max * rate))} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-stone-900" />
+      </div>
+      <p className="text-[11px] text-stone-400">{currency}</p>
+      <div className="flex flex-wrap gap-2">
+        {buckets.map(([a, b], i) => {
+          const active = Number(urlMin || 0) === (a || 0) && Number(urlMax || 0) === (b || 0) && (urlMin || urlMax);
+          const label = a === undefined ? `${isAr ? "حتى" : "Under"} ${format(b!)}` : b === undefined ? `${format(a)}+` : `${format(a)} – ${format(b)}`;
+          return (
+            <button key={i} type="button" onClick={() => apply(a, b)} aria-pressed={!!active}
+              className={cn("px-3 py-1.5 rounded-full border text-xs transition-colors", active ? "bg-stone-900 border-stone-900 text-white" : "border-stone-300 text-stone-700 hover:border-stone-500")}>
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Row({ active, onChange, count, children }: { active: boolean; onChange: () => void; count?: number; children: React.ReactNode }) {
+  return (
+    <label className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
+      <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
+        {active && <Check className="w-3.5 h-3.5 text-white" />}
+      </div>
+      <input type="checkbox" className="sr-only" checked={active} onChange={onChange} />
+      <span className={cn("text-sm flex-1", active ? "font-medium text-stone-900" : "text-stone-600")}>{children}</span>
+      {count !== undefined && <span className="text-xs text-stone-400 tabular-nums">{count}</span>}
+    </label>
+  );
+}
+
+function Section({ title, id, open, onToggle, active, onClear, children }: { title: string; id: string; open: boolean; onToggle: (id: string, current?: boolean) => void; active: number; onClear: () => void; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-stone-100 pb-6">
+      <div className="flex items-center justify-between">
+        <button type="button" onClick={() => onToggle(id, open)} aria-expanded={open} className="flex items-center gap-2 flex-1 font-semibold text-sm text-left">
+          {title}
+          {active > 0 && <span className="text-[10px] bg-stone-900 text-white rounded-full px-1.5 py-0.5 leading-none">{active}</span>}
+        </button>
+        {active > 0 && <button type="button" onClick={onClear} className="text-[10px] uppercase font-bold text-stone-400 hover:text-stone-900 mr-3">Clear</button>}
+        <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </div>
+      {open && <div className="animate-in slide-in-from-top-1">{children}</div>}
+    </div>
+  );
+}
+
+export default function FilterSidebar({ className, facets }: { className?: string; facets?: RugFacets }) {
   const locale = useLocale();
   const isAr = locale === "ar";
   const router = useRouter();
@@ -103,12 +177,22 @@ export default function FilterSidebar({ className }: { className?: string }) {
   const searchParams = useSearchParams();
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    status: true, colors: true, dimensions: true, materials: false, construction: false, 
-    styles: false        
+    status: true, colors: true,
   });
 
-  const toggleSection = (section: string) => {
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  const [showAll, setShowAll] = useState<Record<string, boolean>>({});
+  const selectedShapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
+  const countActive = (key: string) => searchParams.get(key)?.split(",").filter(Boolean).length || 0;
+  // a section with active selections stays open even if the user never toggled it
+  const isOpen = (id: string, key: string) => openSections[id] ?? (countActive(key) > 0 || id === "shapes" || id === "dimensions" || id === "construction" || id === "price");
+  const clearKey = (key: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete(key);
+    router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
+  };
+
+  const toggleSection = (section: string, current?: boolean) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !(current ?? prev[section]) }));
   };
 
   const handleFilterChange = (key: string, value: string) => {
@@ -270,113 +354,76 @@ export default function FilterSidebar({ className }: { className?: string }) {
             )}
           </div>
 
-          {/* 3. SHAPE & SIZE */}
-          <div className="border-b border-stone-100 pb-6">
-            <button onClick={() => toggleSection("dimensions")} className="flex items-center justify-between w-full font-semibold text-sm">
-              {isAr ? "الأشكال والمقاسات" : "Shape & Size"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.dimensions ? "rotate-180" : ""}`} />
-            </button>
-            {openSections.dimensions && (
+          {/* PRICE */}
+          {facets?.price && (
+            <Section title={isAr ? "السعر" : "Price"} id="price" open={isOpen("price", "minPrice")} onToggle={toggleSection}
+              active={countActive("minPrice") + countActive("maxPrice") > 0 ? 1 : 0} onClear={() => { const p = new URLSearchParams(searchParams.toString()); p.delete("minPrice"); p.delete("maxPrice"); router.replace(p.toString() ? `${pathname}?${p.toString()}` : pathname, { scroll: false }); }}>
+              <PriceRange range={facets.price} isAr={isAr} />
+            </Section>
+          )}
+
+          {/* 3. SHAPE */}
+          {facets && facets.shapes.length > 0 && (
+            <Section title={isAr ? "الشكل" : "Shape"} id="shapes" open={isOpen("shapes", "shape")} onToggle={toggleSection} active={countActive("shape")} onClear={() => clearKey("shape")}>
+              <div className="flex flex-wrap gap-2 mt-4">
+                {facets.shapes.map((o) => {
+                  const active = isSelected("shape", o.value);
+                  return (
+                    <button key={o.value} type="button" aria-pressed={active} onClick={() => handleFilterChange("shape", o.value)}
+                      className={cn("px-3 py-1.5 rounded-full border text-xs transition-colors", active ? "bg-stone-900 border-stone-900 text-white" : "border-stone-300 text-stone-700 hover:border-stone-500")}>
+                      {isAr ? AR_SHAPES[o.value] || o.label : o.label} <span className={active ? "text-stone-300" : "text-stone-400"}>{o.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Section>
+          )}
+
+          {/* 4. SIZE */}
+          {facets && facets.sizes.length > 0 && (
+            <Section title={isAr ? "المقاس" : "Size"} id="dimensions" open={isOpen("dimensions", "size")} onToggle={toggleSection} active={countActive("size")} onClear={() => clearKey("size")}>
               <div className="space-y-5 mt-4">
-                {RUG_FILTER_SHAPE_SIZES.map((group) => (
-                  <div key={group.shape}>
-                    <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2.5">{group.shape}</h4>
-                    {group.sizes.map((item) => {
-                      const active = isSelected("size", item.value);
-                      return (
-                        <label key={item.value} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
-                          <div className={cn(
-                            "w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0",
-                            active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400"
-                          )}>
-                            {active && <Check className="w-3.5 h-3.5 text-white" />}
-                          </div>
-                          <input 
-                             type="checkbox" 
-                             className="hidden" 
-                             checked={active}
-                             onChange={() => handleFilterChange("size", item.value)}
-                          />
-                          <span className={cn("text-sm transition-colors flex items-baseline gap-1.5 flex-wrap", active ? "text-stone-900 font-medium" : "text-stone-600")}>
-                            <span>{item.ft}</span>
-                            <span className="text-xs text-stone-400 font-normal">({item.cm})</span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
+                {facets.sizes
+                  .filter((g) => !selectedShapes.length || selectedShapes.includes(g.shape))
+                  .map((g) => {
+                    const expanded = !!showAll[g.shape];
+                    const items = expanded ? g.items : g.items.filter((it, i) => i < 6 || isSelected("size", it.value));
+                    return (
+                      <div key={g.shape}>
+                        <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2">{isAr ? AR_SHAPES[g.shape] || g.shape : g.shape}</h4>
+                        {items.map((it) => (
+                          <Row key={it.value} active={isSelected("size", it.value)} onChange={() => handleFilterChange("size", it.value)} count={it.count}>
+                            <span>{it.label}</span> <span className="text-xs text-stone-400 font-normal">({it.cm})</span>
+                          </Row>
+                        ))}
+                        {g.items.length > 6 && (
+                          <button type="button" onClick={() => setShowAll((p) => ({ ...p, [g.shape]: !expanded }))} className="text-xs text-stone-500 underline underline-offset-2 mt-1">
+                            {expanded ? (isAr ? "عرض أقل" : "Show less") : isAr ? `عرض الكل (${g.items.length})` : `Show all ${g.items.length}`}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </Section>
+          )}
+
+          {/* 5-7. CONSTRUCTION, MATERIAL, STYLE */}
+          {facets && [
+            { id: "construction", key: "construction", title: isAr ? "طريقة الحياكة والصنع" : "Construction", list: facets.construction, ar: AR_CONSTRUCTION },
+            { id: "materials", key: "material", title: isAr ? "الألياف والمواد" : "Material", list: facets.materials, ar: AR_MATERIALS },
+            { id: "styles", key: "style", title: isAr ? "النمط والطابع الجمالي" : "Style", list: facets.styles, ar: AR_STYLES },
+          ].filter((f) => f.list.length > 0).map((f) => (
+            <Section key={f.id} title={f.title} id={f.id} open={isOpen(f.id, f.key)} onToggle={toggleSection} active={countActive(f.key)} onClear={() => clearKey(f.key)}>
+              <div className="space-y-1 mt-4">
+                {f.list.map((o) => (
+                  <Row key={o.value} active={isSelected(f.key, o.value)} onChange={() => handleFilterChange(f.key, o.value)} count={o.count}>
+                    {isAr ? f.ar[o.value] || o.label : o.label}
+                  </Row>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* 4. MATERIAL */}
-          <div className="border-b border-stone-100 pb-6">
-            <button onClick={() => toggleSection("materials")} className="flex items-center justify-between w-full font-semibold text-sm">
-              {isAr ? "الألياف والمواد" : "Material"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.materials ? "rotate-180" : ""}`} />
-            </button>
-            {openSections.materials && (
-              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
-                {filterOptions.materials.map((item) => {
-                  const active = isSelected("material", item);
-                  return (
-                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
-                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
-                          {active && <Check className="w-3.5 h-3.5 text-white" />}
-                       </div>
-                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("material", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_MATERIALS[item] || item) : item}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* 5. CONSTRUCTION */}
-          <div className="border-b border-stone-100 pb-6">
-            <button onClick={() => toggleSection("construction")} className="flex items-center justify-between w-full font-semibold text-sm">
-              {isAr ? "طريقة الحياكة والصنع" : "Construction"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.construction ? "rotate-180" : ""}`} />
-            </button>
-            {openSections.construction && (
-              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
-                {filterOptions.construction.map((item) => {
-                  const active = isSelected("construction", item);
-                  return (
-                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
-                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
-                          {active && <Check className="w-3.5 h-3.5 text-white" />}
-                       </div>
-                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("construction", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_CONSTRUCTION[item] || item) : item}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* 6. STYLE */}
-          <div className="border-b border-stone-100 pb-6">
-            <button onClick={() => toggleSection("styles")} className="flex items-center justify-between w-full font-semibold text-sm">
-              {isAr ? "النمط والطابع الجمالي" : "Style"} <ChevronDown className={`w-4 h-4 transition-transform ${openSections.styles ? "rotate-180" : ""}`} />
-            </button>
-            {openSections.styles && (
-              <div className="space-y-2 mt-4 animate-in slide-in-from-top-1">
-                {filterOptions.styles.map((item) => {
-                  const active = isSelected("style", item);
-                  return (
-                    <label key={item} className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
-                       <div className={cn("w-5 h-5 border rounded flex items-center justify-center transition-colors shrink-0", active ? "bg-stone-900 border-stone-900" : "border-stone-300 group-hover:border-stone-400")}>
-                          {active && <Check className="w-3.5 h-3.5 text-white" />}
-                       </div>
-                       <input type="checkbox" className="hidden" checked={active} onChange={() => handleFilterChange("style", item)}/>
-                       <span className={cn("text-sm", active ? "font-medium text-stone-900" : "text-stone-600")}>{isAr ? (AR_STYLES[item] || item) : item}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+            </Section>
+          ))}
 
         </div>
       </div>
