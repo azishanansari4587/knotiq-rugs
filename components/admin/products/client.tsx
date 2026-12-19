@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { FileUp, Plus, Search, X, RotateCcw, SlidersHorizontal, Folder, Layers, DollarSign, ListFilter, ArrowDownUp } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { FileUp, Plus, Search, X, RotateCcw, SlidersHorizontal, Folder, Layers, DollarSign, ListFilter, ArrowDownUp, LayoutGrid, List } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -18,6 +18,10 @@ import {
 } from "@/components/ui/select";
 import { ProductColumn, columns } from "./columns";
 import ReorderProducts from "./reorder-products";
+import { ProductGrid, ProductList } from "./product-views";
+
+type ViewMode = "grid" | "list" | "table" | "reorder";
+const VIEW_KEY = "admin-products-view";
 
 interface ProductClientProps {
     data: ProductColumn[];
@@ -25,7 +29,21 @@ interface ProductClientProps {
 
 export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
     const router = useRouter();
-    const [viewMode, setViewMode] = useState<"table" | "reorder">("table");
+    const [viewMode, setViewMode] = useState<ViewMode>("grid");
+
+    // Remember the last view (per browser)
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(VIEW_KEY);
+            if (saved === "grid" || saved === "list" || saved === "table" || saved === "reorder") setViewMode(saved);
+        } catch {}
+    }, []);
+    const changeView = (v: ViewMode) => {
+        setViewMode(v);
+        try {
+            localStorage.setItem(VIEW_KEY, v);
+        } catch {}
+    };
 
     // Filter States
     const [searchQuery, setSearchQuery] = useState("");
@@ -137,7 +155,37 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => setViewMode("table")}
+                            aria-pressed={viewMode === "grid"}
+                            onClick={() => changeView("grid")}
+                            className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
+                                viewMode === "grid"
+                                    ? "bg-white text-stone-900 shadow-2xs font-semibold"
+                                    : "text-stone-600 hover:text-stone-900"
+                            }`}
+                        >
+                            <LayoutGrid className="w-3.5 h-3.5" />
+                            <span>Grid</span>
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={viewMode === "list"}
+                            onClick={() => changeView("list")}
+                            className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
+                                viewMode === "list"
+                                    ? "bg-white text-stone-900 shadow-2xs font-semibold"
+                                    : "text-stone-600 hover:text-stone-900"
+                            }`}
+                        >
+                            <List className="w-3.5 h-3.5" />
+                            <span>List</span>
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => changeView("table")}
                             className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
                                 viewMode === "table"
                                     ? "bg-white text-stone-900 shadow-2xs font-semibold"
@@ -151,7 +199,7 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => setViewMode("reorder")}
+                            onClick={() => changeView("reorder")}
                             className={`h-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-md transition-all ${
                                 viewMode === "reorder"
                                     ? "bg-white text-stone-900 shadow-2xs font-semibold"
@@ -325,8 +373,11 @@ export const ProductClient: React.FC<ProductClientProps> = ({ data }) => {
                         </div>
                     </div>
 
-                    {/* Table */}
-                    <DataTable searchKey="name" columns={columns} data={filteredData} showSearch={false} />
+                    {viewMode === "grid" && <ProductGrid data={filteredData} />}
+                    {viewMode === "list" && <ProductList data={filteredData} />}
+                    {viewMode === "table" && (
+                        <DataTable searchKey="name" columns={columns} data={filteredData} showSearch={false} />
+                    )}
                 </>
             )}
         </div>
