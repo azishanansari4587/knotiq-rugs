@@ -50,6 +50,8 @@ interface ProductFormProps {
   collections: { id: string; name: string }[];
   /** Product number of a new product, used for SKUs like AOMR-101. */
   nextSerial?: number;
+  /** "Duplicate": a copy of an existing product used to pre-fill the create form. */
+  copyFrom?: any | null;
 }
 
 export default function ProductForm({
@@ -57,6 +59,7 @@ export default function ProductForm({
   categories,
   collections,
   nextSerial,
+  copyFrom,
 }: ProductFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -66,12 +69,17 @@ export default function ProductForm({
   const title = initialData ? "Edit Product" : "Create Product";
   const description = initialData
     ? `Managing configuration for "${initialData.name}".`
+    : copyFrom
+    ? `Copy of "${String(copyFrom.name).replace(/ \(Copy\)$/, "")}". Change the name and photos, then create it.`
     : "Add a handcrafted luxury rug with complete imagery, variants, and SEO.";
   const actionLabel = initialData ? "Save changes" : "Create Product";
 
+  // Edit: the saved product. Duplicate: a copy of one. New: neither.
+  const source = initialData ?? copyFrom;
+
   // Reconstruct Groups from DB data if editing
   const getInitialGroups = () => {
-    if (!initialData) {
+    if (!source) {
       return [
         {
           color: "Natural",
@@ -94,16 +102,16 @@ export default function ProductForm({
     const groups: ProductFormValues["variantGroups"] = [];
     const processedColors: string[] = [];
 
-    (initialData.variants || []).forEach((v: any) => {
+    (source.variants || []).forEach((v: any) => {
       const color = v.color || "Default";
       if (!processedColors.includes(color)) {
         processedColors.push(color);
 
-        const colorVariants = (initialData.variants || []).filter(
+        const colorVariants = (source.variants || []).filter(
           (item: any) => item.color === color
         );
 
-        const colorImages = (initialData.images || [])
+        const colorImages = (source.images || [])
           .filter((img: any) => img.color === color)
           .map((img: any, idx: number) => ({
             url: typeof img === "string" ? img : img.url,
@@ -129,10 +137,10 @@ export default function ProductForm({
       }
     });
 
-    if (groups.length === 0 && Array.isArray(initialData.images) && initialData.images.length > 0) {
+    if (groups.length === 0 && Array.isArray(source.images) && source.images.length > 0) {
       groups.push({
         color: "Default",
-        images: initialData.images.map((img: any, idx: number) => ({
+        images: source.images.map((img: any, idx: number) => ({
           url: typeof img === "string" ? img : img.url,
           altText: typeof img === "object" ? (img.altText || "") : "",
           isMain: typeof img === "object" ? Boolean(img.isMain) : idx === 0,
@@ -143,10 +151,10 @@ export default function ProductForm({
           {
             size: "5x8 ft",
             shape: "Rectangle",
-            price: parseFloat(String(initialData.basePrice || 0)),
+            price: parseFloat(String(source.basePrice || 0)),
             stock: 1,
-            fulfillmentType: initialData.fulfillmentType || "Ready to ship",
-            deliveryProcess: initialData.deliveryProcess || "",
+            fulfillmentType: source.fulfillmentType || "Ready to ship",
+            deliveryProcess: source.deliveryProcess || "",
             sku: "",
           },
         ],
@@ -156,44 +164,44 @@ export default function ProductForm({
     return groups;
   };
 
-  const defaultValues: ProductFormValues = initialData
+  const defaultValues: ProductFormValues = source
     ? {
-        ...initialData,
-        isNewArrival: Boolean(initialData.isNewArrival),
-        isFeatured: Boolean(initialData.isFeatured),
-        isArchived: Boolean(initialData.isArchived),
-        basePrice: parseFloat(String(initialData.basePrice || 0)),
-        collectionId: initialData.collectionId || "none",
-        fulfillmentType: initialData.fulfillmentType || "Ready to ship",
-        deliveryProcess: initialData.deliveryProcess || "",
-        careInstructions: initialData.careInstructions || "",
-        shippingReturns: initialData.shippingReturns || "",
-        metaTitle: initialData.metaTitle || "",
-        metaDesc: initialData.metaDesc || "",
-        canonicalUrl: initialData.canonicalUrl || "",
-        noindex: Boolean(initialData.noindex),
-        material: initialData.material || "",
-        construction: initialData.construction || "",
-        pileHeight: initialData.pileHeight || "",
-        backing: initialData.backing || "",
-        tags: Array.isArray(initialData.tags)
-          ? initialData.tags.join(", ")
-          : typeof initialData.tags === "string"
-          ? initialData.tags
+        ...source,
+        isNewArrival: Boolean(source.isNewArrival),
+        isFeatured: Boolean(source.isFeatured),
+        isArchived: Boolean(source.isArchived),
+        basePrice: parseFloat(String(source.basePrice || 0)),
+        collectionId: source.collectionId || "none",
+        fulfillmentType: source.fulfillmentType || "Ready to ship",
+        deliveryProcess: source.deliveryProcess || "",
+        careInstructions: source.careInstructions || "",
+        shippingReturns: source.shippingReturns || "",
+        metaTitle: source.metaTitle || "",
+        metaDesc: source.metaDesc || "",
+        canonicalUrl: source.canonicalUrl || "",
+        noindex: Boolean(source.noindex),
+        material: source.material || "",
+        construction: source.construction || "",
+        pileHeight: source.pileHeight || "",
+        backing: source.backing || "",
+        tags: Array.isArray(source.tags)
+          ? source.tags.join(", ")
+          : typeof source.tags === "string"
+          ? source.tags
           : "",
-        faq: initialData.faq
-          ? typeof initialData.faq === "string"
-            ? initialData.faq
-            : JSON.stringify(initialData.faq, null, 2)
+        faq: source.faq
+          ? typeof source.faq === "string"
+            ? source.faq
+            : JSON.stringify(source.faq, null, 2)
           : "",
-        externalListings: initialData.externalListings
-          ? typeof initialData.externalListings === "string"
-            ? initialData.externalListings
-            : JSON.stringify(initialData.externalListings, null, 2)
+        externalListings: source.externalListings
+          ? typeof source.externalListings === "string"
+            ? source.externalListings
+            : JSON.stringify(source.externalListings, null, 2)
           : "",
         variantGroups: getInitialGroups(),
-        availableShapes: normalizeAvailableShapes((initialData as any)?.availableShapes),
-        specs: initialData.specs || [],
+        availableShapes: normalizeAvailableShapes((source as any)?.availableShapes),
+        specs: source.specs || [],
         images: [],
       }
     : {
@@ -250,7 +258,7 @@ export default function ProductForm({
   // New hand-tufted product: category, shapes, production model and name drive construction, sizes, prices and SKUs.
   // Only on user changes of those fields, and never when editing an existing product.
   useEffect(() => {
-    if (initialData) return;
+    if (initialData || copyFrom) return; // a copy keeps its own sizes and prices
     let timer: ReturnType<typeof setTimeout> | undefined;
     const sub = form.watch((_v, { name }) => {
       if (!name || !["categoryId", "availableShapes", "fulfillmentType", "deliveryProcess", "name"].includes(name)) return;
@@ -265,7 +273,7 @@ export default function ProductForm({
       clearTimeout(timer);
       sub.unsubscribe();
     };
-  }, [form, categories, initialData, nextSerial]);
+  }, [form, categories, initialData, copyFrom, nextSerial]);
 
   // Unsaved changes browser prompt
   const isDirty = form.formState.isDirty;

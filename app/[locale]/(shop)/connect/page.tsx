@@ -10,6 +10,10 @@ import {
   ArrowUpRight,
   ShoppingBag,
   ExternalLink as ExternalLinkIcon,
+  Twitter,
+  MessageCircle,
+  CircleHelp,
+  MapPin,
 } from "lucide-react";
 import {
   IconBrandWhatsapp as WhatsApp,
@@ -64,6 +68,14 @@ export default async function ConnectPage() {
         return <Tiktok className="w-6 h-6" />;
       case "whatsapp":
         return <WhatsApp className="w-6 h-6" />;
+      case "twitter":
+        return <Twitter className="w-6 h-6" />;
+      case "reddit":
+        return <MessageCircle className="w-6 h-6" />;
+      case "quora":
+        return <CircleHelp className="w-6 h-6" />;
+      case "google":
+        return <MapPin className="w-6 h-6" />;
       default:
         return <ExternalLinkIcon className="w-6 h-6" />;
     }
@@ -143,7 +155,7 @@ export default async function ConnectPage() {
                         {item.label}
                       </h3>
                       <p className="text-xs text-stone-500 font-mono">
-                        @knotiqrugs
+                        {item.platform === "google" ? "Find us on Google" : "@knotiqrugs"}
                       </p>
                     </div>
                   </div>
