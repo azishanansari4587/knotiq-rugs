@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { matchesShapeAndSize, matchesMaterialFacet, matchesConstructionFacet, matchesStyleFacet } from "./rug-facets";
+import { matchesShapeAndSize, matchesMaterialFacet, matchesConstructionFacet, matchesStyleFacet, matchesPrice } from "./rug-facets";
 
 export interface FilterParams {
   colors?: string[];
   shapes?: string[];
   sizes?: string[];
+  minPrice?: number;
+  maxPrice?: number;
   materials?: string[];
   construction?: string[];
   styles?: string[];
@@ -162,6 +164,10 @@ export function filterProducts(products: any[], filters: FilterParams): any[] {
       return false;
     }
 
+    if (!matchesPrice(product, filters.minPrice, filters.maxPrice)) {
+      return false;
+    }
+
     // 4. Materials Filter
     if (!matchesMaterial(product, filters.materials)) {
       return false;
@@ -251,6 +257,8 @@ export function parseFiltersFromSearchParams(
     return list.length > 0 ? list : undefined;
   };
 
+  const parseNum = (v?: string) => (v && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : undefined);
+
   const sortByParam = getParam("sort") || getParam("sortBy");
   let sortBy: FilterParams["sortBy"] = undefined;
   if (sortByParam) {
@@ -267,6 +275,8 @@ export function parseFiltersFromSearchParams(
     colors: parseList("color"),
     shapes: parseList("shape"),
     sizes: parseList("size"),
+    minPrice: parseNum(getParam("minPrice")),
+    maxPrice: parseNum(getParam("maxPrice")),
     materials: parseList("material"),
     construction: parseList("construction"),
     styles: parseList("style"),

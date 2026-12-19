@@ -170,8 +170,8 @@ function fibreText(t: string): string {
 export function productMaterials(product: any): string[] {
   const own = [product?.material, ...specValues(product, /material|fib(re|er)|yarn|composition|pile/i)].filter(Boolean);
   let found = labelsIn(FIBRES, fibreText(own.join(" ")));
-  if (found.length === 0 && own.length === 0) {
-    // nothing filled in: last resort is the product text
+  if (found.length === 0) {
+    // structured fields gave no fibre: last resort is the product text
     found = labelsIn(FIBRES, fibreText(`${product?.name || ""} ${product?.description || ""}`));
   }
   return found;
@@ -218,7 +218,10 @@ export function productStyles(product: any): string[] {
       .filter(Boolean)
       .join(" ")
   );
-  return labelsIn(STYLES, text);
+  const found = labelsIn(STYLES, text);
+  if (found.length > 0) return found;
+  // no style data: fall back to the description, only for clear style words
+  return labelsIn(STYLES, norm(product?.description));
 }
 
 // ---------------------------------------------------------------- selected value -> canonical labels
@@ -242,6 +245,21 @@ export const matchesConstructionFacet = (p: any, sel?: string[]) => matchesAny(p
 export const matchesMaterialFacet = (p: any, sel?: string[]) => matchesAny(productMaterials(p), sel, resolveMaterial);
 export const matchesStyleFacet = (p: any, sel?: string[]) => matchesAny(productStyles(p), sel, resolveStyle);
 
+// ---------------------------------------------------------------- Price (INR base amounts)
+
+export function productPrices(product: any): number[] {
+  const v = (Array.isArray(product?.variants) ? product.variants : []).map((x: any) => Number(x?.price)).filter((n: number) => n > 0);
+  if (v.length) return v;
+  const b = Number(product?.basePrice);
+  return b > 0 ? [b] : [];
+}
+
+/** A product matches when any of its variants is inside the range. */
+export function matchesPrice(product: any, min?: number, max?: number): boolean {
+  if (min === undefined && max === undefined) return true;
+  return productPrices(product).some((p) => (min === undefined || p >= min) && (max === undefined || p <= max));
+}
+
 // ---------------------------------------------------------------- Facets for the sidebar
 
 export interface FacetOption {
@@ -258,6 +276,7 @@ export interface RugFacets {
   construction: FacetOption[];
   materials: FacetOption[];
   styles: FacetOption[];
+  price: { min: number; max: number } | null;
 }
 
 function countBy(products: any[], pick: (p: any) => string[], order: string[]): FacetOption[] {
@@ -281,7 +300,11 @@ export function buildFacets(products: any[]): RugFacets {
     });
   });
 
+  const all = list.flatMap(productPrices);
+  const price = all.length ? { min: Math.floor(Math.min(...all)), max: Math.ceil(Math.max(...all)) } : null;
+
   return {
+    price,
     shapes: SHAPE_ORDER.filter((s) => shapeCounts.has(s)).map((s) => ({ value: s, label: s, count: shapeCounts.get(s)! })),
     sizes: SHAPE_ORDER.map((shape) => ({
       shape,

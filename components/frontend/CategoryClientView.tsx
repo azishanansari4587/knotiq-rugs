@@ -153,6 +153,11 @@ export default function CategoryClientView({
         const colors = searchParams.get("color")?.split(",").filter(Boolean) || [];
         colors.forEach((c) => list.push({ key: "color", label: `Color: ${c}`, value: c }));
 
+        const minP = searchParams.get("minPrice");
+        const maxP = searchParams.get("maxPrice");
+        if (minP) list.push({ key: "minPrice", label: `Min: ₹${Number(minP).toLocaleString("en-IN")}` });
+        if (maxP) list.push({ key: "maxPrice", label: `Max: ₹${Number(maxP).toLocaleString("en-IN")}` });
+
         const shapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
         shapes.forEach((s) => list.push({ key: "shape", label: `Shape: ${s}`, value: s }));
 
@@ -196,7 +201,7 @@ export default function CategoryClientView({
 
     const clearAllFilters = () => {
         const params = new URLSearchParams(searchParams.toString());
-        ["color", "shape", "size", "material", "construction", "style", "inStock", "isNew", "isFeatured", "q", "search"].forEach((k) =>
+        ["color", "shape", "size", "minPrice", "maxPrice", "material", "construction", "style", "inStock", "isNew", "isFeatured", "q", "search"].forEach((k) =>
             params.delete(k)
         );
         const query = params.toString();
@@ -247,7 +252,7 @@ export default function CategoryClientView({
                             "sticky overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs transition-[top,height] duration-300 ease-in-out",
                             isHeaderVisible ? "top-24 h-[calc(100vh-7rem)]" : "top-4 h-[calc(100vh-2rem)]"
                         )}>
-                            <FilterSidebar className="border-r-0" facets={facets} />
+                            <FilterSidebar className="border-r-0" facets={isPriceVisible ? facets : { ...facets, price: null }} />
                         </div>
                     </div>
 
@@ -303,7 +308,7 @@ export default function CategoryClientView({
                                             </SheetClose>
                                         </SheetHeader>
                                         <div className="overflow-y-auto h-[calc(85vh-7rem)] p-4 scrollbar-hide">
-                                            <FilterSidebar facets={facets} />
+                                            <FilterSidebar facets={isPriceVisible ? facets : { ...facets, price: null }} />
                                         </div>
                                         <div className="p-4 border-t border-line bg-bg sticky bottom-0 flex gap-3">
                                             <SheetClose asChild>

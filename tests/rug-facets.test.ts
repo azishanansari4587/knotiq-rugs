@@ -30,3 +30,15 @@ test("facets only list options with products", () => {
   assert.deepEqual(f.shapes.map((x) => x.value), ["Rectangle", "Round", "Runner"]);
   assert.equal(f.construction.length, 2);
 });
+
+test("price range matches any variant", () => {
+  const p = rug({ variants: [{ size: "5x8 ft", price: 10000 }, { size: "8x10 ft", price: 30000 }] });
+  assert.equal(filterProducts([p], { minPrice: 25000 }).length, 1);
+  assert.equal(filterProducts([p], { minPrice: 11000, maxPrice: 20000 }).length, 0);
+  assert.equal(buildFacets([p]).price?.max, 30000);
+});
+test("style falls back to description; material to name/description", () => {
+  const p = rug({ description: "A minimalist abstract design in wool", variants: [] });
+  assert.deepEqual(buildFacets([p]).styles.map((x) => x.value), ["Abstract", "Minimalist"]);
+  assert.equal(filterProducts([p], { materials: ["Wool"] }).length, 1);
+});

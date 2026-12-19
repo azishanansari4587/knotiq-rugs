@@ -6,6 +6,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { RugFacets } from "@/lib/rug-facets";
 import { useLocale } from "@/lib/i18n/context";
+import { useCurrencyStore } from "@/store/currency-store";
 
 const AR_COLORS: Record<string, string> = {
   "Ivory": "عاجي وبيج فاتح",
@@ -79,6 +80,66 @@ const statusFilters = [
     { id: "isFeatured", label: "Featured" },
 ];
 
+/** Price range in the shopper's currency; the URL stores INR base amounts (minPrice / maxPrice). */
+function PriceRange({ range, isAr }: { range: { min: number; max: number }; isAr: boolean }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currency = useCurrencyStore((s) => s.currency);
+  const rate = useCurrencyStore((s) => s.rates[s.currency] || 1);
+  const format = useCurrencyStore((s) => s.formatConvertedPrice);
+  const urlMin = searchParams.get("minPrice");
+  const urlMax = searchParams.get("maxPrice");
+  const show = (inr: string | null) => (inr ? String(Math.round(Number(inr) * rate)) : "");
+  const [lo, setLo] = useState(show(urlMin));
+  const [hi, setHi] = useState(show(urlMax));
+  React.useEffect(() => { setLo(show(urlMin)); setHi(show(urlMax)); }, [urlMin, urlMax, currency]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const apply = (loInr?: number, hiInr?: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    loInr && loInr > 0 ? params.set("minPrice", String(Math.round(loInr))) : params.delete("minPrice");
+    hiInr && hiInr > 0 ? params.set("maxPrice", String(Math.round(hiInr))) : params.delete("maxPrice");
+    router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
+  };
+  const commit = () => {
+    let a = lo ? Number(lo) / rate : undefined;
+    let b = hi ? Number(hi) / rate : undefined;
+    if (a !== undefined && b !== undefined && a > b) [a, b] = [b, a];
+    apply(a, b);
+  };
+
+  // four round steps across the real price span
+  const step = (range.max - range.min) / 4;
+  const nice = (n: number) => { const m = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(n, 1))) - 1); return Math.round(n / m) * m; };
+  const cuts = [0, 1, 2, 3, 4].map((i) => (i === 0 ? 0 : i === 4 ? 0 : nice(range.min + step * i)));
+  const buckets = [[undefined, cuts[1]], [cuts[1], cuts[2]], [cuts[2], cuts[3]], [cuts[3], undefined]] as const;
+
+  return (
+    <div className="mt-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <input aria-label="Minimum price" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
+          placeholder={String(Math.round(range.min * rate))} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-stone-900" />
+        <span className="text-stone-400">–</span>
+        <input aria-label="Maximum price" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
+          placeholder={String(Math.round(range.max * rate))} className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-stone-900" />
+      </div>
+      <p className="text-[11px] text-stone-400">{currency}</p>
+      <div className="flex flex-wrap gap-2">
+        {buckets.map(([a, b], i) => {
+          const active = Number(urlMin || 0) === (a || 0) && Number(urlMax || 0) === (b || 0) && (urlMin || urlMax);
+          const label = a === undefined ? `${isAr ? "حتى" : "Under"} ${format(b!)}` : b === undefined ? `${format(a)}+` : `${format(a)} – ${format(b)}`;
+          return (
+            <button key={i} type="button" onClick={() => apply(a, b)} aria-pressed={!!active}
+              className={cn("px-3 py-1.5 rounded-full border text-xs transition-colors", active ? "bg-stone-900 border-stone-900 text-white" : "border-stone-300 text-stone-700 hover:border-stone-500")}>
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Row({ active, onChange, count, children }: { active: boolean; onChange: () => void; count?: number; children: React.ReactNode }) {
   return (
     <label className="flex items-center gap-3 cursor-pointer p-2 -mx-2 group hover:bg-stone-50 rounded-lg transition-colors w-full">
@@ -123,7 +184,7 @@ export default function FilterSidebar({ className, facets }: { className?: strin
   const selectedShapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
   const countActive = (key: string) => searchParams.get(key)?.split(",").filter(Boolean).length || 0;
   // a section with active selections stays open even if the user never toggled it
-  const isOpen = (id: string, key: string) => openSections[id] ?? (countActive(key) > 0 || id === "shapes" || id === "dimensions" || id === "construction");
+  const isOpen = (id: string, key: string) => openSections[id] ?? (countActive(key) > 0 || id === "shapes" || id === "dimensions" || id === "construction" || id === "price");
   const clearKey = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete(key);
@@ -292,6 +353,14 @@ export default function FilterSidebar({ className, facets }: { className?: strin
               </div>
             )}
           </div>
+
+          {/* PRICE */}
+          {facets?.price && (
+            <Section title={isAr ? "السعر" : "Price"} id="price" open={isOpen("price", "minPrice")} onToggle={toggleSection}
+              active={countActive("minPrice") + countActive("maxPrice") > 0 ? 1 : 0} onClear={() => { const p = new URLSearchParams(searchParams.toString()); p.delete("minPrice"); p.delete("maxPrice"); router.replace(p.toString() ? `${pathname}?${p.toString()}` : pathname, { scroll: false }); }}>
+              <PriceRange range={facets.price} isAr={isAr} />
+            </Section>
+          )}
 
           {/* 3. SHAPE */}
           {facets && facets.shapes.length > 0 && (
