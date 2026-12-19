@@ -7,7 +7,6 @@ import { CldUploadWidget } from "next-cloudinary";
 import {
   ImagePlus,
   Trash2,
-  GripVertical,
   ChevronLeft,
   ChevronRight,
   Star,
@@ -31,6 +30,8 @@ import {
 import { ProductFormValues } from "@/schemas/product";
 import { ProductImageItem, ProductImageType } from "../types";
 import { cn } from "@/lib/utils";
+import { moveItem, primaryFirst } from "@/lib/image-order";
+import { ImageOrderGrid } from "../ImageOrderGrid";
 
 interface ProductMediaSectionProps {
   form: UseFormReturn<ProductFormValues>;
@@ -49,8 +50,6 @@ export function ProductMediaSection({ form, loading = false }: ProductMediaSecti
   const variantGroups = form.watch("variantGroups") || [];
   const [selectedGroupIndex, setSelectedGroupIndex] = useState(0);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
-  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
   const activeGroup = variantGroups[selectedGroupIndex];
   const colorName = activeGroup?.color || `Color Group ${selectedGroupIndex + 1}`;
@@ -126,41 +125,13 @@ export function ProductMediaSection({ form, loading = false }: ProductMediaSecti
     updateImages(next);
   };
 
-  // Reordering helpers
+  // Reordering: the first photo is always the primary one (same as Etsy)
+  const handleReorder = (from: number, to: number) => {
+    updateImages(primaryFirst(moveItem(normalizedImages, from, to)));
+  };
+
   const handleMove = (index: number, direction: "left" | "right") => {
-    const target = direction === "left" ? index - 1 : index + 1;
-    if (target < 0 || target >= normalizedImages.length) return;
-    const next = Array.from(normalizedImages);
-    const [moved] = next.splice(index, 1);
-    next.splice(target, 0, moved);
-    updateImages(next);
-  };
-
-  const handleDragStart = (e: React.DragEvent, index: number) => {
-    setDraggedIdx(index);
-    e.dataTransfer.effectAllowed = "move";
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (dragOverIdx !== index) {
-      setDragOverIdx(index);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
-    e.preventDefault();
-    if (draggedIdx === null || draggedIdx === targetIndex) {
-      setDraggedIdx(null);
-      setDragOverIdx(null);
-      return;
-    }
-    const next = Array.from(normalizedImages);
-    const [moved] = next.splice(draggedIdx, 1);
-    next.splice(targetIndex, 0, moved);
-    updateImages(next);
-    setDraggedIdx(null);
-    setDragOverIdx(null);
+    handleReorder(index, direction === "left" ? index - 1 : index + 1);
   };
 
   // Quality check for images
@@ -304,6 +275,12 @@ export function ProductMediaSection({ form, loading = false }: ProductMediaSecti
             </div>
           ) : (
             <div className="space-y-4">
+              <ImageOrderGrid
+                images={normalizedImages}
+                onMove={handleReorder}
+                onRemove={handleRemoveImage}
+                disabled={loading}
+              />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {normalizedImages.map((img, index) => {
                   const isPrimary = img.isMain || index === 0;
@@ -312,28 +289,16 @@ export function ProductMediaSection({ form, loading = false }: ProductMediaSecti
                   return (
                     <div
                       key={img.url || index}
-                      draggable={!loading}
-                      onDragStart={(e) => handleDragStart(e, index)}
-                      onDragOver={(e) => handleDragOver(e, index)}
-                      onDrop={(e) => handleDrop(e, index)}
                       className={cn(
                         "group relative rounded-xl border p-3.5 bg-white transition-all shadow-2xs flex flex-col justify-between gap-3",
                         isPrimary
                           ? "border-amber-400/90 ring-2 ring-amber-400/20 bg-amber-50/10"
-                          : "border-stone-200 hover:border-stone-300",
-                        dragOverIdx === index ? "border-stone-900 border-dashed" : ""
+                          : "border-stone-200 hover:border-stone-300"
                       )}
                     >
                       {/* Top Bar: Reorder + Primary Badge + Delete */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            title="Drag to reorder"
-                            className="cursor-grab text-stone-400 hover:text-stone-700 p-1"
-                          >
-                            <GripVertical className="w-4 h-4" />
-                          </button>
                           <span className="text-[11px] font-mono text-stone-400 font-semibold">
                             #{index + 1}
                           </span>
