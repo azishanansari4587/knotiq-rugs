@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { matchesShapeAndSize, matchesMaterialFacet, matchesConstructionFacet, matchesStyleFacet } from "./rug-facets";
 
 export interface FilterParams {
   colors?: string[];
+  shapes?: string[];
   sizes?: string[];
   materials?: string[];
   construction?: string[];
@@ -92,180 +94,14 @@ export function matchesColor(product: any, selectedColors?: string[]): boolean {
   });
 }
 
-/**
- * Checks if a product matches any of the selected sizes
- */
-export function matchesSize(product: any, selectedSizes?: string[]): boolean {
-  if (!selectedSizes || selectedSizes.length === 0) return true;
-
-  const productSizes: string[] = [];
-
-  if (Array.isArray(product.variants)) {
-    product.variants.forEach((v: any) => {
-      if (v.size) productSizes.push(String(v.size));
-    });
-  }
-
-  if (product.options && typeof product.options === "object" && product.options.sizes) {
-    const szs = Array.isArray(product.options.sizes) ? product.options.sizes : [product.options.sizes];
-    szs.forEach((s: any) => productSizes.push(String(s)));
-  }
-
-  if (Array.isArray(product.specs)) {
-    product.specs.forEach((s: any) => {
-      if (s.name && s.name.toLowerCase().includes("size") && s.value) {
-        productSizes.push(String(s.value));
-      }
-    });
-  }
-
-  return selectedSizes.some((selected) => {
-    const normSelected = normalizeSize(selected);
-    const selLower = selected.toLowerCase().trim();
-
-    return productSizes.some((ps) => {
-      const psLower = ps.toLowerCase().trim();
-      const normPs = normalizeSize(ps);
-
-      // Exact normalized match (e.g. "5x8" matches "5' x 8'")
-      if (normPs === normSelected) return true;
-      if (normPs && normSelected && (normPs.includes(normSelected) || normSelected.includes(normPs))) return true;
-
-      // Direct text inclusion (e.g. "Runner", "Round")
-      if (psLower.includes(selLower) || selLower.includes(psLower)) return true;
-
-      // Check numbers extracted from size: e.g. "5x8" -> [5, 8]
-      const selNums = selLower.match(/\d+/g);
-      const psNums = psLower.match(/\d+/g);
-      if (selNums && psNums && selNums.length >= 2 && psNums.length >= 2) {
-        if (selNums[0] === psNums[0] && selNums[1] === psNums[1]) return true;
-      }
-
-      // Check standard ft <-> cm equivalence
-      const SIZE_EQUIVALENTS: Record<string, string[]> = {
-        "2x3": ["60x90", "60x90cm"],
-        "60x90": ["2x3", "2x3ft"],
-        "3x5": ["90x150", "90x150cm"],
-        "90x150": ["3x5", "3x5ft"],
-        "4x6": ["120x180", "120x180cm"],
-        "120x180": ["4x6", "4x6ft"],
-        "5x8": ["150x240", "150x240cm"],
-        "150x240": ["5x8", "5x8ft"],
-        "8x10": ["240x300", "240x300cm"],
-        "240x300": ["8x10", "8x10ft"],
-        "9x12": ["270x360", "270x360cm"],
-        "270x360": ["9x12", "9x12ft"],
-        "6round": ["180round", "180cm", "180"],
-        "8round": ["240round", "240cm", "240"],
-        "2.5x8": ["75x240", "75x240cm"],
-        "75x240": ["2.5x8", "2.5x8ft"],
-      };
-
-      if (SIZE_EQUIVALENTS[normSelected]?.some((eq) => normPs.includes(eq) || eq.includes(normPs))) {
-        return true;
-      }
-      if (SIZE_EQUIVALENTS[normPs]?.some((eq) => normSelected.includes(eq) || eq.includes(normSelected))) {
-        return true;
-      }
-
-      return false;
-    });
-  });
+/** Sizes are compared as exact dimensions (see lib/rug-facets.ts), not as substrings. */
+export function matchesSize(product: any, selectedSizes?: string[], selectedShapes?: string[]): boolean {
+  return matchesShapeAndSize(product, selectedShapes, selectedSizes);
 }
 
-/**
- * Checks if a product matches any of the selected materials
- */
-export function matchesMaterial(product: any, selectedMaterials?: string[]): boolean {
-  if (!selectedMaterials || selectedMaterials.length === 0) return true;
-
-  const materialTexts: string[] = [];
-
-  if (Array.isArray(product.specs)) {
-    product.specs.forEach((s: any) => {
-      if (s.name && s.name.toLowerCase().includes("material") && s.value) {
-        materialTexts.push(String(s.value).toLowerCase());
-      }
-    });
-  }
-
-  materialTexts.push((product.description || "").toLowerCase());
-  materialTexts.push((product.name || "").toLowerCase());
-  const allMatText = materialTexts.join(" ");
-
-  return selectedMaterials.some((mat) => {
-    const matLower = mat.toLowerCase().trim();
-    // Check main material keyword (e.g. "Wool Blend" -> "wool", "Jute / Cotton" -> "jute" or "cotton")
-    const words = matLower.split(/[\s/]+/).filter((w) => w !== "blend" && w !== "pile" && w.length > 2);
-
-    if (allMatText.includes(matLower)) return true;
-
-    return words.some((w) => allMatText.includes(w));
-  });
-}
-
-/**
- * Checks if a product matches any of the selected constructions
- */
-export function matchesConstruction(product: any, selectedConstructions?: string[]): boolean {
-  if (!selectedConstructions || selectedConstructions.length === 0) return true;
-
-  const texts: string[] = [];
-
-  // 1. Explicit Product.construction field
-  if (product.construction) {
-    texts.push(String(product.construction).toLowerCase().replace(/-/g, " "));
-  }
-
-  // 2. Specifications matching construction / technique / craft
-  if (Array.isArray(product.specs)) {
-    product.specs.forEach((s: any) => {
-      if (s.name && /construction|technique|craft/i.test(s.name) && s.value) {
-        texts.push(String(s.value).toLowerCase().replace(/-/g, " "));
-      }
-    });
-  }
-
-  // 3. Product title & Category name
-  if (product.name) {
-    texts.push(String(product.name).toLowerCase().replace(/-/g, " "));
-  }
-  if (product.category?.name) {
-    texts.push(String(product.category.name).toLowerCase().replace(/-/g, " "));
-  }
-  const allText = texts.join(" ");
-
-  return selectedConstructions.some((c) => {
-    const normalizedC = c.toLowerCase().replace(/-/g, " ").trim();
-    return allText.includes(normalizedC);
-  });
-}
-
-/**
- * Checks if a product matches any of the selected styles
- */
-export function matchesStyle(product: any, selectedStyles?: string[]): boolean {
-  if (!selectedStyles || selectedStyles.length === 0) return true;
-
-  const texts: string[] = [];
-
-  if (Array.isArray(product.specs)) {
-    product.specs.forEach((s: any) => {
-      if (s.name && s.name.toLowerCase().includes("style") && s.value) {
-        texts.push(String(s.value).toLowerCase());
-      }
-    });
-  }
-
-  texts.push((product.description || "").toLowerCase());
-  texts.push((product.name || "").toLowerCase());
-  const allText = texts.join(" ");
-
-  return selectedStyles.some((style) => {
-    const sLower = style.toLowerCase().trim();
-    return allText.includes(sLower);
-  });
-}
+export const matchesMaterial = matchesMaterialFacet;
+export const matchesConstruction = matchesConstructionFacet;
+export const matchesStyle = matchesStyleFacet;
 
 /**
  * Checks if a product matches status filters (inStock, isNew, isFeatured)
@@ -322,7 +158,7 @@ export function filterProducts(products: any[], filters: FilterParams): any[] {
     }
 
     // 3. Sizes Filter
-    if (!matchesSize(product, filters.sizes)) {
+    if (!matchesSize(product, filters.sizes, filters.shapes)) {
       return false;
     }
 
@@ -429,6 +265,7 @@ export function parseFiltersFromSearchParams(
 
   return {
     colors: parseList("color"),
+    shapes: parseList("shape"),
     sizes: parseList("size"),
     materials: parseList("material"),
     construction: parseList("construction"),

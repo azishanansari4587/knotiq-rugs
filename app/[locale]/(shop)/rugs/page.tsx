@@ -67,6 +67,7 @@ export default async function ShopPage() {
       variants: true,
       category: true,
       specs: true,
+      collection: { select: { name: true, slug: true } },
     },
     orderBy: [
       { sortOrder: 'asc' },

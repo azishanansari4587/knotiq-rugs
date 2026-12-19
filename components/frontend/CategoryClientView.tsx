@@ -16,6 +16,7 @@ import ProductGrid from "@/components/frontend/ProductGrid";
 import { cn } from "@/lib/utils";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
+import { buildFacets } from "@/lib/rug-facets";
 import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
 import { Link } from "@/lib/i18n/navigation";
@@ -144,11 +145,16 @@ export default function CategoryClientView({
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
+    const facets = useMemo(() => buildFacets(products), [products]);
+
     // Active filters list for display badges
     const activeFiltersList = useMemo(() => {
         const list: { key: string; label: string; value?: string }[] = [];
         const colors = searchParams.get("color")?.split(",").filter(Boolean) || [];
         colors.forEach((c) => list.push({ key: "color", label: `Color: ${c}`, value: c }));
+
+        const shapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
+        shapes.forEach((s) => list.push({ key: "shape", label: `Shape: ${s}`, value: s }));
 
         const sizes = searchParams.get("size")?.split(",").filter(Boolean) || [];
         sizes.forEach((s) => list.push({ key: "size", label: `Size: ${s}`, value: s }));
@@ -190,7 +196,7 @@ export default function CategoryClientView({
 
     const clearAllFilters = () => {
         const params = new URLSearchParams(searchParams.toString());
-        ["color", "size", "material", "construction", "style", "inStock", "isNew", "isFeatured", "q", "search"].forEach((k) =>
+        ["color", "shape", "size", "material", "construction", "style", "inStock", "isNew", "isFeatured", "q", "search"].forEach((k) =>
             params.delete(k)
         );
         const query = params.toString();
@@ -241,7 +247,7 @@ export default function CategoryClientView({
                             "sticky overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs transition-[top,height] duration-300 ease-in-out",
                             isHeaderVisible ? "top-24 h-[calc(100vh-7rem)]" : "top-4 h-[calc(100vh-2rem)]"
                         )}>
-                            <FilterSidebar className="border-r-0" />
+                            <FilterSidebar className="border-r-0" facets={facets} />
                         </div>
                     </div>
 
@@ -297,7 +303,7 @@ export default function CategoryClientView({
                                             </SheetClose>
                                         </SheetHeader>
                                         <div className="overflow-y-auto h-[calc(85vh-7rem)] p-4 scrollbar-hide">
-                                            <FilterSidebar />
+                                            <FilterSidebar facets={facets} />
                                         </div>
                                         <div className="p-4 border-t border-line bg-bg sticky bottom-0 flex gap-3">
                                             <SheetClose asChild>
