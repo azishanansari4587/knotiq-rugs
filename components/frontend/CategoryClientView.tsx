@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
 import { buildFacets } from "@/lib/rug-facets";
+import { useCurrencyStore } from "@/store/currency-store";
 import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
 import { Link } from "@/lib/i18n/navigation";
@@ -145,6 +146,8 @@ export default function CategoryClientView({
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
+    const formatPrice = useCurrencyStore((st) => st.formatConvertedPrice);
+    const currency = useCurrencyStore((st) => st.currency);
     const facets = useMemo(() => buildFacets(products), [products]);
 
     // Active filters list for display badges
@@ -155,8 +158,8 @@ export default function CategoryClientView({
 
         const minP = searchParams.get("minPrice");
         const maxP = searchParams.get("maxPrice");
-        if (minP) list.push({ key: "minPrice", label: `Min: ₹${Number(minP).toLocaleString("en-IN")}` });
-        if (maxP) list.push({ key: "maxPrice", label: `Max: ₹${Number(maxP).toLocaleString("en-IN")}` });
+        if (minP) list.push({ key: "minPrice", label: `Min: ${formatPrice(Number(minP))}` });
+        if (maxP) list.push({ key: "maxPrice", label: `Max: ${formatPrice(Number(maxP))}` });
 
         const shapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
         shapes.forEach((s) => list.push({ key: "shape", label: `Shape: ${s}`, value: s }));
@@ -184,7 +187,7 @@ export default function CategoryClientView({
         }
 
         return list;
-    }, [searchParams]);
+    }, [searchParams, currency]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const removeFilterItem = (key: string, value?: string) => {
         const params = new URLSearchParams(searchParams.toString());

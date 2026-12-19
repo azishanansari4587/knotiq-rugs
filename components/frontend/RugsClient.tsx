@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { filterProducts, parseFiltersFromSearchParams } from "@/lib/product-filters";
 import { buildFacets } from "@/lib/rug-facets";
+import { useCurrencyStore } from "@/store/currency-store";
 import { useHeaderVisible } from "@/hooks/use-header-visible";
 import CategoryTabsNav, { RUG_CATEGORY_TABS, CategoryTabItem } from "@/components/frontend/CategoryTabsNav";
 import { matchesCategory } from "@/components/frontend/CategoryClientView";
@@ -131,6 +132,8 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
         }
     };
 
+    const formatPrice = useCurrencyStore((st) => st.formatConvertedPrice);
+    const currency = useCurrencyStore((st) => st.currency);
     const facets = useMemo(() => buildFacets(initialProducts), [initialProducts]);
 
     // Active Filter Pills calculation
@@ -141,8 +144,8 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
 
         const minP = searchParams.get("minPrice");
         const maxP = searchParams.get("maxPrice");
-        if (minP) list.push({ key: "minPrice", label: `Min: ₹${Number(minP).toLocaleString("en-IN")}` });
-        if (maxP) list.push({ key: "maxPrice", label: `Max: ₹${Number(maxP).toLocaleString("en-IN")}` });
+        if (minP) list.push({ key: "minPrice", label: `Min: ${formatPrice(Number(minP))}` });
+        if (maxP) list.push({ key: "maxPrice", label: `Max: ${formatPrice(Number(maxP))}` });
 
         const shapes = searchParams.get("shape")?.split(",").filter(Boolean) || [];
         shapes.forEach((s) => list.push({ key: "shape", label: `Shape: ${s}`, value: s }));
@@ -173,7 +176,7 @@ export default function RugsClient({ initialProducts, isPriceVisible }: RugsClie
         }
 
         return list;
-    }, [searchParams]);
+    }, [searchParams, currency]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Pagination Slice
     const visibleProducts = filteredProducts.slice(0, visibleCount);
