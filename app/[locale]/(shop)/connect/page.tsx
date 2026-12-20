@@ -7,14 +7,22 @@ import {
   Instagram,
   Facebook,
   Linkedin,
+  AtSign,
+  X,
   ArrowUpRight,
   ShoppingBag,
+  Twitter,
+  MessageCircle,
+  CircleHelp,
+  MapPin,
+  Youtube,
   ExternalLink as ExternalLinkIcon,
 } from "lucide-react";
 import {
   IconBrandWhatsapp as WhatsApp,
   IconBrandTiktok as Tiktok,
   IconBrandPinterest as Pinterest,
+  Snapchat,
 } from "@/components/ui/brand-icons";
 
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -64,6 +72,22 @@ export default async function ConnectPage() {
         return <Tiktok className="w-6 h-6" />;
       case "whatsapp":
         return <WhatsApp className="w-6 h-6" />;
+      case "twitter":
+        return < Twitter className="w-6 h-6" />;
+      case "threads":
+        return <AtSign className="w-6 h-6" />;  
+      case "reddit":
+        return <MessageCircle className="w-6 h-6" />;
+      case "quora":
+        return <CircleHelp className="w-6 h-6" />;
+      case "google":
+        return <MapPin className="w-6 h-6" />;
+      case "snapchat":
+        return <Snapchat className="w-6 h-6" />; 
+      case "youtube":
+        return <Youtube className="w-6 h-6" />; 
+      case "whatsappChannel":
+        return <MessageCircle className="w-6 h-6" />;      
       default:
         return <ExternalLinkIcon className="w-6 h-6" />;
     }
