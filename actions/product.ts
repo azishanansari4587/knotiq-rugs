@@ -122,6 +122,8 @@ function buildVariantsAndOptions(
 } {
   const flatVariants: any[] = [];
   const flatImages: any[] = [];
+  // Photos are read back ordered by createdAt, so stamp each one 1ms apart to keep the admin's order.
+  const imageBaseTime = Date.now();
   const distinctColors: string[] = [];
   const distinctSizes: string[] = [];
   const seenSkus = new Set<string>();
@@ -141,6 +143,7 @@ function buildVariantsAndOptions(
             color: group.color,
             isMain,
             altText,
+            createdAt: new Date(imageBaseTime + flatImages.length),
           });
         }
       });

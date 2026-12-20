@@ -62,6 +62,30 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
     url: "https://x.com/KnotiqRugs",
     label: "X (Twitter)",
     enabled: true,
+<<<<<<< HEAD
+=======
+    category: "social",
+  },
+  reddit: {
+    platform: "reddit",
+    url: "https://www.reddit.com/user/knotiqrugs/",
+    label: "Reddit",
+    enabled: true,
+    category: "social",
+  },
+  quora: {
+    platform: "quora",
+    url: "https://www.quora.com/profile/Knotiq-Rugs",
+    label: "Quora",
+    enabled: true,
+    category: "social",
+  },
+  google: {
+    platform: "google",
+    url: "https://share.google/XbTRjrcVkwN62upku",
+    label: "Google",
+    enabled: true,
+>>>>>>> b28667ad9d35f3b823b49c7a78c708826bf3b9ca
     category: "social",
   },
   threads: {
@@ -176,7 +200,8 @@ export function getActiveMarketplaceLinks(): ExternalLink[] {
  */
 export function getSameAsUrls(): string[] {
   return getActiveSocialLinks()
-    .filter((l) => l.platform !== "whatsapp" && !l.url.includes("wa.me"))
+    // wa.me and share.google are chat / redirect links, not profile pages
+    .filter((l) => l.platform !== "whatsapp" && !/wa\.me|share\.google/.test(l.url))
     .map((l) => l.url);
 }
 

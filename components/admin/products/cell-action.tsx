@@ -2,7 +2,7 @@
 
 import { useTransition, useState } from "react";
 import axios from "axios";
-import { Copy, Edit, MoreHorizontal, Trash } from "lucide-react";
+import { Copy, CopyPlus, Edit, MoreHorizontal, Trash } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -105,6 +105,10 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
                     <DropdownMenuItem onClick={() => router.push(`/admin/products/${data.id}`)}>
                         <Edit className="mr-2 h-4 w-4" />
                         Update
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push(`/admin/products/new?copyFrom=${data.id}`)}>
+                        <CopyPlus className="mr-2 h-4 w-4" />
+                        Duplicate
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setOpen(true)}>
                         <Trash className="mr-2 h-4 w-4" />
