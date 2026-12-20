@@ -7,8 +7,15 @@ import {
   Instagram,
   Facebook,
   Linkedin,
+  AtSign,
+  X,
   ArrowUpRight,
   ShoppingBag,
+  Twitter,
+  MessageCircle,
+  CircleHelp,
+  MapPin,
+  Youtube,
   ExternalLink as ExternalLinkIcon,
   Twitter,
   MessageCircle,
@@ -19,6 +26,7 @@ import {
   IconBrandWhatsapp as WhatsApp,
   IconBrandTiktok as Tiktok,
   IconBrandPinterest as Pinterest,
+  Snapchat,
 } from "@/components/ui/brand-icons";
 
 import { getLocalizedAlternates, getOpenGraphLocales } from "@/lib/seo";
@@ -69,13 +77,28 @@ export default async function ConnectPage() {
       case "whatsapp":
         return <WhatsApp className="w-6 h-6" />;
       case "twitter":
+<<<<<<< HEAD
+        return < Twitter className="w-6 h-6" />;
+      case "threads":
+        return <AtSign className="w-6 h-6" />;  
+=======
         return <Twitter className="w-6 h-6" />;
+>>>>>>> b28667ad9d35f3b823b49c7a78c708826bf3b9ca
       case "reddit":
         return <MessageCircle className="w-6 h-6" />;
       case "quora":
         return <CircleHelp className="w-6 h-6" />;
       case "google":
         return <MapPin className="w-6 h-6" />;
+<<<<<<< HEAD
+      case "snapchat":
+        return <Snapchat className="w-6 h-6" />; 
+      case "youtube":
+        return <Youtube className="w-6 h-6" />; 
+      case "whatsappChannel":
+        return <MessageCircle className="w-6 h-6" />;      
+=======
+>>>>>>> b28667ad9d35f3b823b49c7a78c708826bf3b9ca
       default:
         return <ExternalLinkIcon className="w-6 h-6" />;
     }

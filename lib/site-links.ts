@@ -1,4 +1,4 @@
-                                                    export interface ExternalLink {
+export interface ExternalLink {
   platform: string;
   url: string;
   label: string;
@@ -52,9 +52,9 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
   },
   whatsappChannel: {
     platform: "whatsappChannel",
-    url: "",
+    url: "https://whatsapp.com/channel/0029VbDJvh3GOj9udWrLMI2x",
     label: "WhatsApp Channel",
-    enabled: false,
+    enabled: true,
     category: "social",
   },
   twitter: {
@@ -62,6 +62,8 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
     url: "https://x.com/KnotiqRugs",
     label: "X (Twitter)",
     enabled: true,
+<<<<<<< HEAD
+=======
     category: "social",
   },
   reddit: {
@@ -83,27 +85,49 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
     url: "https://share.google/XbTRjrcVkwN62upku",
     label: "Google",
     enabled: true,
+>>>>>>> b28667ad9d35f3b823b49c7a78c708826bf3b9ca
     category: "social",
   },
   threads: {
     platform: "threads",
-    url: "",
+    url: "https://www.threads.com/@knotiqrugs",
     label: "Threads",
-    enabled: false,
+    enabled: true,
     category: "social",
   },
   youtube: {
     platform: "youtube",
-    url: "",
+    url: "https://www.youtube.com/@knotiqrugs",
     label: "YouTube",
-    enabled: false,
+    enabled: true,
     category: "social",
   },
   snapchat: {
     platform: "snapchat",
-    url: "",
+    url: "https://www.snapchat.com/@knotiqrugs",
     label: "Snapchat",
-    enabled: false,
+    enabled: true,
+    category: "social",
+  },
+  reddit: {
+    platform: "reddit",
+    url: "https://www.reddit.com/user/knotiqrugs/",
+    label: "Reddit",
+    enabled: true,
+    category: "social",
+  },
+  quora: {
+    platform: "quora",
+    url: "https://www.quora.com/profile/Knotiq-Rugs",
+    label: "Quora",
+    enabled: true,
+    category: "social",
+  },
+  map: {
+    platform: "google",
+    url: "https://share.google/gp1e4Mc7PgmVa7g6E",
+    label: "Google Map",
+    enabled: true,
     category: "social",
   },
 
@@ -127,6 +151,27 @@ export const SITE_LINKS: Record<string, ExternalLink> = {
     url: "",
     label: "Noon",
     enabled: false,
+    category: "marketplace",
+  },
+  kofi: {
+    platform: "ko-fi",
+    url: "https://ko-fi.com/knotiqrugs",
+    label: "Ko-fi",
+    enabled: true,
+    category: "marketplace",
+  },
+  houzz: {
+    platform: "houzz",
+    url: "https://www.houzz.com/hznb/professionals/carpet-dealers/knotiq-rugs-pfvwus-pf~668423332",
+    label: "Houzz",
+    enabled: true,
+    category: "marketplace",
+  },
+  chairish: {
+    platform: "chairish",
+    url: "https://www.chairish.com/shop/knotiqrugs",
+    label: "Chairish",
+    enabled: true,
     category: "marketplace",
   },
 };
