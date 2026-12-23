@@ -31,7 +31,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
                 id: sourceId,
             },
             include: {
-                images: true,
+                // same order the storefront uses, so the saved photo order survives re-opening the form
+                images: { orderBy: [{ createdAt: "asc" }, { isMain: "desc" }] },
                 variants: true,
                 specs: true,
             },
