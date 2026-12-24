@@ -12,17 +12,17 @@ test("list has 46 unique size/shape rows", () => {
 
 test("only the selected shape is inserted, with list price and production model", () => {
   const rows = mergeHandTufted(start, opts);
-  assert.equal(rows.length, 25); // 16 rectangle + 9 square
+  assert.equal(rows.length, 16); // rectangles only, squares are their own shape
   assert.ok(rows.every((r) => r.shape === "Rectangle" && r.fulfillmentType === "Make to order"));
   assert.equal(rows.find((r) => r.size === "5x8 ft")!.price, 86922);
 });
 
 test("deselecting a shape drops its rows, edited prices stay, custom rows stay", () => {
   const both = mergeHandTufted(start, { ...opts, shapes: ["Rectangle", "Round"] });
-  assert.equal(both.length, 34);
+  assert.equal(both.length, 25);
   const edited = both.map((r) => (r.size === "8x10 ft" ? { ...r, price: 99999 } : r)).concat({ size: "7x7 ft custom", shape: "Rectangle", price: 1, stock: 1, fulfillmentType: "Make to order" });
   const back = mergeHandTufted(edited, opts);
-  assert.equal(back.length, 26);
+  assert.equal(back.length, 17);
   assert.equal(back.find((r) => r.size === "8x10 ft")!.price, 99999);
 });
 
@@ -56,7 +56,7 @@ test("hand-knotted list: 37 rows, no round, prices from the PRICE (INR) column",
 test("knotted merge uses the knotted prices; round selection alone is left untouched", () => {
   const o = { ...opts, kind: "knotted" as const };
   const rows = mergeHandTufted(start, o);
-  assert.equal(rows.length, 25);
+  assert.equal(rows.length, 16);
   assert.equal(rows.find((r) => r.size === "5x8 ft")!.price, 163839);
   assert.equal(mergeHandTufted(start, { ...o, shapes: ["Round"] }), start);
 });
@@ -64,7 +64,7 @@ test("knotted merge uses the knotted prices; round selection alone is left untou
 test("switching tufted -> knotted drops the tufted rows and prices (fresh)", () => {
   const tufted = mergeHandTufted(start, { ...opts, shapes: ["Rectangle", "Round"] });
   const rows = mergeHandTufted(tufted, { ...opts, shapes: ["Rectangle", "Round"], kind: "knotted", fresh: true });
-  assert.equal(rows.length, 25);
+  assert.equal(rows.length, 16);
   assert.equal(rows.find((r) => r.size === "5x8 ft")!.price, 163839);
 });
 
@@ -77,10 +77,21 @@ test("price kind from category / construction text", () => {
 test("hand-knotted rows carry delivery days; hand-tufted rows do not", () => {
   const d = (s: string, sh = "Rectangle") => HAND_KNOTTED_PRICE_LIST.find((r) => r.size === s && r.shape === sh)!.deliveryProcess;
   assert.equal(d("2x3 ft"), "25 Days");
-  assert.equal(d("6x6 ft"), "30 Days");
+  assert.equal(d("6x6 ft", "Square"), "30 Days");
   assert.equal(d("10x14 ft"), "50 Days");
   assert.ok(HAND_KNOTTED_PRICE_LIST.every((r) => r.deliveryProcess));
   assert.ok(HAND_TUFTED_PRICE_LIST.every((r) => !r.deliveryProcess));
   const rows = mergeHandTufted(start, { ...opts, kind: "knotted", deliveryProcess: "2-4 days" });
   assert.equal(rows.find((r) => r.size === "9x12 ft")!.deliveryProcess, "45 Days");
+});
+
+test("Square is its own shape: 9 squares in each list, earlier Rectangle squares are replaced, not duplicated", () => {
+  assert.equal(HAND_TUFTED_PRICE_LIST.filter((r) => r.shape === "Square").length, 9);
+  assert.equal(HAND_KNOTTED_PRICE_LIST.filter((r) => r.shape === "Square").length, 9);
+  const old: VariantRow[] = [{ size: "4x4 ft", shape: "Rectangle", price: 1, stock: 3, fulfillmentType: "Make to order" }];
+  const rows = mergeHandTufted(old, { ...opts, shapes: ["Square"], kind: "knotted", mode: "fill" });
+  assert.equal(rows.length, 9);
+  assert.equal(rows[0].shape, "Square");
+  assert.equal(rows[0].price, 69157);
+  assert.equal(rows[0].stock, 3);
 });

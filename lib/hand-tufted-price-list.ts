@@ -3,7 +3,7 @@ import { sizeArea } from "./rug-sizes";
 /**
  * Hand-tufted New Zealand wool price list (INR, "PRICE (INR)" column).
  * Single source for the admin "Add Product" size/price/SKU prefill.
- * Rows: [shape, width cm, length cm, price INR]. Square rugs are Rectangle shape.
+ * Rows: [shape, width cm, length cm, price INR]. Square rugs have their own Square shape.
  */
 const ROWS: [string, number, number, number][] = [
   // Rectangle
@@ -24,15 +24,15 @@ const ROWS: [string, number, number, number][] = [
   ["Rectangle", 300, 360, 248757],
   ["Rectangle", 300, 420, 289185],
   // Square
-  ["Rectangle", 120, 120, 38097],
-  ["Rectangle", 150, 150, 56421],
-  ["Rectangle", 180, 180, 78765],
-  ["Rectangle", 210, 210, 105127],
-  ["Rectangle", 240, 240, 135508],
-  ["Rectangle", 270, 270, 169909],
-  ["Rectangle", 300, 300, 208328],
-  ["Rectangle", 330, 330, 250766],
-  ["Rectangle", 360, 360, 297223],
+  ["Square", 120, 120, 38097],
+  ["Square", 150, 150, 56421],
+  ["Square", 180, 180, 78765],
+  ["Square", 210, 210, 105127],
+  ["Square", 240, 240, 135508],
+  ["Square", 270, 270, 169909],
+  ["Square", 300, 300, 208328],
+  ["Square", 330, 330, 250766],
+  ["Square", 360, 360, 297223],
   // Round (diameter, same price as the square of that size)
   ["Round", 120, 120, 38097],
   ["Round", 150, 150, 56421],
@@ -78,15 +78,15 @@ const KNOTTED_ROWS: [string, number, number, number, number][] = [
   ["Rectangle", 300, 360, 478446, 50],
   ["Rectangle", 300, 420, 557065, 50],
   // Square
-  ["Rectangle", 120, 120, 69157, 25],
-  ["Rectangle", 150, 150, 104679, 25],
-  ["Rectangle", 180, 180, 148037, 30],
-  ["Rectangle", 210, 210, 199230, 30],
-  ["Rectangle", 240, 240, 258260, 40],
-  ["Rectangle", 270, 270, 325125, 45],
-  ["Rectangle", 300, 300, 399826, 50],
-  ["Rectangle", 330, 330, 482364, 50],
-  ["Rectangle", 360, 360, 572737, 50],
+  ["Square", 120, 120, 69157, 25],
+  ["Square", 150, 150, 104679, 25],
+  ["Square", 180, 180, 148037, 30],
+  ["Square", 210, 210, 199230, 30],
+  ["Square", 240, 240, 258260, 40],
+  ["Square", 270, 270, 325125, 45],
+  ["Square", 300, 300, 399826, 50],
+  ["Square", 330, 330, 482364, 50],
+  ["Square", 360, 360, 572737, 50],
   // Runner
   ["Runner", 75, 180, 63450, 25],
   ["Runner", 75, 240, 82684, 25],
@@ -111,8 +111,8 @@ const toList = (rows: ([string, number, number, number] | [string, number, numbe
 export const HAND_TUFTED_PRICE_LIST = toList(ROWS);
 export const HAND_KNOTTED_PRICE_LIST = toList(KNOTTED_ROWS);
 
-export const HAND_TUFTED_SHAPES = ["Rectangle", "Round", "Runner"];
-export const HAND_KNOTTED_SHAPES = ["Rectangle", "Runner"];
+export const HAND_TUFTED_SHAPES = ["Rectangle", "Square", "Round", "Runner"];
+export const HAND_KNOTTED_SHAPES = ["Rectangle", "Square", "Runner"];
 
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
 export const isHandKnotted = (construction?: string | null) => /knot/i.test(construction || "");
@@ -137,8 +137,11 @@ export interface VariantRow {
   sku?: string;
 }
 
-const rowKey = (size: string, shape?: string | null) =>
-  `${(shape || "Rectangle").toLowerCase()}|${size.replace(/\s+/g, "").toLowerCase()}`;
+// Square counts as Rectangle here, so squares saved earlier as Rectangle are matched (and moved to Square) instead of duplicated.
+const rowKey = (size: string, shape?: string | null) => {
+  const sh = (shape || "Rectangle").toLowerCase();
+  return `${sh === "square" ? "rectangle" : sh}|${size.replace(/\s+/g, "").toLowerCase()}`;
+};
 const LIST_KEYS = new Set([...HAND_TUFTED_PRICE_LIST, ...HAND_KNOTTED_PRICE_LIST].map((r) => rowKey(r.size, r.shape)));
 
 /**

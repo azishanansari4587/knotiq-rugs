@@ -13,12 +13,14 @@ const APPLY = process.argv.includes("--apply");
 const NEW_STOCK = 2; // same default as the admin form's price-list fill
 
 // Same shape and same dimensions within 0.2 ft (cm rows like "90 × 150 cm" are 30 vs 30.48 cm per ft).
+// Square and Rectangle are one family: a square saved earlier as Rectangle is updated, not duplicated.
+const fam = (sh: string) => (/^squa/i.test(sh) ? "rect" : sh.toLowerCase().slice(0, 4));
 const findVariant = (variants: any[], color: string, size: string, shape: string) => {
   const want = sizePair(size)!;
   return variants.find((v) => {
     const have = sizePair(v.size);
     return v.color === color && have && Math.abs(have[0] - want[0]) < 0.2 && Math.abs(have[1] - want[1]) < 0.2
-      && (v.shape || "rectangle").toLowerCase().slice(0, 4) === shape.toLowerCase().slice(0, 4);
+      && fam(v.shape || "rectangle") === fam(shape);
   });
 };
 
