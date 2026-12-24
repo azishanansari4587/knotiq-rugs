@@ -48,16 +48,17 @@ async function main() {
       for (const r of list.filter((x) => shapes.includes(x.shape))) {
         const hit = findVariant(p.variants, color, r.size, r.shape);
         if (hit) {
-          if (Number(hit.price) === r.price) { same++; continue; }
-          console.log(`UPDATE ${p.name} | ${color} | ${hit.size}: ${hit.price} -> ${r.price}`);
-          if (APPLY) await db.productVariant.update({ where: { id: hit.id }, data: { price: r.price } });
+          const daysChange = !!r.deliveryProcess && hit.deliveryProcess !== r.deliveryProcess;
+          if (Number(hit.price) === r.price && !daysChange) { same++; continue; }
+          console.log(`UPDATE ${p.name} | ${color} | ${hit.size}: ${hit.price} -> ${r.price}${daysChange ? ` | delivery ${hit.deliveryProcess || "-"} -> ${r.deliveryProcess}` : ""}`);
+          if (APPLY) await db.productVariant.update({ where: { id: hit.id }, data: { price: r.price, ...(r.deliveryProcess ? { deliveryProcess: r.deliveryProcess } : {}) } });
           updated++;
         } else {
           let sku = makeSku(p.slug, color, r.size, r.shape);
           for (let n = 2; usedSkus.has(sku.toUpperCase()); n++) sku = `${makeSku(p.slug, color, r.size, r.shape)}-${n}`;
           usedSkus.add(sku.toUpperCase());
           console.log(`CREATE ${p.name} | ${color} | ${r.shape} ${r.size}: ${r.price}`);
-          if (APPLY) await db.productVariant.create({ data: { productId: p.id, sku, size: r.size, shape: r.shape, color, colorCode, price: r.price, stock: NEW_STOCK, fulfillmentType: p.fulfillmentType } });
+          if (APPLY) await db.productVariant.create({ data: { productId: p.id, sku, size: r.size, shape: r.shape, color, colorCode, price: r.price, stock: NEW_STOCK, fulfillmentType: p.fulfillmentType, ...(r.deliveryProcess ? { deliveryProcess: r.deliveryProcess } : {}) } });
           created++;
         }
       }

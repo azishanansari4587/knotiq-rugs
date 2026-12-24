@@ -73,3 +73,14 @@ test("price kind from category / construction text", () => {
   assert.equal(priceKindOf("Handtufted"), "tufted");
   assert.equal(priceKindOf("Flat-Weave"), null);
 });
+
+test("hand-knotted rows carry delivery days; hand-tufted rows do not", () => {
+  const d = (s: string, sh = "Rectangle") => HAND_KNOTTED_PRICE_LIST.find((r) => r.size === s && r.shape === sh)!.deliveryProcess;
+  assert.equal(d("2x3 ft"), "25 Days");
+  assert.equal(d("6x6 ft"), "30 Days");
+  assert.equal(d("10x14 ft"), "50 Days");
+  assert.ok(HAND_KNOTTED_PRICE_LIST.every((r) => r.deliveryProcess));
+  assert.ok(HAND_TUFTED_PRICE_LIST.every((r) => !r.deliveryProcess));
+  const rows = mergeHandTufted(start, { ...opts, kind: "knotted", deliveryProcess: "2-4 days" });
+  assert.equal(rows.find((r) => r.size === "9x12 ft")!.deliveryProcess, "45 Days");
+});

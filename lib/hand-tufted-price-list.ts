@@ -59,53 +59,54 @@ const ROWS: [string, number, number, number][] = [
 ];
 
 /** Hand-knotted New Zealand wool price list (INR, "PRICE (INR)" column). No round sizes in this list. */
-const KNOTTED_ROWS: [string, number, number, number][] = [
-  ["Rectangle", 60, 90, 29587],
-  ["Rectangle", 90, 150, 65239],
-  ["Rectangle", 120, 180, 100761],
-  ["Rectangle", 150, 210, 144119],
-  ["Rectangle", 150, 240, 163839],
-  ["Rectangle", 180, 270, 218950],
-  ["Rectangle", 210, 270, 254342],
-  ["Rectangle", 210, 300, 281898],
-  ["Rectangle", 210, 330, 309454],
-  ["Rectangle", 240, 300, 321207],
-  ["Rectangle", 240, 330, 352681],
-  ["Rectangle", 270, 330, 395909],
-  ["Rectangle", 270, 360, 431300],
-  ["Rectangle", 270, 390, 466692],
-  ["Rectangle", 300, 360, 478446],
-  ["Rectangle", 300, 420, 557065],
+/** 5th value = delivery days (made to order). Runner days are not in the owner's table: by length, confirm. */
+const KNOTTED_ROWS: [string, number, number, number, number][] = [
+  ["Rectangle", 60, 90, 29587, 25],
+  ["Rectangle", 90, 150, 65239, 25],
+  ["Rectangle", 120, 180, 100761, 25],
+  ["Rectangle", 150, 210, 144119, 25],
+  ["Rectangle", 150, 240, 163839, 25],
+  ["Rectangle", 180, 270, 218950, 30],
+  ["Rectangle", 210, 270, 254342, 30],
+  ["Rectangle", 210, 300, 281898, 40],
+  ["Rectangle", 210, 330, 309454, 40],
+  ["Rectangle", 240, 300, 321207, 40],
+  ["Rectangle", 240, 330, 352681, 40],
+  ["Rectangle", 270, 330, 395909, 45],
+  ["Rectangle", 270, 360, 431300, 45],
+  ["Rectangle", 270, 390, 466692, 45],
+  ["Rectangle", 300, 360, 478446, 50],
+  ["Rectangle", 300, 420, 557065, 50],
   // Square
-  ["Rectangle", 120, 120, 69157],
-  ["Rectangle", 150, 150, 104679],
-  ["Rectangle", 180, 180, 148037],
-  ["Rectangle", 210, 210, 199230],
-  ["Rectangle", 240, 240, 258260],
-  ["Rectangle", 270, 270, 325125],
-  ["Rectangle", 300, 300, 399826],
-  ["Rectangle", 330, 330, 482364],
-  ["Rectangle", 360, 360, 572737],
+  ["Rectangle", 120, 120, 69157, 25],
+  ["Rectangle", 150, 150, 104679, 25],
+  ["Rectangle", 180, 180, 148037, 30],
+  ["Rectangle", 210, 210, 199230, 30],
+  ["Rectangle", 240, 240, 258260, 40],
+  ["Rectangle", 270, 270, 325125, 45],
+  ["Rectangle", 300, 300, 399826, 50],
+  ["Rectangle", 330, 330, 482364, 50],
+  ["Rectangle", 360, 360, 572737, 50],
   // Runner
-  ["Runner", 75, 180, 63450],
-  ["Runner", 75, 240, 82684],
-  ["Runner", 75, 300, 101918],
-  ["Runner", 75, 360, 121152],
-  ["Runner", 75, 420, 140386],
-  ["Runner", 75, 480, 159620],
-  ["Runner", 90, 180, 74901],
-  ["Runner", 90, 240, 97930],
-  ["Runner", 90, 300, 120960],
-  ["Runner", 90, 360, 143989],
-  ["Runner", 90, 420, 167019],
-  ["Runner", 90, 480, 190048],
+  ["Runner", 75, 180, 63450, 25],
+  ["Runner", 75, 240, 82684, 25],
+  ["Runner", 75, 300, 101918, 30],
+  ["Runner", 75, 360, 121152, 40],
+  ["Runner", 75, 420, 140386, 45],
+  ["Runner", 75, 480, 159620, 50],
+  ["Runner", 90, 180, 74901, 25],
+  ["Runner", 90, 240, 97930, 25],
+  ["Runner", 90, 300, 120960, 30],
+  ["Runner", 90, 360, 143989, 40],
+  ["Runner", 90, 420, 167019, 45],
+  ["Runner", 90, 480, 190048, 50],
 ];
 
 const ft = (cm: number) => String(Math.round((cm / 30) * 100) / 100);
 
 /** Same size text the form already uses ("5x8 ft"), feet only so the mixed-units warning stays quiet. */
-const toList = (rows: [string, number, number, number][]) =>
-  rows.map(([shape, w, l, price]) => ({ shape, size: `${ft(w)}x${ft(l)} ft`, price }));
+const toList = (rows: ([string, number, number, number] | [string, number, number, number, number])[]) =>
+  rows.map(([shape, w, l, price, days]) => ({ shape, size: `${ft(w)}x${ft(l)} ft`, price, deliveryProcess: days ? `${days} Days` : undefined }));
 
 export const HAND_TUFTED_PRICE_LIST = toList(ROWS);
 export const HAND_KNOTTED_PRICE_LIST = toList(KNOTTED_ROWS);
@@ -167,7 +168,8 @@ export function mergeHandTufted(
         price: opts.mode === "auto" && o && o.price > 0 ? o.price : r.price,
         stock: o && o.stock > 0 ? o.stock : 2,
         fulfillmentType: opts.mode === "fill" && o ? o.fulfillmentType : opts.fulfillmentType,
-        deliveryProcess: o?.deliveryProcess || opts.deliveryProcess || "",
+        // list days (hand-knotted) beat the product-level default; a value already typed on the row stays in auto mode
+        deliveryProcess: opts.mode === "auto" ? o?.deliveryProcess || r.deliveryProcess || opts.deliveryProcess || "" : r.deliveryProcess || o?.deliveryProcess || opts.deliveryProcess || "",
         sku: o?.sku || "",
       });
     }
