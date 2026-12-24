@@ -1,12 +1,12 @@
 /**
- * Apply the hand-tufted size/price (INR) list to every EXISTING hand-tufted product.
+ * Apply the size/price (INR) list to every EXISTING hand-tufted AND hand-knotted product (each gets its own list).
  *   Dry run (default): npx tsx scripts/apply-hand-tufted-prices.ts
  *   Write changes:     npx tsx scripts/apply-hand-tufted-prices.ts --apply
  * Per product and per colour: a variant with the same size+shape gets the list price;
  * a missing size is created, for the shapes the product offers. Nothing is deleted, other sizes (sample, custom) are untouched.
  */
 import { db } from "../lib/db";
-import { HAND_TUFTED_PRICE_LIST, isHandTufted } from "../lib/hand-tufted-price-list";
+import { PRICE_LISTS, priceKindOf } from "../lib/hand-tufted-price-list";
 import { normalizeAvailableShapes, sizePair } from "../lib/rug-sizes";
 
 const APPLY = process.argv.includes("--apply");
@@ -29,21 +29,23 @@ const makeSku = (slug: string, color: string, size: string, shape: string) =>
 async function main() {
   console.log(APPLY ? "APPLY mode: writing to DB" : "DRY RUN: nothing is written (add --apply to write)");
   const products = await db.product.findMany({ include: { variants: true, category: true } });
-  const targets = products.filter((p: any) => isHandTufted(p.construction) || isHandTufted(p.category?.name) || isHandTufted(p.category?.slug));
-  console.log(`${targets.length} hand-tufted products of ${products.length}`);
+  const kindOf = (p: any) => priceKindOf(p.construction) || priceKindOf(p.category?.name) || priceKindOf(p.category?.slug);
+  const targets = products.filter((p: any) => kindOf(p));
+  console.log(`${targets.length} hand-tufted / hand-knotted products of ${products.length}`);
 
   const usedSkus = new Set<string>(products.flatMap((p: any) => p.variants.map((v: any) => String(v.sku).toUpperCase())));
   let updated = 0, created = 0, same = 0;
 
   for (const p of targets as any[]) {
-    console.log(`FOUND ${p.name} (category: ${p.category?.name}, construction: ${p.construction || "-"}, ${p.variants.length} variants)`);
+    const list = PRICE_LISTS[kindOf(p)!].list;
+    console.log(`FOUND ${p.name} [${kindOf(p)}] (category: ${p.category?.name}, construction: ${p.construction || "-"}, ${p.variants.length} variants)`);
     const colors: { color: string; colorCode: string | null }[] = [];
     for (const v of p.variants) if (!colors.some((c) => c.color === v.color)) colors.push({ color: v.color, colorCode: v.colorCode });
     if (!colors.length) { console.log(`SKIP ${p.name}: no colour variants yet (add one colour in the admin first)`); continue; }
 
     const shapes: string[] = normalizeAvailableShapes(p.availableShapes); // only the shapes this product offers
     for (const { color, colorCode } of colors) {
-      for (const r of HAND_TUFTED_PRICE_LIST.filter((x) => shapes.includes(x.shape))) {
+      for (const r of list.filter((x) => shapes.includes(x.shape))) {
         const hit = findVariant(p.variants, color, r.size, r.shape);
         if (hit) {
           if (Number(hit.price) === r.price) { same++; continue; }

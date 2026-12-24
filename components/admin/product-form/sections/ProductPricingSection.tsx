@@ -1,7 +1,7 @@
 "use client";
 
 import { sortVariantsBySize } from "@/lib/rug-sizes";
-import { isHandTufted } from "@/lib/hand-tufted-price-list";
+import { priceKindOf, type PriceKind } from "@/lib/hand-tufted-price-list";
 import { applyTuftedToForm, tuftedGroups } from "../handTuftedAutofill";
 import { AdjustPricesDialog } from "../AdjustPricesDialog";
 import { UseFormReturn, useFieldArray } from "react-hook-form";
@@ -40,7 +40,7 @@ interface ProductPricingSectionProps {
   /** Product number for SKUs like AOMR-101 (new products only; undefined keeps SKUs untouched). */
   skuSerial?: number;
   /** Selected category is Hand-Tufted (the construction field may still be empty on older products). */
-  tuftedCategory?: boolean;
+  priceKind?: PriceKind | null;
 }
 
 const STANDARD_RUG_SIZES = [
@@ -58,7 +58,7 @@ export function ProductPricingSection({
   form,
   loading = false,
   skuSerial,
-  tuftedCategory = false,
+  priceKind = null,
 }: ProductPricingSectionProps) {
   const {
     fields: groupFields,
@@ -70,12 +70,13 @@ export function ProductPricingSection({
   });
 
   const basePrice = form.watch("basePrice") || 0;
-  const handTufted = tuftedCategory || isHandTufted(form.watch("construction"));
+  const kind = priceKind || priceKindOf(form.watch("construction"));
+  const handTufted = !!kind;
 
   // Hand-tufted: a new colour group gets the list for the selected shapes (with SKUs), others keep the single 5x8 row.
   const newGroupVariants = (price: number, stock: number) =>
     handTufted
-      ? (tuftedGroups(form.getValues(), "auto", skuSerial, true).at(-1)?.variants as any[])
+      ? (tuftedGroups(form.getValues(), "auto", skuSerial, true, kind!).at(-1)?.variants as any[])
       : [
           {
             size: "5x8 ft",
@@ -205,6 +206,7 @@ export function ProductPricingSection({
                 basePrice={Number(basePrice) || 20000}
                 skuSerial={skuSerial}
                 handTufted={handTufted}
+                kind={kind}
               />
             ))}
           </div>
@@ -223,6 +225,7 @@ function ColorGroupCard({
   basePrice,
   skuSerial,
   handTufted,
+  kind,
 }: {
   groupIndex: number;
   form: UseFormReturn<ProductFormValues>;
@@ -231,6 +234,7 @@ function ColorGroupCard({
   basePrice: number;
   skuSerial?: number;
   handTufted: boolean;
+  kind: PriceKind | null;
 }) {
   const { control } = form;
 
@@ -256,7 +260,7 @@ function ColorGroupCard({
   // Pre-fill standard sizes
   const handleAddStandardSizes = () => {
     if (handTufted) {
-      applyTuftedToForm(form, "fill", skuSerial);
+      applyTuftedToForm(form, "fill", skuSerial, kind!);
       return;
     }
     STANDARD_RUG_SIZES.forEach((preset) => {
@@ -352,7 +356,7 @@ function ColorGroupCard({
                 className="h-8 text-xs border-stone-300 text-stone-700 hover:bg-stone-50"
               >
                 <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                {handTufted ? "Fill Hand-Tufted Price List" : "Fill Standard Sizes"}
+                {handTufted ? `Fill ${kind === "knotted" ? "Hand-Knotted" : "Hand-Tufted"} Price List` : "Fill Standard Sizes"}
               </Button>
               <Button
                 type="button"

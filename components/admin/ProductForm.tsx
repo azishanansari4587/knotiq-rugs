@@ -28,7 +28,7 @@ import {
 import { createProduct, updateProduct, deleteProduct } from "@/actions/product";
 import { ProductFormValues, productFormSchema } from "@/schemas/product";
 import { normalizeAvailableShapes } from "@/lib/rug-sizes";
-import { isHandTufted } from "@/lib/hand-tufted-price-list";
+import { priceKindOf, PRICE_LISTS } from "@/lib/hand-tufted-price-list";
 import { applyTuftedToForm } from "./product-form/handTuftedAutofill";
 
 // Modular section components
@@ -255,7 +255,7 @@ export default function ProductForm({
     defaultValues,
   });
 
-  // New hand-tufted product: category, shapes, production model and name drive construction, sizes, prices and SKUs.
+  // New hand-tufted / hand-knotted product: category, shapes, production model and name drive construction, sizes, prices and SKUs.
   // Only on user changes of those fields, and never when editing an existing product.
   useEffect(() => {
     if (initialData || copyFrom) return; // a copy keeps its own sizes and prices
@@ -263,11 +263,12 @@ export default function ProductForm({
     const sub = form.watch((_v, { name }) => {
       if (!name || !["categoryId", "availableShapes", "fulfillmentType", "deliveryProcess", "name"].includes(name)) return;
       const category = categories.find((c) => c.id === form.getValues("categoryId"));
-      if (!isHandTufted(category?.name)) return;
-      if (name === "categoryId") form.setValue("construction", "Hand-Tufted", { shouldDirty: true });
+      const kind = priceKindOf(category?.name);
+      if (!kind) return;
+      if (name === "categoryId") form.setValue("construction", PRICE_LISTS[kind].construction, { shouldDirty: true });
       clearTimeout(timer);
       // typing the name renumbers SKUs, wait for a pause
-      timer = setTimeout(() => applyTuftedToForm(form, "auto", nextSerial), name === "name" ? 400 : 0);
+      timer = setTimeout(() => applyTuftedToForm(form, "auto", nextSerial, kind, name === "categoryId"), name === "name" ? 400 : 0);
     });
     return () => {
       clearTimeout(timer);
@@ -441,7 +442,7 @@ export default function ProductForm({
                 form={form}
                 loading={loading}
                 skuSerial={initialData ? undefined : nextSerial}
-                tuftedCategory={isHandTufted(categories.find((c) => c.id === form.watch("categoryId"))?.name)}
+                priceKind={priceKindOf(categories.find((c) => c.id === form.watch("categoryId"))?.name)}
               />
             )}
 

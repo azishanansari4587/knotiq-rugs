@@ -43,3 +43,33 @@ test("SKUs: AOMR-101.. for product 1, 201.. for product 2, hand-typed SKU kept",
   assert.equal(assignSkus(g, "Aurelia Organic Mosaic Rug", 2)[0].variants[0].sku, "AOMR-201");
   assert.equal(assignSkus(g, "", 1), g);
 });
+
+import { HAND_KNOTTED_PRICE_LIST, priceKindOf } from "../lib/hand-tufted-price-list";
+
+test("hand-knotted list: 37 rows, no round, prices from the PRICE (INR) column", () => {
+  assert.equal(HAND_KNOTTED_PRICE_LIST.length, 37);
+  assert.equal(new Set(HAND_KNOTTED_PRICE_LIST.map((r) => r.shape + r.size)).size, 37);
+  assert.ok(HAND_KNOTTED_PRICE_LIST.every((r) => r.shape !== "Round"));
+  assert.equal(HAND_KNOTTED_PRICE_LIST.find((r) => r.shape === "Runner" && r.size === "2.5x6 ft")!.price, 63450);
+});
+
+test("knotted merge uses the knotted prices; round selection alone is left untouched", () => {
+  const o = { ...opts, kind: "knotted" as const };
+  const rows = mergeHandTufted(start, o);
+  assert.equal(rows.length, 25);
+  assert.equal(rows.find((r) => r.size === "5x8 ft")!.price, 163839);
+  assert.equal(mergeHandTufted(start, { ...o, shapes: ["Round"] }), start);
+});
+
+test("switching tufted -> knotted drops the tufted rows and prices (fresh)", () => {
+  const tufted = mergeHandTufted(start, { ...opts, shapes: ["Rectangle", "Round"] });
+  const rows = mergeHandTufted(tufted, { ...opts, shapes: ["Rectangle", "Round"], kind: "knotted", fresh: true });
+  assert.equal(rows.length, 25);
+  assert.equal(rows.find((r) => r.size === "5x8 ft")!.price, 163839);
+});
+
+test("price kind from category / construction text", () => {
+  assert.equal(priceKindOf("Hand-Knotted Rugs"), "knotted");
+  assert.equal(priceKindOf("Handtufted"), "tufted");
+  assert.equal(priceKindOf("Flat-Weave"), null);
+});

@@ -58,18 +58,73 @@ const ROWS: [string, number, number, number][] = [
   ["Runner", 90, 480, 100666],
 ];
 
+/** Hand-knotted New Zealand wool price list (INR, "PRICE (INR)" column). No round sizes in this list. */
+const KNOTTED_ROWS: [string, number, number, number][] = [
+  ["Rectangle", 60, 90, 29587],
+  ["Rectangle", 90, 150, 65239],
+  ["Rectangle", 120, 180, 100761],
+  ["Rectangle", 150, 210, 144119],
+  ["Rectangle", 150, 240, 163839],
+  ["Rectangle", 180, 270, 218950],
+  ["Rectangle", 210, 270, 254342],
+  ["Rectangle", 210, 300, 281898],
+  ["Rectangle", 210, 330, 309454],
+  ["Rectangle", 240, 300, 321207],
+  ["Rectangle", 240, 330, 352681],
+  ["Rectangle", 270, 330, 395909],
+  ["Rectangle", 270, 360, 431300],
+  ["Rectangle", 270, 390, 466692],
+  ["Rectangle", 300, 360, 478446],
+  ["Rectangle", 300, 420, 557065],
+  // Square
+  ["Rectangle", 120, 120, 69157],
+  ["Rectangle", 150, 150, 104679],
+  ["Rectangle", 180, 180, 148037],
+  ["Rectangle", 210, 210, 199230],
+  ["Rectangle", 240, 240, 258260],
+  ["Rectangle", 270, 270, 325125],
+  ["Rectangle", 300, 300, 399826],
+  ["Rectangle", 330, 330, 482364],
+  ["Rectangle", 360, 360, 572737],
+  // Runner
+  ["Runner", 75, 180, 63450],
+  ["Runner", 75, 240, 82684],
+  ["Runner", 75, 300, 101918],
+  ["Runner", 75, 360, 121152],
+  ["Runner", 75, 420, 140386],
+  ["Runner", 75, 480, 159620],
+  ["Runner", 90, 180, 74901],
+  ["Runner", 90, 240, 97930],
+  ["Runner", 90, 300, 120960],
+  ["Runner", 90, 360, 143989],
+  ["Runner", 90, 420, 167019],
+  ["Runner", 90, 480, 190048],
+];
+
 const ft = (cm: number) => String(Math.round((cm / 30) * 100) / 100);
 
 /** Same size text the form already uses ("5x8 ft"), feet only so the mixed-units warning stays quiet. */
-export const HAND_TUFTED_PRICE_LIST = ROWS.map(([shape, w, l, price]) => ({
-  shape,
-  size: `${ft(w)}x${ft(l)} ft`,
-  price,
-}));
+const toList = (rows: [string, number, number, number][]) =>
+  rows.map(([shape, w, l, price]) => ({ shape, size: `${ft(w)}x${ft(l)} ft`, price }));
+
+export const HAND_TUFTED_PRICE_LIST = toList(ROWS);
+export const HAND_KNOTTED_PRICE_LIST = toList(KNOTTED_ROWS);
 
 export const HAND_TUFTED_SHAPES = ["Rectangle", "Round", "Runner"];
+export const HAND_KNOTTED_SHAPES = ["Rectangle", "Runner"];
 
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
+export const isHandKnotted = (construction?: string | null) => /knot/i.test(construction || "");
+
+export type PriceKind = "tufted" | "knotted";
+export const PRICE_LISTS = {
+  tufted: { list: HAND_TUFTED_PRICE_LIST, shapes: HAND_TUFTED_SHAPES, construction: "Hand-Tufted" },
+  knotted: { list: HAND_KNOTTED_PRICE_LIST, shapes: HAND_KNOTTED_SHAPES, construction: "Hand-Knotted" },
+} as const;
+
+/** Which price list a category / construction name selects, or null when it has none. */
+export const priceKindOf = (text?: string | null): PriceKind | null =>
+  isHandKnotted(text) ? "knotted" : isHandTufted(text) ? "tufted" : null;
 
 export interface VariantRow {
   size: string;
@@ -83,7 +138,7 @@ export interface VariantRow {
 
 const rowKey = (size: string, shape?: string | null) =>
   `${(shape || "Rectangle").toLowerCase()}|${size.replace(/\s+/g, "").toLowerCase()}`;
-const LIST_KEYS = new Set(HAND_TUFTED_PRICE_LIST.map((r) => rowKey(r.size, r.shape)));
+const LIST_KEYS = new Set([...HAND_TUFTED_PRICE_LIST, ...HAND_KNOTTED_PRICE_LIST].map((r) => rowKey(r.size, r.shape)));
 
 /**
  * Rows for the selected shapes only, small to large inside each shape.
@@ -93,14 +148,17 @@ const LIST_KEYS = new Set(HAND_TUFTED_PRICE_LIST.map((r) => rowKey(r.size, r.sha
  */
 export function mergeHandTufted(
   existing: VariantRow[],
-  opts: { shapes: string[]; fulfillmentType: string; deliveryProcess?: string | null; mode: "auto" | "fill" }
+  opts: { shapes: string[]; fulfillmentType: string; deliveryProcess?: string | null; mode: "auto" | "fill"; kind?: PriceKind; fresh?: boolean }
 ): VariantRow[] {
-  const selected = HAND_TUFTED_SHAPES.filter((s) => opts.shapes.includes(s));
+  const { list, shapes: listShapes } = PRICE_LISTS[opts.kind || "tufted"];
+  const selected = listShapes.filter((s) => opts.shapes.includes(s));
   if (!selected.length) return existing;
+  // fresh: the category changed, so rows of the earlier list (and their prices) must not carry over
+  if (opts.fresh) existing = existing.filter((r) => !LIST_KEYS.has(rowKey(r.size, r.shape)));
   const old = new Map(existing.map((r) => [rowKey(r.size, r.shape), r]));
   const out: VariantRow[] = [];
   for (const shape of selected) {
-    const rows = HAND_TUFTED_PRICE_LIST.filter((r) => r.shape === shape).sort((a, b) => sizeArea(a.size) - sizeArea(b.size));
+    const rows = list.filter((r) => r.shape === shape).sort((a, b) => sizeArea(a.size) - sizeArea(b.size));
     for (const r of rows) {
       const o = old.get(rowKey(r.size, r.shape));
       out.push({
