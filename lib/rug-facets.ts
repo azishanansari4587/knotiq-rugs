@@ -121,7 +121,8 @@ export function matchesShapeAndSize(product: any, shapes?: string[], sizes?: str
 const CONSTRUCTIONS: { label: string; re: RegExp }[] = [
   { label: "Hand-Knotted", re: /knotted|handknot/ },
   { label: "Hand-Tufted", re: /tufted/ },
-  { label: "Hand-Loom", re: /handloom|handwoven/ },
+  { label: "Hand-Loom", re: /handloom/ },
+  { label: "Hand-Woven", re: /handwoven/ },
   { label: "Flat-Weave", re: /flatweave|flatwoven|kilim|dhurrie|durrie/ },
 ];
 

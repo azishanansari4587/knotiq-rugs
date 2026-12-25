@@ -95,3 +95,17 @@ test("Square is its own shape: 9 squares in each list, earlier Rectangle squares
   assert.equal(rows[0].price, 69157);
   assert.equal(rows[0].stock, 3);
 });
+
+import { HAND_WOVEN_PRICE_LIST } from "../lib/hand-tufted-price-list";
+
+test("hand-woven list: 35 rows (19 rect, 9 square, 7 runner), woven prices, no days", () => {
+  const n = (sh: string) => HAND_WOVEN_PRICE_LIST.filter((r) => r.shape === sh).length;
+  assert.deepEqual([n("Rectangle"), n("Square"), n("Runner")], [19, 9, 7]);
+  assert.equal(new Set(HAND_WOVEN_PRICE_LIST.map((r) => r.shape + r.size)).size, 35);
+  assert.equal(HAND_WOVEN_PRICE_LIST.find((r) => r.size === "2x3 ft")!.price, 10422);
+  assert.equal(HAND_WOVEN_PRICE_LIST.find((r) => r.size === "12x14 ft")!.price, 346128);
+  assert.ok(HAND_WOVEN_PRICE_LIST.every((r) => !r.deliveryProcess));
+  assert.equal(priceKindOf("Hand-Woven Rugs"), "woven");
+  assert.equal(priceKindOf("Handwoven"), "woven");
+  assert.equal(priceKindOf("Hand-Loom"), null);
+});

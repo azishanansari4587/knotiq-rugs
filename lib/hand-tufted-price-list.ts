@@ -105,27 +105,73 @@ const KNOTTED_ROWS: [string, number, number, number, number][] = [
 const ft = (cm: number) => String(Math.round((cm / 30) * 100) / 100);
 
 /** Same size text the form already uses ("5x8 ft"), feet only so the mixed-units warning stays quiet. */
+/** Hand-woven New Zealand wool price list (INR, "PRICE (INR)" column). No round sizes and no delivery days in this list. */
+const WOVEN_ROWS: [string, number, number, number][] = [
+  // Rectangle (the file's last row says 360 x 360 cm / 12 x 14 ft; 12 x 14 ft = 360 x 420 cm is used)
+  ["Rectangle", 60, 90, 10422],
+  ["Rectangle", 90, 150, 30598],
+  ["Rectangle", 120, 180, 48939],
+  ["Rectangle", 150, 210, 71394],
+  ["Rectangle", 150, 240, 84243],
+  ["Rectangle", 180, 270, 111828],
+  ["Rectangle", 210, 270, 129561],
+  ["Rectangle", 210, 300, 143353],
+  ["Rectangle", 210, 330, 157146],
+  ["Rectangle", 240, 300, 163057],
+  ["Rectangle", 240, 330, 178820],
+  ["Rectangle", 270, 330, 200494],
+  ["Rectangle", 270, 360, 218227],
+  ["Rectangle", 270, 390, 238827],
+  ["Rectangle", 300, 360, 244738],
+  ["Rectangle", 300, 420, 284405],
+  ["Rectangle", 330, 360, 268512],
+  ["Rectangle", 330, 420, 317889],
+  ["Rectangle", 360, 420, 346128],
+  // Square
+  ["Square", 120, 120, 33046],
+  ["Square", 150, 150, 52733],
+  ["Square", 180, 180, 73235],
+  ["Square", 210, 210, 101976],
+  ["Square", 240, 240, 131531],
+  ["Square", 270, 270, 165027],
+  ["Square", 300, 300, 202464],
+  ["Square", 330, 330, 243842],
+  ["Square", 360, 360, 292287],
+  // Runner
+  ["Runner", 75, 180, 32167],
+  ["Runner", 75, 240, 42426],
+  ["Runner", 75, 300, 53148],
+  ["Runner", 90, 180, 37515],
+  ["Runner", 90, 210, 42862],
+  ["Runner", 90, 240, 49621],
+  ["Runner", 90, 270, 55097],
+];
+
 const toList = (rows: ([string, number, number, number] | [string, number, number, number, number])[]) =>
   rows.map(([shape, w, l, price, days]) => ({ shape, size: `${ft(w)}x${ft(l)} ft`, price, deliveryProcess: days ? `${days} Days` : undefined }));
 
 export const HAND_TUFTED_PRICE_LIST = toList(ROWS);
 export const HAND_KNOTTED_PRICE_LIST = toList(KNOTTED_ROWS);
+export const HAND_WOVEN_PRICE_LIST = toList(WOVEN_ROWS);
 
 export const HAND_TUFTED_SHAPES = ["Rectangle", "Square", "Round", "Runner"];
 export const HAND_KNOTTED_SHAPES = ["Rectangle", "Square", "Runner"];
+export const HAND_WOVEN_SHAPES = ["Rectangle", "Square", "Runner"];
 
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
 export const isHandKnotted = (construction?: string | null) => /knot/i.test(construction || "");
+export const isHandWoven = (construction?: string | null) => /hand.?woven/i.test(construction || "");
 
-export type PriceKind = "tufted" | "knotted";
+export type PriceKind = "tufted" | "knotted" | "woven";
 export const PRICE_LISTS = {
   tufted: { list: HAND_TUFTED_PRICE_LIST, shapes: HAND_TUFTED_SHAPES, construction: "Hand-Tufted" },
   knotted: { list: HAND_KNOTTED_PRICE_LIST, shapes: HAND_KNOTTED_SHAPES, construction: "Hand-Knotted" },
+  woven: { list: HAND_WOVEN_PRICE_LIST, shapes: HAND_WOVEN_SHAPES, construction: "Hand-Woven" },
 } as const;
 
 /** Which price list a category / construction name selects, or null when it has none. */
 export const priceKindOf = (text?: string | null): PriceKind | null =>
-  isHandKnotted(text) ? "knotted" : isHandTufted(text) ? "tufted" : null;
+  isHandKnotted(text) ? "knotted" : isHandTufted(text) ? "tufted" : isHandWoven(text) ? "woven" : null;
 
 export interface VariantRow {
   size: string;
@@ -142,7 +188,7 @@ const rowKey = (size: string, shape?: string | null) => {
   const sh = (shape || "Rectangle").toLowerCase();
   return `${sh === "square" ? "rectangle" : sh}|${size.replace(/\s+/g, "").toLowerCase()}`;
 };
-const LIST_KEYS = new Set([...HAND_TUFTED_PRICE_LIST, ...HAND_KNOTTED_PRICE_LIST].map((r) => rowKey(r.size, r.shape)));
+const LIST_KEYS = new Set([...HAND_TUFTED_PRICE_LIST, ...HAND_KNOTTED_PRICE_LIST, ...HAND_WOVEN_PRICE_LIST].map((r) => rowKey(r.size, r.shape)));
 
 /**
  * Rows for the selected shapes only, small to large inside each shape.

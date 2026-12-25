@@ -1,5 +1,5 @@
 /**
- * Apply the size/price (INR) list to every EXISTING hand-tufted AND hand-knotted product (each gets its own list).
+ * Apply the size/price (INR) list to every EXISTING hand-tufted, hand-knotted AND hand-woven product (each gets its own list).
  *   Dry run (default): npx tsx scripts/apply-hand-tufted-prices.ts
  *   Write changes:     npx tsx scripts/apply-hand-tufted-prices.ts --apply
  * Per product and per colour: a variant with the same size+shape gets the list price;

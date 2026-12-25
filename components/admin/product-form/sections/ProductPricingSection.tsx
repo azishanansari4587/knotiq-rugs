@@ -1,7 +1,7 @@
 "use client";
 
 import { sortVariantsBySize } from "@/lib/rug-sizes";
-import { priceKindOf, type PriceKind } from "@/lib/hand-tufted-price-list";
+import { priceKindOf, PRICE_LISTS, type PriceKind } from "@/lib/hand-tufted-price-list";
 import { applyTuftedToForm, tuftedGroups } from "../handTuftedAutofill";
 import { AdjustPricesDialog } from "../AdjustPricesDialog";
 import { UseFormReturn, useFieldArray } from "react-hook-form";
@@ -356,7 +356,7 @@ function ColorGroupCard({
                 className="h-8 text-xs border-stone-300 text-stone-700 hover:bg-stone-50"
               >
                 <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                {handTufted ? `Fill ${kind === "knotted" ? "Hand-Knotted" : "Hand-Tufted"} Price List` : "Fill Standard Sizes"}
+                {handTufted ? `Fill ${PRICE_LISTS[kind!].construction} Price List` : "Fill Standard Sizes"}
               </Button>
               <Button
                 type="button"
