@@ -265,7 +265,7 @@ export default function ProductForm({
       const category = categories.find((c) => c.id === form.getValues("categoryId"));
       const kind = priceKindOf(category?.name);
       if (!kind) return;
-      if (name === "categoryId") form.setValue("construction", PRICE_LISTS[kind].construction, { shouldDirty: true });
+      if (name === "categoryId") form.setValue("construction", kind === "woven" && /loom/i.test(category?.name || "") ? "Hand-Loom" : PRICE_LISTS[kind].construction, { shouldDirty: true });
       clearTimeout(timer);
       // typing the name renumbers SKUs, wait for a pause
       timer = setTimeout(() => applyTuftedToForm(form, "auto", nextSerial, kind, name === "categoryId"), name === "name" ? 400 : 0);

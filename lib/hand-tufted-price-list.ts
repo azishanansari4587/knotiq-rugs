@@ -160,7 +160,8 @@ export const HAND_WOVEN_SHAPES = ["Rectangle", "Square", "Runner"];
 
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
 export const isHandKnotted = (construction?: string | null) => /knot/i.test(construction || "");
-export const isHandWoven = (construction?: string | null) => /hand.?woven/i.test(construction || "");
+// The site calls the same product line "Hand-Loom" in places, so both names use the woven list.
+export const isHandWoven = (construction?: string | null) => /hand.?woven|hand.?loom/i.test(construction || "");
 
 export type PriceKind = "tufted" | "knotted" | "woven";
 export const PRICE_LISTS = {

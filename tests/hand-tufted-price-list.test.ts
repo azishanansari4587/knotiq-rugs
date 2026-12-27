@@ -107,5 +107,5 @@ test("hand-woven list: 35 rows (19 rect, 9 square, 7 runner), woven prices, no d
   assert.ok(HAND_WOVEN_PRICE_LIST.every((r) => !r.deliveryProcess));
   assert.equal(priceKindOf("Hand-Woven Rugs"), "woven");
   assert.equal(priceKindOf("Handwoven"), "woven");
-  assert.equal(priceKindOf("Hand-Loom"), null);
+  assert.equal(priceKindOf("Hand-Loom Rugs"), "woven");
 });
