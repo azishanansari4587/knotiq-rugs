@@ -3,7 +3,7 @@ import { sizeArea } from "./rug-sizes";
 /**
  * Hand-tufted New Zealand wool price list (INR, "PRICE (INR)" column).
  * Single source for the admin "Add Product" size/price/SKU prefill.
- * Rows: [shape, width cm, length cm, price INR]. Square rugs are Rectangle shape.
+ * Rows: [shape, width cm, length cm, price INR]. Square rugs have their own Square shape.
  */
 const ROWS: [string, number, number, number][] = [
   // Rectangle
@@ -24,15 +24,15 @@ const ROWS: [string, number, number, number][] = [
   ["Rectangle", 300, 360, 248757],
   ["Rectangle", 300, 420, 289185],
   // Square
-  ["Rectangle", 120, 120, 38097],
-  ["Rectangle", 150, 150, 56421],
-  ["Rectangle", 180, 180, 78765],
-  ["Rectangle", 210, 210, 105127],
-  ["Rectangle", 240, 240, 135508],
-  ["Rectangle", 270, 270, 169909],
-  ["Rectangle", 300, 300, 208328],
-  ["Rectangle", 330, 330, 250766],
-  ["Rectangle", 360, 360, 297223],
+  ["Square", 120, 120, 38097],
+  ["Square", 150, 150, 56421],
+  ["Square", 180, 180, 78765],
+  ["Square", 210, 210, 105127],
+  ["Square", 240, 240, 135508],
+  ["Square", 270, 270, 169909],
+  ["Square", 300, 300, 208328],
+  ["Square", 330, 330, 250766],
+  ["Square", 360, 360, 297223],
   // Round (diameter, same price as the square of that size)
   ["Round", 120, 120, 38097],
   ["Round", 150, 150, 56421],
@@ -58,18 +58,121 @@ const ROWS: [string, number, number, number][] = [
   ["Runner", 90, 480, 100666],
 ];
 
+/** Hand-knotted New Zealand wool price list (INR, "PRICE (INR)" column). No round sizes in this list. */
+/** 5th value = delivery days (made to order). Runner days are not in the owner's table: by length, confirm. */
+const KNOTTED_ROWS: [string, number, number, number, number][] = [
+  ["Rectangle", 60, 90, 29587, 25],
+  ["Rectangle", 90, 150, 65239, 25],
+  ["Rectangle", 120, 180, 100761, 25],
+  ["Rectangle", 150, 210, 144119, 25],
+  ["Rectangle", 150, 240, 163839, 25],
+  ["Rectangle", 180, 270, 218950, 30],
+  ["Rectangle", 210, 270, 254342, 30],
+  ["Rectangle", 210, 300, 281898, 40],
+  ["Rectangle", 210, 330, 309454, 40],
+  ["Rectangle", 240, 300, 321207, 40],
+  ["Rectangle", 240, 330, 352681, 40],
+  ["Rectangle", 270, 330, 395909, 45],
+  ["Rectangle", 270, 360, 431300, 45],
+  ["Rectangle", 270, 390, 466692, 45],
+  ["Rectangle", 300, 360, 478446, 50],
+  ["Rectangle", 300, 420, 557065, 50],
+  // Square
+  ["Square", 120, 120, 69157, 25],
+  ["Square", 150, 150, 104679, 25],
+  ["Square", 180, 180, 148037, 30],
+  ["Square", 210, 210, 199230, 30],
+  ["Square", 240, 240, 258260, 40],
+  ["Square", 270, 270, 325125, 45],
+  ["Square", 300, 300, 399826, 50],
+  ["Square", 330, 330, 482364, 50],
+  ["Square", 360, 360, 572737, 50],
+  // Runner
+  ["Runner", 75, 180, 63450, 25],
+  ["Runner", 75, 240, 82684, 25],
+  ["Runner", 75, 300, 101918, 30],
+  ["Runner", 75, 360, 121152, 40],
+  ["Runner", 75, 420, 140386, 45],
+  ["Runner", 75, 480, 159620, 50],
+  ["Runner", 90, 180, 74901, 25],
+  ["Runner", 90, 240, 97930, 25],
+  ["Runner", 90, 300, 120960, 30],
+  ["Runner", 90, 360, 143989, 40],
+  ["Runner", 90, 420, 167019, 45],
+  ["Runner", 90, 480, 190048, 50],
+];
+
 const ft = (cm: number) => String(Math.round((cm / 30) * 100) / 100);
 
 /** Same size text the form already uses ("5x8 ft"), feet only so the mixed-units warning stays quiet. */
-export const HAND_TUFTED_PRICE_LIST = ROWS.map(([shape, w, l, price]) => ({
-  shape,
-  size: `${ft(w)}x${ft(l)} ft`,
-  price,
-}));
+/** Hand-woven New Zealand wool price list (INR, "PRICE (INR)" column). No round sizes and no delivery days in this list. */
+const WOVEN_ROWS: [string, number, number, number][] = [
+  // Rectangle (the file's last row says 360 x 360 cm / 12 x 14 ft; 12 x 14 ft = 360 x 420 cm is used)
+  ["Rectangle", 60, 90, 10422],
+  ["Rectangle", 90, 150, 30598],
+  ["Rectangle", 120, 180, 48939],
+  ["Rectangle", 150, 210, 71394],
+  ["Rectangle", 150, 240, 84243],
+  ["Rectangle", 180, 270, 111828],
+  ["Rectangle", 210, 270, 129561],
+  ["Rectangle", 210, 300, 143353],
+  ["Rectangle", 210, 330, 157146],
+  ["Rectangle", 240, 300, 163057],
+  ["Rectangle", 240, 330, 178820],
+  ["Rectangle", 270, 330, 200494],
+  ["Rectangle", 270, 360, 218227],
+  ["Rectangle", 270, 390, 238827],
+  ["Rectangle", 300, 360, 244738],
+  ["Rectangle", 300, 420, 284405],
+  ["Rectangle", 330, 360, 268512],
+  ["Rectangle", 330, 420, 317889],
+  ["Rectangle", 360, 420, 346128],
+  // Square
+  ["Square", 120, 120, 33046],
+  ["Square", 150, 150, 52733],
+  ["Square", 180, 180, 73235],
+  ["Square", 210, 210, 101976],
+  ["Square", 240, 240, 131531],
+  ["Square", 270, 270, 165027],
+  ["Square", 300, 300, 202464],
+  ["Square", 330, 330, 243842],
+  ["Square", 360, 360, 292287],
+  // Runner
+  ["Runner", 75, 180, 32167],
+  ["Runner", 75, 240, 42426],
+  ["Runner", 75, 300, 53148],
+  ["Runner", 90, 180, 37515],
+  ["Runner", 90, 210, 42862],
+  ["Runner", 90, 240, 49621],
+  ["Runner", 90, 270, 55097],
+];
 
-export const HAND_TUFTED_SHAPES = ["Rectangle", "Round", "Runner"];
+const toList = (rows: ([string, number, number, number] | [string, number, number, number, number])[]) =>
+  rows.map(([shape, w, l, price, days]) => ({ shape, size: `${ft(w)}x${ft(l)} ft`, price, deliveryProcess: days ? `${days} Days` : undefined }));
+
+export const HAND_TUFTED_PRICE_LIST = toList(ROWS);
+export const HAND_KNOTTED_PRICE_LIST = toList(KNOTTED_ROWS);
+export const HAND_WOVEN_PRICE_LIST = toList(WOVEN_ROWS);
+
+export const HAND_TUFTED_SHAPES = ["Rectangle", "Square", "Round", "Runner"];
+export const HAND_KNOTTED_SHAPES = ["Rectangle", "Square", "Runner"];
+export const HAND_WOVEN_SHAPES = ["Rectangle", "Square", "Runner"];
 
 export const isHandTufted = (construction?: string | null) => /tuft/i.test(construction || "");
+export const isHandKnotted = (construction?: string | null) => /knot/i.test(construction || "");
+// The site calls the same product line "Hand-Loom" in places, so both names use the woven list.
+export const isHandWoven = (construction?: string | null) => /hand.?woven|hand.?loom/i.test(construction || "");
+
+export type PriceKind = "tufted" | "knotted" | "woven";
+export const PRICE_LISTS = {
+  tufted: { list: HAND_TUFTED_PRICE_LIST, shapes: HAND_TUFTED_SHAPES, construction: "Hand-Tufted" },
+  knotted: { list: HAND_KNOTTED_PRICE_LIST, shapes: HAND_KNOTTED_SHAPES, construction: "Hand-Knotted" },
+  woven: { list: HAND_WOVEN_PRICE_LIST, shapes: HAND_WOVEN_SHAPES, construction: "Hand-Woven" },
+} as const;
+
+/** Which price list a category / construction name selects, or null when it has none. */
+export const priceKindOf = (text?: string | null): PriceKind | null =>
+  isHandKnotted(text) ? "knotted" : isHandTufted(text) ? "tufted" : isHandWoven(text) ? "woven" : null;
 
 export interface VariantRow {
   size: string;
@@ -81,9 +184,12 @@ export interface VariantRow {
   sku?: string;
 }
 
-const rowKey = (size: string, shape?: string | null) =>
-  `${(shape || "Rectangle").toLowerCase()}|${size.replace(/\s+/g, "").toLowerCase()}`;
-const LIST_KEYS = new Set(HAND_TUFTED_PRICE_LIST.map((r) => rowKey(r.size, r.shape)));
+// Square counts as Rectangle here, so squares saved earlier as Rectangle are matched (and moved to Square) instead of duplicated.
+const rowKey = (size: string, shape?: string | null) => {
+  const sh = (shape || "Rectangle").toLowerCase();
+  return `${sh === "square" ? "rectangle" : sh}|${size.replace(/\s+/g, "").toLowerCase()}`;
+};
+const LIST_KEYS = new Set([...HAND_TUFTED_PRICE_LIST, ...HAND_KNOTTED_PRICE_LIST, ...HAND_WOVEN_PRICE_LIST].map((r) => rowKey(r.size, r.shape)));
 
 /**
  * Rows for the selected shapes only, small to large inside each shape.
@@ -93,14 +199,17 @@ const LIST_KEYS = new Set(HAND_TUFTED_PRICE_LIST.map((r) => rowKey(r.size, r.sha
  */
 export function mergeHandTufted(
   existing: VariantRow[],
-  opts: { shapes: string[]; fulfillmentType: string; deliveryProcess?: string | null; mode: "auto" | "fill" }
+  opts: { shapes: string[]; fulfillmentType: string; deliveryProcess?: string | null; mode: "auto" | "fill"; kind?: PriceKind; fresh?: boolean }
 ): VariantRow[] {
-  const selected = HAND_TUFTED_SHAPES.filter((s) => opts.shapes.includes(s));
+  const { list, shapes: listShapes } = PRICE_LISTS[opts.kind || "tufted"];
+  const selected = listShapes.filter((s) => opts.shapes.includes(s));
   if (!selected.length) return existing;
+  // fresh: the category changed, so rows of the earlier list (and their prices) must not carry over
+  if (opts.fresh) existing = existing.filter((r) => !LIST_KEYS.has(rowKey(r.size, r.shape)));
   const old = new Map(existing.map((r) => [rowKey(r.size, r.shape), r]));
   const out: VariantRow[] = [];
   for (const shape of selected) {
-    const rows = HAND_TUFTED_PRICE_LIST.filter((r) => r.shape === shape).sort((a, b) => sizeArea(a.size) - sizeArea(b.size));
+    const rows = list.filter((r) => r.shape === shape).sort((a, b) => sizeArea(a.size) - sizeArea(b.size));
     for (const r of rows) {
       const o = old.get(rowKey(r.size, r.shape));
       out.push({
@@ -109,7 +218,8 @@ export function mergeHandTufted(
         price: opts.mode === "auto" && o && o.price > 0 ? o.price : r.price,
         stock: o && o.stock > 0 ? o.stock : 2,
         fulfillmentType: opts.mode === "fill" && o ? o.fulfillmentType : opts.fulfillmentType,
-        deliveryProcess: o?.deliveryProcess || opts.deliveryProcess || "",
+        // list days (hand-knotted) beat the product-level default; a value already typed on the row stays in auto mode
+        deliveryProcess: opts.mode === "auto" ? o?.deliveryProcess || r.deliveryProcess || opts.deliveryProcess || "" : r.deliveryProcess || o?.deliveryProcess || opts.deliveryProcess || "",
         sku: o?.sku || "",
       });
     }

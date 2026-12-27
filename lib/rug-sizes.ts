@@ -46,6 +46,19 @@ export const RUG_SIZES = [
     ]
   },
   {
+    "shape": "Square", "variants": [
+      { "size_ft": "4 x 4", "size_cm": "120 x 120" },
+      { "size_ft": "5 x 5", "size_cm": "150 x 150" },
+      { "size_ft": "6 x 6", "size_cm": "180 x 180" },
+      { "size_ft": "7 x 7", "size_cm": "210 x 210" },
+      { "size_ft": "8 x 8", "size_cm": "240 x 240" },
+      { "size_ft": "9 x 9", "size_cm": "270 x 270" },
+      { "size_ft": "10 x 10", "size_cm": "300 x 300" },
+      { "size_ft": "11 x 11", "size_cm": "330 x 330" },
+      { "size_ft": "12 x 12", "size_cm": "360 x 360" },
+    ]
+  },
+  {
     "shape": "Round", "variants": [
       { "size_ft": "3 x 3", "size_cm": "90 x 90" },
       { "size_ft": "4 x 4", "size_cm": "120 x 120" },
@@ -80,9 +93,9 @@ export const RUG_SIZES = [
   }
 ] as const;
 
-export type Shape = "Rectangle" | "Round" | "Runner" | "Irregular";
+export type Shape = "Rectangle" | "Square" | "Round" | "Runner" | "Irregular";
 
-export const ALL_SHAPES: readonly Shape[] = ["Rectangle", "Round", "Runner", "Irregular"] as const;
+export const ALL_SHAPES: readonly Shape[] = ["Rectangle", "Square", "Round", "Runner", "Irregular"] as const;
 export const DEFAULT_SHAPES: Shape[] = ["Rectangle", "Round", "Runner", "Irregular"];
 
 export interface StandardRugVariant {
