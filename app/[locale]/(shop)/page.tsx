@@ -288,6 +288,7 @@ export default async function Home({ params }: HomePageProps) {
       {/* Pick up where you left off */}
       <RecentlyViewedSection
         variant="home"
+        isPriceVisible={isPriceVisible}
         minItems={3}
         title={isAr ? "تابع من حيث توقفت" : "Pick Up Where You Left Off"}
       />

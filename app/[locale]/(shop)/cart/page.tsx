@@ -6,6 +6,7 @@ import { COMPANY_FACTS } from "@/lib/company-facts";
 import CartClient from "@/components/cart/CartClient";
 import RecentlyViewedSection from "@/components/product/RecentlyViewedSection";
 import { CartItemData } from "@/components/cart/CartItem";
+import { getGlobalSettings } from "@/actions/global-settings";
 import { getCartPricing, NormalizedPricingResponse } from "@/actions/cart-pricing";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default async function CartPage({
   searchParams?: Promise<{ coupon?: string; ref?: string; currency?: string; country?: string }>;
 }) {
   const resolvedParams = searchParams ? await searchParams : {};
+  const isPriceVisible = (await getGlobalSettings())?.isPriceVisible ?? true;
   const cookieStore = await cookies();
   const cookieCoupon = cookieStore.get("user-coupon")?.value;
   const cookieRefCode = cookieStore.get("knotiq_ref_code")?.value;
@@ -105,7 +107,7 @@ export default async function CartPage({
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-        <RecentlyViewedSection variant="cart" minItems={2} />
+        <RecentlyViewedSection variant="cart" minItems={2} isPriceVisible={isPriceVisible} />
       </div>
     </div>
   );
