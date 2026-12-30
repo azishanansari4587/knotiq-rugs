@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
-import { Heart, X, MessageSquareQuote, ShoppingBag } from "lucide-react";
+import { Heart, X, MessageSquareQuote, Eye } from "lucide-react";
 import { useRecentlyViewed } from "@/lib/recently-viewed/useRecentlyViewed";
 import { HydratedRecentlyViewedCard } from "@/lib/recently-viewed/types";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
@@ -292,10 +292,10 @@ export default function RecentlyViewedSection({
                   </div>
                 </Link>
 
-                {/* Quick Action: Add to Cart when priced, otherwise Request Quote */}
+                {/* Quick Action: View Product when priced, otherwise Request Quote */}
                 <div className="px-2.5 pb-2.5 pt-0">
                   {hasPrice(card.numericPrice, isPriceVisible) ? (
-                    // size and colour are chosen on the product page, so the cart add happens there
+                    // size and colour are chosen on the product page, so adding to the cart happens there
                     <Link
                       href={`/product/${card.slug}`}
                       onClick={() => {
@@ -303,8 +303,8 @@ export default function RecentlyViewedSection({
                       }}
                       className="w-full flex items-center justify-center gap-1 py-1.5 px-2 bg-stone-900 hover:bg-stone-700 text-white rounded-xs text-[10px] uppercase tracking-wider font-medium transition-colors"
                     >
-                      <ShoppingBag className="w-3 h-3" />
-                      <span>{isAr ? "أضف إلى السلة" : "Add to Cart"}</span>
+                      <Eye className="w-3 h-3" />
+                      <span>{isAr ? "عرض المنتج" : "View Product"}</span>
                     </Link>
                   ) : (
                     <Link
