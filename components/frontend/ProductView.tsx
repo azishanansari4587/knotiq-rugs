@@ -1638,6 +1638,7 @@ export default function ProductView({ product, otherColors = [], similarProducts
                     currentProductId={product.id}
                     currentProductSlug={product.slug}
                     variant="pdp"
+                    isPriceVisible={isPriceVisible}
                     minItems={2}
                 />
             </div>

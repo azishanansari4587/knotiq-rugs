@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
-import { Heart, X, MessageSquareQuote, ArrowRight } from "lucide-react";
+import { Heart, X, MessageSquareQuote, Eye } from "lucide-react";
 import { useRecentlyViewed } from "@/lib/recently-viewed/useRecentlyViewed";
 import { HydratedRecentlyViewedCard } from "@/lib/recently-viewed/types";
 import { getOptimizedImageUrl } from "@/lib/image-utils";
@@ -21,6 +21,8 @@ interface RecentlyViewedSectionProps {
   minItems?: number;
   title?: string;
   variant?: "pdp" | "cart" | "home";
+  /** Global admin setting. When false no price and no Add to Cart is shown, only Request Quote. */
+  isPriceVisible: boolean;
 }
 
 export default function RecentlyViewedSection({
@@ -29,6 +31,7 @@ export default function RecentlyViewedSection({
   minItems = 2,
   title,
   variant = "pdp",
+  isPriceVisible,
 }: RecentlyViewedSectionProps) {
   const locale = useLocale();
   const isAr = locale === "ar";
@@ -278,35 +281,46 @@ export default function RecentlyViewedSection({
                       </p>
                     )}
 
-                    <div className="mt-1.5 flex items-baseline justify-between">
-                      <span className="text-[11px] font-sans font-medium text-ink">
-                        {hasPrice(card.numericPrice) ? (
-                          <>{isAr ? "من" : "From"} <ClientSafePrice amount={card.numericPrice as number} isPriceVisible /></>
-                        ) : (
-                          isAr ? "السعر عند الطلب" : "Price on request"
-                        )}
-                      </span>
-                    </div>
+                    {/* Price only when the admin shows prices and this rug has one */}
+                    {hasPrice(card.numericPrice, isPriceVisible) && (
+                      <div className="mt-1.5 flex items-baseline justify-between">
+                        <span className="text-[11px] font-sans font-medium text-ink">
+                          {isAr ? "من" : "From"} <ClientSafePrice amount={card.numericPrice as number} isPriceVisible />
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </Link>
 
-                {/* Quick Action: Request Quote */}
+                {/* Quick Action: View Product when priced, otherwise Request Quote */}
                 <div className="px-2.5 pb-2.5 pt-0">
-                  <Link
-                    href={`/customize-inquiry?productId=${card.id}&productName=${encodeURIComponent(
-                      card.name
-                    )}`}
-                    onClick={() => {
-                      track("quote_request_submitted", {
-                        productId: card.id,
-                        source: "recently_viewed_card_quick_quote",
-                      });
-                    }}
-                    className="w-full flex items-center justify-center gap-1 py-1.5 px-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xs text-[10px] uppercase tracking-wider font-medium transition-colors"
-                  >
-                    <MessageSquareQuote className="w-3 h-3 text-accent-terracotta" />
-                    <span>{isAr ? "طلب تسعير" : "Request quote"}</span>
-                  </Link>
+                  {hasPrice(card.numericPrice, isPriceVisible) ? (
+                    // size and colour are chosen on the product page, so adding to the cart happens there
+                    <Link
+                      href={`/product/${card.slug}`}
+                      onClick={() => {
+                        track("recently_viewed_card_click", { productId: card.id, slug: card.slug, placement: variant });
+                      }}
+                      className="w-full flex items-center justify-center gap-1 py-1.5 px-2 bg-stone-900 hover:bg-stone-700 text-white rounded-xs text-[10px] uppercase tracking-wider font-medium transition-colors"
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>{isAr ? "عرض المنتج" : "View Product"}</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/customize-inquiry?productId=${card.id}&productName=${encodeURIComponent(card.name)}`}
+                      onClick={() => {
+                        track("quote_request_submitted", {
+                          productId: card.id,
+                          source: "recently_viewed_card_quick_quote",
+                        });
+                      }}
+                      className="w-full flex items-center justify-center gap-1 py-1.5 px-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xs text-[10px] uppercase tracking-wider font-medium transition-colors"
+                    >
+                      <MessageSquareQuote className="w-3 h-3 text-accent-terracotta" />
+                      <span>{isAr ? "طلب تسعير" : "Request quote"}</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             );
